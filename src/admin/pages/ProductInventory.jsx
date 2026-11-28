@@ -33,11 +33,15 @@ const initialForm = {
 // =====================================
 
 const getParentId = (category) => {
-  if (!category?.parentCategory) return "";
+  if (!category?.parentCategory) {
+    return "";
+  }
 
-  return typeof category.parentCategory === "object"
-    ? category.parentCategory._id
-    : category.parentCategory;
+  if (typeof category.parentCategory === "object") {
+    return String(category.parentCategory._id || "");
+  }
+
+  return String(category.parentCategory);
 };
 
 const formatPrice = (value) => {

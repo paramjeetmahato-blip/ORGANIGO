@@ -53,10 +53,6 @@ app.use("/api", apiLimiter);
 // MIDDLEWARE
 // =================================
 
-// Development mein existing frontend connections
-// ko preserve karne ke liye CORS open rakha hai.
-// Production mein allowed origins configure karenge.
-
 app.use(cors());
 
 app.use(express.json({ limit: "5mb" }));
@@ -70,9 +66,9 @@ app.get("/", (req, res) => {
     success: true,
     message: "ORGANIGO Backend is Running!",
     database:
-      mongoose.connection.readyState === 1
-        ? "MongoDB Connected"
-        : "MongoDB Disconnected",
+    mongoose.connection.readyState === 1
+    ? "MongoDB Connected"
+    : "MongoDB Disconnected",
   });
 });
 
@@ -80,21 +76,35 @@ app.get("/", (req, res) => {
 // API ROUTES
 // =================================
 
+// AUTHENTICATION
 app.use("/api/auth", require("./routes/Auth"));
 
+// CUSTOMER
 app.use("/api/customer", require("./routes/Customer"));
 
+// ADDRESSES
 app.use("/api/addresses", require("./routes/Addresses"));
 
+// DELIVERY SETTINGS
 app.use(
   "/api/delivery-settings",
   require("./routes/DeliverySettings")
 );
 
+// ORDERS
 app.use("/api/orders", require("./routes/Order"));
 
+// PRODUCTS
 app.use("/api/products", require("./routes/products"));
+
+// CATEGORIES
 app.use("/api/categories", require("./routes/categories"));
+
+// ORGANIZATIONS - NEW SAAS MODULE
+
+app.use( "/api/organizations", require("./routes/organizations") );
+app.use("/api/organizations", require("./routes/branches"));
+app.use("/api/super-admin/organizations", require("./routes/superAdminOrganizations"));
 
 // =================================
 // 404 - ROUTE NOT FOUND
@@ -113,11 +123,11 @@ app.use((req, res) => {
 
 app.use((err, req, res, next) => {
   console.error("Backend Error:", err);
-
+  
   if (res.headersSent) {
     return next(err);
   }
-
+  
   // Invalid JSON
   if (err.type === "entity.parse.failed") {
     return res.status(400).json({
@@ -125,7 +135,7 @@ app.use((err, req, res, next) => {
       message: "Invalid JSON request body.",
     });
   }
-
+  
   // Request body too large
   if (err.type === "entity.too.large") {
     return res.status(413).json({
@@ -133,13 +143,13 @@ app.use((err, req, res, next) => {
       message: "Request body is too large.",
     });
   }
-
+  
   res.status(err.status || 500).json({
     success: false,
     message:
-      process.env.NODE_ENV === "production"
-        ? "Internal server error."
-        : err.message || "Something went wrong.",
+    process.env.NODE_ENV === "production"
+    ? "Internal server error."
+    : err.message || "Something went wrong.",
   });
 });
 
@@ -151,11 +161,12 @@ let server;
 
 const startServer = async () => {
   try {
-  await connectDB();
-
+    await connectDB();
+    
     server = app.listen(PORT, () => {
       console.log(`ORGANIGO Server running on port ${PORT}`);
     });
+    
   } catch (error) {
     console.error("MongoDB Connection Failed:", error.message);
     process.exit(1);
@@ -168,7 +179,7 @@ const startServer = async () => {
 
 const shutdown = async (signal) => {
   console.log(`${signal} received. Shutting down ORGANIGO...`);
-
+  
   try {
     if (server) {
       await new Promise((resolve, reject) => {
@@ -178,11 +189,12 @@ const shutdown = async (signal) => {
         });
       });
     }
-
+    
     await mongoose.disconnect();
-
+    
     console.log("ORGANIGO Server shutdown complete.");
     process.exit(0);
+    
   } catch (error) {
     console.error("Shutdown Error:", error);
     process.exit(1);

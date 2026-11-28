@@ -1,0 +1,131 @@
+const mongoose = require("mongoose");
+
+// =====================================
+// BRANCH SCHEMA
+// =====================================
+
+const branchSchema = new mongoose.Schema(
+{
+// Organization Reference
+organizationId: {
+type: mongoose.Schema.Types.ObjectId,
+ref: "Organization",
+required: true,
+},
+
+// Basic Information
+branchCode: {
+  type: String,
+  required: true,
+  trim: true,
+  uppercase: true,
+},
+
+branchName: {
+  type: String,
+  required: true,
+  trim: true,
+},
+
+branchType: {
+  type: String,
+  enum: ["OWN", "FRANCHISE", "PARTNER"],
+  default: "OWN",
+},
+
+// Contact Information
+phone: {
+  type: String,
+  trim: true,
+  default: "",
+},
+
+email: {
+  type: String,
+  trim: true,
+  lowercase: true,
+  default: "",
+},
+
+// Branch Address
+address: {
+  addressLine: { type: String, default: "" },
+  landmark: { type: String, default: "" },
+  city: { type: String, default: "" },
+  district: { type: String, default: "" },
+  state: { type: String, default: "" },
+  pincode: { type: String, default: "" },
+},
+
+// Geographic Location
+location: {
+  latitude: {
+    type: Number,
+    default: null,
+    min: -90,
+    max: 90,
+  },
+  longitude: {
+    type: Number,
+    default: null,
+    min: -180,
+    max: 180,
+  },
+},
+
+// Delivery Configuration
+deliveryRadiusKm: {
+  type: Number,
+  default: 10,
+  min: 0,
+},
+
+// Branch Status
+isDefault: {
+  type: Boolean,
+  default: false,
+},
+
+isActive: {
+  type: Boolean,
+  default: true,
+},
+
+},
+{
+timestamps: true,
+}
+);
+
+// =====================================
+// INDEXES
+// =====================================
+
+// Unique branch code inside organization
+branchSchema.index(
+{ organizationId: 1, branchCode: 1 },
+{ unique: true }
+);
+
+// Only one default branch per organization
+branchSchema.index(
+{ organizationId: 1 },
+{
+unique: true,
+partialFilterExpression: { isDefault: true },
+}
+);
+
+// Organization branch status
+branchSchema.index({
+organizationId: 1,
+isActive: 1,
+});
+
+// =====================================
+// EXPORT MODEL
+// =====================================
+
+module.exports =
+mongoose.models.Branch ||
+mongoose.model("Branch", branchSchema);
