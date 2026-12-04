@@ -545,3 +545,34 @@
     font-size: 19px;
   }
 }
+/* =================================
+   ACCOUNT & PRIVACY CARD
+================================= */
+
+.account-privacy-trigger {
+  width: 100%;
+  font-family: inherit;
+  text-align: left;
+  cursor: default;
+  user-select: none;
+}
+
+.account-privacy-trigger:hover {
+  border-color: #168b35;
+}
+
+.account-privacy-trigger:focus {
+  outline: none;
+}
+
+/* Keep card layout consistent */
+.account-privacy-trigger .account-menu-content {
+  flex: 1;
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .account-privacy-trigger {
+    width: 100%;
+  }
+}

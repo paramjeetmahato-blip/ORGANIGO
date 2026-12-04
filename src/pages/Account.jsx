@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { getToken, saveSession, clearSession } from "../utils/auth";
@@ -50,7 +49,6 @@ function Account() {
         email: data.user.email || "",
       });
 
-      // Update user only in current tab
       saveSession(token, data.user);
 
     } catch (error) {
@@ -83,18 +81,17 @@ function Account() {
       const token = getToken();
 
       if (!token) {
+        clearSession();
         navigate("/login");
         return;
       }
 
       const response = await fetch(`${API_URL}/profile`, {
         method: "PUT",
-
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-
         body: JSON.stringify({
           name: form.name,
           email: form.email,
@@ -110,11 +107,10 @@ function Account() {
       setUser(data.user);
 
       setForm({
-        name: data.user.name,
+        name: data.user.name || "",
         email: data.user.email || "",
       });
 
-      // Update current tab session
       saveSession(token, data.user);
 
       setEditing(false);
@@ -133,6 +129,7 @@ function Account() {
     navigate("/");
   };
 
+  // LOADING STATE
   if (loading) {
     return (
       <div className="account-loading">
@@ -141,6 +138,7 @@ function Account() {
     );
   }
 
+  // EMPTY USER STATE
   if (!user) {
     return (
       <div className="account-loading">
@@ -153,6 +151,7 @@ function Account() {
     ? user.name.split(" ")[0]
     : "Customer";
 
+  // ACCOUNT MENU ITEMS
   const menuItems = [
     {
       icon: "📦",
@@ -184,12 +183,12 @@ function Account() {
       description: "Discover offers and save money",
       link: "/offers",
     },
-   {
-  icon: "🏠",
-  title: "My Addresses",
-  description: "Manage your delivery addresses",
-  link: "/addresses",
-},
+    {
+      icon: "🏠",
+      title: "My Addresses",
+      description: "Manage your delivery addresses",
+      link: "/addresses",
+    },
     {
       icon: "🎧",
       title: "Help & Support",
@@ -202,6 +201,7 @@ function Account() {
     <div className="account-page">
       <div className="account-container">
 
+        {/* PAGE HEADING */}
         <div className="account-heading">
           <h1>My Account</h1>
           <p>Manage your ORGANIGO account</p>
@@ -227,7 +227,7 @@ function Account() {
 
         </div>
 
-        {/* EDIT PROFILE */}
+        {/* PERSONAL INFORMATION */}
         <div className="account-edit-section">
 
           <div className="account-edit-heading">
@@ -238,12 +238,14 @@ function Account() {
 
             {!editing && (
               <button
+                type="button"
                 className="account-edit-button"
                 onClick={() => {
                   setForm({
                     name: user.name || "",
                     email: user.email || "",
                   });
+
                   setEditing(true);
                   setMessage("");
                 }}
@@ -265,34 +267,50 @@ function Account() {
               onSubmit={handleSave}
             >
 
-              <label>Full Name</label>
+              <label htmlFor="account-name">
+                Full Name
+              </label>
 
               <input
+                id="account-name"
                 type="text"
                 value={form.name}
                 onChange={(e) =>
-                  setForm({ ...form, name: e.target.value })
+                  setForm({
+                    ...form,
+                    name: e.target.value,
+                  })
                 }
                 required
                 maxLength={60}
                 placeholder="Enter your name"
               />
 
-              <label>Mobile Number</label>
+              <label htmlFor="account-phone">
+                Mobile Number
+              </label>
 
               <input
+                id="account-phone"
                 type="text"
+                id="account-phone"
                 value={user.phone || ""}
                 disabled
               />
 
-              <label>Email Address</label>
+              <label htmlFor="account-email">
+                Email Address
+              </label>
 
               <input
+                id="account-email"
                 type="email"
                 value={form.email}
                 onChange={(e) =>
-                  setForm({ ...form, email: e.target.value })
+                  setForm({
+                    ...form,
+                    email: e.target.value,
+                  })
                 }
                 placeholder="Enter your email"
               />
@@ -333,43 +351,52 @@ function Account() {
 
         <div className="account-menu-grid">
 
-          {menuItems.map((item, index) => (
+          {menuItems.map((item) => (
             <Link
               to={item.link}
               className="account-menu-card"
-              key={index}
+              key={item.title}
             >
-             <div className="account-menu-icon">
-  {item.title === "My Addresses" ? (
-    <svg
-      viewBox="0 0 24 24"
-      width="25"
-      height="25"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <path d="M3 10.5L12 3l9 7.5" />
-      <path d="M5 9.5V21h14V9.5" />
-      <path d="M9 21v-7h6v7" />
-      <path d="M19 3v4" />
-    </svg>
-  ) : (
-    item.icon
-  )}
-</div>
+              <div className="account-menu-icon">
+                {item.icon}
+              </div>
+
               <div className="account-menu-content">
                 <h3>{item.title}</h3>
                 <p>{item.description}</p>
               </div>
 
-              <div className="account-menu-arrow">
+              <div
+                className="account-menu-arrow"
+                aria-hidden="true"
+              >
                 →
               </div>
             </Link>
           ))}
+
+          {/* ACCOUNT & PRIVACY */}
+          <div
+            className="account-menu-card account-privacy-trigger"
+            role="group"
+            aria-label="Account and Privacy"
+          >
+            <div className="account-menu-icon">
+              🔐
+            </div>
+
+            <div className="account-menu-content">
+              <h3>Account & Privacy</h3>
+              <p>Manage your account security and privacy</p>
+            </div>
+
+            <div
+              className="account-menu-arrow"
+              aria-hidden="true"
+            >
+              →
+            </div>
+          </div>
 
         </div>
 
@@ -377,6 +404,7 @@ function Account() {
         <div className="account-logout-section">
 
           <button
+            type="button"
             className="account-logout-button"
             onClick={handleLogout}
           >
