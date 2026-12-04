@@ -1,0 +1,107 @@
+/* =====================================================
+   SEARCH
+===================================================== */
+
+.Organigo-header .header-search {
+  flex: 1;
+  width: 100%;
+  min-width: 180px;
+  max-width: none;
+  height: 53px;
+
+  padding: 0 17px;
+
+  display: flex;
+  align-items: center;
+  gap: 11px;
+
+  background: #F7FAF7;
+  border: 1px solid var(--og-border);
+  border-radius: 13px;
+
+  transition: 0.2s ease;
+}
+
+.header-search:focus-within {
+  background: #ffffff;
+  border-color: var(--og-green);
+
+  box-shadow: 0 0 0 3px rgba(22, 130, 59, 0.09);
+}
+
+.header-search > span {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+
+  font-size: 18px;
+}
+
+.header-search input {
+  width: 100%;
+  min-width: 0;
+
+  border: none;
+  outline: none;
+  background: transparent;
+
+  color: var(--og-text);
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.header-search input::placeholder {
+  color: #929D94;
+}
+
+/* =====================================================
+   PREMIUM CART - DESKTOP + TABLET
+===================================================== */
+
+.Organigo-header .header-cart {
+  position: relative;
+  flex-shrink: 0;
+
+  min-width: 155px;
+  min-height: 58px;
+
+  padding: 9px 14px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+
+  color: #ffffff;
+
+  background: linear-gradient(
+    135deg,
+    #16823B,
+    #20A34D
+  );
+
+  border: 1px solid var(--og-green);
+  border-radius: 13px;
+
+  text-decoration: none;
+
+  box-shadow: 0 4px 12px rgba(22, 130, 59, 0.16);
+
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+
+.Organigo-header .header-cart:hover {
+  background: linear-gradient(
+    135deg,
+    #106B30,
+    #16823B
+  );
+
+  transform: translateY(-2px);
+
+  box-shadow: 0 7px 17px rgba(22, 130, 59, 0.24);
+}
+

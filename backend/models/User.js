@@ -7,12 +7,11 @@ const mongoose = require("mongoose");
 
 const addressSchema = new mongoose.Schema(
   {
-    label: {
-      type: String,
-      enum: ["Home", "Work", "Other"],
-      default: "Home",
-    },
-
+   label: {
+  type: String,
+  enum: ["Home", "Work", "Hotel", "Other"],
+  default: "Home",
+},
     fullName: {
       type: String,
       trim: true,

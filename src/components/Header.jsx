@@ -1,5 +1,6 @@
+
 import React, { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import {
   getUser,
@@ -9,6 +10,16 @@ import {
 
 import { useCart } from "../context/CartContext";
 import API_BASE_URL from "../services/api";
+
+import HeaderBanner from "./header/HeaderBanner";
+import HeaderLogo from "./header/HeaderLogo";
+import HeaderLocation from "./header/HeaderLocation";
+import HeaderSearch from "./header/HeaderSearch";
+import HeaderCart from "./header/HeaderCart";
+import HeaderAccount from "./header/HeaderAccount";
+import LocationModal from "./header/LocationModal";
+
+import getAccurateLocation from "./header/getAccurateLocation";
 
 import "../styles/Header.css";
 
@@ -27,6 +38,7 @@ const defaultHub = {
 
 function getDistanceKm(lat1, lon1, lat2, lon2) {
   const toRad = (value) => (value * Math.PI) / 180;
+
   const earthRadius = 6371;
 
   const dLat = toRad(lat2 - lat1);
@@ -78,24 +90,17 @@ function getSavedLocation() {
 }
 
 // =====================================
-// LOCATION ICON
+// VALID LOCATION CHECK
 // =====================================
 
-function LocationIcon({ className = "" }) {
+function hasValidCoordinates(location) {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
-      <circle cx="12" cy="10" r="2.5" />
-    </svg>
+    location?.latitude != null &&
+    location?.longitude != null &&
+    Number.isFinite(Number(location.latitude)) &&
+    Number.isFinite(Number(location.longitude)) &&
+    Math.abs(Number(location.latitude)) <= 90 &&
+    Math.abs(Number(location.longitude)) <= 180
   );
 }
 
@@ -105,17 +110,31 @@ function LocationIcon({ className = "" }) {
 
 function Header() {
   const navigate = useNavigate();
+
   const accountRef = useRef(null);
+  const recognitionRef = useRef(null);
+
+  const autoLocationStarted = useRef(false);
 
   const { cartItems, cartTotal } = useCart();
 
-  const [searchQuery, setSearchQuery] = useState("");
-  const [isListening, setIsListening] = useState(false);
-const [voiceSupported, setVoiceSupported] = useState(true);
-const recognitionRef = useRef(null);
+  // =====================================
+  // USER
+  // =====================================
+
   const [user, setUser] = useState(getUser);
 
+  // =====================================
+  // SEARCH
+  // =====================================
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [isListening, setIsListening] = useState(false);
+
+  // =====================================
   // APP BANNER
+  // =====================================
+
   const [appBannerVisible, setAppBannerVisible] = useState(
     () => localStorage.getItem("organigoAppBannerHidden") !== "true"
   );
@@ -125,30 +144,61 @@ const recognitionRef = useRef(null);
     setAppBannerVisible(false);
   };
 
+  // =====================================
+  // ACCOUNT AND LOCATION MODAL
+  // =====================================
+
   const [accountOpen, setAccountOpen] = useState(false);
   const [locationOpen, setLocationOpen] = useState(false);
 
+  // =====================================
   // LOCATION MODAL OPEN/CLOSE CONTROL
-useEffect(() => {
-  if (locationOpen) {
-    document.body.classList.add("organigo-location-modal-open");
-    document.body.style.overflow = "hidden";
-  } else {
-    document.body.classList.remove("organigo-location-modal-open");
-    document.body.style.overflow = "";
-  }
+  // =====================================
 
-  return () => {
-    document.body.classList.remove("organigo-location-modal-open");
-    document.body.style.overflow = "";
-  };
-}, [locationOpen]);
+  useEffect(() => {
+    if (locationOpen) {
+      document.body.classList.add("organigo-location-modal-open");
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.classList.remove("organigo-location-modal-open");
+      document.body.style.overflow = "";
+    }
+
+    return () => {
+      document.body.classList.remove("organigo-location-modal-open");
+      document.body.style.overflow = "";
+    };
+  }, [locationOpen]);
+
+  // =====================================
+  // LOCATION STATES
+  // =====================================
 
   const [locationQuery, setLocationQuery] = useState("");
   const [locationResults, setLocationResults] = useState([]);
 
   const [selectedLocation, setSelectedLocation] =
     useState(getSavedLocation);
+
+  // =====================================
+  // ORGANIGO MAP LOCATION
+  // =====================================
+
+  const [mapLocation, setMapLocation] = useState(() => {
+    const saved = getSavedLocation();
+
+    if (hasValidCoordinates(saved)) {
+      return {
+        latitude: Number(saved.latitude),
+        longitude: Number(saved.longitude),
+      };
+    }
+
+    return {
+      latitude: defaultHub.latitude,
+      longitude: defaultHub.longitude,
+    };
+  });
 
   const [savedAddresses, setSavedAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState(null);
@@ -161,6 +211,9 @@ useEffect(() => {
 
   const [locationPermission, setLocationPermission] =
     useState("prompt");
+
+  const [initialAddressCheckComplete, setInitialAddressCheckComplete] =
+    useState(() => !getToken());
 
   // =====================================
   // CART COUNT
@@ -259,6 +312,7 @@ useEffect(() => {
     if (!token) {
       setSavedAddresses([]);
       setSelectedAddressId(null);
+      setInitialAddressCheckComplete(true);
       return;
     }
 
@@ -295,7 +349,9 @@ useEffect(() => {
             address.area,
             address.city,
             address.state,
-          ].filter(Boolean).join(", "),
+          ]
+            .filter(Boolean)
+            .join(", "),
 
           fullAddress: [
             address.houseNo,
@@ -304,7 +360,9 @@ useEffect(() => {
             address.city,
             address.state,
             address.pincode,
-          ].filter(Boolean).join(", "),
+          ]
+            .filter(Boolean)
+            .join(", "),
 
           latitude: hasCoordinates ? Number(address.latitude) : null,
           longitude: hasCoordinates ? Number(address.longitude) : null,
@@ -326,12 +384,23 @@ useEffect(() => {
           finalLocation.distance = null;
         }
 
-        localStorage.setItem(
-          "organigoSelectedLocation",
-          JSON.stringify(finalLocation)
-        );
+        if (hasCoordinates) {
+          localStorage.setItem(
+            "organigoSelectedLocation",
+            JSON.stringify(finalLocation)
+          );
+        } else {
+          localStorage.removeItem("organigoSelectedLocation");
+        }
 
         setSelectedLocation(finalLocation);
+
+        if (hasCoordinates) {
+          setMapLocation({
+            latitude: Number(address.latitude),
+            longitude: Number(address.longitude),
+          });
+        }
 
         window.dispatchEvent(
           new Event("organigoSelectedAddressUpdated")
@@ -348,6 +417,7 @@ useEffect(() => {
       );
     } finally {
       setAddressesLoading(false);
+      setInitialAddressCheckComplete(true);
     }
   };
 
@@ -357,12 +427,37 @@ useEffect(() => {
 
   useEffect(() => {
     if (user && getToken()) {
+      setInitialAddressCheckComplete(false);
       loadSavedAddresses();
     } else {
       setSavedAddresses([]);
       setSelectedAddressId(null);
+      setInitialAddressCheckComplete(true);
     }
   }, [user]);
+  // =====================================
+// REFRESH ADDRESS AFTER ADDRESS CHANGES
+// =====================================
+
+useEffect(() => {
+  const handleAddressChange = () => {
+    if (user && getToken()) {
+      loadSavedAddresses();
+    }
+  };
+
+  window.addEventListener(
+    "organigoSavedAddressChanged",
+    handleAddressChange
+  );
+
+  return () => {
+    window.removeEventListener(
+      "organigoSavedAddressChanged",
+      handleAddressChange
+    );
+  };
+}, [user]);
 
   // =====================================
   // CLOSE DROPDOWNS
@@ -415,7 +510,7 @@ useEffect(() => {
   };
 
   // =====================================
-  // SEARCH
+  // PRODUCT SEARCH
   // =====================================
 
   const handleSearch = (event) => {
@@ -430,61 +525,79 @@ useEffect(() => {
     );
   };
 
-  // =====================================
-// ORGANIGO VOICE SEARCH
-// =====================================
-
-const startVoiceSearch = () => {
-  const SpeechRecognition =
-    window.SpeechRecognition || window.webkitSpeechRecognition;
-
-  if (!SpeechRecognition) {
-    setVoiceSupported(false);
-    alert("Voice search is not supported in this browser. Please use Chrome.");
-    return;
-  }
-
-  const recognition = new SpeechRecognition();
-
-  recognition.lang = "hi-IN";
-  recognition.continuous = false;
-  recognition.interimResults = false;
-  recognition.maxAlternatives = 1;
-
-  recognitionRef.current = recognition;
-
-  recognition.onstart = () => {
-    setIsListening(true);
-  };
-
-  recognition.onresult = (event) => {
-    const spokenText = event.results[0][0].transcript.trim();
-
-    setSearchQuery(spokenText);
+  const clearSearch = () => {
+    setSearchQuery("");
 
     window.dispatchEvent(
       new CustomEvent("organigoSearch", {
-        detail: spokenText,
+        detail: "",
       })
     );
   };
 
-  recognition.onerror = (event) => {
-    console.error("Voice Search Error:", event.error);
+  // =====================================
+  // ORGANIGO VOICE SEARCH
+  // =====================================
 
-    if (event.error === "not-allowed") {
-      alert("Please allow microphone permission to use voice search.");
-    } else if (event.error !== "no-speech") {
-      alert("Voice search failed. Please try again.");
+  const startVoiceSearch = () => {
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      alert(
+        "Voice search is not supported in this browser. Please use Chrome."
+      );
+      return;
+    }
+
+    const recognition = new SpeechRecognition();
+
+    recognition.lang = "hi-IN";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognitionRef.current = recognition;
+
+    recognition.onstart = () => {
+      setIsListening(true);
+    };
+
+    recognition.onresult = (event) => {
+      const spokenText = event.results[0][0].transcript.trim();
+
+      setSearchQuery(spokenText);
+
+      window.dispatchEvent(
+        new CustomEvent("organigoSearch", {
+          detail: spokenText,
+        })
+      );
+    };
+
+    recognition.onerror = (event) => {
+      console.error("Voice Search Error:", event.error);
+
+      if (event.error === "not-allowed") {
+        alert(
+          "Please allow microphone permission to use voice search."
+        );
+      } else if (event.error !== "no-speech") {
+        alert("Voice search failed. Please try again.");
+      }
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+    };
+
+    try {
+      recognition.start();
+    } catch (error) {
+      console.error("Voice Search Start Error:", error);
+      setIsListening(false);
     }
   };
-
-  recognition.onend = () => {
-    setIsListening(false);
-  };
-
-  recognition.start();
-};
 
   useEffect(() => {
     return () => {
@@ -507,10 +620,7 @@ const startVoiceSearch = () => {
       const newSettings = getHubSettings();
       const saved = getSavedLocation();
 
-      if (
-        saved?.latitude != null &&
-        saved?.longitude != null
-      ) {
+      if (hasValidCoordinates(saved)) {
         const distance = getDistanceKm(
           Number(newSettings.latitude),
           Number(newSettings.longitude),
@@ -557,6 +667,13 @@ const startVoiceSearch = () => {
   // =====================================
 
   const saveLocation = (location) => {
+    if (!hasValidCoordinates(location)) {
+      setLocationMessage(
+        "Valid location coordinates nahi mile. Please select another address."
+      );
+      return;
+    }
+
     const result = checkDelivery(
       location.latitude,
       location.longitude
@@ -575,10 +692,20 @@ const startVoiceSearch = () => {
     );
 
     setSelectedLocation(finalLocation);
+
+    setMapLocation({
+      latitude: Number(finalLocation.latitude),
+      longitude: Number(finalLocation.longitude),
+    });
+
     setLocationOpen(false);
     setLocationQuery("");
     setLocationResults([]);
     setLocationMessage("");
+
+    window.dispatchEvent(
+      new Event("organigoSelectedAddressUpdated")
+    );
   };
 
   // =====================================
@@ -633,7 +760,9 @@ const startVoiceSearch = () => {
           selected.area,
           selected.city,
           selected.state,
-        ].filter(Boolean).join(", "),
+        ]
+          .filter(Boolean)
+          .join(", "),
 
         fullAddress: [
           selected.houseNo,
@@ -642,7 +771,9 @@ const startVoiceSearch = () => {
           selected.city,
           selected.state,
           selected.pincode,
-        ].filter(Boolean).join(", "),
+        ]
+          .filter(Boolean)
+          .join(", "),
 
         latitude: hasCoordinates ? Number(selected.latitude) : null,
         longitude: hasCoordinates ? Number(selected.longitude) : null,
@@ -664,10 +795,19 @@ const startVoiceSearch = () => {
         finalLocation.available = null;
       }
 
-      localStorage.setItem(
-        "organigoSelectedLocation",
-        JSON.stringify(finalLocation)
-      );
+      if (hasCoordinates) {
+        localStorage.setItem(
+          "organigoSelectedLocation",
+          JSON.stringify(finalLocation)
+        );
+
+        setMapLocation({
+          latitude: Number(selected.latitude),
+          longitude: Number(selected.longitude),
+        });
+      } else {
+        localStorage.removeItem("organigoSelectedLocation");
+      }
 
       setSelectedLocation(finalLocation);
       setSavedAddresses(data.addresses || savedAddresses);
@@ -687,49 +827,165 @@ const startVoiceSearch = () => {
   };
 
   // =====================================
-  // SEARCH ADDRESS
+  // SMART NEARBY LOCATION SEARCH
+  // INDIA ONLY
   // =====================================
 
   useEffect(() => {
-    if (!locationOpen || locationQuery.trim().length < 3) {
+    const query = locationQuery.trim();
+
+    if (!locationOpen || query.length < 2) {
       setLocationResults([]);
       return;
     }
 
+    const controller = new AbortController();
+
     const timer = setTimeout(async () => {
       try {
         setLocationLoading(true);
+        setLocationMessage("");
+
+        const referenceLatitude = hasValidCoordinates(selectedLocation)
+          ? Number(selectedLocation.latitude)
+          : defaultHub.latitude;
+
+        const referenceLongitude = hasValidCoordinates(selectedLocation)
+          ? Number(selectedLocation.longitude)
+          : defaultHub.longitude;
 
         const params = new URLSearchParams({
-          format: "jsonv2",
-          addressdetails: "1",
-          limit: "5",
-          countrycodes: "in",
-          q: locationQuery,
+          q: query,
+          limit: "20",
+          lang: "en",
+          lat: String(referenceLatitude),
+          lon: String(referenceLongitude),
+          zoom: "14",
         });
 
         const response = await fetch(
-          `https://nominatim.openstreetmap.org/search?${params}`
+          `https://photon.komoot.io/api/?${params}`,
+          { signal: controller.signal }
         );
 
         if (!response.ok) {
-          throw new Error("Address search failed");
+          throw new Error("Location search failed");
         }
 
         const data = await response.json();
 
-        setLocationResults(data);
-      } catch {
-        setLocationMessage(
-          "Address search is temporarily unavailable. Please try again."
-        );
-      } finally {
-        setLocationLoading(false);
-      }
-    }, 900);
+        const results = (data.features || [])
+          .filter((item) => {
+            const properties = item.properties || {};
+            const coordinates = item.geometry?.coordinates;
 
-    return () => clearTimeout(timer);
-  }, [locationQuery, locationOpen]);
+            return (
+              properties.countrycode?.toUpperCase() === "IN" &&
+              Array.isArray(coordinates) &&
+              coordinates.length >= 2
+            );
+          })
+          .map((item, index) => {
+            const properties = item.properties || {};
+
+            const [longitude, latitude] =
+              item.geometry.coordinates;
+
+            const city =
+              properties.city ||
+              properties.town ||
+              properties.village ||
+              properties.county ||
+              "";
+
+            const name =
+              properties.name ||
+              properties.street ||
+              properties.suburb ||
+              city ||
+              "Unknown location";
+
+            const displayName = [
+              name,
+              properties.street,
+              properties.suburb ||
+                properties.district ||
+                properties.neighbourhood,
+              city,
+              properties.state,
+              properties.postcode,
+            ]
+              .filter(
+                (value, i, arr) =>
+                  value && arr.indexOf(value) === i
+              )
+              .join(", ");
+
+            const distance = getDistanceKm(
+              referenceLatitude,
+              referenceLongitude,
+              latitude,
+              longitude
+            );
+
+            return {
+              place_id:
+                properties.osm_id ||
+                `${latitude}-${longitude}-${index}`,
+
+              name,
+              display_name: displayName,
+
+              lat: String(latitude),
+              lon: String(longitude),
+
+              distance,
+
+              address: {
+                road: properties.street || "",
+                suburb:
+                  properties.suburb ||
+                  properties.district ||
+                  properties.neighbourhood ||
+                  "",
+                city,
+                state: properties.state || "",
+                postcode: properties.postcode || "",
+              },
+            };
+          })
+          .sort((a, b) => a.distance - b.distance)
+          .slice(0, 6);
+
+        setLocationResults(results);
+
+        if (results.length === 0) {
+          setLocationMessage(
+            "India mein matching location nahi mili. Dusre naam se search karein."
+          );
+        }
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          console.error("Nearby Location Search Error:", error);
+
+          setLocationResults([]);
+
+          setLocationMessage(
+            "Location search unavailable. Please try again."
+          );
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLocationLoading(false);
+        }
+      }
+    }, 250);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [locationQuery, locationOpen, selectedLocation]);
 
   // =====================================
   // SELECT MANUAL ADDRESS
@@ -744,7 +1000,9 @@ const startVoiceSearch = () => {
       address.city || address.town || address.village,
       address.state,
       address.postcode,
-    ].filter(Boolean).join(", ") || place.display_name;
+    ]
+      .filter(Boolean)
+      .join(", ") || place.display_name;
 
     saveLocation({
       name,
@@ -756,89 +1014,213 @@ const startVoiceSearch = () => {
   };
 
   // =====================================
-  // CURRENT GPS LOCATION
+  // ORGANIGO MAP LOCATION CHANGE
   // =====================================
 
-  const useCurrentLocation = () => {
-    if (!navigator.geolocation) {
+  const handleMapLocationChange = ({
+    latitude,
+    longitude,
+  }) => {
+    setMapLocation({
+      latitude: Number(latitude),
+      longitude: Number(longitude),
+    });
+  };
+
+  // =====================================
+  // CONFIRM MAP LOCATION
+  // =====================================
+
+  const confirmMapLocation = async () => {
+    if (
+      !mapLocation ||
+      !Number.isFinite(mapLocation.latitude) ||
+      !Number.isFinite(mapLocation.longitude) ||
+      Math.abs(mapLocation.latitude) > 90 ||
+      Math.abs(mapLocation.longitude) > 180
+    ) {
       setLocationMessage(
-        "Your browser does not support GPS location."
+        "Please select a valid map location."
       );
       return;
     }
 
-    setLocationLoading(true);
-    setLocationMessage("Detecting your current location...");
+    if (locationLoading) return;
 
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        const latitude = position.coords.latitude;
-        const longitude = position.coords.longitude;
+    try {
+      setLocationLoading(true);
 
-        try {
-          const params = new URLSearchParams({
-            format: "jsonv2",
-            lat: String(latitude),
-            lon: String(longitude),
-          });
+      setLocationMessage(
+        "Finding your selected address..."
+      );
 
-          const response = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?${params}`
-          );
+      const params = new URLSearchParams({
+        format: "jsonv2",
+        lat: String(mapLocation.latitude),
+        lon: String(mapLocation.longitude),
+        addressdetails: "1",
+      });
 
-          if (!response.ok) {
-            throw new Error("Address not found");
-          }
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?${params}`
+      );
 
-          const data = await response.json();
+      let locationName = "Selected Map Location";
 
-          saveLocation({
-            name: data.display_name || "Current Location",
-            fullAddress: data.display_name || "Current Location",
-            latitude,
-            longitude,
-            accuracy: position.coords.accuracy,
-            source: "gps",
-          });
-        } catch {
-          saveLocation({
-            name: "Current GPS Location",
-            fullAddress: "Address could not be identified",
-            latitude,
-            longitude,
-            accuracy: position.coords.accuracy,
-            source: "gps",
-          });
-        } finally {
-          setLocationLoading(false);
+      let fullAddress =
+        `${mapLocation.latitude.toFixed(6)}, ${mapLocation.longitude.toFixed(6)}`;
+
+      if (response.ok) {
+        const data = await response.json();
+
+        if (data.display_name) {
+          fullAddress = data.display_name;
+
+          const address = data.address || {};
+
+          locationName = [
+            address.suburb ||
+              address.neighbourhood ||
+              address.village ||
+              address.town ||
+              address.city,
+            address.state,
+          ]
+            .filter(Boolean)
+            .join(", ") || "Selected Map Location";
         }
-      },
-
-      (error) => {
-        setLocationLoading(false);
-
-        if (error.code === 1) {
-          setLocationMessage(
-            "Location permission denied. Please allow location access or enter your address manually."
-          );
-        } else if (error.code === 2) {
-          setLocationMessage(
-            "Your current location could not be detected. Please try again."
-          );
-        } else {
-          setLocationMessage(
-            "Location request timed out. Please try again."
-          );
-        }
-      },
-
-      {
-        enableHighAccuracy: true,
-        timeout: 20000,
-        maximumAge: 0,
       }
-    );
+
+      saveLocation({
+        name: locationName,
+        fullAddress,
+        latitude: mapLocation.latitude,
+        longitude: mapLocation.longitude,
+        source: "map",
+      });
+    } catch (error) {
+      console.error("Map Location Error:", error);
+
+      setLocationMessage(
+        "Unable to find address. Please try again."
+      );
+    } finally {
+      setLocationLoading(false);
+    }
   };
+
+ const useCurrentLocation = async (automatic = false) => {
+  if (locationLoading) return;
+
+  try {
+    setLocationLoading(true);
+
+    setLocationMessage(
+      "Detecting your accurate GPS location..."
+    );
+
+    const {
+      latitude,
+      longitude,
+      accuracy,
+    } = await getAccurateLocation();
+
+    const gpsLocation = {
+      latitude: Number(latitude),
+      longitude: Number(longitude),
+    };
+
+    // Move satellite map to current GPS location
+    setMapLocation(gpsLocation);
+
+    let locationName = "Current GPS Location";
+    let fullAddress = "Address could not be identified";
+
+    try {
+      const params = new URLSearchParams({
+        format: "jsonv2",
+        lat: String(latitude),
+        lon: String(longitude),
+        addressdetails: "1",
+      });
+
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?${params}`
+      );
+
+      if (response.ok) {
+        const data = await response.json();
+
+        if (data.display_name) {
+          fullAddress = data.display_name;
+
+          const address = data.address || {};
+
+          locationName = [
+            address.suburb ||
+              address.neighbourhood ||
+              address.village ||
+              address.town ||
+              address.city,
+            address.state,
+          ]
+            .filter(Boolean)
+            .join(", ") || "Current GPS Location";
+        }
+      }
+    } catch (error) {
+      console.error("GPS Reverse Geocoding Error:", error);
+    }
+
+    const locationData = {
+      name: locationName,
+      fullAddress,
+      latitude: Number(latitude),
+      longitude: Number(longitude),
+      accuracy,
+      source: "gps",
+    };
+
+    if (automatic) {
+      saveLocation(locationData);
+    } else {
+      // Keep modal open so customer can adjust entrance pin
+      setLocationMessage(
+        "GPS location found! Zoom in and move the pin to your main entrance, then confirm."
+      );
+    }
+
+  } catch (error) {
+    console.error("GPS Location Error:", error);
+
+    setLocationMessage(
+      error.message ||
+        "Unable to detect your current location. Please select your address manually."
+    );
+
+    if (automatic) {
+      setLocationOpen(true);
+    }
+  } finally {
+    setLocationLoading(false);
+  }
+};
+
+  // =====================================
+  // AUTOMATIC FIRST-VISIT LOCATION
+  // =====================================
+
+  useEffect(() => {
+    if (!initialAddressCheckComplete) return;
+
+    if (hasValidCoordinates(selectedLocation)) return;
+
+    if (autoLocationStarted.current) return;
+
+    autoLocationStarted.current = true;
+
+    useCurrentLocation(true);
+  }, [initialAddressCheckComplete]);
 
   // =====================================
   // REQUEST ADDRESS ON WHATSAPP
@@ -878,573 +1260,94 @@ const startVoiceSearch = () => {
       : "Set delivery location";
 
   // =====================================
+  // OPEN LOCATION MODAL
+  // =====================================
+
+  const openLocationModal = () => {
+    setLocationOpen(true);
+    setLocationMessage("");
+    setAccountOpen(false);
+
+    if (hasValidCoordinates(selectedLocation)) {
+      setMapLocation({
+        latitude: Number(selectedLocation.latitude),
+        longitude: Number(selectedLocation.longitude),
+      });
+    }
+
+    if (user) {
+      loadSavedAddresses();
+    }
+  };
+
+  // =====================================
   // HEADER UI
   // =====================================
 
   return (
     <header className="Organigo-header">
 
-      {/* APP BANNER */}
-
-      {appBannerVisible && (
-        <div className="organigo-app-banner">
-
-          <div className="app-banner-icon">🥬</div>
-
-          <div className="app-banner-text">
-            <strong>ORGANIGO APP</strong>
-            <small>Get a fresher shopping experience!</small>
-          </div>
-
-          <button
-            className="app-download-button"
-            type="button"
-            disabled
-          >
-            Coming Soon
-          </button>
-
-          <button
-            type="button"
-            className="app-banner-close"
-            onClick={closeAppBanner}
-            aria-label="Close app announcement"
-          >
-            ✕
-          </button>
-
-        </div>
-      )}
-
-      {/* HEADER CONTAINER - IMPORTANT */}
+      <HeaderBanner
+        visible={appBannerVisible}
+        onClose={closeAppBanner}
+      />
 
       <div className="header-container">
 
-        {/* ORGANIGO LOGO */}
-
-        <Link to="/" className="organigo-header-logo">
-          <img
-            src="/organigo_logo.svg"
-            alt="ORGANIGO"
-            className="organigo-header-logo-image"
-          />
-        </Link>
-
-        {/* DELIVERY LOCATION BAR */}
-
-        <button
-          type="button"
-          className="organigo-location-bar"
-          onClick={() => {
-            setLocationOpen(true);
-            setLocationMessage("");
-            setAccountOpen(false);
-
-            if (user) {
-              loadSavedAddresses();
-            }
-          }}
-        >
-
-          <div className="organigo-location-details">
-
-            <LocationIcon className="organigo-pin-icon" />
-
-            <div className="organigo-location-address">
-
-              <span>
-                {selectedLocation
-                  ? "DELIVERING TO"
-                  : "DELIVERY LOCATION"}
-              </span>
-
-              <strong>
-                {selectedLocation?.name
-                  ? selectedLocation.name
-                      .split(",")
-                      .slice(0, 2)
-                      .join(", ")
-                  : "Choose your delivery address"}
-              </strong>
-
-            </div>
-
-            <span className="organigo-location-chevron">
-              ⌄
-            </span>
-
-          </div>
-
-          <div className="organigo-delivery-status">
-
-            <span
-              className={
-                selectedLocation?.available === true
-                  ? "status-available"
-                  : selectedLocation?.available === false
-                    ? "status-unavailable"
-                    : "status-pending"
-              }
-            >
-              {deliveryText}
-            </span>
-
-            {selectedLocation?.distance != null && (
-              <small>{displayDistance}</small>
-            )}
-
-          </div>
-
-        </button>
-
-       {/* ORGANIGO SEARCH BAR */}
-
-<div className="header-search">
-
-  <svg
-    className="header-search-icon"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    strokeWidth="2"
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    <circle cx="11" cy="11" r="7" />
-    <path d="m20 20-4-4" />
-  </svg>
-
-  <input
-    id="organigo-search"
-    name="search"
-    type="search"
-    placeholder="Search fruits, vegetables, juice..."
-    value={searchQuery}
-    onChange={handleSearch}
-    aria-label="Search ORGANIGO products"
-  />
-
-  {searchQuery && (
-    <button
-      type="button"
-      className="header-search-clear"
-      onClick={() => {
-        setSearchQuery("");
-        window.dispatchEvent(
-          new CustomEvent("organigoSearch", {
-            detail: "",
-          })
-        );
-      }}
-      aria-label="Clear search"
-    >
-      ✕
-    </button>
-  )}
-
-  <button
-    type="button"
-    className={`header-search-mic ${isListening ? "listening" : ""}`}
-    onClick={startVoiceSearch}
-    disabled={isListening}
-    aria-label="Search using voice"
-    title="Voice Search"
-  >
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      <rect x="9" y="2" width="6" height="12" rx="3" />
-      <path d="M5 10v2a7 7 0 0 0 14 0v-2" />
-      <path d="M12 19v3M8 22h8" />
-    </svg>
-  </button>
-
-</div>
-
-        {/* CART */}
-
-        <Link
-          to="/cart"
-          className={`header-cart ${
-            cartCount > 0 ? "has-items" : "is-empty"
-          }`}
-          aria-label={`Cart: ${cartCount} items, total ₹${Number(
-            cartTotal || 0
-          ).toFixed(0)}`}
-        >
-
-          <span className="header-cart-icon-wrapper">
-
-            <svg
-              className="header-cart-icon"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="9" cy="21" r="1" />
-              <circle cx="20" cy="21" r="1" />
-              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
-            </svg>
-
-            {cartCount > 0 && (
-              <span className="header-cart-badge">
-                {cartCount > 99 ? "99+" : cartCount}
-              </span>
-            )}
-
-          </span>
-
-          <span className="header-cart-info">
-
-            <span className="header-cart-label">
-              MY CART
-            </span>
-
-            <span className="header-cart-bottom">
-
-              <strong className="header-cart-count">
-                {cartCount} {cartCount === 1 ? "Item" : "Items"}
-              </strong>
-
-              <span className="header-cart-divider">|</span>
-
-              <strong className="header-cart-total">
-                ₹{Number(cartTotal || 0).toFixed(0)}
-              </strong>
-
-            </span>
-
-          </span>
-
-          <span className="header-cart-arrow">›</span>
-
-        </Link>
-
-        {/* ACCOUNT */}
-
-        <div className="header-account" ref={accountRef}>
-
-          <button
-            type="button"
-            className="header-account-button"
-            aria-label="My Account"
-            aria-expanded={accountOpen}
-            onClick={() => {
-              if (!user) {
-                navigate("/login");
-                return;
-              }
-
-              setAccountOpen((prev) => !prev);
-            }}
-          >
-
-            <span className="account-icon">
-
-              <svg
-                viewBox="0 0 24 24"
-                width="24"
-                height="24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <circle cx="12" cy="8" r="4" />
-                <path d="M4 21a8 8 0 0 1 16 0" />
-              </svg>
-
-            </span>
-
-          </button>
-
-          {user && accountOpen && (
-
-            <div className="account-dropdown">
-
-              <div className="account-dropdown-heading">
-
-                <strong>
-                  {user.name || "ORGANIGO Customer"}
-                </strong>
-
-                <small>{user.phone || ""}</small>
-
-              </div>
-
-              <Link
-                to="/my-orders"
-                onClick={() => setAccountOpen(false)}
-              >
-                My Orders
-              </Link>
-
-              <Link
-                to="/addresses"
-                onClick={() => setAccountOpen(false)}
-              >
-                Address Book
-              </Link>
-
-              <Link
-                to="/account"
-                onClick={() => setAccountOpen(false)}
-              >
-                Account & Privacy
-              </Link>
-
-              <button
-                type="button"
-                className="account-logout-button"
-                onClick={handleLogout}
-              >
-                Logout
-              </button>
-
-            </div>
-
-          )}
-
-        </div>
-
-        {/* DESKTOP LOGIN */}
-
-        <Link
-          to={user ? "/account" : "/login"}
-          className="header-login"
-        >
-          {user ? "My Account" : "Login"}
-        </Link>
-
-        {/* ORGANIGO LOCATION SELECTOR */}
-        {locationOpen && (
-          <div
-            className="location-modal-backdrop"
-            onClick={() => setLocationOpen(false)}
-          >
-            <div
-              className="location-modal"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="location-modal-title"
-              onClick={(event) => event.stopPropagation()}
-            >
-              <button
-                type="button"
-                className="location-modal-close"
-                aria-label="Close location dialog"
-                onClick={() => setLocationOpen(false)}
-              >
-                ×
-              </button>
-
-              <div className="location-modal-heading">
-                <div>
-                  <h2 id="location-modal-title">Select your Location</h2>
-                  <p>Choose where you want your order delivered.</p>
-                </div>
-                <img
-                  className="location-modal-logo"
-                  src="/organigo_logo.svg"
-                  alt="ORGANIGO"
-                />
-              </div>
-
-              {/* ADDRESS SEARCH - FIRST */}
-              <div className="location-search-box">
-                <LocationIcon />
-                <input
-                  type="text"
-                  id="organigo-location-search"
-                  name="deliveryLocation"
-                  placeholder="Search delivery location"
-                  value={locationQuery}
-                  autoComplete="off"
-                  onChange={(event) => {
-                    setLocationQuery(event.target.value);
-                    setLocationMessage("");
-                  }}
-                />
-                {locationQuery && (
-                  <button
-                    type="button"
-                    className="location-search-clear"
-                    aria-label="Clear location search"
-                    onClick={() => {
-                      setLocationQuery("");
-                      setLocationResults([]);
-                      setLocationMessage("");
-                    }}
-                  >
-                    ×
-                  </button>
-                )}
-              </div>
-
-              {locationLoading && (
-                <p className="location-loading">
-                  Finding your location...
-                </p>
-              )}
-
-              {locationMessage && (
-                <p className="location-error">{locationMessage}</p>
-              )}
-
-              {locationResults.length > 0 && (
-                <div className="location-results">
-                  {locationResults.map((place) => (
-                    <button
-                      type="button"
-                      key={place.place_id}
-                      className="location-result-item"
-                      onClick={() => selectAddress(place)}
-                    >
-                      <LocationIcon className="modern-location-icon" />
-                      <div>
-                        <strong>
-                          {place.name || place.display_name.split(",")[0]}
-                        </strong>
-                        <small>{place.display_name}</small>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              )}
-
-              {locationQuery.trim().length >= 3 &&
-                !locationLoading &&
-                locationResults.length === 0 &&
-                !locationMessage && (
-                  <p className="location-no-results">
-                    No matching address found. Try another area or PIN code.
-                  </p>
-                )}
-
-              {/* GPS ACTION */}
-              <button
-                type="button"
-                className="use-current-location-btn"
-                onClick={useCurrentLocation}
-                disabled={locationLoading}
-              >
-                <LocationIcon />
-                {locationLoading ? "Detecting current location..." : "Use current location"}
-              </button>
-
-              {selectedLocation && (
-                <div className="current-selected-location">
-                  <strong>Currently selected location</strong>
-                  <p>{selectedLocation.name}</p>
-                  <small>
-                    {selectedLocation.available === true
-                      ? `✓ Delivery available · ${selectedLocation.distance} km from hub`
-                      : selectedLocation.available === false
-                        ? `✕ Outside delivery area · ${selectedLocation.distance} km from hub`
-                        : "Location coordinates need verification."}
-                  </small>
-                </div>
-              )}
-
-              {/* SAVED ADDRESSES */}
-              <section className="saved-addresses-section">
-                <div className="saved-addresses-heading">
-                  <strong className="address-section-heading">
-                    Your saved addresses
-                  </strong>
-                  {user && (
-                    <Link
-                      to="/addresses"
-                      onClick={() => setLocationOpen(false)}
-                    >
-                      + Add new address
-                    </Link>
-                  )}
-                </div>
-
-                {!user ? (
-                  <div className="location-login-prompt">
-                    <p>Login to view and select your saved addresses.</p>
-                    <Link to="/login" onClick={() => setLocationOpen(false)}>
-                      Login to your account
-                    </Link>
-                  </div>
-                ) : addressesLoading ? (
-                  <p className="location-loading">Loading your saved addresses...</p>
-                ) : savedAddresses.length > 0 ? (
-                  <div className="saved-addresses-list">
-                    {savedAddresses.map((address) => (
-                      <button
-                        type="button"
-                        key={address._id}
-                        className={`saved-address-item ${
-                          selectedAddressId === address._id ? "selected" : ""
-                        }`}
-                        onClick={() => selectSavedAddress(address)}
-                        disabled={selectingAddressId !== null}
-                      >
-                        <span className="saved-address-icon">
-                          {address.label === "Work" ? "▣" : "⌂"}
-                        </span>
-                        <div className="saved-address-details">
-                          <strong>
-                            {address.label || "Home"}
-                            {selectedAddressId === address._id ? " ✓" : ""}
-                          </strong>
-                          <small>
-                            {[
-                              address.houseNo,
-                              address.area,
-                              address.landmark,
-                              address.city,
-                              address.state,
-                              address.pincode,
-                            ].filter(Boolean).join(", ")}
-                          </small>
-                        </div>
-                        {selectingAddressId === address._id && (
-                          <span className="address-saving">Saving...</span>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="location-no-results">
-                    You have not saved any address yet. Add an address to use it later.
-                  </p>
-                )}
-              </section>
-
-              <button
-                type="button"
-                className="request-address-btn"
-                onClick={requestAddressOnWhatsApp}
-              >
-                <span className="request-address-icon">↗</span>
-                <span>Request address from someone else</span>
-                <span className="request-address-arrow">›</span>
-              </button>
-
-              <p className="location-modal-footer">
-                Delivery availability is checked using your selected location and ORGANIGO delivery radius.
-              </p>
-            </div>
-          </div>
-        )}
+        <HeaderLogo />
+
+        <HeaderLocation
+          selectedLocation={selectedLocation}
+          deliveryText={deliveryText}
+          displayDistance={displayDistance}
+          onOpen={openLocationModal}
+        />
+
+        <HeaderSearch
+          searchQuery={searchQuery}
+          onSearch={handleSearch}
+          onClear={clearSearch}
+          isListening={isListening}
+          onVoiceSearch={startVoiceSearch}
+        />
+
+        <HeaderCart
+          cartCount={cartCount}
+          cartTotal={cartTotal}
+        />
+
+        <HeaderAccount
+          user={user}
+          accountOpen={accountOpen}
+          setAccountOpen={setAccountOpen}
+          accountRef={accountRef}
+          onLogout={handleLogout}
+        />
+
+        <LocationModal
+          locationOpen={locationOpen}
+          onClose={() => setLocationOpen(false)}
+          locationQuery={locationQuery}
+          setLocationQuery={setLocationQuery}
+          locationLoading={locationLoading}
+          locationMessage={locationMessage}
+          locationResults={locationResults}
+          onSelectAddress={selectAddress}
+          onUseCurrentLocation={useCurrentLocation}
+          selectedLocation={selectedLocation}
+          user={user}
+          addressesLoading={addressesLoading}
+          savedAddresses={savedAddresses}
+          selectedAddressId={selectedAddressId}
+          onSelectSavedAddress={selectSavedAddress}
+          selectingAddressId={selectingAddressId}
+          mapLocation={mapLocation}
+          onMapLocationChange={handleMapLocationChange}
+          onConfirmMapLocation={confirmMapLocation}
+          onRequestAddress={requestAddressOnWhatsApp}
+        />
 
       </div>
-
     </header>
   );
 }

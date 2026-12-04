@@ -1,0 +1,965 @@
+/* =====================================================
+   DESKTOP ACCOUNT DROPDOWN OVERLAY
+===================================================== */
+
+@media (min-width: 1101px) {
+  .Organigo-header:has(.account-dropdown)::after {
+    content: "";
+
+    position: fixed;
+    inset: 0;
+
+    background: rgba(0, 0, 0, 0.25);
+
+    z-index: 900;
+    pointer-events: none;
+  }
+
+  .Organigo-header .header-account {
+    z-index: 1001;
+  }
+
+  .Organigo-header .account-dropdown {
+    position: fixed;
+    top: 90px;
+    right: 35px;
+
+    width: 305px;
+    max-width: calc(100vw - 30px);
+
+    padding: 15px;
+
+    border: none;
+    border-radius: 0 0 18px 18px;
+
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.16);
+
+    z-index: 1002;
+  }
+
+  .Organigo-header .account-dropdown-heading {
+    padding: 16px;
+  }
+
+  .Organigo-header .account-dropdown-heading strong {
+    font-size: 17px;
+  }
+
+  .Organigo-header .account-dropdown > a,
+  .Organigo-header .account-logout-button {
+    padding: 14px;
+    font-size: 14px;
+  }
+}
+
+/* =====================================================
+   LOGIN
+===================================================== */
+
+.header-login {
+  display: none;
+
+  align-items: center;
+  justify-content: center;
+
+  padding: 12px 20px;
+
+  background: var(--og-green);
+  color: #ffffff;
+
+  border-radius: 10px;
+
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+
+  transition: 0.2s ease;
+}
+
+.header-login:hover {
+  background: var(--og-green-dark);
+  transform: translateY(-2px);
+}
+
+/* =====================================================
+   APP BANNER
+===================================================== */
+
+.app-banner-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #ffffff;
+  border-radius: 10px;
+
+  font-size: 21px;
+}
+
+.app-banner-text {
+  flex: 1;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.app-banner-text strong {
+  color: var(--og-green-dark);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.app-banner-text small {
+  color: #526C59;
+  font-size: 9px;
+}
+
+.app-download-button {
+  flex-shrink: 0;
+
+  padding: 8px 10px;
+
+  border: none;
+  border-radius: 7px;
+
+  color: #ffffff;
+  background: var(--og-green);
+
+  font-size: 9px;
+  font-weight: 800;
+}
+
+/* =====================================================
+   LOCATION MODAL
+===================================================== */
+
+.location-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 99999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 18px;
+
+  background: rgba(10, 25, 15, 0.55);
+
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.location-modal {
+  width: 100%;
+  max-width: 480px;
+  max-height: 92vh;
+
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  padding: 25px;
+
+  background: #ffffff;
+  border-radius: 20px;
+
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.2);
+
+  animation: locationPopup 0.25s ease;
+
+  font-family: "DM Sans", Arial, sans-serif;
+}
+
+@keyframes locationPopup {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.location-modal-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+
+  margin-bottom: 20px;
+}
+
+.location-modal-heading h2 {
+  margin: 0;
+
+  color: var(--og-text);
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.location-modal-heading p {
+  margin: 6px 0 0;
+
+  color: var(--og-muted);
+  font-size: 12px;
+}
+
+.location-modal-close {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 50%;
+
+  background: #F1F5F1;
+  color: #304B37;
+
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.location-modal-close:hover {
+  background: #FFE8E8;
+  color: #E33434;
+}
+
+/* =====================================================
+   LOCATION PERMISSION
+===================================================== */
+
+.location-permission-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 14px;
+  margin-bottom: 18px;
+
+  background: var(--og-orange-light);
+  border: 1px solid #FFD9AC;
+  border-radius: 12px;
+}
+
+.location-permission-icon {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: var(--og-orange);
+}
+
+.location-permission-icon svg {
+  width: 25px;
+  height: 25px;
+}
+
+.location-permission-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.location-permission-text strong {
+  display: block;
+
+  color: #A85B00;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.location-permission-text p {
+  margin: 4px 0 0;
+
+  color: #777777;
+  font-size: 11px;
+}
+
+.location-permission-banner button {
+  padding: 8px 13px;
+
+  border: none;
+  border-radius: 7px;
+
+  background: var(--og-orange);
+  color: #ffffff;
+
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* =====================================================
+   SAVED ADDRESSES
+===================================================== */
+
+.saved-addresses-section {
+  margin-bottom: 18px;
+}
+
+.saved-addresses-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+
+  margin-bottom: 13px;
+}
+
+.address-section-heading {
+  color: var(--og-text);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.saved-addresses-heading > a {
+  color: var(--og-green);
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.saved-addresses-heading > a:hover {
+  color: var(--og-orange);
+}
+
+.saved-addresses-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.saved-address-item {
+  width: 100%;
+
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+
+  padding: 14px;
+
+  background: #ffffff;
+  border: 1px solid #E4EEE6;
+  border-radius: 13px;
+
+  text-align: left;
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.saved-address-item:hover,
+.saved-address-item.selected {
+  background: var(--og-green-light);
+  border-color: var(--og-green);
+
+  box-shadow: 0 3px 10px rgba(22, 130, 59, 0.08);
+}
+
+.saved-address-item:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.saved-address-icon {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--og-orange-light);
+  color: var(--og-green);
+
+  border-radius: 12px;
+}
+
+.saved-address-details {
+  flex: 1;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.saved-address-details strong {
+  color: #263B2C;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.saved-address-details small {
+  color: #77847A;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* =====================================================
+   LOCATION BUTTONS
+===================================================== */
+
+.use-current-location-btn {
+  width: 100%;
+  min-height: 53px;
+
+  padding: 12px 15px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  border-radius: 12px;
+
+  color: var(--og-green);
+  background: var(--og-green-light);
+  border: 1px solid var(--og-green);
+
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.use-current-location-btn:hover:not(:disabled) {
+  color: #ffffff;
+  background: var(--og-green);
+}
+
+.use-current-location-btn svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.use-current-location-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* =====================================================
+   LOCATION DIVIDER
+===================================================== */
+
+.location-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  margin: 20px 0;
+
+  color: #9AA59C;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.location-divider::before,
+.location-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #E8EEE9;
+}
+
+/* =====================================================
+   REQUEST ADDRESS
+===================================================== */
+
+.request-address-btn {
+  width: 100%;
+  min-height: 58px;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 12px 16px;
+  margin: 12px 0;
+
+  background: #ffffff;
+  border: 1px solid #E8EEE9;
+  border-radius: 12px;
+
+  color: #26382B;
+  font-size: 14px;
+  font-weight: 700;
+
+  cursor: pointer;
+  text-align: left;
+  transition: 0.2s ease;
+}
+
+.request-address-btn:hover {
+  border-color: var(--og-green);
+  background: var(--og-green-light);
+}
+
+.request-address-icon {
+  width: 38px;
+  height: 38px;
+
+  display: grid;
+  place-items: center;
+
+  background: var(--og-orange-light);
+  color: var(--og-green);
+
+  border-radius: 9px;
+  font-size: 23px;
+}
+
+.request-address-btn span:nth-child(2) {
+  flex: 1;
+}
+
+.request-address-arrow {
+  color: var(--og-orange);
+  font-size: 25px;
+}
+
+/* =====================================================
+   MANUAL LOCATION SEARCH
+===================================================== */
+
+.location-search-box {
+  width: 100%;
+  min-height: 48px;
+
+  padding: 0 14px;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  background: #F7FAF7;
+  border: 1px solid var(--og-border);
+  border-radius: 11px;
+
+  transition: 0.2s ease;
+}
+
+.location-search-box:focus-within {
+  background: #ffffff;
+  border-color: var(--og-green);
+
+  box-shadow: 0 0 0 3px rgba(22, 130, 59, 0.08);
+}
+
+.location-search-box input {
+  width: 100%;
+  min-width: 0;
+
+  padding: 13px 0;
+
+  border: none;
+  outline: none;
+
+  background: transparent;
+  color: var(--og-text);
+
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.location-search-box input::placeholder {
+  color: #98A39A;
+}
+
+/* =====================================================
+   LOCATION SEARCH RESULTS
+===================================================== */
+
+.location-results {
+  width: 100%;
+  margin-top: 10px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.location-result-item {
+  width: 100%;
+
+  padding: 12px;
+
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+
+  background: #ffffff;
+  border: 1px solid #EDF1ED;
+  border-radius: 10px;
+
+  text-align: left;
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.location-result-item:hover {
+  background: var(--og-green-light);
+  border-color: #B9DFC2;
+}
+
+.location-result-item > svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--og-green);
+}
+
+.location-result-item div {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.location-result-item strong {
+  color: #24452E;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.location-result-item small {
+  color: #879289;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* =====================================================
+   LOCATION MESSAGES
+===================================================== */
+
+.location-loading,
+.location-no-results {
+  margin-top: 12px;
+
+  color: var(--og-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.location-error {
+  margin-top: 12px;
+  padding: 11px 13px;
+
+  border-radius: 9px;
+
+  color: #B52B2B;
+  background: #FFF0F0;
+  border: 1px solid #FFDADA;
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* =====================================================
+   CURRENT SELECTED LOCATION
+===================================================== */
+
+.current-selected-location {
+  margin-top: 18px;
+  padding: 13px;
+
+  background: var(--og-green-light);
+  border: 1px solid #D7ECDC;
+  border-radius: 12px;
+}
+
+.current-selected-location strong {
+  display: block;
+  margin-bottom: 6px;
+
+  color: var(--og-green);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.current-selected-location p {
+  margin: 0;
+
+  color: #536457;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.current-selected-location small {
+  display: block;
+  margin-top: 6px;
+
+  color: var(--og-green);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.location-modal-footer {
+  margin-top: 13px;
+
+  color: var(--og-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+/* =========================================
+   ORGANIGO - PREMIUM MAP PICKER
+========================================= */
+
+.organigo-map-section {
+  width: 100%;
+  margin: 18px 0;
+  padding: 14px;
+  background: #ffffff;
+  border: 1px solid #e5eee7;
+  border-radius: 16px;
+  box-shadow: 0 4px 16px rgba(16, 107, 48, 0.06);
+}
+
+.organigo-map-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 13px;
+}
+
+.organigo-map-heading > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.organigo-map-eyebrow {
+  color: #16823b;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.organigo-map-heading strong {
+  color: #173d27;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.organigo-map-heading small {
+  color: #78877d;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.organigo-map-heading-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #16823b;
+  background: #eaf6ed;
+  border-radius: 12px;
+}
+
+.organigo-map-heading-icon svg {
+  width: 23px;
+  height: 23px;
+}
+
+.organigo-map-picker {
+  width: 100%;
+  height: 260px;
+  overflow: hidden;
+  position: relative;
+  border: 1px solid #dce9df;
+  border-radius: 12px;
+  background: #edf4ee;
+}
+
+.organigo-map-canvas {
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+.organigo-map-picker .leaflet-container {
+  width: 100%;
+  height: 100%;
+  font-family: inherit;
+  z-index: 1;
+}
+
+.organigo-map-picker .leaflet-control-zoom a {
+  color: #16823b;
+  border-color: #e2ece4;
+}
+
+.organigo-map-picker .leaflet-control-zoom a:hover {
+  background: #eaf6ed;
+  color: #106b30;
+}
+
+.organigo-map-marker-wrapper {
+  background: transparent;
+  border: none;
+}
+
+.organigo-map-marker {
+  width: 42px;
+  height: 52px;
+  position: relative;
+}
+
+.organigo-map-marker-inner {
+  width: 42px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #16823b;
+  border: 3px solid #ffffff;
+  border-radius: 50% 50% 50% 8px;
+  transform: rotate(-45deg);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.25);
+}
+
+.organigo-map-marker-inner svg {
+  width: 23px;
+  height: 23px;
+  transform: rotate(45deg);
+}
+
+.organigo-map-marker-shadow {
+  position: absolute;
+  bottom: 0;
+  left: 15px;
+  width: 12px;
+  height: 5px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 50%;
+  filter: blur(2px);
+}
+
+.organigo-map-hint {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin-top: 13px;
+  padding: 12px;
+  background: #f0f8f1;
+  border: 1px solid #e0efe3;
+  border-radius: 11px;
+}
+
+.organigo-map-hint-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #16823b;
+  background: #ffffff;
+  border-radius: 10px;
+}
+
+.organigo-map-hint-icon svg {
+  width: 21px;
+  height: 21px;
+}
+
+.organigo-map-hint-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.organigo-map-hint-text strong {
+  color: #176b35;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.organigo-map-hint-text small {
+  color: #6e7e72;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.organigo-map-coordinates {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 10px;
+  color: #89948b;
+  font-size: 10px;
+}
+
+@media (max-width: 600px) {
+  .organigo-map-section {
+    padding: 11px;
+    margin: 14px 0;
+  }
+
+  .organigo-map-picker {
+    height: 230px;
+  }
+
+  .organigo-map-heading strong {
+    font-size: 14px;
+  }
+}
+.organigo-map-confirm-btn {
+  width: 100%;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 12px 0 18px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 10px;
+  background: #16823b;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.organigo-map-confirm-btn:hover:not(:disabled) {
+  background: #106b30;
+  transform: translateY(-1px);
+}
+
+.organigo-map-confirm-btn span {
+  color: #ff9b35;
+  font-size: 20px;
+}
+
+.organigo-map-confirm-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

@@ -1,0 +1,214 @@
+/* =====================================================
+   ORGANIGO - PREMIUM HEADER
+   BRAND THEME: GREEN + ORANGE
+===================================================== */
+
+.Organigo-header,
+.Organigo-header * {
+  box-sizing: border-box;
+}
+
+.Organigo-header {
+  --og-green: #16823B;
+  --og-green-dark: #106B30;
+  --og-green-light: #EAF6ED;
+  --og-orange: #FF8A00;
+  --og-orange-light: #FFF0DC;
+  --og-text: #202820;
+  --og-muted: #718075;
+  --og-border: #DCEADE;
+
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+
+  background: #ffffff;
+  border-bottom: 1px solid var(--og-border);
+  box-shadow: 0 2px 12px rgba(20, 80, 40, 0.06);
+
+  font-family: "DM Sans", Arial, sans-serif;
+}
+
+.organigo-app-banner {
+  display: none;
+}
+
+/* =====================================================
+   HEADER CONTAINER
+===================================================== */
+
+.Organigo-header .header-container {
+  width: 100%;
+  max-width: 1900px;
+  min-height: 90px;
+
+  margin: auto;
+  padding: 10px 35px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+}
+
+/* =====================================================
+   LOGO
+===================================================== */
+
+.organigo-header-logo {
+  flex: 0 0 155px;
+  width: 155px;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+
+  text-decoration: none;
+}
+
+.organigo-header-logo-image {
+  display: block;
+
+  width: 150px;
+  height: 55px;
+
+  object-fit: contain;
+  object-position: left center;
+}
+
+/* =====================================================
+   DELIVERY LOCATION
+===================================================== */
+
+.Organigo-header .organigo-location-bar {
+  flex: 0 0 260px;
+  width: 260px;
+  min-width: 0;
+  min-height: 65px;
+
+  padding: 8px 5px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 6px;
+
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+
+  transition: background 0.2s ease;
+}
+
+.organigo-location-bar:hover {
+  background: var(--og-green-light);
+}
+
+.organigo-location-details {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  min-width: 0;
+}
+
+.organigo-pin-icon {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+
+  color: var(--og-green);
+}
+
+.organigo-location-address {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.organigo-location-address > span {
+  color: var(--og-green);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+}
+
+.organigo-location-address > strong {
+  max-width: 215px;
+
+  color: var(--og-text);
+  font-size: 12px;
+  font-weight: 700;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.organigo-location-chevron {
+  margin-left: auto;
+
+  color: var(--og-orange);
+  font-size: 18px;
+  font-weight: 900;
+}
+
+/* LOCATION ARROW */
+
+@media (min-width: 1101px) {
+  .Organigo-header .organigo-location-chevron {
+    font-size: 0;
+  }
+
+  .Organigo-header .organigo-location-chevron::after {
+    content: "";
+
+    width: 0;
+    height: 0;
+
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 7px solid var(--og-orange);
+  }
+}
+
+/* DELIVERY STATUS */
+
+.organigo-delivery-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  padding-left: 29px;
+}
+
+.organigo-delivery-status > span {
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.organigo-delivery-status small {
+  color: var(--og-muted);
+  font-size: 9px;
+}
+
+.status-available {
+  color: var(--og-green);
+}
+
+.status-unavailable {
+  color: #D33434;
+}
+
+.status-pending {
+  color: var(--og-orange);
+}
+
