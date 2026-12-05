@@ -127,3 +127,15 @@
     padding: 10px 9px max(10px, env(safe-area-inset-bottom));
   }
 }
+
+
+/* My Addresses: show ORGANIGO header on desktop, hide on mobile */
+.addresses-page-header {
+  display: block !important;
+}
+
+@media (max-width: 680px) {
+  .addresses-page-header {
+    display: none !important;
+  }
+}

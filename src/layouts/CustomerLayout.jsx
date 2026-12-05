@@ -11,7 +11,6 @@ function CustomerLayout() {
 
  const hideHeader =
   location.pathname === "/account" ||
-  location.pathname === "/addresses" ||
   location.pathname.startsWith("/about");
 
   const hideBottomNavigation =
@@ -42,7 +41,11 @@ function CustomerLayout() {
   return (
     <div className="customer-layout">
       {!hideHeader && (
-        <div className="customer-main-header">
+        <div
+          className={`customer-main-header ${
+            location.pathname === "/addresses" ? "addresses-page-header" : ""
+          }`}
+        >
           <Header />
         </div>
       )}

@@ -1,8 +1,6 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import MapPicker from "./MapPicker";
 
-// LOCATION ICON
 function LocationIcon({ className = "" }) {
   return (
     <svg
@@ -39,9 +37,6 @@ function LocationModal({
   onSelectSavedAddress,
   selectingAddressId,
   onRequestAddress,
-    mapLocation,
-  onMapLocationChange,
-  onConfirmMapLocation,
 }) {
   if (!locationOpen) return null;
 
@@ -66,13 +61,12 @@ function LocationModal({
           ×
         </button>
 
-        {/* HEADING */}
-
         <div className="location-modal-heading">
           <div>
             <h2 id="location-modal-title">
               Select your Location
             </h2>
+
             <p>
               Choose where you want your order delivered.
             </p>
@@ -94,19 +88,19 @@ function LocationModal({
             type="text"
             id="organigo-location-search"
             name="deliveryLocation"
-            placeholder="Search delivery location"
+            placeholder="Search area, city or PIN code"
             value={locationQuery}
             autoComplete="off"
-            onChange={(event) => {
-              setLocationQuery(event.target.value);
-            }}
+            onChange={(event) =>
+              setLocationQuery(event.target.value)
+            }
           />
 
           {locationQuery && (
             <button
               type="button"
               className="location-search-clear"
-              aria-label="Clear location search"
+              aria-label="Clear search"
               onClick={() => setLocationQuery("")}
             >
               ×
@@ -166,7 +160,7 @@ function LocationModal({
         <button
           type="button"
           className="use-current-location-btn"
-          onClick={onUseCurrentLocation}
+          onClick={() => onUseCurrentLocation(false)}
           disabled={locationLoading}
         >
           <LocationIcon />
@@ -175,24 +169,6 @@ function LocationModal({
             ? "Detecting current location..."
             : "Use current location"}
         </button>
-
-{/* ORGANIGO MAP PICKER */}
-
-<MapPicker
-  latitude={mapLocation?.latitude ?? selectedLocation?.latitude}
-  longitude={mapLocation?.longitude ?? selectedLocation?.longitude}
-  onLocationChange={onMapLocationChange}
-/>
-
-<button
-  type="button"
-  className="organigo-map-confirm-btn"
-  onClick={onConfirmMapLocation}
-  disabled={!mapLocation}
->
-  Confirm Map Location
-  <span>→</span>
-</button>
 
         {/* SELECTED LOCATION */}
 

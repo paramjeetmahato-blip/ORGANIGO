@@ -1,0 +1,1163 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+
+import API_BASE_URL from "../services/api";
+import { getToken } from "../utils/auth";
+import MapPicker from "../components/header/MapPicker";
+
+import "../styles/Addresses.css";
+
+const API_URL = `${API_BASE_URL}/api/addresses`;
+
+const DEFAULT_LOCATION = {
+  latitude: 22.5504,
+  longitude: 85.8025,
+};
+
+const EMPTY_FORM = {
+  label: "Home",
+  fullName: "",
+  phone: "",
+  houseNo: "",
+  area: "",
+  landmark: "",
+  city: "Chaibasa",
+  state: "Jharkhand",
+  pincode: "",
+  latitude: null,
+  longitude: null,
+  isDefault: false,
+};
+
+function Addresses() {
+  const navigate = useNavigate();
+  const requestId = useRef(0);
+
+  const [addresses, setAddresses] = useState([]);
+  const [selectedAddressId, setSelectedAddressId] = useState(null);
+
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [gpsLoading, setGpsLoading] = useState(false);
+
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("");
+
+  const [recipientType, setRecipientType] = useState("Myself");
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searchResults, setSearchResults] = useState([]);
+  const [searchLoading, setSearchLoading] = useState(false);
+
+  const [mapLocation, setMapLocation] = useState(DEFAULT_LOCATION);
+  const [locationAddress, setLocationAddress] = useState("");
+
+  const [form, setForm] = useState({ ...EMPTY_FORM });
+
+  // =====================================
+  // API REQUEST
+  // =====================================
+
+  const request = async (url, options = {}) => {
+    const token = getToken();
+
+    if (!token) {
+      navigate("/login");
+      throw new Error("Please login to continue.");
+    }
+
+    const response = await fetch(url, {
+      ...options,
+      headers: {
+        ...(options.body
+          ? { "Content-Type": "application/json" }
+          : {}),
+        Authorization: `Bearer ${token}`,
+        ...options.headers,
+      },
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Request failed.");
+    }
+
+    return data;
+  };
+
+  // =====================================
+  // ADDRESS CHANGE EVENT
+  // =====================================
+
+  const notifyAddressChanged = () => {
+    window.dispatchEvent(
+      new Event("organigoSavedAddressChanged")
+    );
+  };
+
+  // =====================================
+  // LOAD SAVED ADDRESSES
+  // =====================================
+
+  const loadAddresses = useCallback(async () => {
+    try {
+      const data = await request(API_URL);
+
+      setAddresses(data.addresses || []);
+      setSelectedAddressId(data.selectedAddressId || null);
+    } catch (error) {
+      setMessage(error.message);
+      setMessageType("error");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadAddresses();
+  }, [loadAddresses]);
+
+  // =====================================
+  // REVERSE GEOCODING
+  // =====================================
+
+  const reverseGeocode = async (latitude, longitude) => {
+    const currentRequest = ++requestId.current;
+
+    try {
+      const response = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`
+      );
+
+      if (!response.ok) {
+        throw new Error("Address lookup failed.");
+      }
+
+      const data = await response.json();
+
+      if (currentRequest !== requestId.current) return;
+
+      const address = data.address || {};
+
+      const detectedCity =
+        address.city ||
+        address.town ||
+        address.village ||
+        address.county ||
+        "";
+
+      const detectedArea =
+        address.road ||
+        address.suburb ||
+        address.neighbourhood ||
+        address.residential ||
+        address.village ||
+        "";
+
+      setLocationAddress(data.display_name || "");
+
+      setForm((previous) => ({
+        ...previous,
+        houseNo: address.house_number || previous.houseNo,
+        area: detectedArea || previous.area,
+        landmark:
+          address.amenity ||
+          address.building ||
+          previous.landmark,
+        city: detectedCity || previous.city,
+        state: address.state || previous.state,
+        pincode: address.postcode || previous.pincode,
+        latitude,
+        longitude,
+      }));
+    } catch (error) {
+      setMessage(
+        "Location detected. Please enter your address details manually."
+      );
+      setMessageType("info");
+    }
+  };
+
+  // =====================================
+  // MAP LOCATION CHANGE
+  // =====================================
+
+  const handleMapLocationChange = (location) => {
+    setMapLocation(location);
+
+    setForm((previous) => ({
+      ...previous,
+      latitude: location.latitude,
+      longitude: location.longitude,
+    }));
+
+    reverseGeocode(
+      location.latitude,
+      location.longitude
+    );
+  };
+
+  // =====================================
+  // GPS LOCATION
+  // =====================================
+
+  const handleUseCurrentLocation = () => {
+    if (!navigator.geolocation) {
+      setMessage("GPS is not supported by this browser.");
+      setMessageType("error");
+      return;
+    }
+
+    setGpsLoading(true);
+    setMessage("");
+
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const location = {
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        };
+
+        setMapLocation(location);
+
+        setForm((previous) => ({
+          ...previous,
+          ...location,
+        }));
+
+        await reverseGeocode(
+          location.latitude,
+          location.longitude
+        );
+
+        setGpsLoading(false);
+      },
+
+      (error) => {
+        setGpsLoading(false);
+
+        if (error.code === 1) {
+          setMessage("Please allow location permission.");
+        } else if (error.code === 3) {
+          setMessage("GPS timeout. Please try again.");
+        } else {
+          setMessage("Unable to detect your location.");
+        }
+
+        setMessageType("error");
+      },
+
+      {
+        enableHighAccuracy: true,
+        timeout: 20000,
+        maximumAge: 10000,
+      }
+    );
+  };
+
+  // =====================================
+  // SEARCH LOCATION
+  // =====================================
+
+  useEffect(() => {
+    if (searchQuery.trim().length < 3) {
+      setSearchResults([]);
+      return;
+    }
+
+    const timer = setTimeout(async () => {
+      setSearchLoading(true);
+
+      try {
+        const response = await fetch(
+          `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&q=${encodeURIComponent(
+            searchQuery
+          )}`
+        );
+
+        const data = await response.json();
+
+        setSearchResults(data || []);
+      } catch (error) {
+        setSearchResults([]);
+      } finally {
+        setSearchLoading(false);
+      }
+    }, 700);
+
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
+
+  // =====================================
+  // SELECT SEARCH RESULT
+  // =====================================
+
+  const handleSelectSearchResult = async (place) => {
+    const location = {
+      latitude: Number(place.lat),
+      longitude: Number(place.lon),
+    };
+
+    setMapLocation(location);
+    setSearchQuery(place.display_name);
+    setSearchResults([]);
+
+    setForm((previous) => ({
+      ...previous,
+      ...location,
+    }));
+
+    await reverseGeocode(
+      location.latitude,
+      location.longitude
+    );
+  };
+
+  // =====================================
+  // OPEN ADD ADDRESS
+  // =====================================
+
+  const handleAddNew = () => {
+    setForm({ ...EMPTY_FORM });
+    setEditingId(null);
+    setRecipientType("Myself");
+
+    setMapLocation(DEFAULT_LOCATION);
+    setLocationAddress("");
+    setSearchQuery("");
+    setSearchResults([]);
+
+    setMessage("");
+    setShowForm(true);
+  };
+
+  // =====================================
+  // EDIT ADDRESS
+  // =====================================
+
+  const handleEdit = (address) => {
+    const location = {
+      latitude:
+        Number(address.latitude) || DEFAULT_LOCATION.latitude,
+      longitude:
+        Number(address.longitude) || DEFAULT_LOCATION.longitude,
+    };
+
+    setForm({
+      label: address.label || "Home",
+      fullName: address.fullName || "",
+      phone: address.phone || "",
+      houseNo: address.houseNo || "",
+      area: address.area || "",
+      landmark: address.landmark || "",
+      city: address.city || "",
+      state: address.state || "",
+      pincode: address.pincode || "",
+      latitude: address.latitude ?? null,
+      longitude: address.longitude ?? null,
+      isDefault: Boolean(address.isDefault),
+    });
+
+    setMapLocation(location);
+    setEditingId(address._id);
+    setRecipientType("Myself");
+    setShowForm(true);
+    setMessage("");
+
+    setLocationAddress(
+      [
+        address.houseNo,
+        address.area,
+        address.city,
+        address.state,
+        address.pincode,
+      ]
+        .filter(Boolean)
+        .join(", ")
+    );
+  };
+
+  // =====================================
+  // INPUT CHANGE
+  // =====================================
+
+  const handleChange = (event) => {
+    const { name, value, type, checked } = event.target;
+
+    setForm((previous) => ({
+      ...previous,
+      [name]: type === "checkbox" ? checked : value,
+    }));
+  };
+
+  // =====================================
+  // SAVE ADDRESS
+  // =====================================
+
+  const handleSave = async (event) => {
+    event.preventDefault();
+
+    if (!/^[0-9]{10}$/.test(form.phone)) {
+      setMessage("Enter a valid 10-digit mobile number.");
+      setMessageType("error");
+      return;
+    }
+
+    if (!/^[0-9]{6}$/.test(form.pincode)) {
+      setMessage("Enter a valid 6-digit PIN code.");
+      setMessageType("error");
+      return;
+    }
+
+    if (
+      !Number.isFinite(Number(form.latitude)) ||
+      !Number.isFinite(Number(form.longitude))
+    ) {
+      setMessage("Please select your location on the map.");
+      setMessageType("error");
+      return;
+    }
+
+    setSaving(true);
+    setMessage("");
+
+    try {
+      const url = editingId
+        ? `${API_URL}/${editingId}`
+        : API_URL;
+
+      const data = await request(url, {
+        method: editingId ? "PUT" : "POST",
+        body: JSON.stringify(form),
+      });
+
+      if (form.isDefault) {
+        const savedAddresses = data.addresses || [];
+
+        const savedAddress = editingId
+          ? savedAddresses.find(
+              (item) => item._id === editingId
+            )
+          : savedAddresses.find(
+              (item) =>
+                item.fullName === form.fullName &&
+                item.phone === form.phone &&
+                item.houseNo === form.houseNo
+            );
+
+        if (savedAddress?._id) {
+          await request(
+            `${API_URL}/${savedAddress._id}/default`,
+            { method: "PATCH" }
+          );
+
+          await request(
+            `${API_URL}/${savedAddress._id}/select`,
+            { method: "PATCH" }
+          );
+        }
+      }
+
+      setShowForm(false);
+      setEditingId(null);
+
+      setMessage(
+        editingId
+          ? "Address updated successfully."
+          : "Address saved successfully."
+      );
+
+      setMessageType("success");
+
+      notifyAddressChanged();
+
+      await loadAddresses();
+    } catch (error) {
+      setMessage(error.message);
+      setMessageType("error");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  // =====================================
+  // SELECT DEFAULT ADDRESS
+  // =====================================
+
+  const handleSetDefault = async (addressId) => {
+    try {
+      await request(
+        `${API_URL}/${addressId}/default`,
+        { method: "PATCH" }
+      );
+
+      await request(
+        `${API_URL}/${addressId}/select`,
+        { method: "PATCH" }
+      );
+
+      setSelectedAddressId(addressId);
+
+      await loadAddresses();
+
+      notifyAddressChanged();
+
+      setMessage("Default address updated successfully.");
+      setMessageType("success");
+    } catch (error) {
+      setMessage(error.message);
+      setMessageType("error");
+    }
+  };
+
+  // =====================================
+  // DELETE ADDRESS
+  // =====================================
+
+  const handleDelete = async (addressId) => {
+    if (!window.confirm("Delete this address?")) return;
+
+    try {
+      const data = await request(
+        `${API_URL}/${addressId}`,
+        { method: "DELETE" }
+      );
+
+      setAddresses(data.addresses || []);
+      setSelectedAddressId(data.selectedAddressId || null);
+
+      notifyAddressChanged();
+
+      setMessage("Address deleted successfully.");
+      setMessageType("success");
+    } catch (error) {
+      setMessage(error.message);
+      setMessageType("error");
+    }
+  };
+
+  // =====================================
+  // RESET FORM
+  // =====================================
+
+  const closeForm = () => {
+    setShowForm(false);
+    setEditingId(null);
+    setMessage("");
+  };
+
+  // =====================================
+  // SHARE ADDRESS
+  // =====================================
+
+  const handleShareAddress = async (address) => {
+    const text = [
+      address.fullName,
+      address.houseNo,
+      address.area,
+      address.landmark,
+      address.city,
+      address.state,
+      address.pincode,
+      `Phone: ${address.phone}`,
+    ]
+      .filter(Boolean)
+      .join(", ");
+
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: "ORGANIGO Delivery Address",
+          text,
+        });
+      } else {
+        await navigator.clipboard.writeText(text);
+        setMessage("Address copied successfully.");
+        setMessageType("success");
+      }
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        setMessage(error.message);
+        setMessageType("error");
+      }
+    }
+  };
+
+  // =====================================
+  // REQUEST ADDRESS
+  // =====================================
+
+  const requestAddressOnWhatsApp = () => {
+    const text = encodeURIComponent(
+      "Hi! Please share your delivery address or live location for ORGANIGO delivery."
+    );
+
+    window.open(
+      `https://wa.me/?text=${text}`,
+      "_blank",
+      "noopener,noreferrer"
+    );
+  };
+
+  // =====================================
+  // LOADING
+  // =====================================
+
+  if (loading) {
+    return (
+      <div className="addresses-loading">
+        Loading addresses...
+      </div>
+    );
+  }
+
+  // =====================================
+  // ADD / EDIT ADDRESS PAGE
+  // =====================================
+
+  if (showForm) {
+    return (
+      <div className="organigo-add-address-page">
+
+        <div className="organigo-add-address-header">
+
+          <button
+            type="button"
+            className="organigo-add-address-back"
+            onClick={closeForm}
+          >
+            BACK
+          </button>
+
+          <div className="organigo-address-search-wrapper">
+
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(event) =>
+                setSearchQuery(event.target.value)
+              }
+              placeholder="Search for area, street name..."
+              autoComplete="off"
+            />
+
+            {searchLoading && (
+              <span>Searching...</span>
+            )}
+
+            {searchResults.length > 0 && (
+              <div className="organigo-address-search-results">
+
+                {searchResults.map((place) => (
+                  <button
+                    type="button"
+                    key={place.place_id}
+                    onClick={() =>
+                      handleSelectSearchResult(place)
+                    }
+                  >
+                    {place.display_name}
+                  </button>
+                ))}
+
+              </div>
+            )}
+
+          </div>
+
+        </div>
+
+        <div className="organigo-address-map-area">
+
+          <MapPicker
+            latitude={mapLocation.latitude}
+            longitude={mapLocation.longitude}
+            onLocationChange={handleMapLocationChange}
+          />
+
+          <button
+            type="button"
+            className="organigo-address-gps-button"
+            onClick={handleUseCurrentLocation}
+            disabled={gpsLoading}
+          >
+            {gpsLoading
+              ? "Detecting location..."
+              : "Use current location"}
+          </button>
+
+        </div>
+
+        <form
+          className="organigo-add-address-content"
+          onSubmit={handleSave}
+        >
+
+          {/* DELIVERY DETAILS */}
+
+          <section className="organigo-delivery-details">
+
+            <h3>Delivery details</h3>
+
+            <div className="organigo-selected-location">
+
+              <strong>
+                {locationAddress ||
+                  "Select your delivery location on the map"}
+              </strong>
+
+              {form.latitude !== null &&
+                form.longitude !== null && (
+                  <small>
+                    Latitude: {Number(form.latitude).toFixed(6)}
+                    <br />
+                    Longitude: {Number(form.longitude).toFixed(6)}
+                  </small>
+                )}
+
+            </div>
+
+          </section>
+
+          {/* ADDRESS DETAILS */}
+
+          <section className="organigo-address-section">
+
+            <h3>Address details *</h3>
+
+            <div className="organigo-address-field">
+
+              <input
+                name="houseNo"
+                value={form.houseNo}
+                onChange={handleChange}
+                placeholder="Floor, House no., Building name"
+                required
+              />
+
+              <small>
+                Example: Floor, House number, Flat number
+              </small>
+
+            </div>
+
+            <div className="organigo-address-field">
+
+              <input
+                name="area"
+                value={form.area}
+                onChange={handleChange}
+                placeholder="Area / Street name"
+                required
+              />
+
+            </div>
+
+            <div className="organigo-address-field">
+
+              <input
+                name="landmark"
+                value={form.landmark}
+                onChange={handleChange}
+                placeholder="Nearby landmark (optional)"
+              />
+
+            </div>
+
+            <div className="organigo-address-field">
+
+              <input
+                name="city"
+                value={form.city}
+                onChange={handleChange}
+                placeholder="City"
+                required
+              />
+
+            </div>
+
+            <div className="organigo-address-field">
+
+              <input
+                name="state"
+                value={form.state}
+                onChange={handleChange}
+                placeholder="State"
+                required
+              />
+
+            </div>
+
+            <div className="organigo-address-field">
+
+              <input
+                name="pincode"
+                type="text"
+                inputMode="numeric"
+                maxLength="6"
+                value={form.pincode}
+                onChange={handleChange}
+                placeholder="PIN Code"
+                required
+              />
+
+            </div>
+
+          </section>
+
+          {/* CONTACT PERSON */}
+
+          <section className="organigo-address-section">
+
+            <h3>
+              Who should we contact for this delivery?
+            </h3>
+
+            <div className="organigo-address-choice">
+
+              <button
+                type="button"
+                className={
+                  recipientType === "Myself" ? "active" : ""
+                }
+                onClick={() => setRecipientType("Myself")}
+              >
+                Myself
+              </button>
+
+              <button
+                type="button"
+                className={
+                  recipientType === "Someone else"
+                    ? "active"
+                    : ""
+                }
+                onClick={() =>
+                  setRecipientType("Someone else")
+                }
+              >
+                Someone else
+              </button>
+
+            </div>
+
+          </section>
+
+          {/* RECEIVER DETAILS */}
+
+          <section className="organigo-address-section">
+
+            <h3>Receiver details for this address</h3>
+
+            <div className="organigo-address-field">
+
+              <input
+                name="fullName"
+                value={form.fullName}
+                onChange={handleChange}
+                placeholder="Receiver's full name"
+                required
+              />
+
+            </div>
+
+            <div className="organigo-address-field">
+
+              <input
+                name="phone"
+                type="tel"
+                inputMode="numeric"
+                maxLength="10"
+                value={form.phone}
+                onChange={handleChange}
+                placeholder="10-digit mobile number"
+                required
+              />
+
+            </div>
+
+          </section>
+
+          {/* SAVE ADDRESS AS */}
+
+          <section className="organigo-address-section">
+
+            <h3>Save address as</h3>
+
+            <div className="organigo-address-choice">
+
+              {["Home", "Work", "Hotel", "Other"].map(
+                (label) => (
+                  <button
+                    type="button"
+                    key={label}
+                    className={
+                      form.label === label ? "active" : ""
+                    }
+                    onClick={() =>
+                      setForm((previous) => ({
+                        ...previous,
+                        label,
+                      }))
+                    }
+                  >
+                    {label}
+                  </button>
+                )
+              )}
+
+            </div>
+
+          </section>
+
+          {/* DEFAULT ADDRESS */}
+
+          <label className="default-address-option">
+
+            <input
+              type="checkbox"
+              name="isDefault"
+              checked={form.isDefault}
+              onChange={handleChange}
+            />
+
+            Make this my default address
+
+          </label>
+
+          {message && (
+            <p className={`addresses-message ${messageType}`}>
+              {message}
+            </p>
+          )}
+
+          {/* FIXED SAVE BUTTON */}
+
+          <div className="organigo-address-next">
+
+            <button
+              type="submit"
+              disabled={saving}
+            >
+              {saving
+                ? "Saving address..."
+                : editingId
+                ? "Update address"
+                : "Save address"}
+            </button>
+
+          </div>
+
+        </form>
+
+      </div>
+    );
+  }
+
+  // =====================================
+  // MY ADDRESSES PAGE
+  // =====================================
+
+  return (
+    <div className="addresses-page">
+
+      <div className="addresses-container">
+
+        <div className="my-addresses-header">
+
+          <button
+            type="button"
+            className="my-addresses-back"
+            onClick={() => navigate("/account")}
+          >
+            BACK
+          </button>
+
+          <h1>My Addresses</h1>
+
+        </div>
+
+        <div className="my-addresses-actions">
+
+          <button
+            type="button"
+            className="my-address-action"
+            onClick={handleAddNew}
+          >
+            <span className="my-address-action-icon">
+              ADD
+            </span>
+
+            <span>Add new address</span>
+
+            <span className="my-address-arrow">
+              &gt;
+            </span>
+          </button>
+
+          <button
+            type="button"
+            className="my-address-action"
+            onClick={requestAddressOnWhatsApp}
+          >
+            <span className="my-address-whatsapp">
+              SHARE
+            </span>
+
+            <span>Request address from someone else</span>
+
+            <span className="my-address-arrow">
+              &gt;
+            </span>
+          </button>
+
+        </div>
+
+        <div className="my-addresses-section-heading">
+          Your saved addresses
+        </div>
+
+        {message && (
+          <p className={`addresses-message ${messageType}`}>
+            {message}
+          </p>
+        )}
+
+        <div className="addresses-list">
+
+          {addresses.length === 0 ? (
+
+            <div className="addresses-empty">
+
+              <span>NO ADDRESS</span>
+
+              <h2>No saved addresses</h2>
+
+              <p>
+                Add your delivery address to get started.
+              </p>
+
+            </div>
+
+          ) : (
+
+            addresses.map((address) => (
+
+              <div
+                className="organigo-address-card"
+                key={address._id}
+              >
+
+                <div className="organigo-address-icon">
+                  {address.label}
+                </div>
+
+                <div className="organigo-address-info">
+
+                  <div className="organigo-address-title">
+
+                    <h3>{address.label}</h3>
+
+                    {address.isDefault && (
+                      <span className="organigo-default-badge">
+                        DEFAULT
+                      </span>
+                    )}
+
+                    {String(selectedAddressId) ===
+                      String(address._id) && (
+                      <span className="organigo-default-badge">
+                        SELECTED
+                      </span>
+                    )}
+
+                  </div>
+
+                  <p className="organigo-address-fullname">
+                    {address.fullName}
+                  </p>
+
+                  <p className="organigo-address-details">
+                    {[
+                      address.houseNo,
+                      address.area,
+                      address.landmark,
+                      address.city,
+                      address.state,
+                      address.pincode,
+                    ]
+                      .filter(Boolean)
+                      .join(", ")}
+                  </p>
+
+                  <p className="organigo-address-phone">
+                    Phone number: <strong>{address.phone}</strong>
+                  </p>
+
+                  <div className="organigo-address-actions">
+
+                    <button
+                      type="button"
+                      onClick={() => handleEdit(address)}
+                    >
+                      EDIT
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => handleShareAddress(address)}
+                    >
+                      SHARE
+                    </button>
+
+                    {!address.isDefault && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleSetDefault(address._id)
+                        }
+                      >
+                        SET DEFAULT
+                      </button>
+                    )}
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleDelete(address._id)
+                      }
+                    >
+                      DELETE
+                    </button>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+            ))
+
+          )}
+
+        </div>
+
+        <button
+          type="button"
+          className="addresses-back-button"
+          onClick={() => navigate("/account")}
+        >
+          BACK TO MY ACCOUNT
+        </button>
+
+      </div>
+
+    </div>
+  );
+}
+
+export default Addresses;

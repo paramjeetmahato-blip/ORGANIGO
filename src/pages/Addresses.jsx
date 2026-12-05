@@ -604,18 +604,6 @@ function Addresses() {
   };
 
   // =====================================
-  // LOADING
-  // =====================================
-
-  if (loading) {
-    return (
-      <div className="addresses-loading">
-        Loading addresses...
-      </div>
-    );
-  }
-
-  // =====================================
   // ADD / EDIT ADDRESS PAGE
   // =====================================
 
@@ -954,6 +942,18 @@ function Addresses() {
 
         </form>
 
+      </div>
+    );
+  }
+
+  // =====================================
+  // LOADING
+  // =====================================
+
+  if (loading) {
+    return (
+      <div className="addresses-loading">
+        Loading addresses...
       </div>
     );
   }
