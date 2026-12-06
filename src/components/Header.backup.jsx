@@ -179,28 +179,7 @@ function Header() {
 
   const [selectedLocation, setSelectedLocation] =
     useState(getSavedLocation);
-
-  // =====================================
-  // ORGANIGO MAP LOCATION
-  // =====================================
-
-  const [mapLocation, setMapLocation] = useState(() => {
-    const saved = getSavedLocation();
-
-    if (hasValidCoordinates(saved)) {
-      return {
-        latitude: Number(saved.latitude),
-        longitude: Number(saved.longitude),
-      };
-    }
-
-    return {
-      latitude: defaultHub.latitude,
-      longitude: defaultHub.longitude,
-    };
-  });
-
-  const [savedAddresses, setSavedAddresses] = useState([]);
+const [savedAddresses, setSavedAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState(null);
 
   const [addressesLoading, setAddressesLoading] = useState(false);
@@ -396,10 +375,6 @@ function Header() {
         setSelectedLocation(finalLocation);
 
         if (hasCoordinates) {
-          setMapLocation({
-            latitude: Number(address.latitude),
-            longitude: Number(address.longitude),
-          });
         }
 
         window.dispatchEvent(
@@ -693,11 +668,6 @@ useEffect(() => {
 
     setSelectedLocation(finalLocation);
 
-    setMapLocation({
-      latitude: Number(finalLocation.latitude),
-      longitude: Number(finalLocation.longitude),
-    });
-
     setLocationOpen(false);
     setLocationQuery("");
     setLocationResults([]);
@@ -800,11 +770,6 @@ useEffect(() => {
           "organigoSelectedLocation",
           JSON.stringify(finalLocation)
         );
-
-        setMapLocation({
-          latitude: Number(selected.latitude),
-          longitude: Number(selected.longitude),
-        });
       } else {
         localStorage.removeItem("organigoSelectedLocation");
       }
@@ -1013,101 +978,6 @@ useEffect(() => {
     });
   };
 
-  // =====================================
-  // ORGANIGO MAP LOCATION CHANGE
-  // =====================================
-
-  const handleMapLocationChange = ({
-    latitude,
-    longitude,
-  }) => {
-    setMapLocation({
-      latitude: Number(latitude),
-      longitude: Number(longitude),
-    });
-  };
-
-  // =====================================
-  // CONFIRM MAP LOCATION
-  // =====================================
-
-  const confirmMapLocation = async () => {
-    if (
-      !mapLocation ||
-      !Number.isFinite(mapLocation.latitude) ||
-      !Number.isFinite(mapLocation.longitude) ||
-      Math.abs(mapLocation.latitude) > 90 ||
-      Math.abs(mapLocation.longitude) > 180
-    ) {
-      setLocationMessage(
-        "Please select a valid map location."
-      );
-      return;
-    }
-
-    if (locationLoading) return;
-
-    try {
-      setLocationLoading(true);
-
-      setLocationMessage(
-        "Finding your selected address..."
-      );
-
-      const params = new URLSearchParams({
-        format: "jsonv2",
-        lat: String(mapLocation.latitude),
-        lon: String(mapLocation.longitude),
-        addressdetails: "1",
-      });
-
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?${params}`
-      );
-
-      let locationName = "Selected Map Location";
-
-      let fullAddress =
-        `${mapLocation.latitude.toFixed(6)}, ${mapLocation.longitude.toFixed(6)}`;
-
-      if (response.ok) {
-        const data = await response.json();
-
-        if (data.display_name) {
-          fullAddress = data.display_name;
-
-          const address = data.address || {};
-
-          locationName = [
-            address.suburb ||
-              address.neighbourhood ||
-              address.village ||
-              address.town ||
-              address.city,
-            address.state,
-          ]
-            .filter(Boolean)
-            .join(", ") || "Selected Map Location";
-        }
-      }
-
-      saveLocation({
-        name: locationName,
-        fullAddress,
-        latitude: mapLocation.latitude,
-        longitude: mapLocation.longitude,
-        source: "map",
-      });
-    } catch (error) {
-      console.error("Map Location Error:", error);
-
-      setLocationMessage(
-        "Unable to find address. Please try again."
-      );
-    } finally {
-      setLocationLoading(false);
-    }
-  };
 
  const useCurrentLocation = async (automatic = false) => {
   if (locationLoading) return;
@@ -1131,7 +1001,6 @@ useEffect(() => {
     };
 
     // Move satellite map to current GPS location
-    setMapLocation(gpsLocation);
 
     let locationName = "Current GPS Location";
     let fullAddress = "Address could not be identified";
@@ -1181,14 +1050,7 @@ useEffect(() => {
       source: "gps",
     };
 
-    if (automatic) {
-      saveLocation(locationData);
-    } else {
-      // Keep modal open so customer can adjust entrance pin
-      setLocationMessage(
-        "GPS location found! Zoom in and move the pin to your main entrance, then confirm."
-      );
-    }
+    saveLocation(locationData);
 
   } catch (error) {
     console.error("GPS Location Error:", error);
@@ -1269,10 +1131,6 @@ useEffect(() => {
     setAccountOpen(false);
 
     if (hasValidCoordinates(selectedLocation)) {
-      setMapLocation({
-        latitude: Number(selectedLocation.latitude),
-        longitude: Number(selectedLocation.longitude),
-      });
     }
 
     if (user) {
@@ -1341,9 +1199,6 @@ useEffect(() => {
           selectedAddressId={selectedAddressId}
           onSelectSavedAddress={selectSavedAddress}
           selectingAddressId={selectingAddressId}
-          mapLocation={mapLocation}
-          onMapLocationChange={handleMapLocationChange}
-          onConfirmMapLocation={confirmMapLocation}
           onRequestAddress={requestAddressOnWhatsApp}
         />
 

@@ -681,6 +681,7 @@ function Addresses() {
         </div>
 
         <form
+          id="organigo-address-form"
           className="organigo-add-address-content"
           onSubmit={handleSave}
         >
@@ -923,24 +924,25 @@ function Addresses() {
             </p>
           )}
 
-          {/* FIXED SAVE BUTTON */}
-
-          <div className="organigo-address-next">
-
-            <button
-              type="submit"
-              disabled={saving}
-            >
-              {saving
-                ? "Saving address..."
-                : editingId
-                ? "Update address"
-                : "Save address"}
-            </button>
-
-          </div>
-
         </form>
+
+        {/* FIXED SAVE BUTTON - OUTSIDE SCROLLABLE FORM */}
+
+        <div className="organigo-address-next">
+
+          <button
+            type="submit"
+            form="organigo-address-form"
+            disabled={saving}
+          >
+            {saving
+              ? "Saving address..."
+              : editingId
+              ? "Update address"
+              : "Save address"}
+          </button>
+
+        </div>
 
       </div>
     );
