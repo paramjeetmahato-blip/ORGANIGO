@@ -1,5 +1,6 @@
 /* =====================================================
-   ACCOUNT
+   ORGANIGO ACCOUNT - PREMIUM DESIGN
+   BRAND: GREEN + ORANGE
 ===================================================== */
 
 .header-account {
@@ -11,25 +12,20 @@
 .header-account-button {
   min-width: 105px;
   min-height: 48px;
-
   padding: 8px 12px;
-
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 9px;
-
   background: transparent;
   border: none;
   border-radius: 9px;
-
   color: var(--og-text);
   font-family: inherit;
   font-size: 15px;
   font-weight: 600;
-
   cursor: pointer;
-  transition: 0.2s ease;
+  transition: background 0.2s ease;
 }
 
 .header-account-button:hover {
@@ -43,14 +39,11 @@
 .account-icon {
   width: 32px;
   height: 32px;
-
   display: flex;
   align-items: center;
   justify-content: center;
-
   background: var(--og-green-light);
   color: var(--og-green);
-
   border-radius: 50%;
 }
 
@@ -60,121 +53,381 @@
   height: 23px;
 }
 
-/* ACCOUNT ARROW */
-
 @media (min-width: 1101px) {
   .Organigo-header .header-account-button::before {
     content: "";
-
     width: 0;
     height: 0;
-
     border-left: 6px solid transparent;
     border-right: 6px solid transparent;
     border-top: 7px solid var(--og-orange);
-
     order: 2;
   }
 }
 
 /* =====================================================
-   ACCOUNT DROPDOWN
+   ACCOUNT OVERLAY
 ===================================================== */
 
-.account-dropdown {
+.organigo-account-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  font-family: "DM Sans", Arial, sans-serif;
+  color: #202820;
+}
+
+.organigo-account-backdrop {
   position: absolute;
-  top: calc(100% + 10px);
+  inset: 0;
+  background: rgba(20, 35, 24, 0.42);
+  backdrop-filter: blur(2px);
+  animation: organigoAccountFade 0.22s ease;
+}
+
+/* =====================================================
+   DESKTOP RIGHT DRAWER
+===================================================== */
+
+.organigo-account-drawer {
+  position: absolute;
+  top: 0;
   right: 0;
 
-  width: 260px;
-  max-width: calc(100vw - 20px);
-
-  padding: 10px;
+  width: 410px;
+  max-width: 100%;
+  height: 100%;
+  height: 100dvh;
 
   display: flex;
   flex-direction: column;
-  gap: 5px;
+
+  overflow-x: hidden;
+  overflow-y: auto;
 
   background: #ffffff;
-  border: 1px solid #E3EEE5;
-  border-radius: 14px;
+  box-shadow: -12px 0 45px rgba(20, 60, 30, 0.16);
 
-  box-shadow: 0 12px 35px rgba(20, 80, 40, 0.15);
-
-  z-index: 9999;
-  animation: accountDropdown 0.2s ease;
+  animation: organigoAccountSlide 0.28s ease;
 }
 
-@keyframes accountDropdown {
-  from {
-    opacity: 0;
-    transform: translateY(-7px);
-  }
+/* =====================================================
+   DRAWER HEADER
+===================================================== */
 
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
+.organigo-account-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
 
-.account-dropdown-heading {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-
-  padding: 12px;
-  margin-bottom: 5px;
-
-  background: var(--og-green-light);
-  border-radius: 10px;
-}
-
-.account-dropdown-heading strong {
-  color: var(--og-text);
-  font-size: 13px;
-}
-
-.account-dropdown-heading small {
-  color: var(--og-muted);
-  font-size: 11px;
-  overflow-wrap: anywhere;
-}
-
-.account-dropdown > a,
-.account-logout-button {
-  width: 100%;
-  padding: 12px;
+  min-height: 68px;
+  padding: 0 25px;
 
   display: flex;
   align-items: center;
-  gap: 9px;
+  justify-content: space-between;
 
-  background: transparent;
-  border: none;
-  border-radius: 9px;
+  background: #ffffff;
+  border-bottom: 1px solid #e8efe9;
+}
 
-  color: #344B3B;
+.organigo-account-topbar h2 {
+  margin: 0;
+  color: #202820;
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.3px;
+}
+
+.organigo-account-topbar button {
+  width: 36px;
+  height: 36px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid #e3ebe4;
+  border-radius: 50%;
+
+  background: #f5f9f5;
+  color: #354b39;
+
+  font-size: 25px;
+  line-height: 1;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.organigo-account-topbar button:hover {
+  background: #eaf6ed;
+  color: #16823b;
+  border-color: #c8dfcd;
+}
+
+/* =====================================================
+   CUSTOMER PROFILE
+===================================================== */
+
+.organigo-account-profile {
+  position: relative;
+
+  min-height: 125px;
+  padding: 24px 25px;
+
+  display: flex;
+  align-items: center;
+  gap: 17px;
+
+  background: linear-gradient(
+    110deg,
+    #eaf6ed 0%,
+    #f6faf6 100%
+  );
+
+  border-bottom: 1px solid #e0ece2;
+}
+
+.organigo-account-avatar {
+  width: 58px;
+  height: 58px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+
+  background: #16823b;
+  color: #ffffff;
+
+  font-size: 24px;
+  font-weight: 800;
+
+  box-shadow: 0 3px 12px rgba(22, 130, 59, 0.18);
+}
+
+.organigo-account-profile > div:last-child {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.organigo-account-profile strong {
+  color: #202820;
+  font-size: 16px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.organigo-account-profile span {
+  color: #718075;
+  font-size: 13px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+/* =====================================================
+   ACCOUNT MENU
+===================================================== */
+
+.organigo-account-menu {
+  padding: 17px 20px;
+}
+
+.organigo-account-menu a {
+  min-height: 66px;
+  padding: 0 12px;
+
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  border-bottom: 1px solid #edf1ed;
+
+  background: #ffffff;
+  color: #344b3b;
+
   text-decoration: none;
-  text-align: left;
+  font-size: 14px;
+  font-weight: 700;
+
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    padding 0.2s ease;
+}
+
+.organigo-account-menu a:last-child {
+  border-bottom: none;
+}
+
+.organigo-account-menu a:hover {
+  padding-left: 17px;
+  background: #f5faf6;
+  color: #16823b;
+}
+
+/* SVG ICON CONTAINER */
+
+.account-menu-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid #e1eee3;
+  border-radius: 11px;
+
+  background: #eaf6ed;
+  color: #16823b;
+}
+
+.account-menu-icon svg {
+  width: 21px;
+  height: 21px;
+  display: block;
+  stroke: currentColor;
+}
+
+.organigo-account-menu a b {
+  margin-left: auto;
+  color: #a0aaa2;
+  font-size: 25px;
+  font-weight: 400;
+  transition: transform 0.2s ease;
+}
+
+.organigo-account-menu a:hover b {
+  color: #16823b;
+  transform: translateX(3px);
+}
+
+/* =====================================================
+   LOGOUT
+===================================================== */
+
+.organigo-account-logout {
+  min-height: 49px;
+  margin: 12px 32px 20px;
+  padding: 0 18px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+
+  border: 1px solid #f2dada;
+  border-radius: 10px;
+
+  background: #fff7f7;
+  color: #d33434;
 
   font-family: inherit;
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 800;
 
   cursor: pointer;
   transition: 0.2s ease;
 }
 
-.account-dropdown > a:hover {
-  background: var(--og-green-light);
-  color: var(--og-green);
+.organigo-account-logout:hover {
+  background: #ffeded;
+  border-color: #e9baba;
 }
 
-.account-logout-button {
-  color: #D33434;
+/* =====================================================
+   FOOTER
+===================================================== */
+
+.organigo-account-footer {
+  margin-top: auto;
+  padding: 22px 15px;
+
+  border-top: 1px solid #edf1ed;
+
+  color: #879389;
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: 0.2px;
 }
 
-.account-logout-button:hover {
-  background: #FFF0F0;
+/* =====================================================
+   ANIMATIONS
+===================================================== */
+
+@keyframes organigoAccountFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
+@keyframes organigoAccountSlide {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+/* =====================================================
+   MOBILE FULL SCREEN
+===================================================== */
+
+@media (max-width: 767px) {
+
+  .organigo-account-drawer {
+    width: 100%;
+    max-width: 100%;
+    box-shadow: none;
+  }
+
+  .organigo-account-topbar {
+    min-height: 60px;
+    padding: 0 19px;
+  }
+
+  .organigo-account-topbar h2 {
+    font-size: 18px;
+  }
+
+  .organigo-account-profile {
+    min-height: 120px;
+    padding: 22px 20px;
+  }
+
+  .organigo-account-avatar {
+    width: 54px;
+    height: 54px;
+  }
+
+  .organigo-account-menu {
+    padding: 15px 14px;
+  }
+
+  .organigo-account-menu a {
+    min-height: 65px;
+    padding: 0 9px;
+  }
+
+  .organigo-account-logout {
+    margin: 15px 20px 20px;
+  }
+
+  .organigo-account-footer {
+    padding-bottom: max(22px, env(safe-area-inset-bottom));
+  }
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion: reduce) {
+  .organigo-account-drawer,
+  .organigo-account-backdrop {
+    animation: none;
+  }
+}

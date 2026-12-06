@@ -5,8 +5,9 @@ import "leaflet/dist/leaflet.css";
 const DEFAULT_LOCATION = [22.5504, 85.8025];
 
 const ORGANIGO_MARKER = L.divIcon({
-className: "organigo-map-marker-wrapper",
-html:     <div class="organigo-map-marker">
+  className: "organigo-map-marker-wrapper",
+  html: `
+    <div class="organigo-map-marker">
       <div class="organigo-map-marker-inner">
         <svg viewBox="0 0 24 24" width="25" height="25"
           fill="none" stroke="white" stroke-width="2"
@@ -18,9 +19,9 @@ html:     <div class="organigo-map-marker">
       </div>
       <span class="organigo-map-marker-shadow"></span>
     </div>
- ,
-iconSize: [42, 52],
-iconAnchor: [21, 48],
+  `,
+  iconSize: [42, 52],
+  iconAnchor: [21, 48],
 });
 
 function MapPicker({ latitude, longitude, onLocationChange }) {
@@ -63,14 +64,14 @@ const map = L.map(mapElement.current, {
 
 mapInstance.current = map;
 
-// Primary: CARTO Voyager
-const cartoMap = L.tileLayer(
-  "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+// Primary: Esri World Street Map
+const esriStreetMap = L.tileLayer(
+  "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}",
   {
     subdomains: "abcd",
     maxZoom: 20,
     attribution:
-      '&copy; OpenStreetMap contributors &copy; CARTO',
+      'Esri, HERE, Garmin, USGS, NGA, EPA, NPS',
   }
 );
 
@@ -93,22 +94,22 @@ const satelliteMap = L.tileLayer(
   }
 );
 
-let cartoErrors = 0;
+let esriErrors = 0;
 let fallbackActivated = false;
 
-cartoMap.on("tileload", () => {
-  cartoErrors = 0;
+esriStreetMap.on("tileload", () => {
+  esriErrors = 0;
   setMapStatus("Map ready");
 });
 
-cartoMap.on("tileerror", () => {
-  cartoErrors += 1;
+esriStreetMap.on("tileerror", () => {
+  esriErrors += 1;
 
-  if (cartoErrors >= 4 && !fallbackActivated) {
+  if (esriErrors >= 4 && !fallbackActivated) {
     fallbackActivated = true;
 
-    if (map.hasLayer(cartoMap)) {
-      map.removeLayer(cartoMap);
+    if (map.hasLayer(esriStreetMap)) {
+      map.removeLayer(esriStreetMap);
     }
 
     openStreetMap.addTo(map);
@@ -132,11 +133,11 @@ satelliteMap.on("tileerror", () => {
   setMapStatus("Satellite map unavailable");
 });
 
-cartoMap.addTo(map);
+esriStreetMap.addTo(map);
 
 L.control.layers(
   {
-    "Road Map": cartoMap,
+    "Road Map": esriStreetMap,
     "OpenStreetMap": openStreetMap,
     "Satellite": satelliteMap,
   },

@@ -42,6 +42,7 @@ router.post("/", authenticateCustomer, async (req, res) => {
       fullName,
       phone,
       houseNo,
+      floor,
       area,
       landmark,
       city,
@@ -52,10 +53,17 @@ router.post("/", authenticateCustomer, async (req, res) => {
       isDefault,
     } = req.body;
 
-    if (!fullName || !phone || !houseNo || !area || !city || !pincode) {
+    if (!fullName || !houseNo || !area || !city || !pincode) {
       return res.status(400).json({
         success: false,
         message: "Please fill all required address fields.",
+      });
+    }
+
+    if (phone && !/^[0-9]{10}$/.test(phone)) {
+      return res.status(400).json({
+        success: false,
+        message: "Please enter a valid 10-digit mobile number.",
       });
     }
 
@@ -73,6 +81,7 @@ router.post("/", authenticateCustomer, async (req, res) => {
       fullName,
       phone,
       houseNo,
+      floor: floor || "",
       area,
       landmark,
       city,
@@ -132,6 +141,7 @@ router.put("/:addressId", authenticateCustomer, async (req, res) => {
       "fullName",
       "phone",
       "houseNo",
+      "floor",
       "area",
       "landmark",
       "city",

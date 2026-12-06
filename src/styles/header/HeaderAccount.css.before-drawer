@@ -1,0 +1,180 @@
+/* =====================================================
+   ACCOUNT
+===================================================== */
+
+.header-account {
+  display: none;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.header-account-button {
+  min-width: 105px;
+  min-height: 48px;
+
+  padding: 8px 12px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  background: transparent;
+  border: none;
+  border-radius: 9px;
+
+  color: var(--og-text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.header-account-button:hover {
+  background: var(--og-green-light);
+}
+
+.header-account-button::after {
+  content: "Account";
+}
+
+.account-icon {
+  width: 32px;
+  height: 32px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--og-green-light);
+  color: var(--og-green);
+
+  border-radius: 50%;
+}
+
+.account-icon svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+}
+
+/* ACCOUNT ARROW */
+
+@media (min-width: 1101px) {
+  .Organigo-header .header-account-button::before {
+    content: "";
+
+    width: 0;
+    height: 0;
+
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 7px solid var(--og-orange);
+
+    order: 2;
+  }
+}
+
+/* =====================================================
+   ACCOUNT DROPDOWN
+===================================================== */
+
+.account-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+
+  width: 260px;
+  max-width: calc(100vw - 20px);
+
+  padding: 10px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  background: #ffffff;
+  border: 1px solid #E3EEE5;
+  border-radius: 14px;
+
+  box-shadow: 0 12px 35px rgba(20, 80, 40, 0.15);
+
+  z-index: 9999;
+  animation: accountDropdown 0.2s ease;
+}
+
+@keyframes accountDropdown {
+  from {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.account-dropdown-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  padding: 12px;
+  margin-bottom: 5px;
+
+  background: var(--og-green-light);
+  border-radius: 10px;
+}
+
+.account-dropdown-heading strong {
+  color: var(--og-text);
+  font-size: 13px;
+}
+
+.account-dropdown-heading small {
+  color: var(--og-muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.account-dropdown > a,
+.account-logout-button {
+  width: 100%;
+  padding: 12px;
+
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  background: transparent;
+  border: none;
+  border-radius: 9px;
+
+  color: #344B3B;
+  text-decoration: none;
+  text-align: left;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.account-dropdown > a:hover {
+  background: var(--og-green-light);
+  color: var(--og-green);
+}
+
+.account-logout-button {
+  color: #D33434;
+}
+
+.account-logout-button:hover {
+  background: #FFF0F0;
+}
+

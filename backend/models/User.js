@@ -27,6 +27,12 @@ const addressSchema = new mongoose.Schema(
       trim: true,
     },
 
+    floor: {
+      type: String,
+      trim: true,
+      default: "",
+    },
+
     area: {
       type: String,
       trim: true,

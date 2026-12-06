@@ -21,6 +21,7 @@ import AboutDetails from "./pages/AboutDetails";
 import Addresses from "./pages/Addresses";
 import ProductDetails from "./pages/ProductDetails";
 import Home from "./pages/Home";
+import HelpSupport from "./pages/HelpSupport";
 
 function App() {
   return (
@@ -48,6 +49,7 @@ function App() {
             <Route path="/signup" element={<Signup />} />
             <Route path="/account" element={<Account />} />
             <Route path="/addresses" element={<Addresses />} />
+            <Route path="/support" element={<HelpSupport />} />
 
             <Route path="/about" element={<About />} />
             <Route path="/about/:section" element={<AboutDetails />} />

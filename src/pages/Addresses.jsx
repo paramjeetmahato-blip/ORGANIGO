@@ -19,6 +19,7 @@ const EMPTY_FORM = {
   fullName: "",
   phone: "",
   houseNo: "",
+  floor: "",
   area: "",
   landmark: "",
   city: "Chaibasa",
@@ -321,7 +322,7 @@ function Addresses() {
   // OPEN ADD ADDRESS
   // =====================================
 
-  const handleAddNew = () => {
+  const handleAddNew = async () => {
     setForm({ ...EMPTY_FORM });
     setEditingId(null);
     setRecipientType("Myself");
@@ -333,6 +334,21 @@ function Addresses() {
 
     setMessage("");
     setShowForm(true);
+
+    // LOAD LOGGED-IN CUSTOMER DETAILS
+    try {
+      const profile = await request(
+        `${API_BASE_URL}/api/customer/profile`
+      );
+
+      setForm((previous) => ({
+        ...previous,
+        fullName: previous.fullName || profile.user?.name || "",
+        phone: previous.phone || profile.user?.phone || "",
+      }));
+    } catch (error) {
+      console.warn("Customer profile could not be loaded:", error);
+    }
   };
 
   // =====================================
@@ -352,6 +368,7 @@ function Addresses() {
       fullName: address.fullName || "",
       phone: address.phone || "",
       houseNo: address.houseNo || "",
+      floor: address.floor || "",
       area: address.area || "",
       landmark: address.landmark || "",
       city: address.city || "",
@@ -401,7 +418,7 @@ function Addresses() {
   const handleSave = async (event) => {
     event.preventDefault();
 
-    if (!/^[0-9]{10}$/.test(form.phone)) {
+    if (form.phone && !/^[0-9]{10}$/.test(form.phone)) {
       setMessage("Enter a valid 10-digit mobile number.");
       setMessageType("error");
       return;
@@ -558,6 +575,7 @@ function Addresses() {
     const text = [
       address.fullName,
       address.houseNo,
+      address.floor,
       address.area,
       address.landmark,
       address.city,
@@ -686,6 +704,70 @@ function Addresses() {
           onSubmit={handleSave}
         >
 
+          {/* SAVE ADDRESS AS */}
+
+          <section className="organigo-address-section">
+
+            <h3>Save address as <span>*</span></h3>
+
+            <div className="organigo-address-choice">
+
+              {["Home", "Work", "Hotel", "Other"].map(
+                (label) => (
+                  <button
+                    type="button"
+                    key={label}
+                    className={`organigo-address-label-option ${
+                      form.label === label ? "active" : ""
+                    }`}
+                    onClick={() =>
+                      setForm((previous) => ({
+                        ...previous,
+                        label,
+                      }))
+                    }
+                  >
+                    <span className="organigo-address-label-icon">
+
+                      {label === "Home" && (
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M3 10.5 12 3l9 7.5" />
+                          <path d="M5.5 9.5V21h13V9.5M9 21v-7h6v7" />
+                        </svg>
+                      )}
+
+                      {label === "Work" && (
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <rect x="3" y="7" width="18" height="14" rx="2" />
+                          <path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2" />
+                        </svg>
+                      )}
+
+                      {label === "Hotel" && (
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M3 20V5M3 16h18v4M3 12h18v4" />
+                          <path d="M7 12V9a2 2 0 0 1 4 0v3M15 12V9a2 2 0 0 1 4 0v3" />
+                        </svg>
+                      )}
+
+                      {label === "Other" && (
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
+                          <circle cx="12" cy="10" r="2.5" />
+                        </svg>
+                      )}
+
+                    </span>
+
+                    <span>{label}</span>
+                  </button>
+                )
+              )}
+
+            </div>
+
+          </section>
+
           {/* DELIVERY DETAILS */}
 
           <section className="organigo-delivery-details">
@@ -716,7 +798,11 @@ function Addresses() {
 
           <section className="organigo-address-section">
 
-            <h3>Address details *</h3>
+            <h3>Enter complete address</h3>
+
+            <p className="organigo-address-form-hint">
+              Add your accurate address to help our delivery partner find you.
+            </p>
 
             <div className="organigo-address-field">
 
@@ -724,13 +810,20 @@ function Addresses() {
                 name="houseNo"
                 value={form.houseNo}
                 onChange={handleChange}
-                placeholder="Floor, House no., Building name"
+                placeholder="Flat / House no / Building name *"
                 required
               />
 
-              <small>
-                Example: Floor, House number, Flat number
-              </small>
+            </div>
+
+            <div className="organigo-address-field">
+
+              <input
+                name="floor"
+                value={form.floor}
+                onChange={handleChange}
+                placeholder="Floor (optional)"
+              />
 
             </div>
 
@@ -740,7 +833,7 @@ function Addresses() {
                 name="area"
                 value={form.area}
                 onChange={handleChange}
-                placeholder="Area / Street name"
+                placeholder="Area / Sector / Locality *"
                 required
               />
 
@@ -757,6 +850,7 @@ function Addresses() {
 
             </div>
 
+            <div className="organigo-address-location-row">
             <div className="organigo-address-field">
 
               <input
@@ -794,6 +888,7 @@ function Addresses() {
                 required
               />
 
+            </div>
             </div>
 
           </section>
@@ -840,21 +935,35 @@ function Addresses() {
 
           <section className="organigo-address-section">
 
-            <h3>Receiver details for this address</h3>
+            <h3>Enter your details for seamless delivery experience</h3>
 
-            <div className="organigo-address-field">
+            <div className="organigo-address-field address-field-clear">
 
               <input
                 name="fullName"
                 value={form.fullName}
                 onChange={handleChange}
-                placeholder="Receiver's full name"
+                placeholder="Your name *"
                 required
               />
 
+              {form.fullName && (
+                <button
+                  type="button"
+                  className="address-clear-button"
+                  aria-label="Clear name"
+                  onClick={() => setForm((previous) => ({
+                    ...previous,
+                    fullName: "",
+                  }))}
+                >
+                  ×
+                </button>
+              )}
+
             </div>
 
-            <div className="organigo-address-field">
+            <div className="organigo-address-field address-field-clear">
 
               <input
                 name="phone"
@@ -863,60 +972,28 @@ function Addresses() {
                 maxLength="10"
                 value={form.phone}
                 onChange={handleChange}
-                placeholder="10-digit mobile number"
-                required
+                placeholder="Your phone number (optional)"
               />
 
-            </div>
-
-          </section>
-
-          {/* SAVE ADDRESS AS */}
-
-          <section className="organigo-address-section">
-
-            <h3>Save address as</h3>
-
-            <div className="organigo-address-choice">
-
-              {["Home", "Work", "Hotel", "Other"].map(
-                (label) => (
-                  <button
-                    type="button"
-                    key={label}
-                    className={
-                      form.label === label ? "active" : ""
-                    }
-                    onClick={() =>
-                      setForm((previous) => ({
-                        ...previous,
-                        label,
-                      }))
-                    }
-                  >
-                    {label}
-                  </button>
-                )
+              {form.phone && (
+                <button
+                  type="button"
+                  className="address-clear-button"
+                  aria-label="Clear phone number"
+                  onClick={() => setForm((previous) => ({
+                    ...previous,
+                    phone: "",
+                  }))}
+                >
+                  ×
+                </button>
               )}
 
             </div>
 
           </section>
 
-          {/* DEFAULT ADDRESS */}
 
-          <label className="default-address-option">
-
-            <input
-              type="checkbox"
-              name="isDefault"
-              checked={form.isDefault}
-              onChange={handleChange}
-            />
-
-            Make this my default address
-
-          </label>
 
           {message && (
             <p className={`addresses-message ${messageType}`}>
@@ -1086,6 +1163,7 @@ function Addresses() {
                   <p className="organigo-address-details">
                     {[
                       address.houseNo,
+                      address.floor,
                       address.area,
                       address.landmark,
                       address.city,
@@ -1148,13 +1226,7 @@ function Addresses() {
 
         </div>
 
-        <button
-          type="button"
-          className="addresses-back-button"
-          onClick={() => navigate("/account")}
-        >
-          BACK TO MY ACCOUNT
-        </button>
+
 
       </div>
 
