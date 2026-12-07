@@ -431,3 +431,137 @@
     animation: none;
   }
 }
+
+/* =========================================
+   ORGANIGO PREMIUM CUSTOMER PROFILE
+========================================= */
+
+.organigo-account-profile {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-height: 116px;
+  padding: 20px 25px;
+  text-decoration: none;
+  background: linear-gradient(115deg, #eaf8ed 0%, #f5fbf5 100%);
+  border-bottom: 1px solid #e7f0e8;
+  transition: background 0.2s ease;
+}
+
+.organigo-account-profile:hover {
+  background: #e4f5e7;
+}
+
+.organigo-account-avatar {
+  width: 58px;
+  height: 58px;
+  min-width: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #168442, #0d6530);
+  color: #fff;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  box-shadow: 0 4px 12px rgba(22, 132, 66, 0.2);
+}
+
+.organigo-account-profile-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.organigo-account-profile-info strong {
+  overflow: hidden;
+  color: #203326;
+  font-size: 16px;
+  font-weight: 800;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.organigo-account-profile-info > span {
+  color: #65756a;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.organigo-account-profile-info small {
+  color: #168442;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.organigo-account-profile-info small span {
+  margin-left: 3px;
+  color: #f28c28;
+}
+
+.organigo-account-profile-arrow {
+  color: #168442;
+  font-size: 27px;
+}
+
+.organigo-account-close {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #e7eee8;
+  border-radius: 50%;
+  background: #fff;
+  color: #344438;
+  cursor: pointer;
+}
+
+.organigo-account-close svg {
+  width: 19px;
+  height: 19px;
+}
+
+.organigo-account-logout svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 767px) {
+  .organigo-account-profile {
+    min-height: 112px;
+    padding: 18px 20px;
+  }
+
+  .organigo-account-profile-info strong {
+    font-size: 15px;
+  }
+
+  .organigo-account-close {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 360px) {
+  .organigo-account-profile {
+    gap: 11px;
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .organigo-account-avatar {
+    width: 50px;
+    height: 50px;
+    min-width: 50px;
+  }
+
+  .organigo-account-menu {
+    padding-right: 10px;
+    padding-left: 10px;
+  }
+}

@@ -2242,3 +2242,124 @@ body.organigo-location-modal-open .header-cart {
     display: block;
   }
 }
+/* =====================================================
+   ACCOUNT PAGES - COMPACT MOBILE HEADER
+   Homepage header remains unchanged
+===================================================== */
+
+@media (max-width: 650px) {
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .header-container {
+    min-height: 0;
+    padding: 7px 12px;
+    grid-template-columns: 36px minmax(0, 1fr) 42px;
+    grid-template-areas: "back location account";
+    column-gap: 10px;
+    row-gap: 0;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .header-search {
+    display: none !important;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-location-bar {
+    width: 100%;
+    max-width: 100%;
+    min-height: 0;
+    padding: 7px 10px;
+    gap: 3px;
+    border-radius: 12px;
+    box-shadow: none;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-location-details {
+    gap: 8px;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-pin-icon {
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-location-address {
+    gap: 2px;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-location-address > span {
+    font-size: 9px;
+    letter-spacing: 0.6px;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-location-address > strong {
+    font-size: 13px;
+    line-height: 1.25;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-delivery-status {
+    padding-left: 30px;
+    margin-top: 0;
+    gap: 7px;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-delivery-status > span {
+    font-size: 9px;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-delivery-status > small {
+    font-size: 9px;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .header-account-button {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    min-height: 42px;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .account-icon {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+@media (max-width: 360px) {
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .header-container {
+    padding: 7px 8px;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-location-bar {
+    min-height: 0;
+    max-width: 100%;
+    padding: 6px 8px;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-location-address > strong {
+    font-size: 12px;
+  }
+}
+
+
+/* ORGANIGO ACCOUNT MOBILE BACK BUTTON */
+@media (max-width: 650px) {
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-account-back-button {
+    grid-area: back;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    padding: 0;
+    border: 1px solid #d8e8dc;
+    border-radius: 11px;
+    background: #ffffff;
+    color: #16833b;
+    cursor: pointer;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-account-back-button svg {
+    width: 21px;
+    height: 21px;
+  }
+}

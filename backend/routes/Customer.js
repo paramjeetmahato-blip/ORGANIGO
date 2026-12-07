@@ -47,26 +47,66 @@ router.get("/profile", authenticateCustomer, async (req, res) => {
 
 router.put("/profile", authenticateCustomer, async (req, res) => {
   try {
+    // Validate request body
+    if (
+      !req.body ||
+      typeof req.body !== "object" ||
+      Array.isArray(req.body)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid profile data.",
+      });
+    }
+
+    // Allow only name and email
+    const allowedFields = ["name", "email"];
+    const receivedFields = Object.keys(req.body);
+
+    const invalidFields = receivedFields.filter(
+      (field) => !allowedFields.includes(field)
+    );
+
+    if (invalidFields.length > 0) {
+      return res.status(400).json({
+        success: false,
+        message: "Only name and email can be updated.",
+      });
+    }
+
     const { name, email } = req.body;
 
-    if (!name || !name.trim()) {
+    // Validate name
+    if (typeof name !== "string" || !name.trim()) {
       return res.status(400).json({
         success: false,
         message: "Name is required.",
       });
     }
 
-    if (name.trim().length > 60) {
+    const cleanName = name.trim();
+
+    if (cleanName.length > 60) {
       return res.status(400).json({
         success: false,
         message: "Name cannot exceed 60 characters.",
       });
     }
 
-    if (email && email.trim()) {
+    // Validate email
+    if (email !== undefined && typeof email !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid email address.",
+      });
+    }
+
+    const cleanEmail = (email || "").trim().toLowerCase();
+
+    if (cleanEmail) {
       const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-      if (!emailPattern.test(email.trim())) {
+      if (!emailPattern.test(cleanEmail)) {
         return res.status(400).json({
           success: false,
           message: "Please enter a valid email address.",
@@ -74,12 +114,13 @@ router.put("/profile", authenticateCustomer, async (req, res) => {
       }
     }
 
+    // Update only permitted fields
     const updatedUser = await User.findByIdAndUpdate(
       req.user._id,
       {
         $set: {
-          name: name.trim(),
-          email: email ? email.trim().toLowerCase() : "",
+          name: cleanName,
+          email: cleanEmail,
         },
       },
       {

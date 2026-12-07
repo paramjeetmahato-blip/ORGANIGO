@@ -1,6 +1,6 @@
 
 import React, { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 import {
   getUser,
@@ -110,6 +110,11 @@ function hasValidCoordinates(location) {
 
 function Header() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const isAccountPage = location.pathname.startsWith("/account");
+  const handleAccountBack = () => {
+    navigate("/", { state: { openAccountDrawer: true } });
+  };
 
   const accountRef = useRef(null);
   const recognitionRef = useRef(null);
@@ -150,6 +155,13 @@ function Header() {
 
   const [accountOpen, setAccountOpen] = useState(false);
   const [locationOpen, setLocationOpen] = useState(false);
+
+  useEffect(() => {
+    if (location.pathname === "/" && location.state?.openAccountDrawer) {
+      setAccountOpen(Boolean(user));
+      navigate("/", { replace: true, state: null });
+    }
+  }, [location.pathname, location.state, user, navigate]);
 
   // =====================================
   // LOCATION MODAL OPEN/CLOSE CONTROL
@@ -1153,6 +1165,19 @@ useEffect(() => {
       <div className="header-container">
 
         <HeaderLogo />
+
+        {isAccountPage && (
+          <button
+            type="button"
+            className="organigo-account-back-button"
+            onClick={handleAccountBack}
+            aria-label="Back to My Account"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
+        )}
 
         <HeaderLocation
           selectedLocation={selectedLocation}

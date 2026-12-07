@@ -9,12 +9,14 @@ function CustomerLayout() {
   const location = useLocation();
   const isCartPage = location.pathname === "/cart";
 
- const hideHeader =
-  location.pathname === "/account" ||
-  location.pathname.startsWith("/about");
+  const isAccountPage = location.pathname.startsWith("/account");
+
+  const hideHeader =
+    location.pathname.startsWith("/about");
 
   const hideBottomNavigation =
     isCartPage ||
+    isAccountPage ||
     ["/signup", "/checkout"].includes(location.pathname) ||
     location.pathname.startsWith("/about");
 

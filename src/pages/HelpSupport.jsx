@@ -6,25 +6,25 @@ const helpCategories = [
   {
     title: "Orders & Tracking",
     description: "Track orders and check order status",
-    icon: "📦",
-    link: "/my-orders",
+    icon: "orders",
+    link: "/account/orders",
   },
   {
     title: "Delivery & Address",
-    description: "Manage delivery addresses",
-    icon: "📍",
-    link: "/addresses",
+    description: "Manage your delivery addresses",
+    icon: "location",
+    link: "/account/addresses",
   },
   {
     title: "Payments & Refunds",
     description: "Payment and refund information",
-    icon: "💳",
-    link: "/about/refund",
+    icon: "payment",
+    link: "/account/about/refund",
   },
   {
     title: "Account & Profile",
     description: "Manage your ORGANIGO account",
-    icon: "👤",
+    icon: "user",
     link: "/account",
   },
 ];
@@ -62,6 +62,69 @@ const faqs = [
   },
 ];
 
+function HelpIcon({ name, size = 24 }) {
+  const common = {
+    width: size,
+    height: size,
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.7,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    "aria-hidden": true,
+  };
+
+  const paths = {
+    orders: (
+      <>
+        <path d="M3 7h18l-2 13H5L3 7Z" />
+        <path d="M8 7a4 4 0 0 1 8 0" />
+        <path d="M9 12h6" />
+      </>
+    ),
+    location: (
+      <>
+        <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+        <circle cx="12" cy="10" r="2.5" />
+      </>
+    ),
+    payment: (
+      <>
+        <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
+        <path d="M2.5 10h19" />
+        <path d="M7 15h4" />
+      </>
+    ),
+    user: (
+      <>
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21a8 8 0 0 1 16 0" />
+      </>
+    ),
+    search: (
+      <>
+        <circle cx="10.8" cy="10.8" r="7" />
+        <path d="m16 16 4.5 4.5" />
+      </>
+    ),
+    message: (
+      <>
+        <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H5l-2 2v-6a8.5 8.5 0 1 1 18-4.5Z" />
+        <path d="M8 11h.01M12 11h.01M16 11h.01" />
+      </>
+    ),
+    arrow: <path d="m9 18 6-6-6-6" />,
+    back: <path d="m15 18-6-6 6-6" />,
+    close: <path d="m18 6-12 12M6 6l12 12" />,
+    plus: <path d="M12 5v14M5 12h14" />,
+    minus: <path d="M5 12h14" />,
+    check: <path d="m5 12 4 4L19 6" />,
+  };
+
+  return <svg {...common}>{paths[name]}</svg>;
+}
+
 function HelpSupport() {
   const navigate = useNavigate();
 
@@ -71,7 +134,7 @@ function HelpSupport() {
   const filteredFaqs = faqs.filter((faq) =>
     `${faq.question} ${faq.answer}`
       .toLowerCase()
-      .includes(search.toLowerCase())
+      .includes(search.trim().toLowerCase())
   );
 
   return (
@@ -83,41 +146,83 @@ function HelpSupport() {
           onClick={() => navigate(-1)}
           aria-label="Go back"
         >
-          ←
+          <HelpIcon name="back" size={21} />
         </button>
 
-        <h1>Help & Support</h1>
+        <div>
+          <span className="help-header-label">CUSTOMER CARE</span>
+          <h1>Help & Support</h1>
+        </div>
       </header>
 
       <main className="help-container">
         <section className="help-hero">
-          <div className="help-hero-icon">🌿</div>
+          <div className="help-hero-content">
+            <span className="help-eyebrow">
+              ORGANIGO CUSTOMER SUPPORT
+            </span>
 
-          <h2>How can we help you?</h2>
+            <h2>
+              How can we <span>help you?</span>
+            </h2>
 
-          <p>
-            Find answers and get help with your ORGANIGO shopping experience.
-          </p>
+            <p>
+              Find answers, manage your orders and get information about your
+              ORGANIGO shopping experience.
+            </p>
 
-          <div className="help-search">
-            <span>⌕</span>
-            <input
-              type="search"
-              placeholder="Search your questions..."
-              value={search}
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setOpenFaq(null);
-              }}
-              aria-label="Search frequently asked questions"
-            />
+            <div className="help-search">
+              <HelpIcon name="search" size={21} />
+
+              <input
+                type="search"
+                placeholder="Search questions, orders, delivery..."
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setOpenFaq(null);
+                }}
+                aria-label="Search frequently asked questions"
+              />
+
+              {search && (
+                <button
+                  type="button"
+                  className="help-search-clear"
+                  onClick={() => {
+                    setSearch("");
+                    setOpenFaq(null);
+                  }}
+                  aria-label="Clear search"
+                >
+                  <HelpIcon name="close" size={17} />
+                </button>
+              )}
+            </div>
+
+            <div className="help-hero-note">
+              <span className="help-online-dot" />
+              Here to make your shopping experience easier
+            </div>
+          </div>
+
+          <div className="help-hero-visual" aria-hidden="true">
+            <div className="help-visual-circle">
+              <HelpIcon name="message" size={57} />
+            </div>
+            <span className="help-visual-badge">
+              <HelpIcon name="check" size={17} />
+            </span>
           </div>
         </section>
 
         <section className="help-section">
           <div className="help-section-heading">
-            <h2>What do you need help with?</h2>
-            <p>Choose a category to find relevant information.</p>
+            <div>
+              <span className="help-section-label">QUICK ASSISTANCE</span>
+              <h2>What do you need help with?</h2>
+              <p>Choose a category to find relevant information.</p>
+            </div>
           </div>
 
           <div className="help-category-grid">
@@ -127,8 +232,8 @@ function HelpSupport() {
                 className="help-category-card"
                 key={category.title}
               >
-                <span className="help-category-icon">
-                  {category.icon}
+                <span className={`help-category-icon help-icon-${category.icon}`}>
+                  <HelpIcon name={category.icon} size={24} />
                 </span>
 
                 <span className="help-category-content">
@@ -136,7 +241,9 @@ function HelpSupport() {
                   <small>{category.description}</small>
                 </span>
 
-                <span className="help-category-arrow">›</span>
+                <span className="help-category-arrow">
+                  <HelpIcon name="arrow" size={19} />
+                </span>
               </Link>
             ))}
           </div>
@@ -144,14 +251,26 @@ function HelpSupport() {
 
         <section className="help-section help-faq-section">
           <div className="help-section-heading">
-            <h2>Frequently Asked Questions</h2>
-            <p>Quick answers to common questions.</p>
+            <div>
+              <span className="help-section-label">HELP CENTRE</span>
+              <h2>Frequently Asked Questions</h2>
+              <p>Quick answers to common questions.</p>
+            </div>
+
+            <span className="help-faq-count">
+              {filteredFaqs.length} ARTICLES
+            </span>
           </div>
 
           <div className="help-faq-list">
             {filteredFaqs.length > 0 ? (
               filteredFaqs.map((faq, index) => (
-                <div className="help-faq-item" key={faq.question}>
+                <div
+                  className={`help-faq-item ${
+                    openFaq === index ? "is-open" : ""
+                  }`}
+                  key={faq.question}
+                >
                   <button
                     type="button"
                     className="help-faq-question"
@@ -161,8 +280,12 @@ function HelpSupport() {
                     }
                   >
                     <span>{faq.question}</span>
+
                     <span className="help-faq-arrow">
-                      {openFaq === index ? "−" : "+"}
+                      <HelpIcon
+                        name={openFaq === index ? "minus" : "plus"}
+                        size={19}
+                      />
                     </span>
                   </button>
 
@@ -175,45 +298,62 @@ function HelpSupport() {
               ))
             ) : (
               <div className="help-no-results">
-                <span>🔎</span>
+                <span className="help-no-results-icon">
+                  <HelpIcon name="search" size={27} />
+                </span>
                 <strong>No matching questions found</strong>
-                <p>Try searching with different keywords.</p>
+                <p>Try another keyword or a different search.</p>
+                <button type="button" onClick={() => setSearch("")}>
+                  Clear search
+                </button>
               </div>
             )}
           </div>
         </section>
 
         <section className="help-policy-card">
-          <div>
+          <span className="help-policy-icon">
+            <HelpIcon name="payment" size={25} />
+          </span>
+
+          <div className="help-policy-content">
             <h3>Need information about refunds?</h3>
             <p>Read our cancellation and refund policy.</p>
           </div>
 
-          <Link to="/about/refund">
-            View Policy <span>→</span>
+          <Link to="/account/about/refund">
+            View Policy
+            <HelpIcon name="arrow" size={17} />
           </Link>
         </section>
 
         <section className="help-contact-card">
-          <div className="help-contact-icon">💬</div>
+          <div className="help-contact-icon">
+            <HelpIcon name="message" size={27} />
+          </div>
 
-          <h2>Still need help?</h2>
+          <div className="help-contact-content">
+            <span className="help-section-label">WE ARE HERE TO HELP</span>
+            <h2>Still need help?</h2>
 
-          <p>
-            Our official customer support contact details will be published
-            here soon. Please keep your Order ID ready for order-related
-            assistance.
-          </p>
+            <p>
+              Our official customer support contact details will be published
+              here soon. For order-related assistance, keep your Order ID ready.
+            </p>
 
-          <span className="help-contact-status">
-            Official support channel coming soon
-          </span>
+            <span className="help-contact-status">
+              <span className="help-status-dot" />
+              Official support channel coming soon
+            </span>
+          </div>
         </section>
 
         <footer className="help-footer">
           <strong>ORGANIGO</strong>
-          <p>Freshness • Trust • Convenience</p>
-          <small>© {new Date().getFullYear()} ORGANIGO. All Rights Reserved.</small>
+          <p>Freshness <span>•</span> Trust <span>•</span> Convenience</p>
+          <small>
+            © {new Date().getFullYear()} ORGANIGO. All Rights Reserved.
+          </small>
         </footer>
       </main>
     </div>

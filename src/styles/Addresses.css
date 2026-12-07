@@ -1351,3 +1351,32 @@
   color: #16833b;
 }
 
+
+/* =========================================
+   ORGANIGO ACCOUNT DASHBOARD — ADDRESSES
+========================================= */
+
+.addresses-page {
+  width: 100%;
+  min-height: auto;
+  box-sizing: border-box;
+  padding: 0;
+  background: transparent;
+}
+
+.addresses-container {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+}
+
+@media (max-width: 767px) {
+  .addresses-page {
+    padding: 0;
+  }
+
+  .addresses-container {
+    padding: 18px 14px;
+  }
+}
+

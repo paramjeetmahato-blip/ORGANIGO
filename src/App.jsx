@@ -6,6 +6,7 @@ import {
 
 import { CartProvider } from "./context/CartContext";
 import CustomerLayout from "./layouts/CustomerLayout";
+import AccountLayout from "./layouts/AccountLayout";
 
 import Admin from "./pages/Admin";
 import AdminLogin from "./pages/AdminLogin";
@@ -22,6 +23,7 @@ import Addresses from "./pages/Addresses";
 import ProductDetails from "./pages/ProductDetails";
 import Home from "./pages/Home";
 import HelpSupport from "./pages/HelpSupport";
+import AccountPrivacy from "./pages/AccountPrivacy";
 
 function App() {
   return (
@@ -47,14 +49,35 @@ function App() {
 
             <Route path="/checkout" element={<Checkout />} />
             <Route path="/signup" element={<Signup />} />
-            <Route path="/account" element={<Account />} />
+
+            {/* ORGANIGO ACCOUNT DASHBOARD */}
+            <Route path="/account" element={<AccountLayout />}>
+              <Route index element={<Account />} />
+              <Route path="orders" element={<MyOrders />} />
+              <Route path="addresses" element={<Addresses />} />
+              <Route path="support" element={<HelpSupport />} />
+              <Route path="privacy" element={<AccountPrivacy />} />
+              <Route path="about" element={<About />} />
+              <Route path="about/:section" element={<AboutDetails />} />
+              <Route
+                path="offers"
+                element={
+                  <div className="organigo-account-placeholder">
+                    <h1>Offers & Coupons</h1>
+                    <p>Exciting offers are coming soon to ORGANIGO.</p>
+                  </div>
+                }
+              />
+            </Route>
+
+            {/* LEGACY ROUTES — kept working */}
             <Route path="/addresses" element={<Addresses />} />
             <Route path="/support" element={<HelpSupport />} />
-
+            <Route path="/account-privacy" element={<AccountPrivacy />} />
             <Route path="/about" element={<About />} />
             <Route path="/about/:section" element={<AboutDetails />} />
-
             <Route path="/my-orders" element={<MyOrders />} />
+
             <Route
               path="/track-order/:orderId"
               element={<OrderTracking />}

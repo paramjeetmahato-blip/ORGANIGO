@@ -398,3 +398,49 @@
   }
 
 }
+/* =========================================
+   ORGANIGO ACCOUNT DASHBOARD — ABOUT PAGE
+========================================= */
+
+.organigo-account-content .about-page {
+  width: 100%;
+  min-height: auto;
+  background: transparent;
+}
+
+.organigo-account-content .about-header {
+  display: none;
+}
+
+.organigo-account-content .about-detail-content {
+  width: 100%;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+@media (max-width: 600px) {
+  .organigo-account-content .about-page {
+    background: transparent;
+  }
+
+  .organigo-account-content .about-detail-content {
+    width: 100%;
+    max-width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+/* ORGANIGO BRAND SVG ICON */
+.about-brand-icon svg {
+  width: 36px;
+  height: 36px;
+  fill: none;
+  stroke: #168b45;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  display: block;
+}
+
