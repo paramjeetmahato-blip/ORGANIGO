@@ -215,6 +215,11 @@ function Cart() {
       updateDelivery
     );
 
+    window.addEventListener(
+      "organigoSelectedAddressUpdated",
+      updateDelivery
+    );
+
     return () => {
       window.removeEventListener("focus", updateDelivery);
 
@@ -224,6 +229,11 @@ function Cart() {
 
       window.removeEventListener(
         "organigoLocationUpdated",
+        updateDelivery
+      );
+
+      window.removeEventListener(
+        "organigoSelectedAddressUpdated",
         updateDelivery
       );
     };
