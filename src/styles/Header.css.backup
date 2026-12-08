@@ -1,0 +1,3494 @@
+/* =====================================================
+   ORGANIGO PREMIUM HEADER
+   GREEN + ORANGE BRAND THEME
+===================================================== */
+
+.Organigo-header,
+.Organigo-header * {
+  box-sizing: border-box;
+}
+
+.Organigo-header {
+  --og-green: #16823B;
+  --og-green-dark: #106B30;
+  --og-green-light: #EAF6ED;
+  --og-orange: #FF8A00;
+  --og-orange-light: #FFF0DC;
+  --og-text: #202820;
+  --og-muted: #718075;
+  --og-border: #DCEADE;
+
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+
+  background: #FFFFFF;
+  border-bottom: 1px solid var(--og-border);
+  box-shadow: 0 2px 12px rgba(20, 80, 40, 0.06);
+
+  font-family: "DM Sans", Arial, sans-serif;
+}
+
+.organigo-app-banner {
+  display: none;
+}
+
+/* =====================================================
+   HEADER CONTAINER
+===================================================== */
+
+.Organigo-header .header-container {
+  width: 100%;
+  max-width: 1900px;
+  min-height: 90px;
+
+  margin: auto;
+  padding: 10px 35px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+}
+
+/* =====================================================
+   LOGO
+===================================================== */
+
+.organigo-header-logo {
+  flex: 0 0 155px;
+  width: 155px;
+
+  display: flex;
+  align-items: center;
+
+  text-decoration: none;
+}
+
+.organigo-header-logo-image {
+  display: block;
+  width: 150px;
+  height: 55px;
+
+  object-fit: contain;
+  object-position: left center;
+}
+
+/* =====================================================
+   LOCATION BAR
+===================================================== */
+
+.Organigo-header .organigo-location-bar {
+  flex: 0 0 225px;
+  width: 225px;
+  min-width: 0;
+  min-height: 65px;
+
+  padding: 8px 5px;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+
+  cursor: pointer;
+  text-align: left;
+  font-family: inherit;
+
+  transition: background 0.2s ease;
+}
+
+.Organigo-header .organigo-location-bar:hover {
+  background: var(--og-green-light);
+}
+
+.organigo-location-details {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.organigo-pin-icon {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+  color: var(--og-green);
+}
+
+.organigo-location-address {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.organigo-location-address > span {
+  color: var(--og-green);
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.5px;
+}
+
+.organigo-location-address > strong {
+  max-width: 175px;
+
+  color: var(--og-text);
+  font-size: 12px;
+  font-weight: 700;
+
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.organigo-location-chevron {
+  margin-left: auto;
+  color: var(--og-orange);
+  font-size: 18px;
+  font-weight: 900;
+}
+
+/* LOCATION ARROW */
+
+@media (min-width: 1101px) {
+  .Organigo-header .organigo-location-chevron {
+    font-size: 0;
+  }
+
+  .Organigo-header .organigo-location-chevron::after {
+    content: "";
+
+    width: 0;
+    height: 0;
+
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 7px solid var(--og-orange);
+  }
+}
+
+/* =====================================================
+   DELIVERY STATUS
+===================================================== */
+
+.Organigo-header .organigo-delivery-status {
+  width: 100%;
+  padding-left: 29px;
+  margin-top: 2px;
+
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.Organigo-header .organigo-delivery-status > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  width: fit-content;
+  padding: 5px 10px;
+
+  border-radius: 30px;
+
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.Organigo-header .organigo-delivery-status > span::before {
+  content: "";
+
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+
+  border-radius: 50%;
+}
+
+.Organigo-header .status-available {
+  color: #FFFFFF;
+  background: #176B38;
+  border: 1px solid #176B38;
+}
+
+.Organigo-header .status-available::before {
+  background: #A8F0B9;
+  animation: organigoDeliveryPulse 1.8s infinite;
+}
+
+.Organigo-header .status-unavailable {
+  color: #FFFFFF;
+  background: #B83B35;
+  border: 1px solid #B83B35;
+}
+
+.Organigo-header .status-unavailable::before {
+  background: #FFD0CC;
+}
+
+.Organigo-header .status-pending {
+  color: #8A4B00;
+  background: #FFF0D5;
+  border: 1px solid #FFD28A;
+}
+
+.Organigo-header .status-pending::before {
+  background: var(--og-orange);
+}
+
+.Organigo-header .organigo-delivery-status > small {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+
+  padding: 5px 9px;
+
+  color: #A65300;
+  background: #FFF1DE;
+
+  border: 1px solid #FFD6A3;
+  border-radius: 30px;
+
+  font-size: 10px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.Organigo-header .organigo-delivery-status > small::before {
+  content: "↗";
+  color: #F08000;
+  font-size: 13px;
+}
+
+@keyframes organigoDeliveryPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(168, 240, 185, 0.35);
+  }
+
+  70% {
+    box-shadow: 0 0 0 5px rgba(168, 240, 185, 0);
+  }
+
+  100% {
+    box-shadow: 0 0 0 0 rgba(168, 240, 185, 0);
+  }
+}
+
+/* =====================================================
+   SEARCH BAR
+===================================================== */
+
+.Organigo-header .header-search {
+  flex: 1;
+  width: 100%;
+  min-width: 180px;
+  max-width: none;
+  height: 48px;
+
+  padding: 0 10px 0 15px;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  background: #FFFFFF;
+  border: 1.5px solid var(--og-border);
+  border-radius: 12px;
+
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.Organigo-header .header-search:focus-within {
+  border-color: var(--og-green);
+  box-shadow: 0 0 0 3px rgba(22, 130, 59, 0.1);
+}
+
+.Organigo-header .header-search-icon {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+  color: var(--og-green);
+}
+
+.Organigo-header .header-search > span {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.Organigo-header .header-search input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+
+  border: none;
+  outline: none;
+  background: transparent;
+
+  color: var(--og-text);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.Organigo-header .header-search input::placeholder {
+  color: #89958B;
+  opacity: 1;
+}
+
+.Organigo-header .header-search-clear {
+  border: none;
+  background: transparent;
+  color: #778477;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.Organigo-header .header-search-mic {
+  width: 35px;
+  min-width: 35px;
+  height: 35px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border: none;
+  border-radius: 9px;
+
+  background: var(--og-orange-light);
+  color: var(--og-orange);
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.Organigo-header .header-search-mic svg {
+  width: 20px;
+  height: 20px;
+}
+
+.Organigo-header .header-search-mic:hover {
+  background: var(--og-orange);
+  color: #FFFFFF;
+}
+
+.Organigo-header .header-search-mic.listening {
+  background: var(--og-green);
+  color: #FFFFFF;
+  animation: organigoMicPulse 1s infinite;
+}
+
+.Organigo-header .header-search-mic:disabled {
+  cursor: not-allowed;
+}
+
+@keyframes organigoMicPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(22, 130, 59, 0.35);
+  }
+
+  50% {
+    box-shadow: 0 0 0 7px rgba(22, 130, 59, 0);
+  }
+}
+
+/* =====================================================
+   CART
+===================================================== */
+
+.Organigo-header .header-cart {
+  position: relative;
+  flex-shrink: 0;
+
+  min-width: 155px;
+  min-height: 58px;
+
+  padding: 9px 14px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #16823B, #20A34D);
+
+  border: 1px solid var(--og-green);
+  border-radius: 13px;
+
+  text-decoration: none;
+
+  box-shadow: 0 4px 12px rgba(22, 130, 59, 0.16);
+
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.Organigo-header .header-cart:hover {
+  background: linear-gradient(135deg, #106B30, #16823B);
+  transform: translateY(-2px);
+  box-shadow: 0 7px 17px rgba(22, 130, 59, 0.24);
+}
+
+.header-cart-icon-wrapper {
+  position: relative;
+
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.Organigo-header .header-cart-icon {
+  display: block;
+  width: 25px;
+  height: 25px;
+  color: #FFFFFF;
+  transition: transform 0.2s ease;
+}
+
+.header-cart:hover .header-cart-icon {
+  transform: scale(1.08);
+}
+
+.header-cart-badge {
+  position: absolute;
+  top: -8px;
+  right: -10px;
+
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: #FFFFFF;
+  background: var(--og-orange);
+
+  border: 2px solid #FFFFFF;
+  border-radius: 50px;
+
+  font-size: 10px;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.header-cart-info {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+}
+
+.header-cart-label {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.header-cart-bottom {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.header-cart-count {
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.header-cart-divider {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12px;
+}
+
+.header-cart-total {
+  color: #FFE0B3;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.header-cart-arrow {
+  margin-left: auto;
+  color: #FFD39A;
+  font-size: 20px;
+  font-weight: 700;
+  transition: transform 0.2s ease;
+}
+
+.header-cart:hover .header-cart-arrow {
+  transform: translateX(3px);
+}
+
+/* =====================================================
+   ACCOUNT
+===================================================== */
+
+.header-account {
+  display: none;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.header-account-button {
+  min-width: 105px;
+  min-height: 48px;
+  padding: 8px 12px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  background: transparent;
+  border: none;
+  border-radius: 9px;
+
+  color: var(--og-text);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.header-account-button:hover {
+  background: var(--og-green-light);
+}
+
+.header-account-button::after {
+  content: "Account";
+}
+
+.account-icon {
+  width: 32px;
+  height: 32px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--og-green-light);
+  color: var(--og-green);
+  border-radius: 50%;
+}
+
+.account-icon svg {
+  display: block;
+  width: 23px;
+  height: 23px;
+}
+
+/* ACCOUNT ARROW */
+
+@media (min-width: 1101px) {
+  .Organigo-header .header-account-button::before {
+    content: "";
+
+    width: 0;
+    height: 0;
+
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 7px solid var(--og-orange);
+
+    order: 2;
+  }
+}
+
+/* =====================================================
+   ACCOUNT DROPDOWN
+===================================================== */
+
+.account-dropdown {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+
+  width: 260px;
+  max-width: calc(100vw - 20px);
+  padding: 10px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  background: #FFFFFF;
+  border: 1px solid #E3EEE5;
+  border-radius: 14px;
+
+  box-shadow: 0 12px 35px rgba(20, 80, 40, 0.15);
+
+  z-index: 9999;
+  animation: accountDropdown 0.2s ease;
+}
+
+@keyframes accountDropdown {
+  from {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.account-dropdown-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  padding: 12px;
+  margin-bottom: 5px;
+
+  background: var(--og-green-light);
+  border-radius: 10px;
+}
+
+.account-dropdown-heading strong {
+  color: var(--og-text);
+  font-size: 13px;
+}
+
+.account-dropdown-heading small {
+  color: var(--og-muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.account-dropdown > a,
+.account-logout-button {
+  width: 100%;
+  padding: 12px;
+
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  background: transparent;
+  border: none;
+  border-radius: 9px;
+
+  color: #344B3B;
+  text-decoration: none;
+  text-align: left;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.account-dropdown > a:hover {
+  background: var(--og-green-light);
+  color: var(--og-green);
+}
+
+.account-logout-button {
+  color: #D33434;
+}
+
+.account-logout-button:hover {
+  background: #FFF0F0;
+}
+
+/* DESKTOP ACCOUNT DROPDOWN */
+
+@media (min-width: 1101px) {
+  .Organigo-header:has(.account-dropdown)::after {
+    content: "";
+
+    position: fixed;
+    inset: 0;
+
+    background: rgba(0, 0, 0, 0.25);
+
+    z-index: 900;
+    pointer-events: none;
+  }
+
+  .Organigo-header .header-account {
+    z-index: 1001;
+  }
+
+  .Organigo-header .account-dropdown {
+    position: fixed;
+    top: 90px;
+    right: 35px;
+
+    width: 305px;
+    max-width: calc(100vw - 30px);
+    padding: 15px;
+
+    border: none;
+    border-radius: 0 0 18px 18px;
+
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.16);
+    z-index: 1002;
+  }
+
+  .Organigo-header .account-dropdown-heading {
+    padding: 16px;
+  }
+
+  .Organigo-header .account-dropdown-heading strong {
+    font-size: 17px;
+  }
+
+  .Organigo-header .account-dropdown > a,
+  .Organigo-header .account-logout-button {
+    padding: 14px;
+    font-size: 14px;
+  }
+}
+
+/* =====================================================
+   LOGIN
+===================================================== */
+
+.header-login {
+  display: none;
+
+  align-items: center;
+  justify-content: center;
+
+  padding: 12px 20px;
+
+  background: var(--og-green);
+  color: #FFFFFF;
+
+  border-radius: 10px;
+
+  font-size: 13px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+
+  transition: 0.2s ease;
+}
+
+.header-login:hover {
+  background: var(--og-green-dark);
+  transform: translateY(-2px);
+}
+
+/* =====================================================
+   APP BANNER
+===================================================== */
+
+.app-banner-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #FFFFFF;
+  border-radius: 10px;
+  font-size: 21px;
+}
+
+.app-banner-text {
+  flex: 1;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.app-banner-text strong {
+  color: var(--og-green-dark);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.app-banner-text small {
+  color: #526C59;
+  font-size: 9px;
+}
+
+.app-download-button {
+  flex-shrink: 0;
+  padding: 8px 10px;
+
+  border: none;
+  border-radius: 7px;
+
+  color: #FFFFFF;
+  background: var(--og-green);
+
+  font-size: 9px;
+  font-weight: 800;
+}
+
+/* =====================================================
+   LOCATION MODAL
+===================================================== */
+
+.location-modal-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 999999 !important;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 20px;
+
+  background: rgba(20, 30, 23, 0.68);
+
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.location-modal {
+  position: relative !important;
+  z-index: 1000000 !important;
+
+  width: 100%;
+  max-width: 480px;
+  max-height: 85vh;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  padding: 25px;
+
+  background: #F5F6FC;
+  border: 1px solid #E7ECE8;
+  border-radius: 20px;
+
+  box-shadow: 0 22px 70px rgba(0, 0, 0, 0.25);
+
+  animation: locationPopup 0.25s ease;
+  font-family: "DM Sans", Arial, sans-serif;
+}
+
+@keyframes locationPopup {
+  from {
+    opacity: 0;
+    transform: translateY(15px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.location-modal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  margin: 0 0 18px;
+  padding-right: 38px;
+}
+
+.location-modal-heading h2 {
+  margin: 0;
+  color: var(--og-text);
+  font-size: 21px;
+  font-weight: 900;
+}
+
+.location-modal-heading p {
+  margin: 5px 0 0;
+  color: var(--og-muted);
+  font-size: 12px;
+}
+
+.location-modal-logo {
+  display: block;
+  width: 46px;
+  height: 40px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.location-modal-close {
+  position: absolute !important;
+  top: 17px !important;
+  right: 17px !important;
+
+  width: 34px !important;
+  height: 34px !important;
+
+  display: grid !important;
+  place-items: center !important;
+
+  border: none !important;
+  border-radius: 50% !important;
+
+  background: #202820 !important;
+  color: #FFFFFF !important;
+
+  font-size: 25px !important;
+  line-height: 1 !important;
+
+  cursor: pointer;
+  z-index: 1000002 !important;
+}
+
+/* =====================================================
+   LOCATION PERMISSION
+===================================================== */
+
+.Organigo-header .location-permission-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 14px;
+  margin-bottom: 18px;
+
+  background: #F0F8F1;
+  border: 1px solid #D5E9D8;
+  border-radius: 14px;
+}
+
+.location-permission-icon {
+  width: 65px;
+  min-width: 65px;
+  height: 45px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: #FFFFFF;
+  border-radius: 10px;
+}
+
+.location-permission-icon svg {
+  width: 25px;
+  height: 25px;
+}
+
+.location-permission-icon img {
+  width: 58px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.location-permission-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.location-permission-text strong {
+  display: block;
+  color: #176B38;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.location-permission-text p {
+  margin: 5px 0 0;
+  color: #657468;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.location-permission-banner button {
+  padding: 9px 13px;
+
+  color: #FFFFFF;
+  background: var(--og-green);
+
+  border: none;
+  border-radius: 8px;
+
+  font-size: 11px;
+  font-weight: 800;
+
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.location-permission-banner button:hover {
+  background: var(--og-green-dark);
+}
+
+.location-permission-banner button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+/* =====================================================
+   SAVED ADDRESSES
+===================================================== */
+
+.saved-addresses-section {
+  margin: 12px 0 0;
+}
+
+.saved-addresses-heading {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  margin-bottom: 10px;
+}
+
+.address-section-heading {
+  color: #69736C;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.saved-addresses-heading > a {
+  color: var(--og-green);
+  font-size: 11px;
+  font-weight: 800;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.saved-addresses-heading > a:hover {
+  color: var(--og-orange);
+}
+
+.saved-addresses-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.saved-address-item {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 12px;
+
+  background: #FFFFFF;
+  border: 1px solid #E4EEE6;
+  border-radius: 13px;
+
+  text-align: left;
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.saved-address-item:hover,
+.saved-address-item.selected {
+  background: #F0F8F1;
+  border-color: var(--og-green);
+}
+
+.saved-address-item:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}
+
+.saved-address-icon {
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: var(--og-orange-light);
+  color: var(--og-green);
+
+  border-radius: 10px;
+}
+
+.saved-address-details {
+  flex: 1;
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.saved-address-details strong {
+  color: #26332A;
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.saved-address-details small {
+  color: #77847A;
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.address-saving {
+  color: var(--og-green);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* =====================================================
+   CURRENT LOCATION BUTTON
+===================================================== */
+
+.use-current-location-btn {
+  width: 100%;
+  min-height: 47px;
+
+  padding: 10px 13px;
+  margin: 10px 0 18px;
+
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+
+  border: none;
+  border-radius: 12px;
+
+  color: var(--og-green);
+  background: #FFFFFF;
+
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 800;
+
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.use-current-location-btn:hover:not(:disabled) {
+  background: var(--og-green-light);
+}
+
+.use-current-location-btn svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+.use-current-location-btn:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* =====================================================
+   LOCATION SEARCH
+===================================================== */
+
+.location-search-box {
+  width: 100%;
+  min-height: 48px;
+
+  padding: 0 12px;
+  margin-bottom: 12px;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  background: #FFFFFF;
+  border: 1px solid #D8DED9;
+  border-radius: 12px;
+}
+
+.location-search-box:focus-within {
+  border-color: var(--og-green);
+  box-shadow: 0 0 0 3px rgba(22, 130, 59, 0.08);
+}
+
+.location-search-box > svg {
+  width: 19px;
+  height: 19px;
+  flex-shrink: 0;
+  color: #28332B;
+}
+
+.location-search-box input {
+  width: 100%;
+  min-width: 0;
+
+  padding: 13px 0;
+
+  border: none;
+  outline: none;
+
+  background: transparent;
+  color: var(--og-text);
+
+  font-family: inherit;
+  font-size: 14px;
+}
+
+.location-search-box input::placeholder {
+  color: #98A39A;
+}
+
+.location-search-clear {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+
+  border: none;
+  border-radius: 50%;
+
+  background: #F0F2F0;
+  color: #5D685F;
+
+  font-size: 18px;
+  cursor: pointer;
+}
+
+/* SEARCH RESULTS */
+
+.location-results {
+  width: 100%;
+  margin-top: 10px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.location-result-item {
+  width: 100%;
+
+  padding: 12px;
+
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+
+  background: #FFFFFF;
+  border: 1px solid #EDF1ED;
+  border-radius: 10px;
+
+  text-align: left;
+  cursor: pointer;
+
+  transition: 0.2s ease;
+}
+
+.location-result-item:hover {
+  background: var(--og-green-light);
+  border-color: #B9DFC2;
+}
+
+.location-result-item > svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  color: var(--og-green);
+}
+
+.location-result-item div {
+  min-width: 0;
+
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.location-result-item strong {
+  color: #24452E;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.location-result-item small {
+  color: #879289;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* =====================================================
+   LOCATION MESSAGES
+===================================================== */
+
+.location-loading,
+.location-no-results {
+  margin-top: 12px;
+  color: var(--og-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.location-error {
+  margin-top: 12px;
+  padding: 11px 13px;
+
+  border-radius: 9px;
+
+  color: #B52B2B;
+  background: #FFF0F0;
+  border: 1px solid #FFDADA;
+
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+/* =====================================================
+   SELECTED LOCATION
+===================================================== */
+
+.current-selected-location {
+  margin: 0 0 15px;
+  padding: 10px 12px;
+
+  background: var(--og-green-light);
+  border: 1px solid #D7ECDC;
+  border-radius: 12px;
+}
+
+.current-selected-location strong {
+  display: block;
+  margin-bottom: 6px;
+
+  color: var(--og-green);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+.current-selected-location p {
+  margin: 0;
+  color: #536457;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.current-selected-location small {
+  display: block;
+  margin-top: 6px;
+
+  color: var(--og-green);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.location-login-prompt {
+  padding: 13px;
+  border-radius: 12px;
+  background: #FFFFFF;
+  color: #68736B;
+  font-size: 12px;
+}
+
+.location-login-prompt p {
+  margin: 0 0 8px;
+}
+
+.location-login-prompt a {
+  color: var(--og-green);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.location-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  margin: 20px 0;
+
+  color: #9AA59C;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.location-divider::before,
+.location-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #E8EEE9;
+}
+
+/* REQUEST ADDRESS */
+
+.location-modal .request-address-btn {
+  width: 100%;
+  min-height: 44px;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 8px 10px;
+  margin: 14px 0 0;
+
+  background: #FFFFFF;
+  border: 1px solid #E8EEE9;
+  border-radius: 12px;
+
+  color: #26382B;
+  font-size: 12px;
+  font-weight: 700;
+
+  cursor: pointer;
+  text-align: left;
+}
+
+.location-modal .request-address-btn:hover {
+  border-color: var(--og-green);
+  background: var(--og-green-light);
+}
+
+.location-modal .request-address-btn span:nth-child(2) {
+  flex: 1;
+}
+
+.location-modal .request-address-icon {
+  width: 32px;
+  height: 32px;
+
+  display: grid;
+  place-items: center;
+
+  background: var(--og-orange-light);
+  color: var(--og-green);
+
+  border-radius: 9px;
+  font-size: 18px;
+}
+
+.request-address-arrow {
+  color: var(--og-orange);
+  font-size: 25px;
+}
+
+.location-modal-footer {
+  margin: 12px 0 0;
+  color: var(--og-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* =====================================================
+   PROFILE SEARCH-ONLY HEADER
+===================================================== */
+
+.Organigo-header.profile-search-only .organigo-app-banner,
+.Organigo-header.profile-search-only .organigo-location-bar,
+.Organigo-header.profile-search-only .organigo-header-logo,
+.Organigo-header.profile-search-only .header-account,
+.Organigo-header.profile-search-only .header-cart,
+.Organigo-header.profile-search-only .header-login {
+  display: none !important;
+}
+
+.Organigo-header.profile-search-only .header-container {
+  width: 100%;
+  max-width: 100%;
+  min-height: 65px;
+
+  padding: 10px 25px;
+
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+}
+
+.Organigo-header.profile-search-only .header-search {
+  display: flex !important;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 46px;
+
+  flex: 1;
+  margin: 0;
+
+  border-radius: 10px;
+}
+
+.Organigo-header.profile-search-only .header-search input {
+  width: 100%;
+  font-size: 14px;
+}
+
+/* =====================================================
+   TABLET
+===================================================== */
+
+@media (min-width: 651px) and (max-width: 1100px) {
+  .Organigo-header .header-container {
+    min-height: 82px;
+    padding: 10px 16px;
+
+    display: grid;
+
+    grid-template-columns:
+      110px
+      minmax(170px, 1fr)
+      minmax(140px, 1fr)
+      125px
+      44px;
+
+    grid-template-areas:
+      "logo location search cart account";
+
+    gap: 10px;
+  }
+
+  .organigo-header-logo {
+    grid-area: logo;
+    width: 110px;
+  }
+
+  .organigo-header-logo-image {
+    width: 108px;
+    height: 46px;
+  }
+
+  .Organigo-header .organigo-location-bar {
+    grid-area: location;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 60px;
+
+    padding: 7px;
+  }
+
+  .organigo-location-address > span {
+    font-size: 9px;
+  }
+
+  .organigo-location-address > strong {
+    font-size: 11px;
+  }
+
+  .Organigo-header .organigo-delivery-status {
+    padding-left: 27px;
+  }
+
+  .Organigo-header .header-search {
+    grid-area: search;
+
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+
+    padding: 0 10px;
+  }
+
+  .Organigo-header .header-search input {
+    font-size: 12px;
+  }
+
+  .Organigo-header .header-search-mic {
+    width: 30px;
+    min-width: 30px;
+    height: 30px;
+  }
+
+  .Organigo-header .header-cart {
+    grid-area: cart;
+
+    min-width: 125px;
+    min-height: 52px;
+
+    padding: 7px 9px;
+    gap: 7px;
+    border-radius: 11px;
+  }
+
+  .header-cart-icon-wrapper {
+    width: 25px;
+    height: 25px;
+  }
+
+  .Organigo-header .header-cart-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .header-cart-count {
+    font-size: 11px;
+  }
+
+  .header-cart-total {
+    font-size: 12px;
+  }
+
+  .header-cart-label {
+    font-size: 8px;
+  }
+
+  .header-cart-arrow {
+    display: none;
+  }
+
+  .Organigo-header .header-account {
+    grid-area: account;
+    display: block;
+  }
+
+  .Organigo-header .header-account-button {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+
+  .Organigo-header .header-account-button::after,
+  .Organigo-header .header-account-button::before {
+    display: none;
+  }
+
+  .Organigo-header .account-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .Organigo-header .header-login {
+    display: none !important;
+  }
+}
+
+/* =====================================================
+   DESKTOP
+===================================================== */
+
+@media (min-width: 1101px) {
+  .Organigo-header .header-account {
+    display: block;
+  }
+
+  .Organigo-header .header-login {
+    display: none !important;
+  }
+}
+
+/* =====================================================
+   MOBILE HEADER STYLES
+===================================================== */
+
+@media (max-width: 650px) {
+  .Organigo-header {
+    background: #F8FAF7;
+    border-bottom: 1px solid var(--og-border);
+  }
+
+  .Organigo-header .header-container {
+    width: 100%;
+    min-height: auto;
+
+    padding: 10px 12px 12px;
+
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+
+    grid-template-areas:
+      "location account"
+      "search search";
+
+    align-items: center;
+    column-gap: 10px;
+    row-gap: 10px;
+  }
+
+  .organigo-header-logo {
+    display: none !important;
+  }
+
+  .Organigo-header .organigo-location-bar {
+    grid-area: location;
+
+    width: 100%;
+    max-width: 320px;
+    min-width: 0;
+    min-height: 100px;
+
+    padding: 12px 14px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 7px;
+
+    background: #FFFFFF;
+    border: 1px solid #D5E9D9;
+    border-radius: 16px;
+
+    box-shadow: 0 3px 12px rgba(22, 130, 59, 0.06);
+  }
+
+  .Organigo-header .organigo-location-details {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+
+  .Organigo-header .organigo-pin-icon {
+    width: 29px;
+    height: 29px;
+    min-width: 29px;
+    color: var(--og-green);
+  }
+
+  .Organigo-header .organigo-location-address {
+    flex: 1;
+    min-width: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+
+  .Organigo-header .organigo-location-address > span {
+    color: var(--og-green);
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1px;
+  }
+
+  .Organigo-header .organigo-location-address > strong {
+    max-width: 100%;
+
+    color: var(--og-text);
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.35;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .Organigo-header .organigo-location-chevron {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+
+    margin-left: auto;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    font-size: 0;
+  }
+
+  .Organigo-header .organigo-location-chevron::after {
+    content: "";
+
+    width: 0;
+    height: 0;
+
+    border-left: 6px solid transparent;
+    border-right: 6px solid transparent;
+    border-top: 7px solid var(--og-orange);
+  }
+
+  .Organigo-header .organigo-delivery-status {
+    padding-left: 40px;
+    gap: 9px;
+    margin-top: 1px;
+  }
+
+  .Organigo-header .organigo-delivery-status > span {
+    padding: 0;
+    font-size: 10px;
+    border: none;
+    background: transparent;
+  }
+
+  .Organigo-header .organigo-delivery-status > .status-available {
+    color: var(--og-green);
+    background: transparent;
+    border: none;
+    box-shadow: none;
+  }
+
+  .Organigo-header .organigo-delivery-status > .status-available::before {
+    background: var(--og-green);
+    box-shadow: none;
+    animation: none;
+  }
+
+  .Organigo-header .organigo-delivery-status > .status-unavailable {
+    color: #D33434;
+    background: transparent;
+    border: none;
+  }
+
+  .Organigo-header .organigo-delivery-status > .status-pending {
+    color: #E47B00;
+    background: transparent;
+    border: none;
+  }
+
+  .Organigo-header .organigo-delivery-status > small {
+    padding: 0;
+    color: #F08000;
+    background: transparent;
+    border: none;
+    font-size: 9px;
+  }
+
+  .Organigo-header .organigo-delivery-status > small::before {
+    content: "•";
+    color: var(--og-orange);
+    font-size: 12px;
+  }
+
+  .Organigo-header .header-account {
+    grid-area: account;
+    display: block;
+    position: relative;
+  }
+
+  .Organigo-header .header-account-button {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+
+    padding: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #FFFFFF;
+    border: 1.5px solid var(--og-border);
+    border-radius: 50%;
+  }
+
+  .Organigo-header .header-account-button::after,
+  .Organigo-header .header-account-button::before {
+    display: none;
+  }
+
+  .Organigo-header .account-icon {
+    width: 34px;
+    height: 34px;
+
+    background: var(--og-orange-light);
+    color: var(--og-orange);
+  }
+
+  .Organigo-header .account-icon svg {
+    stroke: var(--og-orange);
+  }
+
+  .Organigo-header .account-dropdown {
+    width: 230px;
+    max-width: calc(100vw - 20px);
+
+    right: 0;
+    top: calc(100% + 9px);
+
+    z-index: 9999;
+  }
+
+  .Organigo-header .header-cart {
+    display: none !important;
+  }
+
+  .Organigo-header .header-login {
+    display: none !important;
+  }
+
+  .Organigo-header .header-search {
+    grid-area: search;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: 44px;
+
+    padding: 0 10px 0 13px;
+
+    background: #FFFFFF;
+    border: 1px solid #D9E9DB;
+    border-radius: 11px;
+
+    box-shadow: 0 2px 7px rgba(30, 90, 40, 0.05);
+  }
+
+  .Organigo-header .header-search input {
+    font-size: 13px;
+  }
+
+  .Organigo-header .header-search-mic {
+    width: 33px;
+    min-width: 33px;
+    height: 33px;
+  }
+
+  /* MOBILE APP BANNER */
+
+  .Organigo-header .organigo-app-banner {
+    position: relative;
+
+    width: 100%;
+    min-height: 55px;
+
+    padding: 10px 42px 10px 12px;
+
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    background: var(--og-green-light);
+    border-bottom: 1px solid #CCE8D2;
+  }
+
+  .Organigo-header .app-banner-close {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+
+    width: 27px;
+    height: 27px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    transform: translateY(-50%);
+
+    background: #FFFFFF;
+    color: var(--og-text);
+
+    border: 1px solid var(--og-border);
+    border-radius: 50%;
+
+    font-size: 16px;
+    cursor: pointer;
+  }
+
+  .Organigo-header .app-download-button {
+    background: var(--og-orange);
+    color: #FFFFFF;
+    border-radius: 8px;
+  }
+
+  /* MOBILE LOCATION MODAL */
+
+  .location-modal-backdrop {
+    align-items: flex-end !important;
+    justify-content: center !important;
+    padding: 0 !important;
+  }
+
+  .location-modal {
+    width: 100% !important;
+    max-width: 100% !important;
+
+    height: 70vh !important;
+    max-height: 70vh !important;
+    min-height: 390px;
+
+    margin: 0 !important;
+    padding: 15px 12px max(22px, env(safe-area-inset-bottom)) !important;
+
+    border: none !important;
+    border-radius: 22px 22px 0 0 !important;
+
+    background: #F4F5FB !important;
+    box-shadow: 0 -10px 35px rgba(0, 0, 0, 0.14) !important;
+  }
+
+  .location-modal-close {
+    top: -48px !important;
+    left: 50% !important;
+    right: auto !important;
+
+    width: 40px !important;
+    height: 40px !important;
+
+    transform: translateX(-50%) !important;
+
+    background: #171717 !important;
+    color: #FFFFFF !important;
+
+    border-radius: 50% !important;
+    font-size: 30px !important;
+  }
+
+  .location-modal-heading {
+    align-items: center !important;
+    margin: 0 0 13px !important;
+    padding: 0 !important;
+  }
+
+  .location-modal-heading h2 {
+    font-size: 17px !important;
+  }
+
+  .location-modal-heading p {
+    display: none;
+  }
+
+  .location-modal-logo {
+    width: 39px;
+    height: 34px;
+  }
+
+  .location-search-box {
+    min-height: 43px !important;
+    margin-bottom: 10px;
+    border-radius: 11px !important;
+  }
+
+  .location-search-box input {
+    padding: 10px 0 !important;
+    font-size: 13px !important;
+  }
+
+  .use-current-location-btn {
+    min-height: 44px !important;
+    margin: 0 0 15px !important;
+    padding: 9px 11px !important;
+    font-size: 12px !important;
+  }
+
+  .saved-addresses-heading {
+    margin-bottom: 9px !important;
+  }
+
+  .saved-address-item {
+    padding: 11px !important;
+  }
+
+  .location-modal .request-address-btn {
+    margin-top: 12px !important;
+  }
+
+  .location-modal-footer {
+    display: none;
+  }
+}
+
+/* =====================================================
+   SMALL MOBILE
+===================================================== */
+
+@media (max-width: 360px) {
+  .Organigo-header .header-container {
+    padding: 9px 7px 11px;
+    column-gap: 5px;
+    row-gap: 9px;
+  }
+
+  .Organigo-header .organigo-location-bar {
+    max-width: 285px;
+    min-height: 92px;
+    padding: 10px;
+  }
+
+  .Organigo-header .organigo-location-address > strong {
+    font-size: 13px;
+  }
+
+  .Organigo-header .header-account-button {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+  }
+
+  .Organigo-header .account-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .Organigo-header .account-dropdown {
+    width: 215px;
+  }
+
+  .location-modal {
+    min-height: 360px;
+    height: 70vh !important;
+    max-height: 70vh !important;
+  }
+
+  .location-permission-banner {
+    gap: 7px;
+    padding: 10px;
+  }
+
+  .location-permission-icon {
+    width: 48px;
+    min-width: 48px;
+  }
+
+  .location-permission-icon img {
+    width: 45px;
+  }
+
+  .location-permission-text strong {
+    font-size: 10px;
+  }
+
+  .location-permission-text p {
+    font-size: 9px;
+  }
+
+  .location-permission-banner button {
+    padding: 8px;
+    font-size: 10px;
+  }
+
+  .app-banner-text small {
+    font-size: 8px;
+  }
+}
+
+/* =====================================================
+   PROFILE SEARCH HEADER RESPONSIVE
+===================================================== */
+
+@media (max-width: 650px) {
+  .Organigo-header.profile-search-only .header-container {
+    width: 100%;
+    min-height: 60px;
+    padding: 9px 12px;
+  }
+
+  .Organigo-header.profile-search-only .header-search {
+    width: 100%;
+    max-width: 100%;
+    height: 43px;
+  }
+
+  .Organigo-header.profile-search-only .header-search input {
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 360px) {
+  .Organigo-header.profile-search-only .header-container {
+    padding: 8px;
+  }
+}
+
+/* =====================================================
+   MODAL OPEN - HIDE BOTTOM NAV AND FLOATING CART
+===================================================== */
+
+body:has(.location-modal) .organigo-bottom-nav,
+body:has(.location-modal) .bottom-navigation {
+  display: none !important;
+}
+
+body.organigo-location-modal-open .organigo-floating-cart {
+  display: none !important;
+}
+
+body.organigo-location-modal-open .header-cart {
+  visibility: hidden !important;
+}
+
+/* =====================================================
+   RESPONSIVE CUSTOMER WEBSITE HEADER
+   Mobile: Hidden
+   Desktop: Visible
+===================================================== */
+
+.customer-main-header {
+  display: block;
+}
+
+
+@media (min-width: 768px) {
+  .customer-main-header {
+    display: block;
+  }
+}
+/* =====================================================
+   ACCOUNT PAGES - COMPACT MOBILE HEADER
+   Homepage header remains unchanged
+===================================================== */
+
+@media (max-width: 650px) {
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .header-container {
+    min-height: 0;
+    padding: 7px 12px;
+    grid-template-columns: 36px minmax(0, 1fr) 42px;
+    grid-template-areas: "back location account";
+    column-gap: 10px;
+    row-gap: 0;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .header-search {
+    display: none !important;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-location-bar {
+    width: 100%;
+    max-width: 100%;
+    min-height: 0;
+    padding: 7px 10px;
+    gap: 3px;
+    border-radius: 12px;
+    box-shadow: none;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-location-details {
+    gap: 8px;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-pin-icon {
+    width: 22px;
+    height: 22px;
+    min-width: 22px;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-location-address {
+    gap: 2px;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-location-address > span {
+    font-size: 9px;
+    letter-spacing: 0.6px;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-location-address > strong {
+    font-size: 13px;
+    line-height: 1.25;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-delivery-status {
+    padding-left: 30px;
+    margin-top: 0;
+    gap: 7px;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-delivery-status > span {
+    font-size: 9px;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-delivery-status > small {
+    font-size: 9px;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .header-account-button {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    min-height: 42px;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .account-icon {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+@media (max-width: 360px) {
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .header-container {
+    padding: 7px 8px;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-location-bar {
+    min-height: 0;
+    max-width: 100%;
+    padding: 6px 8px;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-location-address > strong {
+    font-size: 12px;
+  }
+}
+
+
+/* ORGANIGO ACCOUNT MOBILE BACK BUTTON */
+@media (max-width: 650px) {
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-account-back-button {
+    grid-area: back;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+    padding: 0;
+    border: 1px solid #d8e8dc;
+    border-radius: 11px;
+    background: #ffffff;
+    color: #16833b;
+    cursor: pointer;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-account-back-button svg {
+    width: 21px;
+    height: 21px;
+  }
+}
+
+/* =========================================================
+   ORGANIGO — PREMIUM COMPACT HEADER REDESIGN
+   Desktop | Tablet | Mobile
+   Existing React functionality preserved
+========================================================= */
+
+.Organigo-header {
+  --og-header-height: 72px;
+  box-shadow: 0 3px 16px rgba(24, 65, 35, 0.07);
+}
+
+/* ---------------- DESKTOP ---------------- */
+
+@media (min-width: 1101px) {
+
+  .Organigo-header .header-container {
+    width: 100%;
+    max-width: 1650px;
+    min-height: var(--og-header-height);
+    padding: 8px 24px;
+    gap: 16px;
+  }
+
+  .organigo-header-logo {
+    flex: 0 0 135px;
+    width: 135px;
+  }
+
+  .organigo-header-logo-image {
+    width: 132px;
+    height: 48px;
+  }
+
+  .Organigo-header .organigo-location-bar {
+    flex: 0 0 205px;
+    width: 205px;
+    min-height: 52px;
+    padding: 6px 8px;
+    gap: 4px;
+    border-radius: 11px;
+  }
+
+  .organigo-location-details {
+    gap: 7px;
+  }
+
+  .organigo-pin-icon {
+    width: 19px;
+    height: 19px;
+  }
+
+  .organigo-location-address {
+    gap: 2px;
+  }
+
+  .organigo-location-address > span {
+    font-size: 9px;
+    letter-spacing: 0.65px;
+  }
+
+  .organigo-location-address > strong {
+    max-width: 155px;
+    font-size: 12px;
+  }
+
+  .Organigo-header .organigo-delivery-status {
+    padding-left: 26px;
+    gap: 6px;
+  }
+
+  .Organigo-header .organigo-delivery-status > span {
+    font-size: 10px;
+  }
+
+  .Organigo-header .organigo-delivery-status > small {
+    font-size: 9px;
+  }
+
+  .Organigo-header .header-search {
+    flex: 1 1 300px;
+    min-width: 180px;
+    height: 44px;
+    padding: 0 9px 0 13px;
+    border-radius: 11px;
+  }
+
+  .Organigo-header .header-search-icon {
+    width: 19px;
+    height: 19px;
+  }
+
+  .Organigo-header .header-search input {
+    font-size: 13px;
+  }
+
+  .Organigo-header .header-search-mic {
+    width: 32px;
+    min-width: 32px;
+    height: 32px;
+  }
+
+  .Organigo-header .header-cart {
+    min-width: 137px;
+    min-height: 48px;
+    padding: 6px 10px;
+    gap: 8px;
+    border-radius: 11px;
+  }
+
+  .header-cart-icon-wrapper {
+    width: 26px;
+    height: 26px;
+  }
+
+  .Organigo-header .header-cart-icon {
+    width: 22px;
+    height: 22px;
+  }
+
+  .header-cart-label {
+    font-size: 8px;
+  }
+
+  .header-cart-count {
+    font-size: 11px;
+  }
+
+  .header-cart-total {
+    font-size: 12px;
+  }
+
+  .header-cart-bottom {
+    gap: 4px;
+  }
+
+  .header-cart-arrow {
+    font-size: 17px;
+  }
+
+  .Organigo-header .header-account-button {
+    min-width: 88px;
+    min-height: 44px;
+    padding: 5px 7px;
+    gap: 6px;
+    font-size: 13px;
+  }
+
+  .Organigo-header .account-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .Organigo-header .account-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .Organigo-header .account-dropdown {
+    top: 72px;
+    right: 24px;
+  }
+}
+
+/* ---------------- TABLET ---------------- */
+
+@media (min-width: 651px) and (max-width: 1100px) {
+
+  .Organigo-header .header-container {
+    min-height: 70px;
+    padding: 8px 14px;
+    grid-template-columns:
+      100px
+      minmax(145px, 0.95fr)
+      minmax(160px, 1.35fr)
+      112px
+      42px;
+    grid-template-areas:
+      "logo location search cart account";
+    gap: 8px;
+  }
+
+  .organigo-header-logo {
+    width: 100px;
+  }
+
+  .organigo-header-logo-image {
+    width: 98px;
+    height: 42px;
+  }
+
+  .Organigo-header .organigo-location-bar {
+    min-height: 50px;
+    padding: 5px;
+    gap: 3px;
+  }
+
+  .organigo-pin-icon {
+    width: 17px;
+    height: 17px;
+  }
+
+  .organigo-location-details {
+    gap: 5px;
+  }
+
+  .organigo-location-address > span {
+    font-size: 8px;
+  }
+
+  .organigo-location-address > strong {
+    font-size: 10px;
+  }
+
+  .Organigo-header .organigo-delivery-status {
+    padding-left: 22px;
+    gap: 4px;
+  }
+
+  .Organigo-header .organigo-delivery-status > span,
+  .Organigo-header .organigo-delivery-status > small {
+    font-size: 8px;
+  }
+
+  .Organigo-header .header-search {
+    height: 42px;
+    padding: 0 7px;
+  }
+
+  .Organigo-header .header-search input {
+    font-size: 11px;
+  }
+
+  .Organigo-header .header-search-mic {
+    width: 29px;
+    min-width: 29px;
+    height: 29px;
+  }
+
+  .Organigo-header .header-cart {
+    min-width: 112px;
+    min-height: 46px;
+    padding: 5px 7px;
+    gap: 5px;
+  }
+
+  .header-cart-icon-wrapper {
+    width: 23px;
+    height: 23px;
+  }
+
+  .Organigo-header .header-cart-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .header-cart-bottom {
+    gap: 3px;
+  }
+
+  .header-cart-count {
+    font-size: 10px;
+  }
+
+  .header-cart-total {
+    font-size: 11px;
+  }
+
+  .Organigo-header .header-account-button {
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    min-height: 42px;
+  }
+}
+
+/* ---------------- MOBILE ---------------- */
+
+@media (max-width: 650px) {
+
+  .Organigo-header {
+    background: #FFFFFF;
+  }
+
+  .Organigo-header .header-container {
+    width: 100%;
+    min-height: 0;
+    padding: 8px 12px 10px;
+    grid-template-columns: minmax(0, 1fr) 42px;
+    grid-template-areas:
+      "location account"
+      "search search";
+    column-gap: 9px;
+    row-gap: 8px;
+  }
+
+  .Organigo-header .organigo-location-bar {
+    width: 100%;
+    max-width: 100%;
+    min-height: 0;
+    padding: 7px 9px;
+    gap: 3px;
+    border-radius: 12px;
+    box-shadow: none;
+    background: #F8FBF8;
+  }
+
+  .Organigo-header .organigo-location-details {
+    gap: 7px;
+  }
+
+  .Organigo-header .organigo-pin-icon {
+    width: 21px;
+    height: 21px;
+    min-width: 21px;
+  }
+
+  .Organigo-header .organigo-location-address {
+    gap: 2px;
+  }
+
+  .Organigo-header .organigo-location-address > span {
+    font-size: 9px;
+    letter-spacing: 0.65px;
+  }
+
+  .Organigo-header .organigo-location-address > strong {
+    max-width: 100%;
+    font-size: 13px;
+    line-height: 1.25;
+  }
+
+  .Organigo-header .organigo-location-chevron {
+    width: 12px;
+    height: 12px;
+  }
+
+  .Organigo-header .organigo-delivery-status {
+    padding-left: 28px;
+    margin-top: 0;
+    gap: 6px;
+  }
+
+  .Organigo-header .organigo-delivery-status > span {
+    font-size: 9px;
+  }
+
+  .Organigo-header .organigo-delivery-status > small {
+    font-size: 8px;
+  }
+
+  .Organigo-header .header-account-button {
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    min-height: 42px;
+    border-radius: 50%;
+  }
+
+  .Organigo-header .account-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .Organigo-header .header-search {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: 42px;
+    padding: 0 9px 0 12px;
+    border-radius: 11px;
+    box-shadow: 0 2px 7px rgba(30, 90, 40, 0.04);
+  }
+
+  .Organigo-header .header-search-icon {
+    width: 19px;
+    height: 19px;
+  }
+
+  .Organigo-header .header-search input {
+    font-size: 13px;
+  }
+
+  .Organigo-header .header-search-mic {
+    width: 31px;
+    min-width: 31px;
+    height: 31px;
+  }
+
+  .Organigo-header .header-cart {
+    display: none !important;
+  }
+}
+
+/* ---------------- SMALL MOBILE ---------------- */
+
+@media (max-width: 360px) {
+
+  .Organigo-header .header-container {
+    padding: 7px 8px 9px;
+    column-gap: 6px;
+    row-gap: 7px;
+  }
+
+  .Organigo-header .organigo-location-bar {
+    max-width: 100%;
+    min-height: 0;
+    padding: 6px 7px;
+  }
+
+  .Organigo-header .organigo-location-address > strong {
+    font-size: 12px;
+  }
+
+  .Organigo-header .header-account-button {
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
+  }
+
+  .Organigo-header .account-icon {
+    width: 30px;
+    height: 30px;
+  }
+
+  .Organigo-header .header-search {
+    height: 40px;
+  }
+}
+
+/* ---------------- ACCOUNT PAGES ---------------- */
+
+@media (max-width: 650px) {
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .header-container {
+    min-height: 0;
+    padding: 7px 12px;
+    grid-template-columns: 36px minmax(0, 1fr) 42px;
+    grid-template-areas: "back location account";
+    column-gap: 9px;
+    row-gap: 0;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-location-bar {
+    min-height: 0;
+    padding: 6px 8px;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-location-address > strong {
+    font-size: 12px;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-pin-icon {
+    width: 19px;
+    height: 19px;
+    min-width: 19px;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-delivery-status {
+    padding-left: 26px;
+    gap: 5px;
+  }
+
+  .customer-layout:has(.organigo-account-page) > .customer-main-header .Organigo-header .organigo-account-back-button {
+    width: 36px;
+    height: 36px;
+    min-width: 36px;
+  }
+}
+
+
+/* =========================================================
+   ORGANIGO — SLIM PREMIUM HEADER + SEARCH ANIMATION
+========================================================= */
+
+/* SEARCH INPUT WRAPPER */
+
+.Organigo-header .header-search-input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.Organigo-header .header-search-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+  color: #89958B;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.header-search-placeholder-label {
+  flex-shrink: 0;
+}
+
+.header-search-placeholder-product {
+  display: inline-block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #16823B;
+  font-weight: 700;
+  animation: organigoProductSlideUp 0.45s ease both;
+}
+
+@keyframes organigoProductSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.Organigo-header .header-search-input-wrap input {
+  position: relative;
+  z-index: 2;
+  background: transparent;
+}
+
+.Organigo-header .header-search-clear svg {
+  display: block;
+  width: 17px;
+  height: 17px;
+}
+
+/* SLIM DESKTOP */
+
+@media (min-width: 1101px) {
+  .Organigo-header .header-container {
+    min-height: 64px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    gap: 13px;
+  }
+
+  .organigo-header-logo-image {
+    height: 43px;
+  }
+
+  .Organigo-header .organigo-location-bar {
+    min-height: 46px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .Organigo-header .header-search {
+    height: 40px;
+  }
+
+  .Organigo-header .header-cart {
+    min-height: 43px;
+  }
+
+  .Organigo-header .header-account-button {
+    min-height: 40px;
+  }
+
+  .Organigo-header .account-dropdown {
+    top: 64px;
+  }
+}
+
+/* SLIM TABLET */
+
+@media (min-width: 651px) and (max-width: 1100px) {
+  .Organigo-header .header-container {
+    min-height: 62px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    gap: 7px;
+  }
+
+  .Organigo-header .organigo-location-bar {
+    min-height: 44px;
+  }
+
+  .Organigo-header .header-search {
+    height: 38px;
+  }
+
+  .Organigo-header .header-cart {
+    min-height: 42px;
+  }
+
+  .Organigo-header .header-account-button {
+    height: 39px;
+    min-height: 39px;
+  }
+}
+
+/* SLIM MOBILE */
+
+@media (max-width: 650px) {
+  .Organigo-header .header-container {
+    padding: 6px 10px 7px;
+    row-gap: 6px;
+    column-gap: 8px;
+  }
+
+  .Organigo-header .organigo-location-bar {
+    padding: 5px 8px;
+    border-radius: 10px;
+  }
+
+  .Organigo-header .organigo-pin-icon {
+    width: 19px;
+    height: 19px;
+    min-width: 19px;
+  }
+
+  .Organigo-header .organigo-location-address > span {
+    font-size: 8px;
+  }
+
+  .Organigo-header .organigo-location-address > strong {
+    font-size: 12px;
+  }
+
+  .Organigo-header .organigo-delivery-status {
+    gap: 4px;
+  }
+
+  .Organigo-header .organigo-delivery-status > span,
+  .Organigo-header .organigo-delivery-status > small {
+    font-size: 8px;
+  }
+
+  .Organigo-header .header-account-button {
+    width: 38px;
+    min-width: 38px;
+    height: 38px;
+    min-height: 38px;
+  }
+
+  .Organigo-header .account-icon {
+    width: 29px;
+    height: 29px;
+  }
+
+  .Organigo-header .header-search {
+    height: 38px;
+    padding-left: 10px;
+    gap: 7px;
+  }
+
+  .Organigo-header .header-search-placeholder {
+    font-size: 12px;
+  }
+
+  .Organigo-header .header-search-mic {
+    width: 29px;
+    min-width: 29px;
+    height: 29px;
+  }
+}
+
+@media (max-width: 360px) {
+  .Organigo-header .header-container {
+    padding: 5px 7px 6px;
+    row-gap: 5px;
+  }
+
+  .Organigo-header .organigo-location-bar {
+    padding: 4px 6px;
+  }
+
+  .Organigo-header .header-search {
+    height: 36px;
+  }
+}
+
+
+/* =====================================================
+   ORGANIGO DESKTOP HEADER — HORIZONTAL LOCATION
+   MOBILE DESIGN REMAINS UNCHANGED
+===================================================== */
+
+@media (min-width: 1101px) {
+
+  .Organigo-header .header-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    min-height: 64px;
+    padding: 5px 28px;
+  }
+
+  /* LOGO */
+  .organigo-header-logo {
+    flex: 0 0 140px;
+    width: 140px;
+  }
+
+  /* LOCATION */
+  .Organigo-header .organigo-location-bar {
+    flex: 0 0 190px;
+    width: 190px;
+    min-height: 46px;
+    padding: 5px 7px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .Organigo-header .organigo-location-details {
+    flex: 1;
+    min-width: 0;
+    gap: 7px;
+  }
+
+  .Organigo-header .organigo-pin-icon {
+    width: 21px;
+    height: 21px;
+  }
+
+  .Organigo-header .organigo-location-address {
+    flex: 1;
+    min-width: 0;
+    gap: 3px;
+  }
+
+  .Organigo-header .organigo-location-address > span {
+    font-size: 9px;
+  }
+
+  .Organigo-header .organigo-location-address > strong {
+    max-width: 125px;
+    font-size: 12px;
+  }
+
+  .Organigo-header .organigo-location-chevron {
+    flex-shrink: 0;
+  }
+
+  /* DELIVERY STATUS */
+  .Organigo-header .organigo-delivery-status {
+    width: auto;
+    flex-shrink: 0;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+  }
+
+  .Organigo-header .organigo-delivery-status > span {
+    padding: 3px 6px;
+    font-size: 8px;
+  }
+
+  .Organigo-header .organigo-delivery-status > small {
+    font-size: 9px;
+  }
+
+  /* SEARCH */
+  .Organigo-header .header-search {
+    flex: 1 1 auto;
+    min-width: 160px;
+    height: 40px;
+  }
+
+  /* CART */
+  .Organigo-header .header-cart {
+    flex: 0 0 125px;
+    min-width: 125px;
+  }
+
+  /* ACCOUNT */
+  .Organigo-header .header-account {
+    flex: 0 0 auto;
+  }
+}
+
+
+/* DESKTOP — USE FULL AVAILABLE SCREEN WIDTH */
+@media (min-width: 1101px) {
+  .Organigo-header .header-container {
+    width: 100%;
+    max-width: none;
+    padding-left: 18px;
+    padding-right: 18px;
+    justify-content: space-between;
+  }
+}
+/* =========================================
+   ORGANIGO GPS WARNING CARD
+========================================= */
+
+.location-error {
+  margin: 12px 0 15px;
+  padding: 15px;
+  border-radius: 14px;
+  background: #FFF8ED;
+  border: 1px solid #FFE0B2;
+  color: #75420A;
+}
+
+.location-error-content strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+
+.location-error-content p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.location-error-actions {
+  display: flex;
+  gap: 9px;
+  margin-top: 13px;
+}
+
+.location-error-actions button {
+  flex: 1;
+  min-height: 39px;
+  padding: 8px;
+  border-radius: 9px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.location-error-actions button:first-child {
+  background: #FF8A00;
+  color: white;
+  border: 1px solid #FF8A00;
+}
+
+.location-error-actions button:last-child {
+  background: white;
+  color: #16823B;
+  border: 1px solid #16823B;
+}
+
+.location-error-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+/* =====================================================
+   ORGANIGO PREMIUM LOCATION MODAL — FINAL OVERRIDE
+===================================================== */
+
+.location-modal-backdrop {
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 18px !important;
+  background: rgba(15, 25, 18, 0.62) !important;
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.location-modal {
+  width: 100% !important;
+  max-width: 440px !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: 84vh !important;
+  margin: auto !important;
+  padding: 22px !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  border: 1px solid #E5EEE7 !important;
+  border-radius: 20px !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 24px 75px rgba(0, 0, 0, 0.24) !important;
+  scrollbar-width: thin;
+  scrollbar-color: #C8DCCB transparent;
+}
+
+.location-modal-heading {
+  margin-bottom: 17px !important;
+}
+
+.location-modal-heading h2 {
+  color: #203B28 !important;
+  font-size: 19px !important;
+  font-weight: 900 !important;
+}
+
+.location-modal-heading p {
+  margin-top: 4px;
+  color: #7A887D !important;
+  font-size: 11px !important;
+}
+
+.location-modal-logo {
+  object-fit: contain;
+}
+
+.location-modal-close {
+  top: 12px !important;
+  right: 12px !important;
+  left: auto !important;
+  width: 32px !important;
+  height: 32px !important;
+  transform: none !important;
+  background: #F1F5F1 !important;
+  color: #344A38 !important;
+  border-radius: 50% !important;
+  font-size: 22px !important;
+}
+
+.location-modal-close:hover {
+  background: #FFEBDD !important;
+  color: #E87516 !important;
+}
+
+.location-search-box {
+  min-height: 46px !important;
+  margin-bottom: 10px !important;
+  padding: 0 13px !important;
+  background: #FAFCFA !important;
+  border: 1px solid #DCE7DE !important;
+  border-radius: 11px !important;
+}
+
+.location-search-box:focus-within {
+  border-color: #16823B !important;
+  box-shadow: 0 0 0 3px rgba(22, 130, 59, 0.09) !important;
+}
+
+.location-search-box input {
+  font-size: 13px !important;
+}
+
+.use-current-location-btn {
+  min-height: 43px !important;
+  margin: 0 0 15px !important;
+  padding: 9px 12px !important;
+  background: #EFF8F0 !important;
+  border: 1px solid #D9ECDC !important;
+  border-radius: 10px !important;
+  color: #16823B !important;
+  font-size: 12px !important;
+}
+
+.use-current-location-btn:hover:not(:disabled) {
+  background: #E3F3E5 !important;
+  border-color: #A8D5B1 !important;
+}
+
+.location-results {
+  max-height: 180px;
+  overflow-y: auto;
+  margin: 0 0 12px !important;
+}
+
+.location-result-item {
+  padding: 10px !important;
+  border-radius: 10px !important;
+}
+
+.saved-addresses-section {
+  margin-top: 12px !important;
+}
+
+.saved-addresses-heading {
+  margin-bottom: 9px !important;
+}
+
+.address-section-heading {
+  color: #46564A !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+}
+
+.saved-addresses-heading > a {
+  font-size: 11px !important;
+}
+
+.saved-addresses-list {
+  max-height: 190px;
+  overflow-y: auto;
+  gap: 8px !important;
+}
+
+.saved-address-item {
+  padding: 10px !important;
+  border-radius: 11px !important;
+}
+
+.saved-address-icon {
+  width: 35px !important;
+  height: 35px !important;
+  min-width: 35px !important;
+}
+
+.saved-address-details strong {
+  font-size: 12px !important;
+}
+
+.saved-address-details small {
+  font-size: 10px !important;
+}
+
+.current-selected-location {
+  margin: 10px 0 !important;
+  padding: 9px 11px !important;
+  border-radius: 10px !important;
+}
+
+.location-divider {
+  margin: 13px 0 !important;
+}
+
+.location-modal .request-address-btn {
+  min-height: 42px !important;
+  margin-top: 11px !important;
+  padding: 7px 10px !important;
+  border-radius: 10px !important;
+}
+
+.location-modal-footer {
+  margin-top: 10px !important;
+  text-align: center;
+}
+
+/* MOBILE LOCATION MODAL */
+
+@media (max-width: 768px) {
+  .location-modal-backdrop {
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 16px !important;
+  }
+
+  .location-modal {
+    width: 100% !important;
+    max-width: 440px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: 82vh !important;
+    margin: auto !important;
+    padding: 19px 16px !important;
+    border: 1px solid #E5EEE7 !important;
+    border-radius: 18px !important;
+    background: #FFFFFF !important;
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.23) !important;
+  }
+
+  .location-modal-close {
+    top: 10px !important;
+    right: 10px !important;
+    left: auto !important;
+    width: 30px !important;
+    height: 30px !important;
+    transform: none !important;
+    background: #F1F5F1 !important;
+    color: #344A38 !important;
+    font-size: 21px !important;
+  }
+
+  .location-modal-heading {
+    margin-bottom: 14px !important;
+    padding-right: 25px !important;
+  }
+
+  .location-modal-heading h2 {
+    font-size: 16px !important;
+  }
+
+  .location-modal-heading p {
+    display: none !important;
+  }
+
+  .location-modal-logo {
+    width: 35px !important;
+    height: 32px !important;
+  }
+
+  .location-search-box {
+    min-height: 43px !important;
+    margin-bottom: 9px !important;
+  }
+
+  .location-search-box input {
+    padding: 9px 0 !important;
+    font-size: 12px !important;
+  }
+
+  .use-current-location-btn {
+    min-height: 41px !important;
+    margin-bottom: 12px !important;
+    font-size: 11px !important;
+  }
+
+  .saved-addresses-list {
+    max-height: 175px !important;
+  }
+
+  .location-modal-footer {
+    display: none !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .location-modal {
+    padding: 17px 13px !important;
+    max-height: 84vh !important;
+  }
+
+  .location-modal-heading h2 {
+    font-size: 15px !important;
+  }
+}

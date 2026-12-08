@@ -1,12 +1,14 @@
 // =====================================
-// ORGANIGO - IMPROVED GPS LOCATION
+// ORGANIGO - ACCURATE GPS LOCATION
 // =====================================
 
 function getAccurateLocation() {
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) {
       reject(
-        new Error("Your browser does not support GPS location.")
+        new Error(
+          "Your browser does not support GPS. Please select your delivery location manually."
+        )
       );
       return;
     }
@@ -16,15 +18,7 @@ function getAccurateLocation() {
     let finished = false;
     let timer = null;
 
-    // =====================================
-    // FINISH GPS
-    // =====================================
-
-    const finish = (position) => {
-      if (finished) return;
-
-      finished = true;
-
+    const cleanup = () => {
       if (watchId !== null) {
         navigator.geolocation.clearWatch(watchId);
       }
@@ -32,11 +26,18 @@ function getAccurateLocation() {
       if (timer !== null) {
         clearTimeout(timer);
       }
+    };
+
+    const finish = (position) => {
+      if (finished) return;
+
+      finished = true;
+      cleanup();
 
       if (!position) {
         reject(
           new Error(
-            "Location unavailable. Please select your location manually on the map."
+            "Unable to detect your location. Please turn ON your device location services or select your address manually."
           )
         );
         return;
@@ -49,21 +50,23 @@ function getAccurateLocation() {
       });
     };
 
-    // =====================================
-    // WATCH GPS LOCATION
-    // =====================================
+    const fail = (message) => {
+      if (finished) return;
+
+      finished = true;
+      cleanup();
+      reject(new Error(message));
+    };
 
     watchId = navigator.geolocation.watchPosition(
       (position) => {
         if (
           !bestPosition ||
-          position.coords.accuracy <
-            bestPosition.coords.accuracy
+          position.coords.accuracy < bestPosition.coords.accuracy
         ) {
           bestPosition = position;
         }
 
-        // Excellent accuracy
         if (position.coords.accuracy <= 30) {
           finish(position);
         }
@@ -73,28 +76,31 @@ function getAccurateLocation() {
         if (finished) return;
 
         if (error.code === 1) {
-          finished = true;
-
-          if (watchId !== null) {
-            navigator.geolocation.clearWatch(watchId);
-          }
-
-          if (timer !== null) {
-            clearTimeout(timer);
-          }
-
-          reject(
-            new Error(
-              "Location permission denied. Please allow location access."
-            )
+          fail(
+            "Location permission is blocked. Allow location access in your browser settings, or select your delivery address manually."
           );
-
           return;
         }
 
-        // If a reading already exists, use it.
-        if (bestPosition) {
-          finish(bestPosition);
+        if (error.code === 2) {
+          if (bestPosition) {
+            finish(bestPosition);
+          } else {
+            fail(
+              "Your device location is turned OFF or unavailable. Turn ON Location Services and try again, or select your address manually."
+            );
+          }
+          return;
+        }
+
+        if (error.code === 3) {
+          if (bestPosition) {
+            finish(bestPosition);
+          } else {
+            fail(
+              "GPS is taking too long to respond. Check your device location settings and try again, or select your address manually."
+            );
+          }
         }
       },
 
@@ -104,10 +110,6 @@ function getAccurateLocation() {
         timeout: 25000,
       }
     );
-
-    // =====================================
-    // WAIT FOR BEST AVAILABLE LOCATION
-    // =====================================
 
     timer = setTimeout(() => {
       finish(bestPosition);

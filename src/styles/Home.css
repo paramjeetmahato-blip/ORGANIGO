@@ -1543,3 +1543,489 @@ body:has(.location-modal-backdrop) .organigo-floating-cart {
     display: none !important;
   }
 }
+/* =====================================================
+   ORGANIGO PREMIUM HERO BANNER — DESKTOP
+   Existing slider and product functionality preserved
+===================================================== */
+
+@media (min-width: 651px) {
+
+  .organigo-home .organigo-hero {
+    width: calc(100% - 64px);
+    max-width: 1400px;
+    min-height: 365px;
+    margin: 28px auto 35px;
+    padding: 42px 7%;
+    border: 1px solid rgba(22, 139, 69, 0.10);
+    border-radius: 28px;
+    background:
+      radial-gradient(circle at 85% 15%, rgba(255, 159, 53, 0.18), transparent 25%),
+      radial-gradient(circle at 65% 100%, rgba(22, 139, 69, 0.12), transparent 35%),
+      linear-gradient(115deg, #effaf0 0%, #e5f6e8 48%, #f9fff7 100%);
+    box-shadow: 0 16px 45px rgba(20, 80, 40, 0.09);
+    gap: 35px;
+    isolation: isolate;
+  }
+
+  .organigo-home .organigo-hero::before {
+    content: "";
+    position: absolute;
+    width: 390px;
+    height: 390px;
+    right: 8%;
+    top: -210px;
+    border: 1px solid rgba(22, 139, 69, 0.10);
+    border-radius: 50%;
+    z-index: -1;
+  }
+
+  .organigo-home .organigo-hero::after {
+    content: "";
+    position: absolute;
+    width: 270px;
+    height: 270px;
+    right: 15%;
+    bottom: -205px;
+    border: 1px solid rgba(255, 159, 53, 0.22);
+    border-radius: 50%;
+    z-index: -1;
+  }
+
+  .organigo-home .hero-content {
+    flex: 1 1 55%;
+    max-width: 650px;
+    position: relative;
+    z-index: 3;
+  }
+
+  .organigo-home .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 16px;
+    margin-bottom: 17px;
+    border: 1px solid rgba(22, 139, 69, 0.13);
+    border-radius: 30px;
+    background: rgba(255, 255, 255, 0.78);
+    color: #087334;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+    box-shadow: 0 4px 14px rgba(20, 80, 40, 0.05);
+  }
+
+  .organigo-home .hero-content h1 {
+    margin: 8px 0 14px;
+    color: #173c25;
+    font-family: 'Manrope', sans-serif;
+    font-size: clamp(36px, 4vw, 53px);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -1.8px;
+  }
+
+  .organigo-home .hero-content h1 span {
+    color: #168b45;
+  }
+
+  .organigo-home .hero-content p {
+    max-width: 490px;
+    margin: 14px 0 18px;
+    color: #64756a;
+    font-size: 14px;
+    line-height: 1.8;
+  }
+
+  .organigo-home .hero-product-price {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin: 16px 0 18px;
+  }
+
+  .organigo-home .hero-product-price strong {
+    color: #116d35;
+    font-family: 'Manrope', sans-serif;
+    font-size: 27px;
+    font-weight: 800;
+  }
+
+  .organigo-home .hero-product-price del {
+    color: #929c94;
+    font-size: 16px;
+    font-weight: 600;
+  }
+
+  .organigo-home .hero-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 49px;
+    padding: 0 25px;
+    border: 0;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #168b45, #087334);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+    text-decoration: none;
+    box-shadow: 0 8px 20px rgba(22, 139, 69, 0.22);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    cursor: pointer;
+  }
+
+  .organigo-home .hero-button:hover {
+    background: linear-gradient(135deg, #087334, #075a29);
+    box-shadow: 0 12px 25px rgba(22, 139, 69, 0.28);
+    transform: translateY(-3px);
+  }
+
+  .organigo-home .hero-features {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin-top: 25px;
+  }
+
+  .organigo-home .hero-features span {
+    color: #426b4e;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .organigo-home .hero-visual {
+    flex: 0 1 43%;
+    width: auto;
+    min-width: 300px;
+    height: 285px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle,
+      rgba(255, 255, 255, 0.85) 0%,
+      rgba(255, 255, 255, 0.40) 55%,
+      transparent 72%
+    );
+  }
+
+  .organigo-home .hero-real-image {
+    width: 275px;
+    height: 275px;
+    border: 8px solid rgba(255, 255, 255, 0.95);
+    border-radius: 50%;
+    object-fit: cover;
+    box-shadow:
+      0 22px 55px rgba(20, 80, 40, 0.18),
+      0 0 0 12px rgba(255, 255, 255, 0.30);
+    animation: organigoPremiumFloat 5s ease-in-out infinite;
+  }
+
+  .organigo-home .hero-fresh-badge {
+    right: 2%;
+    bottom: 5px;
+    width: 96px;
+    height: 96px;
+    border: 5px solid rgba(255, 255, 255, 0.9);
+    border-radius: 50%;
+    background: linear-gradient(145deg, #ffad42, #f58216);
+    color: #ffffff;
+    box-shadow: 0 10px 25px rgba(210, 112, 15, 0.25);
+    transform: rotate(8deg);
+  }
+
+  .organigo-home .hero-fresh-badge strong {
+    font-size: 25px;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+
+  .organigo-home .hero-fresh-badge span {
+    margin-top: 3px;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+  }
+
+  .organigo-home .hero-slider-dots {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 20px;
+  }
+
+  .organigo-home .hero-slider-dots button {
+    width: 9px;
+    height: 9px;
+    padding: 0;
+    border: 0;
+    border-radius: 20px;
+    background: #b9d8c1;
+    cursor: pointer;
+    transition: width 0.25s ease, background 0.25s ease;
+  }
+
+  .organigo-home .hero-slider-dots button.active {
+    width: 27px;
+    background: #168b45;
+  }
+
+  @keyframes organigoPremiumFloat {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-9px);
+    }
+  }
+}
+
+
+/* PREMIUM HERO — COMPACT DESKTOP SIZE */
+@media (min-width: 651px) {
+  .organigo-home .organigo-hero {
+    min-height: 245px;
+    padding: 22px 7%;
+    margin: 18px auto 25px;
+    border-radius: 22px;
+  }
+
+  .organigo-home .hero-content h1 {
+    font-size: clamp(29px, 3vw, 39px);
+    margin: 5px 0 9px;
+  }
+
+  .organigo-home .hero-tag {
+    margin-bottom: 8px;
+    padding: 7px 13px;
+  }
+
+  .organigo-home .hero-content p {
+    margin: 8px 0 10px;
+    line-height: 1.5;
+  }
+
+  .organigo-home .hero-product-price {
+    margin: 9px 0 11px;
+  }
+
+  .organigo-home .hero-product-price strong {
+    font-size: 23px;
+  }
+
+  .organigo-home .hero-button {
+    min-height: 42px;
+    padding: 0 20px;
+  }
+
+  .organigo-home .hero-features {
+    margin-top: 13px;
+    gap: 15px;
+  }
+
+  .organigo-home .hero-visual {
+    height: 205px;
+    min-width: 260px;
+  }
+
+  .organigo-home .hero-real-image {
+    width: 195px;
+    height: 195px;
+  }
+
+  .organigo-home .hero-fresh-badge {
+    width: 75px;
+    height: 75px;
+  }
+
+  .organigo-home .hero-fresh-badge strong {
+    font-size: 20px;
+  }
+
+  .organigo-home .hero-fresh-badge span {
+    font-size: 9px;
+  }
+
+  .organigo-home .hero-slider-dots {
+    margin-top: 12px;
+  }
+}
+
+
+/* =====================================================
+   ORGANIGO PREMIUM BENEFITS CARDS
+   Desktop • Tablet • Mobile
+===================================================== */
+
+.organigo-home .organigo-benefits {
+  width: calc(100% - 64px);
+  max-width: 1300px;
+  margin: 22px auto 35px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.organigo-home .organigo-benefits .benefit-card {
+  min-width: 0;
+  min-height: 96px;
+  padding: 17px 16px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  background: #ffffff;
+  border: 1px solid #e8eee9;
+  border-radius: 17px;
+  box-shadow: 0 5px 18px rgba(20, 80, 40, 0.045);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.organigo-home .organigo-benefits .benefit-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(22, 139, 69, 0.25);
+  box-shadow: 0 12px 28px rgba(20, 80, 40, 0.10);
+}
+
+.organigo-home .benefit-icon {
+  flex: 0 0 53px;
+  width: 53px;
+  height: 53px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 15px;
+}
+
+.organigo-home .benefit-icon svg {
+  width: 32px;
+  height: 32px;
+  display: block;
+}
+
+.organigo-home .benefit-icon--fresh,
+.organigo-home .benefit-icon--healthy {
+  color: #168b45;
+  background: #eaf7ed;
+}
+
+.organigo-home .benefit-icon--delivery,
+.organigo-home .benefit-icon--quality {
+  color: #ed851d;
+  background: #fff2e3;
+}
+
+.organigo-home .benefit-text {
+  min-width: 0;
+}
+
+.organigo-home .benefit-text h4 {
+  margin: 0 0 5px;
+  color: #203629;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.organigo-home .benefit-text p {
+  margin: 0;
+  color: #78847c;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+/* TABLET */
+
+@media (min-width: 651px) and (max-width: 1050px) {
+  .organigo-home .organigo-benefits {
+    width: calc(100% - 40px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 650px) {
+  .organigo-home .organigo-benefits {
+    display: grid !important;
+    width: calc(100% - 24px);
+    max-width: 520px;
+    margin: 14px auto 24px;
+    padding: 0;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .organigo-home .organigo-benefits .benefit-card {
+    min-height: 78px;
+    padding: 11px 9px;
+    gap: 9px;
+    border-radius: 13px;
+  }
+
+  .organigo-home .benefit-icon {
+    flex-basis: 39px;
+    width: 39px;
+    height: 39px;
+    border-radius: 11px;
+  }
+
+  .organigo-home .benefit-icon svg {
+    width: 25px;
+    height: 25px;
+  }
+
+  .organigo-home .benefit-text h4 {
+    margin-bottom: 3px;
+    font-size: 11px;
+  }
+
+  .organigo-home .benefit-text p {
+    font-size: 9px;
+    line-height: 1.35;
+  }
+}
+
+@media (max-width: 360px) {
+  .organigo-home .organigo-benefits {
+    gap: 8px;
+  }
+
+  .organigo-home .organigo-benefits .benefit-card {
+    padding: 9px 7px;
+    gap: 7px;
+  }
+
+  .organigo-home .benefit-icon {
+    flex-basis: 34px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .organigo-home .benefit-icon svg {
+    width: 22px;
+    height: 22px;
+  }
+
+  .organigo-home .benefit-text h4 {
+    font-size: 10px;
+  }
+
+  .organigo-home .benefit-text p {
+    font-size: 8px;
+  }
+}
+
+
+/* ORGANIGO: HIDE BENEFITS ON MOBILE */
+@media (max-width: 650px) {
+  .organigo-home .organigo-benefits {
+    display: none !important;
+  }
+}
+

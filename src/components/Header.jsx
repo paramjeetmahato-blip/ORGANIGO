@@ -119,7 +119,6 @@ function Header() {
   const accountRef = useRef(null);
   const recognitionRef = useRef(null);
 
-  const autoLocationStarted = useRef(false);
 
   const { cartItems, cartTotal } = useCart();
 
@@ -135,6 +134,38 @@ function Header() {
 
   const [searchQuery, setSearchQuery] = useState("");
   const [isListening, setIsListening] = useState(false);
+  const [searchProducts, setSearchProducts] = useState([]);
+
+  // LOAD PRODUCT NAMES FOR SEARCH SUGGESTIONS
+  useEffect(() => {
+    let active = true;
+
+    const loadSearchProducts = async () => {
+      try {
+        const response = await fetch(`${API_BASE_URL}/api/products`);
+        if (!response.ok) return;
+
+        const data = await response.json();
+        const list = Array.isArray(data)
+          ? data
+          : data.products || data.data || [];
+
+        if (active) setSearchProducts(list);
+      } catch (error) {
+        console.error("Search Suggestions Error:", error);
+      }
+    };
+
+    loadSearchProducts();
+
+    const handleProductUpdate = () => loadSearchProducts();
+    window.addEventListener("organigoProductsUpdated", handleProductUpdate);
+
+    return () => {
+      active = false;
+      window.removeEventListener("organigoProductsUpdated", handleProductUpdate);
+    };
+  }, []);
 
   // =====================================
   // APP BANNER
@@ -1081,22 +1112,6 @@ useEffect(() => {
 };
 
   // =====================================
-  // AUTOMATIC FIRST-VISIT LOCATION
-  // =====================================
-
-  useEffect(() => {
-    if (!initialAddressCheckComplete) return;
-
-    if (hasValidCoordinates(selectedLocation)) return;
-
-    if (autoLocationStarted.current) return;
-
-    autoLocationStarted.current = true;
-
-    useCurrentLocation(true);
-  }, [initialAddressCheckComplete]);
-
-  // =====================================
   // REQUEST ADDRESS ON WHATSAPP
   // =====================================
 
@@ -1188,6 +1203,7 @@ useEffect(() => {
 
         <HeaderSearch
           searchQuery={searchQuery}
+          products={searchProducts}
           onSearch={handleSearch}
           onClear={clearSearch}
           isListening={isListening}

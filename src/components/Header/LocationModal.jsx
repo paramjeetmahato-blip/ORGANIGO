@@ -114,11 +114,25 @@ function LocationModal({
           </p>
         )}
 
-        {locationMessage && (
-          <p className="location-error">
-            {locationMessage}
-          </p>
-        )}
+       {locationMessage && (
+  <div className="location-error">
+    <div className="location-error-content">
+      <strong>Location unavailable</strong>
+      <p>{locationMessage}</p>
+    </div>
+
+    <div className="location-error-actions">
+      <button
+        type="button"
+        onClick={() => onUseCurrentLocation(false)}
+        disabled={locationLoading}
+      >
+        Try Again
+      </button>
+
+    </div>
+  </div>
+)}
 
         {/* SEARCH RESULTS */}
 

@@ -679,40 +679,65 @@ return (
       </div>
     </section>
 
-    {/* BENEFITS */}
+    {/* PREMIUM BENEFITS */}
 
     <section className="organigo-benefits">
-      <div>
-        <span>✓</span>
-        <div>
+
+      <div className="benefit-card">
+        <span className="benefit-icon benefit-icon--fresh" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M24 39C13 33 8 24 13 15C19 16 23 20 24 26C25 20 30 15 37 14C41 24 35 34 24 39Z" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M24 26V39M24 26C22 20 18 18 14 17M24 29C27 22 31 19 36 17" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"/>
+          </svg>
+        </span>
+        <div className="benefit-text">
           <h4>Fresh Products</h4>
           <p>Quality you deserve</p>
         </div>
       </div>
 
-      <div>
-        <span>🚚</span>
-        <div>
+      <div className="benefit-card">
+        <span className="benefit-icon benefit-icon--delivery" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M5 13H29V32H5V13Z" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"/>
+            <path d="M29 20H37L43 26V32H29V20Z" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"/>
+            <circle cx="14" cy="34" r="4" fill="white" stroke="currentColor" strokeWidth="2.4"/>
+            <circle cx="36" cy="34" r="4" fill="white" stroke="currentColor" strokeWidth="2.4"/>
+            <path d="M11 19H23M11 24H20" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
+          </svg>
+        </span>
+        <div className="benefit-text">
           <h4>Fast Delivery</h4>
           <p>At your doorstep</p>
         </div>
       </div>
 
-      <div>
-        <span>♥</span>
-        <div>
+      <div className="benefit-card">
+        <span className="benefit-icon benefit-icon--healthy" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M24 39S8 29 8 18C8 9 19 6 24 16C29 6 40 9 40 18C40 29 24 39 24 39Z" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M24 16V31M18 22L24 27L30 20" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </span>
+        <div className="benefit-text">
           <h4>Healthy Choices</h4>
           <p>Eat better every day</p>
         </div>
       </div>
 
-      <div>
-        <span>★</span>
-        <div>
+      <div className="benefit-card">
+        <span className="benefit-icon benefit-icon--quality" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M24 5L29.5 9L36 9.5L38.5 16L43 21L40 27.5L40.5 34L34 37L29 43L22 40.5L15.5 42L12 35.5L6 31L8 24L6 17L12 12.5L15 6L22 7L24 5Z" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"/>
+            <path d="M16 24L21.5 29.5L32 19" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </span>
+        <div className="benefit-text">
           <h4>Best Quality</h4>
           <p>Freshness matters</p>
         </div>
       </div>
+
     </section>
 
     {/* CATEGORIES */}

@@ -565,6 +565,7 @@ function Addresses() {
     setShowForm(false);
     setEditingId(null);
     setMessage("");
+    navigate("/account/addresses");
   };
 
   // =====================================
@@ -1051,7 +1052,11 @@ function Addresses() {
           <button
             type="button"
             className="my-addresses-back"
-            onClick={() => navigate("/account")}
+            onClick={() => {
+              window.history.state?.idx > 0
+                ? navigate(-1)
+                : navigate("/");
+            }}
           >
             BACK
           </button>
