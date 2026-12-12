@@ -5,12 +5,15 @@ import {
 } from "react-router-dom";
 
 import { CartProvider } from "./context/CartContext";
+import { CheckoutProvider } from "./context/CheckoutContext";
+
 import CustomerLayout from "./layouts/CustomerLayout";
 import AccountLayout from "./layouts/AccountLayout";
 
 import Admin from "./pages/Admin";
 import AdminLogin from "./pages/AdminLogin";
 import Checkout from "./pages/Checkout";
+import Cart from "./pages/Cart";
 import Login from "./pages/Login";
 import Signup from "./pages/Signup";
 import MyOrders from "./pages/MyOrders";
@@ -29,65 +32,69 @@ function App() {
   return (
     <BrowserRouter>
       <CartProvider>
-        <Routes>
-          {/* ADMIN */}
-          <Route path="/admin" element={<Admin />} />
-          <Route path="/admin-login" element={<AdminLogin />} />
+        <CheckoutProvider>
+          <Routes>
+            {/* ADMIN */}
+            <Route path="/admin" element={<Admin />} />
+            <Route path="/admin-login" element={<AdminLogin />} />
 
-          {/* RIDER */}
-          <Route path="/rider" element={<RiderDashboard />} />
+            {/* RIDER */}
+            <Route path="/rider" element={<RiderDashboard />} />
 
-          {/* LOGIN */}
-          <Route path="/login" element={<Login />} />
+            {/* LOGIN */}
+            <Route path="/login" element={<Login />} />
 
-          {/* CUSTOMER LAYOUT */}
-          <Route element={<CustomerLayout />}>
-            <Route path="/" element={<Home />} />
+            {/* CUSTOMER LAYOUT */}
+            <Route element={<CustomerLayout />}>
+              <Route path="/" element={<Home />} />
 
-            {/* Cart is displayed by CustomerLayout as a drawer */}
-            <Route path="/cart" element={null} />
+              {/* Cart */}
+             <Route path="/cart" element={<Cart />} />
 
-            <Route path="/checkout" element={<Checkout />} />
-            <Route path="/signup" element={<Signup />} />
+              <Route path="/checkout/*" element={<Checkout />} />
+              <Route path="/signup" element={<Signup />} />
 
-            {/* ORGANIGO ACCOUNT DASHBOARD */}
-            <Route path="/account" element={<AccountLayout />}>
-              <Route index element={<Account />} />
-              <Route path="orders" element={<MyOrders />} />
-              <Route path="addresses" element={<Addresses />} />
-              <Route path="support" element={<HelpSupport />} />
-              <Route path="privacy" element={<AccountPrivacy />} />
-              <Route path="about" element={<About />} />
-              <Route path="about/:section" element={<AboutDetails />} />
+              {/* ACCOUNT */}
+              <Route path="/account" element={<AccountLayout />}>
+                <Route index element={<Account />} />
+                <Route path="orders" element={<MyOrders />} />
+                <Route path="addresses" element={<Addresses />} />
+                <Route path="support" element={<HelpSupport />} />
+                <Route path="privacy" element={<AccountPrivacy />} />
+                <Route path="about" element={<About />} />
+                <Route path="about/:section" element={<AboutDetails />} />
+
+                <Route
+                  path="offers"
+                  element={
+                    <div className="organigo-account-placeholder">
+                      <h1>Offers & Coupons</h1>
+                      <p>Exciting offers are coming soon to ORGANIGO.</p>
+                    </div>
+                  }
+                />
+              </Route>
+
+              {/* LEGACY ROUTES */}
+              <Route path="/addresses" element={<Addresses />} />
+              <Route path="/support" element={<HelpSupport />} />
+              <Route path="/account-privacy" element={<AccountPrivacy />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/about/:section" element={<AboutDetails />} />
+              <Route path="/my-orders" element={<MyOrders />} />
+
               <Route
-                path="offers"
-                element={
-                  <div className="organigo-account-placeholder">
-                    <h1>Offers & Coupons</h1>
-                    <p>Exciting offers are coming soon to ORGANIGO.</p>
-                  </div>
-                }
+                path="/track-order/:orderId"
+                element={<OrderTracking />}
+              />
+
+              <Route
+                path="/product/:productId"
+                element={<ProductDetails />}
               />
             </Route>
-
-            {/* LEGACY ROUTES — kept working */}
-            <Route path="/addresses" element={<Addresses />} />
-            <Route path="/support" element={<HelpSupport />} />
-            <Route path="/account-privacy" element={<AccountPrivacy />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/about/:section" element={<AboutDetails />} />
-            <Route path="/my-orders" element={<MyOrders />} />
-
-            <Route
-              path="/track-order/:orderId"
-              element={<OrderTracking />}
-            />
-            <Route
-              path="/product/:productId"
-              element={<ProductDetails />}
-            />
-          </Route>
-        </Routes>
+          </Routes>
+        </CheckoutProvider>
       </CartProvider>
     </BrowserRouter>
   );

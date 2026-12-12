@@ -1,12 +1,9 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getToken } from "../utils/auth";
+import API_BASE_URL from "../services/api";
 import { useCart } from "../context/CartContext";
 import "../styles/Cart.css";
-
-/* =========================================
-   ORGANIGO DELIVERY CONFIGURATION
-========================================= */
 
 const DEFAULT_HUB = {
   latitude: 22.5504,
@@ -15,13 +12,11 @@ const DEFAULT_HUB = {
   active: true,
 };
 
-/* =========================================
-   DISTANCE CALCULATION
-========================================= */
+const ADDRESS_API = `${API_BASE_URL}/api/addresses`;
+const ORDER_API = `${API_BASE_URL}/api/orders`;
 
 function getDistanceKm(lat1, lon1, lat2, lon2) {
   const toRad = (value) => (value * Math.PI) / 180;
-
   const earthRadius = 6371;
 
   const dLat = toRad(lat2 - lat1);
@@ -40,55 +35,38 @@ function getDistanceKm(lat1, lon1, lat2, lon2) {
   );
 }
 
-/* =========================================
-   GET DELIVERY SETTINGS
-========================================= */
-
 function getDeliverySettings() {
   try {
-    const saved = localStorage.getItem(
-      "organigoDeliverySettings"
-    );
+    const saved = localStorage.getItem("organigoDeliverySettings");
 
-    if (!saved) return DEFAULT_HUB;
-
-    return {
-      ...DEFAULT_HUB,
-      ...JSON.parse(saved),
-    };
+    return saved
+      ? { ...DEFAULT_HUB, ...JSON.parse(saved) }
+      : DEFAULT_HUB;
   } catch {
     return DEFAULT_HUB;
   }
 }
 
-/* =========================================
-   GET CUSTOMER LOCATION
-========================================= */
-
 function getCustomerLocation() {
   try {
-    const saved = localStorage.getItem(
-      "organigoSelectedLocation"
-    );
-
+    const saved = localStorage.getItem("organigoSelectedLocation");
     return saved ? JSON.parse(saved) : null;
   } catch {
     return null;
   }
 }
 
-/* =========================================
-   DELIVERY AVAILABILITY
-========================================= */
+function checkDeliveryAvailability(address = null) {
+  const location = address
+    ? getAddressLocation(address)
+    : getCustomerLocation();
 
-function checkDeliveryAvailability() {
-  const location = getCustomerLocation();
   const settings = getDeliverySettings();
 
   if (!location) {
     return {
       available: false,
-      message: "Please select your delivery location first.",
+      message: "Please select a delivery address with location.",
     };
   }
 
@@ -101,10 +79,8 @@ function checkDeliveryAvailability() {
 
   const customerLat = Number(location.latitude);
   const customerLon = Number(location.longitude);
-
   const hubLat = Number(settings.latitude);
   const hubLon = Number(settings.longitude);
-
   const radius = Number(settings.radius);
 
   const coordinates = [
@@ -140,7 +116,7 @@ function checkDeliveryAvailability() {
     return {
       available: true,
       distance: distance.toFixed(2),
-      message: "Great! Delivery is available at your location.",
+      message: "Delivery is available at your location.",
     };
   }
 
@@ -151,18 +127,56 @@ function checkDeliveryAvailability() {
   };
 }
 
-/* =========================================
-   PRICE FORMAT
-========================================= */
-
 const formatPrice = (amount) =>
   `₹${Number(amount || 0).toLocaleString("en-IN", {
     maximumFractionDigits: 2,
   })}`;
 
-/* =========================================
-   MAIN CART COMPONENT
-========================================= */
+function getAddressLocation(address) {
+  if (
+    !address ||
+    address.latitude == null ||
+    address.longitude == null
+  ) {
+    return null;
+  }
+
+  const latitude = Number(address.latitude);
+  const longitude = Number(address.longitude);
+
+  if (
+    !Number.isFinite(latitude) ||
+    !Number.isFinite(longitude) ||
+    Math.abs(latitude) > 90 ||
+    Math.abs(longitude) > 180
+  ) {
+    return null;
+  }
+
+  return {
+    latitude,
+    longitude,
+    name: address.label || "Saved Address",
+    fullAddress: getFullAddress(address),
+    source: "saved-address",
+  };
+}
+
+function getFullAddress(address) {
+  if (!address) return "";
+
+  return [
+    address.houseNo,
+    address.floor,
+    address.area,
+    address.landmark,
+    address.city,
+    address.state,
+    address.pincode,
+  ]
+    .filter(Boolean)
+    .join(", ");
+}
 
 function Cart() {
   const navigate = useNavigate();
@@ -176,11 +190,20 @@ function Cart() {
     cartTotal,
   } = useCart();
 
-  /* STATES */
+  /* =========================================
+     CHECKOUT STAGES
+  ========================================= */
 
-  const [delivery, setDelivery] = useState(
-    checkDeliveryAvailability
-  );
+  const [checkoutStep, setCheckoutStep] = useState("cart");
+
+  const [selectedPaymentMethod, setSelectedPaymentMethod] =
+    useState("cod");
+
+  const [showAddressDrawer, setShowAddressDrawer] = useState(false);
+
+  /* =========================================
+     CART STATES
+  ========================================= */
 
   const [checkoutMessage, setCheckoutMessage] = useState("");
 
@@ -193,22 +216,61 @@ function Cart() {
   const [showCustomTip, setShowCustomTip] = useState(false);
 
   /* =========================================
+     ADDRESS STATES
+  ========================================= */
+
+  const [savedAddresses, setSavedAddresses] = useState([]);
+
+  const [selectedAddress, setSelectedAddress] = useState(null);
+
+  const [addressLoading, setAddressLoading] = useState(true);
+
+  const [addressError, setAddressError] = useState("");
+
+  const [addressSelecting, setAddressSelecting] = useState(false);
+
+  /* =========================================
+     ORDER STATES
+  ========================================= */
+
+  const [paymentLoading, setPaymentLoading] = useState(false);
+
+  const [delivery, setDelivery] = useState(
+    checkDeliveryAvailability
+  );
+
+  /* =========================================
+     RETURN FROM ADD ADDRESS PAGE
+  ========================================= */
+
+  useEffect(() => {
+    const returnStep = sessionStorage.getItem(
+      "organigoCheckoutReturnStep"
+    );
+
+    if (returnStep === "address") {
+      sessionStorage.removeItem("organigoCheckoutReturnStep");
+
+      setCheckoutStep("address");
+      setShowAddressDrawer(true);
+    }
+  }, []);
+
+  /* =========================================
      DELIVERY LOCATION REFRESH
   ========================================= */
 
   useEffect(() => {
     const updateDelivery = () => {
-      setDelivery(checkDeliveryAvailability());
-      setCheckoutMessage("");
+      setDelivery(
+        checkDeliveryAvailability(selectedAddress)
+      );
     };
 
     updateDelivery();
 
     window.addEventListener("focus", updateDelivery);
-
     window.addEventListener("storage", updateDelivery);
-
-    window.addEventListener("pageshow", updateDelivery);
 
     window.addEventListener(
       "organigoLocationUpdated",
@@ -222,10 +284,7 @@ function Cart() {
 
     return () => {
       window.removeEventListener("focus", updateDelivery);
-
       window.removeEventListener("storage", updateDelivery);
-
-      window.removeEventListener("pageshow", updateDelivery);
 
       window.removeEventListener(
         "organigoLocationUpdated",
@@ -236,6 +295,72 @@ function Cart() {
         "organigoSelectedAddressUpdated",
         updateDelivery
       );
+    };
+  }, [selectedAddress]);
+
+  /* =========================================
+     LOAD SAVED ADDRESSES
+  ========================================= */
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadSavedAddresses = async () => {
+      const token = getToken();
+
+      if (!token) {
+        if (isMounted) setAddressLoading(false);
+        return;
+      }
+
+      try {
+        const response = await fetch(ADDRESS_API, {
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.message || "Addresses load nahi hue."
+          );
+        }
+
+        const addresses = data.addresses || [];
+
+        const selected =
+          addresses.find(
+            (address) =>
+              address._id === String(data.selectedAddressId)
+          ) ||
+          addresses.find((address) => address.isDefault) ||
+          addresses[0] ||
+          null;
+
+        if (isMounted) {
+          setSavedAddresses(addresses);
+          setSelectedAddress(selected);
+          setAddressError("");
+        }
+      } catch (error) {
+        console.error("Address Loading Error:", error);
+
+        if (isMounted) {
+          setAddressError(error.message);
+        }
+      } finally {
+        if (isMounted) {
+          setAddressLoading(false);
+        }
+      }
+    };
+
+    loadSavedAddresses();
+
+    return () => {
+      isMounted = false;
     };
   }, []);
 
@@ -254,16 +379,14 @@ function Cart() {
   const donationAmount = donationSelected ? 1 : 0;
 
   const validCustomTip =
-    customTip.trim() === ""
-      ? 0
-      : Number(customTip);
+    customTip.trim() === "" ? 0 : Number(customTip);
 
   const tipAmount = showCustomTip
     ? validCustomTip
     : selectedTip;
 
-  const estimatedTotal =
-    subtotal + donationAmount + tipAmount;
+  // Backend currently charges only product subtotal.
+  const payableTotal = subtotal;
 
   /* =========================================
      SHARE CART
@@ -280,10 +403,7 @@ function Cart() {
       if (navigator.share) {
         await navigator.share(shareData);
       } else if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(
-          shareData.text
-        );
-
+        await navigator.clipboard.writeText(shareData.text);
         window.alert("Cart details copied!");
       } else {
         window.alert(shareData.text);
@@ -309,21 +429,26 @@ function Cart() {
   };
 
   /* =========================================
-     PROCEED TO CHECKOUT
+     SAVE CART EXTRAS
+  ========================================= */
+
+  const saveCartExtras = () => {
+    sessionStorage.setItem(
+      "organigoCartExtras",
+      JSON.stringify({
+        donation: donationAmount,
+        deliveryTip: tipAmount,
+      })
+    );
+  };
+
+  /* =========================================
+     CART -> ADDRESS
   ========================================= */
 
   const handleCheckout = () => {
-    const latestDelivery = checkDeliveryAvailability();
-
-    setDelivery(latestDelivery);
-
     if (cartItems.length === 0) {
       setCheckoutMessage("Your cart is empty.");
-      return;
-    }
-
-    if (!latestDelivery.available) {
-      setCheckoutMessage(latestDelivery.message);
       return;
     }
 
@@ -340,30 +465,312 @@ function Cart() {
 
     setCheckoutMessage("");
 
-    const cartExtras = {
-      donation: donationAmount,
-      deliveryTip: tipAmount,
-    };
-
-    sessionStorage.setItem(
-      "organigoCartExtras",
-      JSON.stringify(cartExtras)
-    );
+    saveCartExtras();
 
     const token = getToken();
 
-    if (token) {
-      navigate("/checkout", {
-        state: { cartExtras },
-      });
-    } else {
+    if (!token) {
       navigate("/login", {
         state: {
-          from: "/checkout",
-          cartExtras,
+          from: "/cart",
         },
       });
+
+      return;
     }
+
+    setCheckoutStep("address");
+    setShowAddressDrawer(true);
+  };
+
+  /* =========================================
+     SELECT SAVED ADDRESS
+  ========================================= */
+
+  const handleSelectAddress = async (addressId) => {
+    const address = savedAddresses.find(
+      (item) => item._id === addressId
+    );
+
+    if (!address) return;
+
+    const token = getToken();
+
+    if (!token) {
+      navigate("/login", {
+        state: { from: "/cart" },
+      });
+
+      return;
+    }
+
+    try {
+      setAddressSelecting(true);
+      setAddressError("");
+
+      const response = await fetch(
+        `${ADDRESS_API}/${addressId}/select`,
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || "Address select nahi hua."
+        );
+      }
+
+      setSelectedAddress(address);
+
+      const addressLocation = getAddressLocation(address);
+
+      if (addressLocation) {
+        localStorage.setItem(
+          "organigoSelectedLocation",
+          JSON.stringify(addressLocation)
+        );
+      } else {
+        localStorage.removeItem("organigoSelectedLocation");
+      }
+
+      window.dispatchEvent(
+        new Event("organigoLocationUpdated")
+      );
+
+      window.dispatchEvent(
+        new Event("organigoSelectedAddressUpdated")
+      );
+
+      const latestDelivery =
+        checkDeliveryAvailability(address);
+
+      setDelivery(latestDelivery);
+    } catch (error) {
+      console.error("Address Selection Error:", error);
+      setAddressError(error.message);
+    } finally {
+      setAddressSelecting(false);
+    }
+  };
+
+  /* =========================================
+     ADDRESS -> PAYMENT
+  ========================================= */
+
+  const handleProceedToPayment = () => {
+    if (!selectedAddress) {
+      setAddressError("Please select a delivery address.");
+      return;
+    }
+
+    const latestDelivery =
+      checkDeliveryAvailability(selectedAddress);
+
+    setDelivery(latestDelivery);
+
+    if (!latestDelivery.available) {
+      setAddressError(latestDelivery.message);
+      return;
+    }
+
+    setAddressError("");
+    setCheckoutStep("payment");
+  };
+
+  /* =========================================
+     ADD NEW ADDRESS
+  ========================================= */
+
+  const handleAddNewAddress = () => {
+    sessionStorage.setItem(
+      "organigoCheckoutReturnStep",
+      "address"
+    );
+
+    setShowAddressDrawer(false);
+
+    navigate("/addresses", {
+      state: {
+        returnToCart: true,
+      },
+    });
+  };
+
+  /* =========================================
+     PLACE COD ORDER
+  ========================================= */
+
+  const handlePlaceOrder = async () => {
+    if (paymentLoading) return;
+
+    if (selectedPaymentMethod !== "cod") {
+      setCheckoutMessage(
+        "This payment method is coming soon. Please select Cash on Delivery."
+      );
+      return;
+    }
+
+    if (!selectedAddress) {
+      setCheckoutStep("address");
+      setCheckoutMessage("Please select a delivery address.");
+      return;
+    }
+
+    const latestDelivery =
+      checkDeliveryAvailability(selectedAddress);
+
+    setDelivery(latestDelivery);
+
+    if (!latestDelivery.available) {
+      setCheckoutStep("address");
+      setCheckoutMessage(latestDelivery.message);
+      return;
+    }
+
+    const token = getToken();
+
+    if (!token) {
+      navigate("/login", {
+        state: { from: "/cart" },
+      });
+      return;
+    }
+
+    const addressLocation =
+      getAddressLocation(selectedAddress);
+
+    if (!addressLocation) {
+      setCheckoutStep("address");
+      setCheckoutMessage(
+        "Selected address does not have valid map coordinates."
+      );
+      return;
+    }
+
+    const customerPhone = selectedAddress.phone;
+
+    if (!customerPhone) {
+      setCheckoutStep("address");
+      setCheckoutMessage(
+        "Selected address does not have a phone number."
+      );
+      return;
+    }
+
+    const orderItems = cartItems.map((item) => ({
+      productId: item.productId || item.id,
+      quantity: Number(item.quantity),
+    }));
+
+    if (
+      orderItems.some(
+        (item) =>
+          !item.productId ||
+          !Number.isInteger(item.quantity) ||
+          item.quantity < 1
+      )
+    ) {
+      setCheckoutMessage(
+        "Some cart items have invalid product details. Please refresh your cart."
+      );
+      return;
+    }
+
+    const orderPayload = {
+      customer: {
+        phone: customerPhone,
+        address: getFullAddress(selectedAddress),
+        city: selectedAddress.city,
+        state: selectedAddress.state,
+        pincode: selectedAddress.pincode,
+      },
+
+      location: {
+        latitude: addressLocation.latitude,
+        longitude: addressLocation.longitude,
+      },
+
+      items: orderItems,
+
+      selectedAddressId: selectedAddress._id,
+
+      deliveryAddressType: "saved",
+
+      paymentMethod: "Cash on Delivery",
+    };
+
+    try {
+      setPaymentLoading(true);
+      setCheckoutMessage("");
+
+      const response = await fetch(ORDER_API, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(orderPayload),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(
+          data.message || "Order place nahi ho paya."
+        );
+      }
+
+      sessionStorage.removeItem("organigoCartExtras");
+      sessionStorage.removeItem("organigoCheckoutReturnStep");
+
+      clearCart();
+
+      setShowAddressDrawer(false);
+
+      navigate("/my-orders", {
+        replace: true,
+        state: {
+          orderPlaced: true,
+          order: data.order,
+        },
+      });
+    } catch (error) {
+      console.error("Order Placement Error:", error);
+
+      setCheckoutMessage(
+        error.message || "Something went wrong. Please try again."
+      );
+    } finally {
+      setPaymentLoading(false);
+    }
+  };
+
+  /* =========================================
+     BACK BUTTON
+  ========================================= */
+
+  const handleStageBack = () => {
+    setCheckoutMessage("");
+    setAddressError("");
+
+    if (checkoutStep === "payment") {
+      setCheckoutStep("address");
+      return;
+    }
+
+    if (checkoutStep === "address") {
+      setCheckoutStep("cart");
+      setShowAddressDrawer(false);
+      return;
+    }
+
+    navigate(-1);
   };
 
   /* =========================================
@@ -373,11 +780,8 @@ function Cart() {
   if (cartItems.length === 0) {
     return (
       <main className="cart-page">
-
         <div className="cart-shell cart-empty-shell">
-
           <header className="cart-topbar">
-
             <button
               type="button"
               className="cart-back-button"
@@ -387,14 +791,10 @@ function Cart() {
             </button>
 
             <h1>My Cart</h1>
-
           </header>
 
           <section className="cart-empty-state">
-
-            <div className="cart-empty-icon">
-              🛒
-            </div>
+            <div className="cart-empty-icon">🛒</div>
 
             <h1>Your cart is empty</h1>
 
@@ -410,386 +810,380 @@ function Cart() {
             >
               Continue Shopping
             </button>
-
           </section>
-
         </div>
-
       </main>
     );
   }
 
   /* =========================================
-     MAIN CART UI
+     MAIN UI
   ========================================= */
 
   return (
     <main className="cart-page">
-
       <div className="cart-shell">
 
         {/* HEADER */}
 
         <header className="cart-topbar">
-
           <button
             type="button"
             className="cart-back-button"
-            onClick={() => navigate(-1)}
+            onClick={handleStageBack}
             aria-label="Go back"
           >
             ←
           </button>
 
-          <h1>My Cart</h1>
+          <h1>
+            {checkoutStep === "cart"
+              ? "My Cart"
+              : checkoutStep === "address"
+              ? "Delivery Address"
+              : "Payment"}
+          </h1>
 
-          <button
-            type="button"
-            className="cart-share-button"
-            onClick={handleShare}
-          >
-            <span>↥</span>
-            Share
-          </button>
-
+          {checkoutStep === "cart" && (
+            <button
+              type="button"
+              className="cart-share-button"
+              onClick={handleShare}
+            >
+              <span>↥</span>
+              Share
+            </button>
+          )}
         </header>
 
-        <div className="cart-layout">
+        {/* =====================================
+            STAGE 1: CART
+        ===================================== */}
 
-          <section className="cart-main-column">
+        {checkoutStep === "cart" && (
+          <div className="cart-layout">
 
-            {/* DELIVERY ESTIMATE */}
+            <section className="cart-main-column">
 
-            <div className="cart-delivery-card">
+              <div className="cart-delivery-card">
+                <div className="cart-delivery-icon">🚚</div>
 
-              <div className="cart-delivery-icon">
-                🚚
-              </div>
+                <div className="cart-delivery-copy">
+                  <strong>Delivery estimate at checkout</strong>
 
-              <div className="cart-delivery-copy">
+                  <span>
+                    Shipment of {itemCount}{" "}
+                    {itemCount === 1 ? "item" : "items"}
+                  </span>
+                </div>
 
-                <strong>
-                  Delivery estimate at checkout
-                </strong>
-
-                <span>
-                  Shipment of {itemCount}{" "}
-                  {itemCount === 1 ? "item" : "items"}
+                <span className="cart-delivery-tag">
+                  ORGANIGO
                 </span>
-
               </div>
 
-              <span className="cart-delivery-tag">
-                ORGANIGO
-              </span>
+              {/* PRODUCTS */}
 
-            </div>
-
-            {/* PRODUCTS */}
-
-            <section className="cart-products-card">
-
-              {cartItems.map((item) => (
-
-                <article
-                  className="cart-item"
-                  key={item.id}
-                >
-
-                  <div className="cart-product-image">
-
-                    {item.image ? (
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                      />
-                    ) : (
-                      <span>
-                        {item.icon || "🛒"}
-                      </span>
-                    )}
-
-                  </div>
-
-                  <div className="cart-product-details">
-
-                    <h2>{item.name}</h2>
-
-                    <p className="cart-product-weight">
-                      {item.weight || "Available"}
-                    </p>
-
-                    <strong className="cart-product-price">
-                      {formatPrice(item.price)}
-                    </strong>
-
-                    <span className="cart-item-line-total">
-                      Item total:{" "}
-                      {formatPrice(
-                        Number(item.price) *
-                        Number(item.quantity)
+              <section className="cart-products-card">
+                {cartItems.map((item) => (
+                  <article
+                    className="cart-item"
+                    key={item.id}
+                  >
+                    <div className="cart-product-image">
+                      {item.image ? (
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                        />
+                      ) : (
+                        <span>{item.icon || "🛒"}</span>
                       )}
-                    </span>
+                    </div>
 
-                    <button
-                      type="button"
-                      className="cart-remove-button"
-                      onClick={() => removeFromCart(item.id)}
-                    >
-                      Remove
-                    </button>
+                    <div className="cart-product-details">
+                      <h2>{item.name}</h2>
 
-                  </div>
+                      <p className="cart-product-weight">
+                        {item.weight || "Available"}
+                      </p>
 
-                  <div className="cart-quantity-control">
+                      <strong className="cart-product-price">
+                        {formatPrice(item.price)}
+                      </strong>
 
-                    <button
-                      type="button"
-                      onClick={() => decreaseQuantity(item.id)}
-                      aria-label="Decrease quantity"
-                    >
-                      −
-                    </button>
+                      <span className="cart-item-line-total">
+                        Item total:{" "}
+                        {formatPrice(
+                          Number(item.price) *
+                          Number(item.quantity)
+                        )}
+                      </span>
 
-                    <span>{item.quantity}</span>
+                      <button
+                        type="button"
+                        className="cart-remove-button"
+                        onClick={() => removeFromCart(item.id)}
+                      >
+                        Remove
+                      </button>
+                    </div>
 
-                    <button
-                      type="button"
-                      onClick={() => increaseQuantity(item.id)}
-                      aria-label="Increase quantity"
-                    >
-                      +
-                    </button>
+                    <div className="cart-quantity-control">
+                      <button
+                        type="button"
+                        onClick={() => decreaseQuantity(item.id)}
+                        aria-label="Decrease quantity"
+                      >
+                        −
+                      </button>
 
-                  </div>
+                      <span>{item.quantity}</span>
 
-                </article>
+                      <button
+                        type="button"
+                        onClick={() => increaseQuantity(item.id)}
+                        aria-label="Increase quantity"
+                      >
+                        +
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </section>
 
-              ))}
+              {/* BILL DETAILS */}
 
-            </section>
+              <section className="cart-bill-card">
+                <h2>Bill details</h2>
 
-            {/* BILL DETAILS */}
-
-            <section className="cart-bill-card">
-
-              <h2>Bill details</h2>
-
-              <div className="cart-bill-row">
-                <span>▤ Items total</span>
-                <strong>{formatPrice(subtotal)}</strong>
-              </div>
-
-              <div className="cart-bill-row">
-                <span>♧ Delivery charge</span>
-                <span className="cart-calculated-label">
-                  Calculated at checkout
-                </span>
-              </div>
-
-              <div className="cart-bill-row">
-                <span>▣ Handling charge</span>
-                <span className="cart-calculated-label">
-                  If applicable
-                </span>
-              </div>
-
-              {donationAmount > 0 && (
-                <div className="cart-bill-row cart-extra-row">
-                  <span>Animal feeding donation</span>
-                  <strong>{formatPrice(donationAmount)}</strong>
+                <div className="cart-bill-row">
+                  <span>Items total</span>
+                  <strong>{formatPrice(subtotal)}</strong>
                 </div>
-              )}
 
-              {tipAmount > 0 && (
-                <div className="cart-bill-row cart-extra-row">
-                  <span>Delivery partner tip</span>
-                  <strong>{formatPrice(tipAmount)}</strong>
+                <div className="cart-bill-row">
+                  <span>Delivery charge</span>
+                  <span className="cart-calculated-label">
+                    Calculated at checkout
+                  </span>
                 </div>
-              )}
 
-              <div className="cart-bill-divider" />
+                <div className="cart-bill-row">
+                  <span>Handling charge</span>
+                  <span className="cart-calculated-label">
+                    If applicable
+                  </span>
+                </div>
 
-              <div className="cart-grand-total">
-                <strong>Grand total*</strong>
-                <strong>{formatPrice(estimatedTotal)}</strong>
-              </div>
+                <div className="cart-bill-divider" />
 
-              <p className="cart-bill-note">
-                *Delivery and handling charges, if any,
-                are confirmed at checkout.
-              </p>
+                <div className="cart-grand-total">
+                  <strong>Payable total</strong>
+                  <strong>{formatPrice(payableTotal)}</strong>
+                </div>
 
-            </section>
+                <p className="cart-bill-note">
+                  Final order amount is calculated by the server.
+                </p>
+              </section>
 
-            {/* COW AND BUFFALO FEEDING */}
+              {/* DONATION */}
 
-            <section className="cart-donation-card">
+              <section className="cart-donation-card">
+                <div className="cart-donation-icon">
+                  🐄 🐃
+                </div>
 
-              <div className="cart-donation-icon">
-                🐄 🐃
-              </div>
+                <div className="cart-donation-copy">
+                  <strong>Feed a Cow & Buffalo</strong>
 
-              <div className="cart-donation-copy">
+                  <p>
+                    Support animal feeding with fresh fodder
+                    and nutritious food.
+                  </p>
+                </div>
 
-                <strong>
-                  Feed a Cow & Buffalo ❤️
+                <strong className="cart-donation-amount">
+                  ₹1
                 </strong>
+
+                <input
+                  type="checkbox"
+                  checked={donationSelected}
+                  onChange={(event) =>
+                    setDonationSelected(event.target.checked)
+                  }
+                  aria-label="Donate one rupee for animal feeding"
+                />
+              </section>
+
+              {/* DELIVERY TIP */}
+
+              <section className="cart-tip-card">
+                <h2>Tip your delivery partner</h2>
 
                 <p>
-                  Support animal feeding with fresh fodder
-                  and nutritious food.
+                  Your kindness means a lot to your delivery partner.
                 </p>
 
-              </div>
-
-              <strong className="cart-donation-amount">
-                ₹1
-              </strong>
-
-              <input
-                type="checkbox"
-                checked={donationSelected}
-                onChange={(event) =>
-                  setDonationSelected(event.target.checked)
-                }
-                aria-label="Donate one rupee for animal feeding"
-              />
-
-            </section>
-
-            {/* DELIVERY PARTNER TIP */}
-
-            <section className="cart-tip-card">
-
-              <h2>Tip your delivery partner</h2>
-
-              <p>
-                Your kindness means a lot! Your tip is
-                intended for your delivery partner.
-              </p>
-
-              <div className="cart-tip-options">
-
-                {[20, 30, 50].map((amount) => (
+                <div className="cart-tip-options">
+                  {[20, 30, 50].map((amount) => (
+                    <button
+                      type="button"
+                      key={amount}
+                      className={
+                        selectedTip === amount && !showCustomTip
+                          ? "selected"
+                          : ""
+                      }
+                      onClick={() => handleTipSelect(amount)}
+                    >
+                      ₹{amount}
+                    </button>
+                  ))}
 
                   <button
                     type="button"
-                    key={amount}
-                    className={
-                      selectedTip === amount && !showCustomTip
-                        ? "selected"
-                        : ""
-                    }
-                    onClick={() => handleTipSelect(amount)}
-                    aria-pressed={selectedTip === amount}
+                    className={showCustomTip ? "selected" : ""}
+                    onClick={() => {
+                      setShowCustomTip(true);
+                      setSelectedTip(0);
+                    }}
                   >
-                    {amount === 20
-                      ? "✌️"
-                      : amount === 30
-                      ? "💌"
-                      : "❤️"}{" "}
-                    ₹{amount}
+                    Custom
                   </button>
+                </div>
 
-                ))}
+                {showCustomTip && (
+                  <label className="cart-custom-tip">
+                    Enter tip amount (₹)
+
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      value={customTip}
+                      onChange={(event) =>
+                        setCustomTip(event.target.value)
+                      }
+                      placeholder="Enter amount"
+                    />
+                  </label>
+                )}
+              </section>
+
+              <section className="cart-policy-card">
+                <h2>Cancellation Policy</h2>
+
+                <p>
+                  Orders may not be cancellable once they
+                  are packed for delivery. Refunds, where
+                  applicable, follow ORGANIGO&apos;s policy.
+                </p>
+              </section>
+
+            </section>
+          </div>
+        )}
+
+        {/* =====================================
+            STAGE 2: ADDRESS
+        ===================================== */}
+
+        {checkoutStep === "address" && (
+          <section className="cart-checkout-stage">
+
+            <div className="cart-stage-heading">
+              <h2>Select delivery address</h2>
+
+              <p>
+                Choose where you want your order delivered.
+              </p>
+            </div>
+
+            {addressLoading ? (
+              <div className="cart-address-loading">
+                Loading your saved addresses...
+              </div>
+            ) : (
+              <>
+                {savedAddresses.length > 0 && (
+                  <div className="cart-address-list">
+                    {savedAddresses.map((address) => {
+                      const isSelected =
+                        selectedAddress?._id === address._id;
+
+                      return (
+                        <button
+                          type="button"
+                          key={address._id}
+                          className={`cart-address-option ${
+                            isSelected ? "selected" : ""
+                          }`}
+                          disabled={addressSelecting}
+                          onClick={() =>
+                            handleSelectAddress(address._id)
+                          }
+                        >
+                          <span className="cart-address-radio">
+                            {isSelected ? "✓" : ""}
+                          </span>
+
+                          <span className="cart-address-option-content">
+                            <strong>
+                              {address.label || "Address"}
+                            </strong>
+
+                            <span>
+                              {getFullAddress(address)}
+                            </span>
+
+                            <small>
+                              {address.fullName}
+                              {address.phone
+                                ? ` • ${address.phone}`
+                                : ""}
+                            </small>
+                          </span>
+
+                          {address.isDefault && (
+                            <span className="cart-address-default">
+                              DEFAULT
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
 
                 <button
                   type="button"
-                  className={showCustomTip ? "selected" : ""}
-                  onClick={() => {
-                    setShowCustomTip(true);
-                    setSelectedTip(0);
-                  }}
+                  className="cart-add-address-button"
+                  onClick={handleAddNewAddress}
                 >
-                  👏 Custom
+                  + Add New Address
                 </button>
+              </>
+            )}
 
-              </div>
+            {selectedAddress && (
+              <div className="cart-selected-address">
+                <strong>
+                  Selected: {selectedAddress.label || "Address"}
+                </strong>
 
-              {showCustomTip && (
+                <p>{getFullAddress(selectedAddress)}</p>
 
-                <label className="cart-custom-tip">
-
-                  Enter tip amount (₹)
-
-                  <input
-                    type="number"
-                    min="0"
-                    step="1"
-                    value={customTip}
-                    onChange={(event) =>
-                      setCustomTip(event.target.value)
-                    }
-                    placeholder="Enter amount"
-                  />
-
-                </label>
-
-              )}
-
-            </section>
-
-            {/* CANCELLATION POLICY */}
-
-            <section className="cart-policy-card">
-
-              <h2>Cancellation Policy</h2>
-
-              <p>
-                Orders may not be cancellable once they
-                are packed for delivery. If an unexpected
-                delay occurs, a refund will be provided
-                where applicable under ORGANIGO&apos;s policy.
-              </p>
-
-            </section>
-
-          </section>
-
-          {/* RIGHT SIDEBAR */}
-
-          <aside className="cart-side-column">
-
-            <section className="cart-side-summary">
-
-              <h2>Order summary</h2>
-
-              <div className="cart-bill-row">
-                <span>Items ({itemCount})</span>
-                <strong>{formatPrice(subtotal)}</strong>
-              </div>
-
-              <div className="cart-bill-row">
-                <span>Delivery</span>
-                <span className="cart-calculated-label">
-                  At checkout
+                <span>
+                  {selectedAddress.fullName}
+                  {selectedAddress.phone
+                    ? ` • ${selectedAddress.phone}`
+                    : ""}
                 </span>
               </div>
-
-              <div className="cart-bill-divider" />
-
-              <div className="cart-grand-total">
-                <strong>Total</strong>
-                <strong>{formatPrice(estimatedTotal)}</strong>
-              </div>
-
-              <p className="cart-side-note">
-                Final delivery charges are shown before
-                order confirmation.
-              </p>
-
-              <button
-                type="button"
-                className="cart-clear-button"
-                onClick={clearCart}
-              >
-                Clear Cart
-              </button>
-
-            </section>
-
-            {/* DELIVERY STATUS */}
+            )}
 
             <div
               className={`cart-delivery-status ${
@@ -798,11 +1192,10 @@ function Cart() {
                   : "is-unavailable"
               }`}
             >
-
               <strong>
                 {delivery.available
                   ? "✓ Delivery Available"
-                  : "Delivery Location Needed"}
+                  : "Delivery Status"}
               </strong>
 
               <p>{delivery.message}</p>
@@ -812,7 +1205,127 @@ function Cart() {
                   {delivery.distance} km from delivery hub
                 </span>
               )}
+            </div>
 
+            {addressError && (
+              <p className="cart-address-error" role="alert">
+                {addressError}
+              </p>
+            )}
+
+            {addressSelecting && (
+              <p className="cart-address-loading">
+                Updating selected address...
+              </p>
+            )}
+          </section>
+        )}
+
+        {/* =====================================
+            STAGE 3: PAYMENT
+        ===================================== */}
+
+        {checkoutStep === "payment" && (
+          <section className="cart-checkout-stage">
+
+            <div className="cart-stage-heading">
+              <h2>Choose payment method</h2>
+
+              <p>
+                Select your preferred payment method.
+              </p>
+            </div>
+
+            <div className="cart-payment-address">
+              <strong>Delivering to</strong>
+
+              <p>
+                {selectedAddress?.label || "Address"} —{" "}
+                {getFullAddress(selectedAddress)}
+              </p>
+
+              <button
+                type="button"
+                onClick={() => setCheckoutStep("address")}
+              >
+                Change
+              </button>
+            </div>
+
+            <div className="cart-payment-methods">
+
+              <button
+                type="button"
+                className={`cart-payment-option ${
+                  selectedPaymentMethod === "upi" ? "selected" : ""
+                }`}
+                onClick={() => setSelectedPaymentMethod("upi")}
+              >
+                <span>UPI</span>
+                <small>Coming Soon</small>
+              </button>
+
+              <button
+                type="button"
+                className={`cart-payment-option ${
+                  selectedPaymentMethod === "card" ? "selected" : ""
+                }`}
+                onClick={() => setSelectedPaymentMethod("card")}
+              >
+                <span>Credit / Debit Cards</span>
+                <small>Coming Soon</small>
+              </button>
+
+              <button
+                type="button"
+                className={`cart-payment-option ${
+                  selectedPaymentMethod === "netbanking" ? "selected" : ""
+                }`}
+                onClick={() => setSelectedPaymentMethod("netbanking")}
+              >
+                <span>Net Banking</span>
+                <small>Coming Soon</small>
+              </button>
+
+              <button
+                type="button"
+                className={`cart-payment-option ${
+                  selectedPaymentMethod === "wallet" ? "selected" : ""
+                }`}
+                onClick={() => setSelectedPaymentMethod("wallet")}
+              >
+                <span>Wallets</span>
+                <small>Coming Soon</small>
+              </button>
+
+              <button
+                type="button"
+                className={`cart-payment-option ${
+                  selectedPaymentMethod === "cod" ? "selected" : ""
+                }`}
+                onClick={() => {
+                  setSelectedPaymentMethod("cod");
+                  setCheckoutMessage("");
+                }}
+              >
+                <span>Cash on Delivery</span>
+                <small>Pay when your order arrives</small>
+              </button>
+
+            </div>
+
+            <div className="cart-payment-summary">
+              <div className="cart-bill-row">
+                <span>Items ({itemCount})</span>
+                <strong>{formatPrice(subtotal)}</strong>
+              </div>
+
+              <div className="cart-bill-divider" />
+
+              <div className="cart-grand-total">
+                <strong>Payable total</strong>
+                <strong>{formatPrice(payableTotal)}</strong>
+              </div>
             </div>
 
             {checkoutMessage && (
@@ -820,35 +1333,74 @@ function Cart() {
                 {checkoutMessage}
               </p>
             )}
+          </section>
+        )}
 
-          </aside>
-
-        </div>
+        {checkoutMessage && checkoutStep !== "payment" && (
+          <p className="cart-checkout-error" role="alert">
+            {checkoutMessage}
+          </p>
+        )}
 
       </div>
 
-      {/* FIXED BOTTOM CHECKOUT */}
+      {/* =====================================
+          SINGLE STICKY BOTTOM ACTION
+      ===================================== */}
 
       <div className="cart-sticky-checkout">
 
         <div className="cart-sticky-total">
-
-          <strong>{formatPrice(estimatedTotal)}</strong>
-
-          <span>TOTAL</span>
-
+          <strong>{formatPrice(payableTotal)}</strong>
+          <span>
+            {checkoutStep === "cart"
+              ? "TOTAL"
+              : checkoutStep === "address"
+              ? "ORDER TOTAL"
+              : "TO PAY"}
+          </span>
         </div>
 
-        <button
-          type="button"
-          className="cart-proceed-button"
-          onClick={handleCheckout}
-        >
-          Proceed <span>›</span>
-        </button>
+        {checkoutStep === "cart" && (
+          <button
+            type="button"
+            className="cart-proceed-button"
+            onClick={handleCheckout}
+          >
+            Proceed <span>›</span>
+          </button>
+        )}
+
+        {checkoutStep === "address" && (
+          <button
+            type="button"
+            className="cart-proceed-button"
+            onClick={handleProceedToPayment}
+            disabled={
+              !selectedAddress ||
+              addressLoading ||
+              addressSelecting
+            }
+          >
+            Proceed to Pay <span>›</span>
+          </button>
+        )}
+
+        {checkoutStep === "payment" && (
+          <button
+            type="button"
+            className="cart-proceed-button"
+            onClick={handlePlaceOrder}
+            disabled={paymentLoading}
+          >
+            {paymentLoading
+              ? "Placing Order..."
+              : "Place Order"}
+            {!paymentLoading && <span>›</span>}
+          </button>
+        )}
 
       </div>
-
     </main>
   );
 }

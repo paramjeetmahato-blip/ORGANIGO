@@ -1,5 +1,6 @@
+
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import API_BASE_URL from "../services/api";
 import { getToken } from "../utils/auth";
@@ -32,7 +33,12 @@ const EMPTY_FORM = {
 
 function Addresses() {
   const navigate = useNavigate();
+  const location = useLocation();
   const requestId = useRef(0);
+
+  const returnToCart =
+    location.state?.returnToCart === true ||
+    sessionStorage.getItem("organigoCheckoutReturnStep") === "address";
 
   const [addresses, setAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState(null);
@@ -335,7 +341,6 @@ function Addresses() {
     setMessage("");
     setShowForm(true);
 
-    // LOAD LOGGED-IN CUSTOMER DETAILS
     try {
       const profile = await request(
         `${API_BASE_URL}/api/customer/profile`
@@ -442,6 +447,8 @@ function Addresses() {
     setSaving(true);
     setMessage("");
 
+    const wasEditing = Boolean(editingId);
+
     try {
       const url = editingId
         ? `${API_URL}/${editingId}`
@@ -482,17 +489,28 @@ function Addresses() {
       setShowForm(false);
       setEditingId(null);
 
+      notifyAddressChanged();
+
+      await loadAddresses();
+
+      if (returnToCart && !wasEditing) {
+        navigate("/cart", {
+          replace: true,
+          state: {
+            returnToCart: true,
+          },
+        });
+
+        return;
+      }
+
       setMessage(
-        editingId
+        wasEditing
           ? "Address updated successfully."
           : "Address saved successfully."
       );
 
       setMessageType("success");
-
-      notifyAddressChanged();
-
-      await loadAddresses();
     } catch (error) {
       setMessage(error.message);
       setMessageType("error");
@@ -558,13 +576,24 @@ function Addresses() {
   };
 
   // =====================================
-  // RESET FORM
+  // RESET FORM / BACK
   // =====================================
 
   const closeForm = () => {
     setShowForm(false);
     setEditingId(null);
     setMessage("");
+
+    if (returnToCart) {
+      navigate("/cart", {
+        replace: true,
+        state: {
+          returnToCart: true,
+        },
+      });
+      return;
+    }
+
     navigate("/account/addresses");
   };
 
@@ -705,8 +734,6 @@ function Addresses() {
           onSubmit={handleSave}
         >
 
-          {/* SAVE ADDRESS AS */}
-
           <section className="organigo-address-section">
 
             <h3>Save address as <span>*</span></h3>
@@ -769,8 +796,6 @@ function Addresses() {
 
           </section>
 
-          {/* DELIVERY DETAILS */}
-
           <section className="organigo-delivery-details">
 
             <h3>Delivery details</h3>
@@ -794,8 +819,6 @@ function Addresses() {
             </div>
 
           </section>
-
-          {/* ADDRESS DETAILS */}
 
           <section className="organigo-address-section">
 
@@ -852,49 +875,49 @@ function Addresses() {
             </div>
 
             <div className="organigo-address-location-row">
-            <div className="organigo-address-field">
 
-              <input
-                name="city"
-                value={form.city}
-                onChange={handleChange}
-                placeholder="City"
-                required
-              />
+              <div className="organigo-address-field">
 
-            </div>
+                <input
+                  name="city"
+                  value={form.city}
+                  onChange={handleChange}
+                  placeholder="City"
+                  required
+                />
 
-            <div className="organigo-address-field">
+              </div>
 
-              <input
-                name="state"
-                value={form.state}
-                onChange={handleChange}
-                placeholder="State"
-                required
-              />
+              <div className="organigo-address-field">
 
-            </div>
+                <input
+                  name="state"
+                  value={form.state}
+                  onChange={handleChange}
+                  placeholder="State"
+                  required
+                />
 
-            <div className="organigo-address-field">
+              </div>
 
-              <input
-                name="pincode"
-                type="text"
-                inputMode="numeric"
-                maxLength="6"
-                value={form.pincode}
-                onChange={handleChange}
-                placeholder="PIN Code"
-                required
-              />
+              <div className="organigo-address-field">
 
-            </div>
+                <input
+                  name="pincode"
+                  type="text"
+                  inputMode="numeric"
+                  maxLength="6"
+                  value={form.pincode}
+                  onChange={handleChange}
+                  placeholder="PIN Code"
+                  required
+                />
+
+              </div>
+
             </div>
 
           </section>
-
-          {/* CONTACT PERSON */}
 
           <section className="organigo-address-section">
 
@@ -932,8 +955,6 @@ function Addresses() {
 
           </section>
 
-          {/* RECEIVER DETAILS */}
-
           <section className="organigo-address-section">
 
             <h3>Enter your details for seamless delivery experience</h3>
@@ -953,10 +974,12 @@ function Addresses() {
                   type="button"
                   className="address-clear-button"
                   aria-label="Clear name"
-                  onClick={() => setForm((previous) => ({
-                    ...previous,
-                    fullName: "",
-                  }))}
+                  onClick={() =>
+                    setForm((previous) => ({
+                      ...previous,
+                      fullName: "",
+                    }))
+                  }
                 >
                   ×
                 </button>
@@ -981,10 +1004,12 @@ function Addresses() {
                   type="button"
                   className="address-clear-button"
                   aria-label="Clear phone number"
-                  onClick={() => setForm((previous) => ({
-                    ...previous,
-                    phone: "",
-                  }))}
+                  onClick={() =>
+                    setForm((previous) => ({
+                      ...previous,
+                      phone: "",
+                    }))
+                  }
                 >
                   ×
                 </button>
@@ -994,8 +1019,6 @@ function Addresses() {
 
           </section>
 
-
-
           {message && (
             <p className={`addresses-message ${messageType}`}>
               {message}
@@ -1003,8 +1026,6 @@ function Addresses() {
           )}
 
         </form>
-
-        {/* FIXED SAVE BUTTON - OUTSIDE SCROLLABLE FORM */}
 
         <div className="organigo-address-next">
 
@@ -1053,6 +1074,14 @@ function Addresses() {
             type="button"
             className="my-addresses-back"
             onClick={() => {
+              if (returnToCart) {
+                navigate("/cart", {
+                  replace: true,
+                  state: { returnToCart: true },
+                });
+                return;
+              }
+
               window.history.state?.idx > 0
                 ? navigate(-1)
                 : navigate("/");
@@ -1230,8 +1259,6 @@ function Addresses() {
           )}
 
         </div>
-
-
 
       </div>
 

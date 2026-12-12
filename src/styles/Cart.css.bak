@@ -1981,6 +1981,13 @@
   }
 
   .cart-page .cart-sticky-checkout {
+    position: fixed !important;
+    z-index: 1200;
+
+    left: 0;
+    right: 0;
+    bottom: 0;
+
     width: 100%;
     padding: 10px 11px max(10px, env(safe-area-inset-bottom));
   }
@@ -2051,7 +2058,7 @@
 @media (min-width: 681px) {
 
   .cart-page .cart-shell {
-    width: min(430px, 100%);
+    width: min(1180px, 100%);
   }
 
   .cart-page .cart-side-column {

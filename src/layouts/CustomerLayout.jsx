@@ -20,8 +20,7 @@ function CustomerLayout() {
     ["/signup", "/checkout"].includes(location.pathname) ||
     location.pathname.startsWith("/about");
 
-  // Cart route: render Home behind the drawer on desktop.
-  // The CSS hides the Home/header behind the full-screen cart on mobile.
+  // Cart drawer over Home
   if (isCartPage) {
     return (
       <div className="customer-layout is-cart-open">
