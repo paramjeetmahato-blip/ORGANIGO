@@ -12,14 +12,14 @@ import { useCart } from "../context/CartContext";
 import API_BASE_URL from "../services/api";
 
 import HeaderBanner from "./Header/HeaderBanner";
-import HeaderLogo from "./header/HeaderLogo";
-import HeaderLocation from "./header/HeaderLocation";
-import HeaderSearch from "./header/HeaderSearch";
-import HeaderCart from "./header/HeaderCart";
-import HeaderAccount from "./header/HeaderAccount";
-import LocationModal from "./header/LocationModal";
+import HeaderLogo from "./Header/HeaderLogo";
+import HeaderLocation from "./Header/HeaderLocation";
+import HeaderSearch from "./Header/HeaderSearch";
+import HeaderCart from "./Header/HeaderCart";
+import HeaderAccount from "./Header/HeaderAccount";
+import LocationModal from "./Header/LocationModal";
 
-import getAccurateLocation from "./header/getAccurateLocation";
+import getAccurateLocation from "./Header/getAccurateLocation";
 
 import "../styles/Header.css";
 
