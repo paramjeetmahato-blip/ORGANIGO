@@ -4,7 +4,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import API_BASE_URL from "../services/api";
 import { getToken } from "../utils/auth";
-import MapPicker from "../components/header/MapPicker";
+import MapPicker from "../components/Header/MapPicker";
 
 import "../styles/Addresses.css";
 

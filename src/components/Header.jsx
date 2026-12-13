@@ -11,7 +11,7 @@ import {
 import { useCart } from "../context/CartContext";
 import API_BASE_URL from "../services/api";
 
-import HeaderBanner from "./header/HeaderBanner";
+import HeaderBanner from "./Header/HeaderBanner";
 import HeaderLogo from "./header/HeaderLogo";
 import HeaderLocation from "./header/HeaderLocation";
 import HeaderSearch from "./header/HeaderSearch";
