@@ -144,7 +144,7 @@ function Signup() {
     <div className="auth-container">
       <div className="auth-card">
 
-        <h1>ORGANIGO</h1>
+        <img src="/organigo-final.png" alt="ORGANIGO" style={{ width: "min(100%, 260px)", height: "auto" }} />
         <p>Eat Healthy. Live Fresh.</p>
 
         <h2>Create Account</h2>
