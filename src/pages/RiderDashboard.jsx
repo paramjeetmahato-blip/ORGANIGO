@@ -139,7 +139,8 @@ function RiderDashboard() {
     <div style={styles.page}>
       <header style={styles.header}>
         <div>
-          <h1 style={styles.heading}>ORGANIGO Rider</h1>
+          <img src="/organigo-final.png" alt="ORGANIGO" style={{ width: 180, maxWidth: "100%", height: "auto", background: "#fff", borderRadius: 6 }} />
+          <h1 style={styles.heading}>Rider Dashboard</h1>
           <p style={styles.subtitle}>Delivery Partner Dashboard</p>
         </div>
 
