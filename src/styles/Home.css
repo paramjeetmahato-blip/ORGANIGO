@@ -882,83 +882,57 @@
 
   .organigo-floating-cart {
     position: fixed;
-    left: 50%;
-    bottom: calc(85px + env(safe-area-inset-bottom));
-
-    transform: translateX(-50%);
-
+    inset-inline: 12px;
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    margin-inline: auto;
+    max-width: 500px;
+    min-height: 60px;
+    padding: 9px 15px 9px 11px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-
-    width: calc(100% - 24px);
-    max-width: 520px;
-    min-height: 64px;
-    padding: 10px 12px;
-
-    background: #168b45;
-    color: #ffffff;
-
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 14px;
-
-    box-shadow: 0 8px 28px rgba(8, 107, 50, 0.25);
-
-    z-index: 99999;
-    box-sizing: border-box;
-  }
-
-  .floating-cart-info {
-    display: flex;
-    align-items: center;
     gap: 10px;
-    min-width: 0;
+    background: linear-gradient(110deg, #12643b, #08783c);
+    color: white;
+    border-radius: 16px;
+    box-shadow: 0 5px 18px #083d292e;
+    text-decoration: none;
+    z-index: 900;
   }
 
-  .floating-cart-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    flex: 0 0 39px;
-    width: 39px;
-    height: 39px;
-
-    background: rgba(255, 255, 255, 0.16);
-    border-radius: 10px;
+  .organigo-floating-cart:focus-visible {
+    outline: 3px solid #ee9025;
+    outline-offset: 2px;
   }
 
-  .floating-cart-info strong {
-    display: block;
-    font-size: 13px;
-    font-weight: 800;
-  }
-
-  .floating-cart-info p {
-    margin: 4px 0 0;
-    font-size: 12px;
-    font-weight: 700;
-    color: #e9ffef;
-  }
-
+  .floating-cart-info,
   .floating-cart-button {
     display: flex;
     align-items: center;
-    justify-content: center;
-    gap: 8px;
+    gap: 10px;
+    font-size: 15px;
+    font-weight: 700;
+  }
 
-    min-height: 39px;
-    padding: 0 12px;
+  .floating-cart-icon {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    background: #ffffff20;
+    border-radius: 12px;
+  }
 
-    background: #ffffff;
-    color: #086b32;
-
-    border-radius: 9px;
-
+  .floating-cart-count {
+    display: block;
+    color: #def7e6;
     font-size: 12px;
-    font-weight: 800;
-    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .floating-cart-button {
+    border-left: 1px solid #ffffff52;
+    padding: 5px 0 5px 14px;
     white-space: nowrap;
   }
 }
@@ -1741,3 +1715,67 @@ body:has(.location-modal-backdrop) .organigo-floating-cart {
 }
 
 /* END OF PREMIUM HERO BANNER */
+/* Homepage service selector */
+.organigo-home .home-services {
+  width: calc(100% - 64px);
+  max-width: 1380px;
+  margin: 0 auto 20px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0,1fr));
+  gap: 12px;
+}
+.home-services button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid #e0e9e2;
+  color: #173c29;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 700;
+}
+.home-services svg {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  padding: 7px;
+  color: #167342;
+  background: #e6f7e9;
+  border-radius: 13px;
+}
+.home-services button:nth-child(2) svg { color: #a64c12; background: #fff1e1; }
+.home-services button:nth-child(3) svg { color: #715619; background: #fff6cd; }
+.home-services button:nth-child(4) svg { color: #14645d; background: #def6f2; }
+.home-services small {
+  display: block;
+  font-size: 12px;
+  font-weight: 450;
+  line-height: 1.4;
+  color: #55685e;
+  margin-top: 3px;
+}
+.home-services button:hover { border-color: #83bd91; }
+.home-services button[aria-pressed=true] {
+  border-color: #158043;
+  background: #f1fbf3;
+  box-shadow: inset 0 0 0 1px #158043;
+  color: #096432;
+}
+@media (max-width: 950px) {
+  .organigo-home .home-services { gap: 6px; width: calc(100% - 24px); margin-bottom: 18px; }
+  .home-services button {
+    flex-direction: column;
+    gap: 5px;
+    padding: 8px 2px;
+    font-size: clamp(11px, 3.1vw, 14px);
+    text-align: center;
+    line-height: 1.2;
+    text-wrap: balance;
+  }
+  .home-services button span { margin-block: auto; }
+  .home-services small { display: none; }
+  .home-services svg { width: 38px; height: 38px; padding: 5px; }
+}

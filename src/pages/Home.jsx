@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import API_BASE_URL from "../services/api";
 import { useCart } from "../context/CartContext";
@@ -40,6 +40,37 @@ const CATEGORY_IMAGES = {
 
   Grocery: DEFAULT_IMAGE,
 };
+
+const SERVICES = [
+  {
+    name: "Grocery",
+    detail: "Fruits, vegetables & daily essentials",
+    icon: <><path d="M5 10h22l-3 16H8z" fill="#afe4a8"/><path d="M10 11V9a6 6 0 0 1 12 0v2M12 16v5m8-5v5"/></>,
+  },
+  {
+    name: "Fresh Cut",
+    detail: "Pre-cut fruits & vegetables",
+    icon: <><path d="M4 26h24M6 21 20 7l5 5-8 8q-6 5-11 1Z" fill="#ffcd91"/><path d="m20 7 4-4 5 5-4 4M8 13C4 13 3 9 3 6q7 0 7 6"/></>,
+  },
+  {
+    name: "Salads & Juices",
+    detail: "Fresh salads & fruit juices",
+    icon: <><path d="M17 10h12l-2 17h-7Z" fill="#ffd18b"/><path d="m23 14 2-10 4-1M3 17h16q-1 10-8 10T3 17Z" fill="#bde69d"/><path d="M6 17q-3-5 1-7l4 4q1-5 5-4v7"/></>,
+  },
+  {
+    name: "School Tiffin",
+    detail: "Lunch boxes for school days",
+    icon: <><rect x="4" y="8" width="24" height="20" rx="5" fill="#bae5db"/><path d="M11 8V5q0-2 2-2h6q2 0 2 2v3M4 17h24"/><rect x="13" y="14" width="6" height="6" rx="2" fill="white"/></>,
+  },
+];
+
+function serviceFor(category) {
+  const key = category.toLowerCase().replace(/[-_]+/g, " ");
+  if (/\btiffins?\b/.test(key)) return "School Tiffin";
+  if (/\b(fresh cut|pre cut|cut fruits?|cut vegetables?)\b/.test(key)) return "Fresh Cut";
+  if (/\b(salads?|juices?)\b/.test(key)) return "Salads & Juices";
+  return "Grocery";
+}
 
 const CATEGORY_ORDER = [
   "Fruits",
@@ -230,6 +261,7 @@ function getDiscount(product) {
 
 function Home() {
   const navigate = useNavigate();
+  const storefront = useLocation().pathname === "/";
 
   const {
     cartItems,
@@ -240,6 +272,7 @@ function Home() {
     cartTotal,
   } = useCart();
 
+  const [service, setService] = useState("Grocery");
   const [products, setProducts] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
@@ -306,7 +339,9 @@ function Home() {
   ========================================= */
 
   const selectCategory = useCallback((category) => {
-    setSelectedCategory(normalizeCategory(category));
+    const next = normalizeCategory(category);
+    if (next !== "All" && next !== "Special Offers") setService(serviceFor(next));
+    setSelectedCategory(next);
     setSearchQuery("");
 
     requestAnimationFrame(() => {
@@ -376,11 +411,16 @@ function Home() {
      AVAILABLE PRODUCTS
   ========================================= */
 
+  const catalog = useMemo(() => {
+    if (!storefront || searchQuery.trim()) return products;
+    return products.filter(product => serviceFor(product.category) === service);
+  }, [products, service, storefront, searchQuery]);
+
   const availableProducts = useMemo(() => {
-    return products.filter(
+    return catalog.filter(
       (product) => Number(product.stock) > 0
     );
-  }, [products]);
+  }, [catalog]);
 
   /* =========================================
      DYNAMIC CATEGORIES
@@ -388,7 +428,7 @@ function Home() {
 
   const categories = useMemo(() => {
     const uniqueCategories = [
-      ...new Set(products.map((product) => product.category)),
+      ...new Set(catalog.map((product) => product.category)),
     ];
 
     const ordered = CATEGORY_ORDER.filter((category) =>
@@ -400,7 +440,7 @@ function Home() {
     );
 
     return [...ordered, ...remaining];
-  }, [products]);
+  }, [catalog]);
 
   /* =========================================
      SEARCH AND CATEGORY FILTER
@@ -669,8 +709,27 @@ function Home() {
     <>
       <main className="organigo-home">
 
+        {storefront && (
+          <nav className="home-services" aria-label="Shop by service">
+            {SERVICES.map(({ name, detail, icon }) => (
+              <button key={name} type="button"
+                aria-pressed={!searchQuery.trim() && service === name}
+                onClick={() => {
+                  setService(name);
+                  setSearchQuery("");
+                  setSelectedCategory("All");
+                }}>
+                <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.8"
+                  strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg>
+                <span>{name}<small>{detail}</small></span>
+              </button>
+            ))}
+          </nav>
+        )}
+
         {/* HERO BANNER */}
 
+        {(!storefront || (isBrowsing && service === "Grocery")) && (
         <section className="organigo-hero">
           <div className="hero-content">
             <span className="hero-tag">
@@ -804,9 +863,11 @@ function Home() {
           </div>
         </section>
 
+        )}
+
         {/* CATEGORY SECTION */}
 
-        {categories.length > 0 && (
+        {categories.length > 0 && (!storefront || (!searchQuery.trim() && availableProducts.length > 0)) && (
           <section className="organigo-categories">
             <div className="section-heading">
               <div>
@@ -899,6 +960,12 @@ function Home() {
               >
                 Try Again
               </button>
+            </section>
+          ) : storefront && isBrowsing && service !== "Grocery" && !availableProducts.length ? (
+            <section className="organigo-empty-state" role="status">
+              <h3>{service}</h3>
+              <p>No items are available in this service right now.</p>
+              <button type="button" onClick={() => setService("Grocery")}>Shop groceries</button>
             </section>
           ) : isBrowsing && availableProducts.length > 0 ? (
             <>
@@ -1035,33 +1102,24 @@ function Home() {
 
       {/* MOBILE FLOATING CART */}
 
-      {cartCount > 0 && (
-        <div className="organigo-floating-cart">
-          <div className="floating-cart-info">
-            <span className="floating-cart-icon">
-              <Icon name="cart" size={25} />
+      {storefront && cartCount > 0 && (
+        <Link to="/cart" className="organigo-floating-cart">
+          <span className="floating-cart-info">
+            <span className="floating-cart-icon" aria-hidden="true">
+              <Icon name="cart" size={22} />
             </span>
-
-            <div>
-              <strong>
-                {cartCount}{" "}
-                {cartCount === 1 ? "Item" : "Items"}
-              </strong>
-
-              <p>
-                ₹{Number(cartTotal).toFixed(2)}
-              </p>
-            </div>
-          </div>
-
-          <Link
-            to="/cart"
-            className="floating-cart-button"
-          >
-            View Cart
+            <span>
+              <strong>₹{Number(cartTotal).toLocaleString("en-IN", { maximumFractionDigits: 2 })}</strong>
+              <span className="floating-cart-count">
+                {cartCount} {cartCount === 1 ? "item" : "items"}
+              </span>
+            </span>
+          </span>
+          <span className="floating-cart-button">
+            View cart
             <Icon name="arrow" size={18} />
-          </Link>
-        </div>
+          </span>
+        </Link>
       )}
 
       <Footer />

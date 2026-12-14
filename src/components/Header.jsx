@@ -1173,7 +1173,7 @@ useEffect(() => {
     <header className="Organigo-header">
 
       <HeaderBanner
-        visible={appBannerVisible}
+        visible={appBannerVisible && location.pathname !== "/"}
         onClose={closeAppBanner}
       />
 
