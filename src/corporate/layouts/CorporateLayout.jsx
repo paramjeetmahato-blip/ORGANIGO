@@ -26,7 +26,7 @@ function CorporateLayout() {
 
           <Link to="/" className="og-corporate-footer-logo">
             <img
-              src="/organigo_logo.svg"
+              src="/organigo-final.png"
               alt="ORGANIGO"
             />
           </Link>
