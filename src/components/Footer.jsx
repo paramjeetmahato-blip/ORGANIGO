@@ -134,7 +134,7 @@ function Footer() {
     <div className="og-mobile-brand-divider" />
 
     <img
-      src="/organigo_logo.svg"
+      src="/organigo-final.png"
       alt="ORGANIGO"
       className="og-mobile-brand-logo"
     />
@@ -269,7 +269,7 @@ function Footer() {
             <Link to="/" onClick={scrollToTop}>
 
               <img
-                src="/organigo_logo.svg"
+                src="/organigo-final.png"
                 alt="ORGANIGO"
               />
 
