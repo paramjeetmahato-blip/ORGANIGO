@@ -9,7 +9,6 @@ import Home from "./Home";
 import Header from "../components/Header";
 
 const API_URL = `${API_BASE_URL}/api/auth`;
-const PRODUCT_API = `${API_BASE_URL}/api/products`;
 
 function browserKey() {
   const key = "organigoSandboxBrowser";
@@ -57,52 +56,8 @@ function Login() {
   const [devOtp, setDevOtp] = useState("");
   const [resendTimer, setResendTimer] = useState(0);
 
-  const [animationProducts, setAnimationProducts] = useState([]);
 
   const cleanPhone = phone.replace(/\D/g, "");
-
-  // =====================================
-  // FETCH PRODUCTS FOR MOBILE ANIMATION
-  // =====================================
-
-  useEffect(() => {
-    let isMounted = true;
-
-    const fetchProducts = async () => {
-      try {
-        const response = await fetch(PRODUCT_API);
-
-        if (!response.ok) {
-          throw new Error("Products could not be loaded");
-        }
-
-        const data = await response.json();
-
-        const productList = Array.isArray(data)
-          ? data
-          : data.products || data.data || [];
-
-        const availableProducts = productList.filter(
-          (product) =>
-            product.image &&
-            typeof product.image === "string" &&
-            Number(product.stock ?? 1) > 0
-        );
-
-        if (isMounted) {
-          setAnimationProducts(availableProducts);
-        }
-      } catch (error) {
-        console.error("Login product animation error:", error);
-      }
-    };
-
-    fetchProducts();
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
 
   // =====================================
   // OTP RESEND TIMER
@@ -117,43 +72,6 @@ function Login() {
 
     return () => clearTimeout(timer);
   }, [resendTimer]);
-
-  // =====================================
-  // PRODUCT ANIMATION ROW
-  // =====================================
-
-  const renderProductRow = (reverse = false) => {
-    if (!animationProducts.length) return null;
-
-    const items = [
-      ...animationProducts,
-      ...animationProducts,
-      ...animationProducts,
-    ];
-
-    return (
-      <div className={`auth-product-track ${reverse ? "reverse" : ""}`}>
-        {items.map((product, index) => (
-          <div
-            className="auth-product-item"
-            key={`${product._id || product.name}-${index}`}
-          >
-            <img
-              src={product.image}
-              alt={product.name || "Grocery product"}
-              loading={index < 6 ? "eager" : "lazy"}
-              decoding="async"
-              onError={(e) => {
-                e.currentTarget.parentElement.style.display = "none";
-              }}
-            />
-
-            <span>{product.name}</span>
-          </div>
-        ))}
-      </div>
-    );
-  };
 
   // =====================================
   // FINISH CUSTOMER LOGIN
@@ -450,28 +368,6 @@ function Login() {
       {/* LOGIN CONTAINER */}
 
       <div className="auth-container">
-
-        {/* MOBILE PRODUCT ANIMATION */}
-
-        {animationProducts.length > 0 && (
-          <div className="auth-mobile-showcase">
-            <div className="auth-animation-row">
-              {renderProductRow(false)}
-            </div>
-
-            <div className="auth-animation-row">
-              {renderProductRow(true)}
-            </div>
-
-            <div className="auth-animation-row">
-              {renderProductRow(false)}
-            </div>
-
-            <div className="auth-animation-row">
-              {renderProductRow(true)}
-            </div>
-          </div>
-        )}
 
         {/* LOGIN CARD */}
 
