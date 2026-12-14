@@ -1,7 +1,75 @@
 {
   "rewrites": [
     {
-      "source": "/((?!api/|assets/|.*\\.[^/]+$).*)",
+      "source": "/admin-login",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/about/:section",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/login",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/signup",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/rider",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/cart",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/checkout",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/checkout/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/account",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/account/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/addresses",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/support",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/account-privacy",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/my-orders",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/track-order/:orderId",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/product/:productId",
       "destination": "/index.html"
     }
   ]
