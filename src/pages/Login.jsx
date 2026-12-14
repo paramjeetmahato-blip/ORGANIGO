@@ -482,6 +482,7 @@ function Login() {
           <button
             type="button"
             className="auth-back-button"
+            aria-label="Go back"
             onClick={() => {
               if (step === "login") {
                 navigate("/");
@@ -511,7 +512,8 @@ function Login() {
           )}
           {!invite && !owner && step === "login" && (
             <>
-              <h2>India's Fresh Grocery App</h2>
+              <h2>Fresh Food. Everyday Essentials.</h2>
+              <p className="auth-service-line">Grocery · Fresh Cut · Salads &amp; Juices · School Tiffin</p>
 
               <p className="auth-subtitle">
                 {share ? "Test login - your OTP will appear here" : "Log in or Sign up"}
@@ -523,6 +525,7 @@ function Login() {
 
                   <input
                     id="login-phone"
+                    aria-label="Mobile number"
                     name="phone"
                     type="tel"
                     inputMode="numeric"
@@ -548,7 +551,7 @@ function Login() {
                   {loading ? "Sending OTP..." : "Continue"}
                 </button>
               </form>
-              {showInvites && <button type="button" className="tester-owner-link"
+              {showInvites && <button type="button" className="tester-owner-link auth-testing-link"
                 onClick={() => { setMessage(""); setOwner(true); }}>Create tester link</button>}
             </>
           )}
@@ -695,13 +698,13 @@ function Login() {
           <div className="auth-terms">
             By continuing, you agree to our{" "}
 
-            <Link to="/about">
+            <Link to="/about/terms" target="_blank" rel="noopener noreferrer">
               Terms of Service
             </Link>
 
             {" & "}
 
-            <Link to="/about">
+            <Link to="/about/privacy" target="_blank" rel="noopener noreferrer">
               Privacy Policy
             </Link>.
           </div>
