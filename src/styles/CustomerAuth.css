@@ -860,3 +860,18 @@
 .auth-service-badge:nth-child(2), .auth-service-badge:nth-child(3) { background: #fff5e9; color: #99460b; border-color: #f4dfc7; }
 .auth-service-badge svg { width: 20px; height: 20px; flex-shrink: 0; }
 @media (max-width: 360px) { .auth-service-badge { font-size: 10px; gap: 4px; } .auth-service-badge svg { width: 17px; height: 17px; } }
+
+/* Farm to Family login experience */
+.auth-page .auth-card h2 { font-size: clamp(25px, 4vw, 32px); color: #125332; }
+.auth-page .auth-brand { margin: 8px 0 18px; }
+.auth-page .auth-service-line { font-size: 13px; }
+.auth-page .auth-service-badge { font-size: 12px; min-height: 42px; }
+.auth-page .auth-primary-button { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.auth-page .auth-primary-button svg { width: 19px; height: 19px; }
+.auth-page .auth-primary-button:disabled { background: #e1e9e2; color: #52665a; opacity: 1; box-shadow: none; }
+.auth-page .phone-input-wrapper input { font-size: 16px; }
+.auth-guest-link { display: block; text-align: center; padding: 12px 0; margin-top: 8px; color: #17643a; font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.auth-trust-line { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 5px 0; font-size: 11px; color: #52665a; }
+.auth-trust-line svg { width: 15px; height: 15px; }
+.auth-local-line { margin: 12px 0 0; text-align: center; font-size: 11px; color: #52665a; }
+@media(max-width:600px) { .auth-page { background: linear-gradient(145deg,#e6f5e7,#fffaf0 70%,#fff); } .auth-page .auth-card { padding-top: 18px; } }
