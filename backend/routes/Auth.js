@@ -442,9 +442,17 @@ router.post("/tester-login", loginLimiter, async (req, res) => {
   const { phone, code } = req.body || {};
   if (!testerEnabled() || !validPhone(phone) || typeof code !== "string" ||
       !/^[A-Za-z0-9_-]{20}$/.test(code)) return denyTester(res);
+  return finishTesterLogin(res, phone, digestCode(code));
+});
+
+async function finishTesterLogin(res, phone, id, shared = false) {
   try {
-    const id = digestCode(code);
     const account = await User.db.transaction(async session => {
+      if (shared) {
+        await testerCodes().updateOne({ _id: id }, { $setOnInsert: {
+          phone, active: true, expires: new Date(Date.now() + 30 * 86400000)
+        } }, { upsert: true, session });
+      }
       // Claim and account creation commit together, even on concurrent first logins.
       const claim = await testerCodes().updateOne({
         _id: id, active: true, expires: { $gt: new Date() }, phone: { $in: [null, phone] }
@@ -467,6 +475,48 @@ router.post("/tester-login", loginLimiter, async (req, res) => {
   } catch (error) {
     if (error.message === "INVITE_DENIED" || error.code === 11000) return denyTester(res);
     return res.status(503).json({ message: "Tester login unavailable. Please retry later." });
+  }
+}
+
+// A link permits sandbox registration only. A random browser key guards repeat logins.
+const shareDigest = "87de147056ecfc0bb9d402e3ebcd7b3b30fb63730e1d818656a5ddc41df24d04";
+const sharedLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, limit: 60,
+  message: { message: "Too many test requests. Please try later." }
+});
+
+router.post("/shared-test/:step", sharedLimiter, async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const { phone, device, share, otp } = req.body || {};
+  if (!testerEnabled() || (!validPhone(phone) && phone !== "0000000001") ||
+      typeof device !== "string" || !/^[a-f0-9]{64}$/.test(device) ||
+      typeof share !== "string" || share.length !== 32 ||
+      crypto.createHash("sha256").update(share).digest("hex") !== shareDigest) {
+    return denyTester(res);
+  }
+  const id = digestCode("browser:" + phone + ":" + device);
+  const filter = { phone: "sandbox:" + id, purpose: "login" };
+  try {
+    if (req.params.step === "request") {
+      const user = await User.findOne({ phone }).select("+testerInvite");
+      if (user && (user.role !== "customer" || !user.isActive || user.testerInvite !== id)) {
+        return res.status(403).json({ message: "Use the original browser for this number or choose a different test number." });
+      }
+      const code = generateOTP();
+      await SignupOTP.findOneAndUpdate(filter, { $set: {
+        otpHash: hashOTP(code), otpAttempts: 0, otpLastSentAt: new Date(),
+        otpExpiresAt: new Date(Date.now() + 300000)
+      } }, { upsert: true, runValidators: true });
+      return res.json({ success: true, devOtp: code, message: "Use the test OTP below." });
+    }
+    if (req.params.step !== "verify" || !validOTP(otp)) return denyTester(res);
+    const pending = await SignupOTP.findOneAndDelete({
+      ...filter, otpHash: hashOTP(otp), otpExpiresAt: { $gt: new Date() }
+    });
+    if (!pending) return res.status(400).json({ message: "Incorrect or expired test OTP." });
+    return finishTesterLogin(res, phone, id, true);
+  } catch {
+    return res.status(503).json({ message: "Test service unavailable. Please try again." });
   }
 });
 

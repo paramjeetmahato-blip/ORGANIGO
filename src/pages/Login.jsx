@@ -11,6 +11,17 @@ import Header from "../components/Header";
 const API_URL = `${API_BASE_URL}/api/auth`;
 const PRODUCT_API = `${API_BASE_URL}/api/products`;
 
+function browserKey() {
+  const key = "organigoSandboxBrowser";
+  let device = localStorage.getItem(key);
+  if (!device || !/^[a-f0-9]{64}$/.test(device)) {
+    device = Array.from(crypto.getRandomValues(new Uint8Array(32)),
+      byte => byte.toString(16).padStart(2, "0")).join("");
+    localStorage.setItem(key, device);
+  }
+  return device;
+}
+
 function Login() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -19,18 +30,19 @@ function Login() {
   // STATES
   // =====================================
 
+  const share = /^#test=([A-Za-z0-9_-]{32})$/.exec(location.hash)?.[1];
   const invite = /^#invite=([A-Za-z0-9_-]{20})$/.exec(location.hash)?.[1];
   const [owner, setOwner] = useState(false);
   const [showInvites, setShowInvites] = useState(false);
   useEffect(() => {
-    if (invite) return;
+    if (invite || share) return;
     const controller = new AbortController();
     fetch(API_URL + "/tester-mode", { signal: controller.signal, cache: "no-store" })
       .then(response => response.json())
       .then(data => setShowInvites(data.enabled === true))
       .catch(() => {});
     return () => controller.abort();
-  }, [invite]);
+  }, [invite, share]);
 
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
@@ -177,7 +189,7 @@ function Login() {
     setMessage("");
     setDevOtp("");
 
-    if (cleanPhone !== "0000000000" && !/^[6-9]\d{9}$/.test(cleanPhone)) {
+    if (cleanPhone !== (share ? "0000000001" : "0000000000") && !/^[6-9]\d{9}$/.test(cleanPhone)) {
       setMessage("Please enter a valid 10-digit mobile number.");
       return;
     }
@@ -186,7 +198,7 @@ function Login() {
 
     try {
       const response = await fetch(
-        `${API_URL}/request-customer-login-otp`,
+        API_URL + (share ? "/shared-test/request" : "/request-customer-login-otp"),
         {
           method: "POST",
           headers: {
@@ -194,6 +206,7 @@ function Login() {
           },
           body: JSON.stringify({
             phone: cleanPhone,
+            ...(share ? { share, device: browserKey() } : {}),
             ...(cleanPhone === "0000000000" ? {
               testKey: window.prompt("Private test access key") || "",
             } : {}),
@@ -243,7 +256,7 @@ function Login() {
 
     try {
       const response = await fetch(
-        `${API_URL}/verify-customer-login-otp`,
+        API_URL + (share ? "/shared-test/verify" : "/verify-customer-login-otp"),
         {
           method: "POST",
           headers: {
@@ -251,6 +264,7 @@ function Login() {
           },
           body: JSON.stringify({
             phone: cleanPhone,
+            ...(share ? { share, device: browserKey() } : {}),
             otp,
           }),
         }
@@ -348,7 +362,7 @@ function Login() {
 
     try {
       const response = await fetch(
-        `${API_URL}/request-customer-login-otp`,
+        API_URL + (share ? "/shared-test/request" : "/request-customer-login-otp"),
         {
           method: "POST",
           headers: {
@@ -356,6 +370,7 @@ function Login() {
           },
           body: JSON.stringify({
             phone: cleanPhone,
+            ...(share ? { share, device: browserKey() } : {}),
             ...(cleanPhone === "0000000000" ? {
               testKey: window.prompt("Private test access key") || "",
             } : {}),
@@ -373,7 +388,7 @@ function Login() {
       setOtp("");
       setResendTimer(60);
 
-      setMessage("A new OTP has been sent.");
+      setMessage(share ? "Use the new test OTP below." : "A new OTP has been sent.");
 
       if (data.devOtp) {
         setDevOtp(data.devOtp);
@@ -499,7 +514,7 @@ function Login() {
               <h2>India's Fresh Grocery App</h2>
 
               <p className="auth-subtitle">
-                Log in or Sign up
+                {share ? "Test login - your OTP will appear here" : "Log in or Sign up"}
               </p>
 
               <form onSubmit={handleContinue}>
@@ -547,7 +562,7 @@ function Login() {
               <h2>Verify Mobile Number</h2>
 
               <p className="auth-subtitle">
-                Enter the 6-digit OTP sent to
+                {share ? "Enter the test OTP shown below for" : "Enter the 6-digit OTP sent to"}
               </p>
 
               <div className="auth-phone-display">
@@ -581,7 +596,7 @@ function Login() {
 
                 {devOtp && (
                   <p className="dev-otp">
-                    Development OTP: <strong>{devOtp}</strong>
+                    {share ? "Test OTP" : "Development OTP"}: <strong>{devOtp}</strong>
                   </p>
                 )}
 
