@@ -498,7 +498,7 @@ function Login() {
           {/* BRAND */}
 
           <div className="auth-brand">
-            <img src="/organigo_logo.svg" alt="ORGANIGO" />
+            <img src="/organigo-final.png" alt="ORGANIGO" />
           </div>
 
           {/* =====================================
