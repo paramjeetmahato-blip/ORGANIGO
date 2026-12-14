@@ -1,3 +1,4 @@
+import { notifyCatalogChange } from "../../utils/storeCatalog";
 import React, { useEffect, useState, useCallback, useMemo } from "react";
 
 import { getToken } from "../../utils/auth";
@@ -63,37 +64,45 @@ function CategoryManagement() {
   // FETCH CATEGORIES
   // =====================================
 
-  const fetchCategories = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError("");
-
-      const response = await fetch(`${API_URL}/admin/all`, {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      const data = await response.json();
-
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Unable to load categories.");
-      }
-
-      setCategories(
-        Array.isArray(data.categories) ? data.categories : []
-      );
-    } catch (err) {
-      console.error("Category Fetch Error:", err);
-      setError(err.message);
-    } finally {
-      setLoading(false);
+  const fetchCategories = useCallback(async (signal) => {
+    const response = await fetch(`${API_URL}/admin/all`, {
+      headers: { Authorization: `Bearer ${token}` },
+      signal,
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "Unable to load categories.");
     }
+    return Array.isArray(data.categories) ? data.categories : [];
   }, [token]);
 
-  useEffect(() => {
-    fetchCategories();
+  const refreshCategories = useCallback((signal) => {
+    return fetchCategories(signal)
+      .then(items => {
+        if (!signal?.aborted) {
+          setCategories(items);
+          setError("");
+        }
+      })
+      .catch(err => {
+        if (!signal?.aborted) setError(err.message);
+      })
+      .finally(() => {
+        if (!signal?.aborted) setLoading(false);
+      });
   }, [fetchCategories]);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    refreshCategories(controller.signal);
+    return () => controller.abort();
+  }, [refreshCategories]);
+
+  const reloadCategories = () => {
+    setLoading(true);
+    setError("");
+    return refreshCategories();
+  };
 
   // =====================================
   // ORGANIZE CATEGORY TREE
@@ -256,9 +265,10 @@ function CategoryManagement() {
 
       resetForm();
 
+      notifyCatalogChange();
       setSuccess(message);
 
-      await fetchCategories();
+      await reloadCategories();
     } catch (err) {
       console.error("Save Category Error:", err);
       setError(err.message);
@@ -336,11 +346,12 @@ function CategoryManagement() {
         );
       }
 
+      notifyCatalogChange();
       setSuccess(
         `${category.name} status updated successfully!`
       );
 
-      await fetchCategories();
+      await reloadCategories();
     } catch (err) {
       console.error("Category Status Error:", err);
       setError(err.message);
@@ -616,7 +627,7 @@ function CategoryManagement() {
           <button
             type="button"
             className="category-refresh-btn"
-            onClick={fetchCategories}
+            onClick={reloadCategories}
             disabled={loading}
           >
             ↻ Refresh

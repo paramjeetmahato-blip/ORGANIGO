@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import API_BASE_URL from "../services/api";
 import { useCart } from "../context/CartContext";
+import { serviceFor, catalogEvent, catalogKey } from "../utils/storeCatalog";
 import Footer from "../components/Footer";
 
 import "../styles/Home.css";
@@ -64,13 +65,12 @@ const SERVICES = [
   },
 ];
 
-function serviceFor(category) {
-  const key = category.toLowerCase().replace(/[-_]+/g, " ");
-  if (/\btiffins?\b/.test(key)) return "School Tiffin";
-  if (/\b(fresh cut|pre cut|cut fruits?|cut vegetables?)\b/.test(key)) return "Fresh Cut";
-  if (/\b(salads?|juices?)\b/.test(key)) return "Salads & Juices";
-  return "Grocery";
-}
+const SERVICE_PHOTOS = {
+  Grocery: "/services/grocery.jpg",
+  "Fresh Cut": "/services/fresh-cut.jpg",
+  "Salads & Juices": "/services/salads-juices.jpg",
+  "School Tiffin": "/services/school-tiffin.jpg",
+};
 
 const CATEGORY_ORDER = [
   "Fruits",
@@ -213,12 +213,13 @@ function Icon({ name, size = 24 }) {
    SAFE PRODUCT IMAGE
 ========================================= */
 
-function SafeImage({ src, alt, className, lazy = true }) {
+function SafeImage(props) {
+  return <ImageWithFallback key={props.src} {...props} />;
+}
+
+function ImageWithFallback({ src, alt, className, lazy = true }) {
   const [failed, setFailed] = useState(false);
 
-  useEffect(() => {
-    setFailed(false);
-  }, [src]);
 
   if (!src || failed) {
     return (
@@ -248,7 +249,7 @@ function getDiscount(product) {
   const price = Number(product.price);
   const oldPrice = Number(product.oldPrice);
 
-  if (oldPrice <= 0 || oldPrice <= price) {
+  if (!Number.isFinite(oldPrice) || !Number.isFinite(price) || oldPrice <= 0 || oldPrice <= price) {
     return 0;
   }
 
@@ -272,23 +273,38 @@ function Home() {
     cartTotal,
   } = useCart();
 
+  const [sort, setSort] = useState("");
   const [service, setService] = useState("Grocery");
   const [products, setProducts] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [paused, setPaused] = useState(false);
   const [activeHeroIndex, setActiveHeroIndex] = useState(0);
 
   /* =========================================
      LOAD PRODUCTS
   ========================================= */
 
-  const loadProducts = useCallback(async () => {
-    try {
-      setError("");
+  const [categoryInfo, setCategoryInfo] = useState([]);
+  const [catalogVersion, setCatalogVersion] = useState(0);
+  const loadProducts = useCallback(() => setCatalogVersion(value => value + 1), []);
 
-      const response = await fetch(`${API_URL}/products`);
+  useEffect(() => {
+    const controller = new AbortController();
+    if (storefront) {
+      fetch(`${API_URL}/categories`, { signal: controller.signal })
+        .then(response => response.ok ? response.json() : null)
+        .then(data => {
+          if (!controller.signal.aborted && Array.isArray(data?.categories)) {
+            setCategoryInfo(data.categories.filter(item => !item.parentCategory && item.isActive !== false));
+          }
+        })
+        .catch(() => {}); // Keep the product-based category fallback when offline.
+    }
+    async function fetchProducts() {
+      const response = await fetch(`${API_URL}/products`, { signal: controller.signal });
 
       if (!response.ok) {
         throw new Error("Unable to load products.");
@@ -322,17 +338,23 @@ function Home() {
         isOnOffer: Boolean(product.isOnOffer),
       }));
 
-      setProducts(formattedProducts);
-    } catch (err) {
-      console.error("ORGANIGO Product Error:", err);
-
-      setError(
-        "We couldn't load fresh products right now. Please try again."
-      );
-    } finally {
-      setLoading(false);
+      return formattedProducts;
     }
-  }, []);
+
+    fetchProducts().then(items => {
+      if (controller.signal.aborted) return;
+      setError("");
+      setProducts(items);
+    }).catch(err => {
+      if (controller.signal.aborted) return;
+      console.error("ORGANIGO Product Error:", err);
+      setError("We couldn't load fresh products right now. Please try again.");
+    }).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+
+    return () => controller.abort();
+  }, [catalogVersion, storefront]);
 
   /* =========================================
      CATEGORY NAVIGATION
@@ -359,11 +381,17 @@ function Home() {
   ========================================= */
 
   useEffect(() => {
-    loadProducts();
-
-    const handleProductUpdate = () => {
-      loadProducts();
+    const handleProductUpdate = () => loadProducts();
+    const handleStorage = event => {
+      if (event.key === catalogKey) loadProducts();
     };
+    const refreshOnReturn = () => {
+      if (document.visibilityState === "visible") loadProducts();
+    };
+    if (storefront) {
+      window.addEventListener("storage", handleStorage);
+      document.addEventListener("visibilitychange", refreshOnReturn);
+    }
 
     const handleSearch = (event) => {
       setSearchQuery(String(event.detail || ""));
@@ -375,7 +403,7 @@ function Home() {
     };
 
     window.addEventListener(
-      "organigoProductsUpdated",
+      catalogEvent,
       handleProductUpdate
     );
 
@@ -390,8 +418,10 @@ function Home() {
     );
 
     return () => {
+      window.removeEventListener("storage", handleStorage);
+      document.removeEventListener("visibilitychange", refreshOnReturn);
       window.removeEventListener(
-        "organigoProductsUpdated",
+        catalogEvent,
         handleProductUpdate
       );
 
@@ -405,16 +435,24 @@ function Home() {
         handleFooterCategory
       );
     };
-  }, [loadProducts, selectCategory]);
+  }, [loadProducts, selectCategory, storefront]);
 
   /* =========================================
      AVAILABLE PRODUCTS
   ========================================= */
 
+  const published = useMemo(() => {
+    const byId = new Map(categoryInfo.map(item => [String(item._id), item]));
+    return products.filter(product => product.isActive !== false).map(product => {
+      const category = byId.get(String(product.categoryId?._id || product.categoryId));
+      return category ? { ...product, category: normalizeCategory(category.name) } : product;
+    });
+  }, [products, categoryInfo]);
+
   const catalog = useMemo(() => {
-    if (!storefront || searchQuery.trim()) return products;
-    return products.filter(product => serviceFor(product.category) === service);
-  }, [products, service, storefront, searchQuery]);
+    if (!storefront || searchQuery.trim()) return published;
+    return published.filter(product => serviceFor(product.category) === service);
+  }, [published, service, storefront, searchQuery]);
 
   const availableProducts = useMemo(() => {
     return catalog.filter(
@@ -428,7 +466,7 @@ function Home() {
 
   const categories = useMemo(() => {
     const uniqueCategories = [
-      ...new Set(catalog.map((product) => product.category)),
+      ...new Set(availableProducts.map((product) => product.category)),
     ];
 
     const ordered = CATEGORY_ORDER.filter((category) =>
@@ -439,8 +477,20 @@ function Home() {
       (category) => !CATEGORY_ORDER.includes(category)
     );
 
-    return [...ordered, ...remaining];
-  }, [catalog]);
+    const priority = new Map(categoryInfo.map((item, i) => [normalizeCategory(item.name), i]));
+    return [...ordered, ...remaining].sort((a,b) => (priority.get(a) ?? Infinity) - (priority.get(b) ?? Infinity));
+  }, [availableProducts, categoryInfo]);
+
+  const categoryPictures = useMemo(() => {
+    const photos = new Map();
+    for (const product of availableProducts) {
+      if (product.image && !photos.has(product.category)) photos.set(product.category, product.image);
+    }
+    for (const item of categoryInfo) {
+      if (item.image) photos.set(normalizeCategory(item.name), item.image);
+    }
+    return photos;
+  }, [categoryInfo, availableProducts]);
 
   /* =========================================
      SEARCH AND CATEGORY FILTER
@@ -449,7 +499,7 @@ function Home() {
   const filteredProducts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
-    return availableProducts.filter((product) => {
+    const matches = availableProducts.filter((product) => {
       const matchesSearch =
         !query ||
         String(product.name || "")
@@ -467,7 +517,12 @@ function Home() {
 
       return matchesSearch && matchesCategory;
     });
-  }, [availableProducts, selectedCategory, searchQuery]);
+
+    if (sort === "low") return matches.sort((a, b) => a.price - b.price);
+    if (sort === "high") return matches.sort((a, b) => b.price - a.price);
+    if (sort === "discount") return matches.sort((a, b) => getDiscount(b) - getDiscount(a));
+    return matches;
+  }, [availableProducts, selectedCategory, searchQuery, sort]);
 
   /* =========================================
      SPECIAL OFFERS
@@ -521,9 +576,8 @@ function Home() {
   }, [offerProducts, latestProducts]);
 
   useEffect(() => {
-    setActiveHeroIndex(0);
-
-    if (heroSlides.length <= 1) return;
+    if (storefront || paused || heroSlides.length <= 1) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 650px)").matches) return;
 
     const interval = setInterval(() => {
       setActiveHeroIndex(
@@ -532,9 +586,10 @@ function Home() {
     }, 5000);
 
     return () => clearInterval(interval);
-  }, [heroSlides]);
+  }, [heroSlides, paused, storefront]);
 
-  const activeHero = heroSlides[activeHeroIndex];
+  const slideIndex = activeHeroIndex < heroSlides.length ? activeHeroIndex : 0;
+  const activeHero = heroSlides[slideIndex];
 
   /* =========================================
      CART QUANTITY
@@ -563,6 +618,20 @@ function Home() {
      PRODUCT CARD
   ========================================= */
 
+  const addFromCard = (button, product) => {
+    const controls = button.closest(".product-bottom");
+    addToCart(product);
+    if (!storefront || cartCount || !controls) return;
+
+    // Leave the new quantity controls above the cart when it first appears.
+    requestAnimationFrame(() => {
+      const bar = document.querySelector(".organigo-floating-cart");
+      if (!bar?.offsetHeight || !controls.isConnected) return;
+      const overlap = controls.getBoundingClientRect().bottom + 12 - bar.getBoundingClientRect().top;
+      if (overlap > 0) window.scrollBy({ top: overlap, behavior: "instant" });
+    });
+  };
+
   const renderProductCard = (product) => {
     const quantity = cartQuantities.get(product.id) || 0;
     const discount = getDiscount(product);
@@ -573,9 +642,11 @@ function Home() {
         className="organigo-product-card"
         key={product.id}
       >
-        <div
+        <Link
           className="product-image-box"
-          onClick={() => openProductDetails(product)}
+          to={`/product/${product.id}`}
+          state={{ product }}
+          aria-label={`View ${product.name}`}
         >
           <SafeImage
             src={product.image}
@@ -587,7 +658,7 @@ function Home() {
               {discount}% OFF
             </span>
           )}
-        </div>
+        </Link>
 
         <div className="product-details">
           <span className="product-category">
@@ -612,7 +683,12 @@ function Home() {
               <strong>₹{product.price}</strong>
 
               {discount > 0 && (
-                <del>₹{product.oldPrice}</del>
+                <span className="shop-price-note">
+                  <del>₹{product.oldPrice}</del>
+                  {storefront && (
+                    <span className="shop-saving">Save ₹{Number((product.oldPrice - product.price).toFixed(2))}</span>
+                  )}
+                </span>
               )}
             </div>
 
@@ -620,10 +696,10 @@ function Home() {
               <button
                 type="button"
                 className="product-add-button"
-                onClick={() => addToCart(product)}
+                onClick={event => addFromCard(event.currentTarget, product)}
                 aria-label={`Add ${product.name} to cart`}
               >
-                ADD <span>+</span>
+                Add <span aria-hidden="true">+</span>
               </button>
             ) : (
               <div className="product-quantity-control">
@@ -697,6 +773,16 @@ function Home() {
     );
   };
 
+  const sortControl = (
+    <select className="shop-sort" aria-label="Sort products" value={sort}
+      onChange={event => setSort(event.target.value)}>
+      <option value="">Sort by</option>
+      <option value="low">Price: low to high</option>
+      <option value="high">Price: high to low</option>
+      <option value="discount">Top discounts</option>
+    </select>
+  );
+
   const isBrowsing =
     selectedCategory === "All" &&
     !searchQuery.trim();
@@ -707,21 +793,38 @@ function Home() {
 
   return (
     <>
-      <main className="organigo-home">
+      <main className={storefront ? "organigo-home shop-front" : "organigo-home"}>
+
+        {storefront && isBrowsing && service === "Grocery" && (
+          <section className="market-hero">
+            <div>
+              <h1>Fresh picks for every day</h1>
+              <p>Shop fruits, vegetables and kitchen essentials in Chaibasa.</p>
+              <button type="button" onClick={() => selectCategory("All")}>
+                Shop now <Icon name="arrow" size={18} />
+              </button>
+            </div>
+          </section>
+        )}
 
         {storefront && (
-          <nav className="home-services" aria-label="Shop by service">
+          <nav className="home-services service-promos" aria-label="Shop by service">
             {SERVICES.map(({ name, detail, icon }) => (
               <button key={name} type="button"
                 aria-pressed={!searchQuery.trim() && service === name}
                 onClick={() => {
+                  setSort("");
                   setService(name);
                   setSearchQuery("");
                   setSelectedCategory("All");
                 }}>
                 <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.8"
                   strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg>
-                <span>{name}<small>{detail}</small></span>
+                <span>{name}<small>{detail}</small>
+                  <span className="service-action" aria-hidden="true">{service === name && !searchQuery.trim() ? "Selected" : "Explore"} <Icon name="arrow" size={15} /></span>
+                </span>
+                <img className="service-photo" src={SERVICE_PHOTOS[name]} alt="" width="480" height="480" decoding="async"
+                  onError={event => { event.currentTarget.hidden = true; }} />
               </button>
             ))}
           </nav>
@@ -729,8 +832,14 @@ function Home() {
 
         {/* HERO BANNER */}
 
-        {(!storefront || (isBrowsing && service === "Grocery")) && (
-        <section className="organigo-hero">
+        {!storefront && (
+        <section className="organigo-hero"
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          onFocus={() => setPaused(true)}
+          onBlur={event => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
+          }}>
           <div className="hero-content">
             <span className="hero-tag">
               <Icon name="leaf" size={15} />
@@ -745,21 +854,9 @@ function Home() {
             {activeHero ? (
               <>
                 <h1>
-                  {activeHero.type === "offer"
-                    ? "Fresh Deals."
-                    : "Fresh Arrival."}
-
-                  <br />
-
-                  <span>
-                    {activeHero.product.name}
-                  </span>
+                  {activeHero.product.name}
                 </h1>
-
-                <p>
-                  {activeHero.product.description ||
-                    "Fresh quality products delivered to your doorstep."}
-                </p>
+                <p>{activeHero.product.category} · {activeHero.product.quantity}</p>
 
                 <div className="hero-product-price">
                   <strong>
@@ -779,7 +876,7 @@ function Home() {
                     openProductDetails(activeHero.product)
                   }
                 >
-                  Shop Now
+                  View product
                   <Icon name="arrow" size={18} />
                 </button>
               </>
@@ -812,7 +909,7 @@ function Home() {
                   <button
                     key={slide.product.id}
                     className={
-                      activeHeroIndex === index
+                      slideIndex === index
                         ? "active"
                         : ""
                     }
@@ -821,7 +918,7 @@ function Home() {
                     }
                     aria-label={`Show ${slide.product.name}`}
                     aria-pressed={
-                      activeHeroIndex === index
+                      slideIndex === index
                     }
                   />
                 ))}
@@ -875,11 +972,12 @@ function Home() {
                   EXPLORE OUR STORE
                 </span>
 
-                <h2>Shop by Category</h2>
+                <h2>Shop by category</h2>
               </div>
+              {storefront && isBrowsing && availableProducts.length > 6 && !sort && sortControl}
             </div>
 
-            <div className="category-list">
+            <div className="category-list" data-count={categories.length + 1}>
               {["All", ...categories].map((category) => (
                 <button
                   key={category}
@@ -899,14 +997,14 @@ function Home() {
                   <div className="category-image">
                     <SafeImage
                       src={
-                        CATEGORY_IMAGES[category] ||
+                        categoryPictures.get(category) || CATEGORY_IMAGES[category] ||
                         DEFAULT_IMAGE
                       }
-                      alt={category}
+                      alt=""
                     />
                   </div>
 
-                  <strong>{category}</strong>
+                  <strong>{category === "All" ? "All products" : category}</strong>
                 </button>
               ))}
             </div>
@@ -967,7 +1065,7 @@ function Home() {
               <p>No items are available in this service right now.</p>
               <button type="button" onClick={() => setService("Grocery")}>Shop groceries</button>
             </section>
-          ) : isBrowsing && availableProducts.length > 0 ? (
+          ) : isBrowsing && availableProducts.length > (storefront ? 6 : 0) && !sort ? (
             <>
               {/* CATEGORY WISE PRODUCTS */}
 
@@ -1008,18 +1106,16 @@ function Home() {
                     {searchQuery.trim()
                       ? `Search results for "${searchQuery}"`
                       : selectedCategory === "All"
-                      ? "Our Fresh Products"
+                      ? service === "Grocery" ? "Fresh picks" : service
                       : selectedCategory}
                   </h2>
                 </div>
 
-                <span className="product-count">
-                  {filteredProducts.length} Products
-                </span>
+                {storefront && filteredProducts.length > 0 && sortControl}
               </div>
 
               {filteredProducts.length > 0 ? (
-                <div className="organigo-product-grid">
+                <div className="organigo-product-grid" data-size={filteredProducts.length}>
                   {filteredProducts.map(
                     renderProductCard
                   )}

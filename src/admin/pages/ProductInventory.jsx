@@ -1,5 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { notifyCatalogChange, serviceFor } from "../../utils/storeCatalog";
 import { getToken } from "../../utils/auth";
 import API_BASE_URL from "../../services/api";
 
@@ -85,6 +86,12 @@ function ProductInventory() {
       .filter((item) => !getParentId(item) && item.isActive)
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [categories]);
+
+  const selectedMain = mainCategories.find(item => String(item._id) === form.categoryId);
+  const storefrontService = selectedMain && serviceFor(selectedMain.name);
+  const previewPrice = form.pricingMode === "variants"
+    ? form.variants.filter(item => item.price !== "").map(item => Number(item.price)).sort((a,b) => a-b)[0]
+    : form.price;
 
   const subCategories = useMemo(() => {
     return categories
@@ -423,6 +430,7 @@ function ProductInventory() {
         throw new Error(data.message || "Unable to save product.");
       }
 
+      notifyCatalogChange();
       setSuccess(
         editingId
           ? "Product updated successfully!"
@@ -508,6 +516,7 @@ function ProductInventory() {
         throw new Error(data.message || "Unable to delete product.");
       }
 
+      notifyCatalogChange();
       setSuccess("Product moved to Deleted Products.");
 
       await fetchProducts();
@@ -596,7 +605,7 @@ function ProductInventory() {
         <div className="pi-card-heading">
           <div>
             <h2>{editingId ? "Edit Product" : "Add New Product"}</h2>
-            <p>Create and manage ORGANIGO grocery products.</p>
+            <p>Choose the main category to place your product on the homepage. Use Fresh Cut, Salads &amp; Juices or School Tiffin for those services. Other grocery categories appear under Grocery.</p>
           </div>
         </div>
 
@@ -1125,6 +1134,16 @@ function ProductInventory() {
             </label>
 
           </div>
+
+          <aside className="pi-store-preview" aria-label="Customer preview">
+            {imagePreview && <img src={imagePreview} alt="" />}
+            <div>
+              <small>{selectedMain ? `${storefrontService} / ${selectedMain.name}` : "Select a main category"}</small>
+              <strong>{form.name.trim() || "Product name"}</strong>
+              <span>{previewPrice !== "" && previewPrice != null ? `₹${previewPrice}` : "Set price"} · {form.unit}</span>
+            </div>
+            <b>{Number(form.stock) > 0 ? `${form.stock} in stock` : "Hidden until stock is added"}</b>
+          </aside>
 
           {/* ACTIONS */}
 

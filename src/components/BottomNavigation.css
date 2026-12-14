@@ -138,8 +138,9 @@
 
   /* Page Bottom Spacing */
 
-  body {
-    padding-bottom: calc(85px + env(safe-area-inset-bottom));
+  .customer-layout.has-test-nav {
+    --mobile-nav-space: 72px;
+    padding-bottom: calc(var(--mobile-nav-space) + 13px + env(safe-area-inset-bottom));
   }
 
 }
