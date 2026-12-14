@@ -513,7 +513,13 @@ function Login() {
           {!invite && !owner && step === "login" && (
             <>
               <h2>Fresh Food. Everyday Essentials.</h2>
-              <p className="auth-service-line">Grocery · Fresh Cut · Salads &amp; Juices · School Tiffin</p>
+              <p className="auth-service-line">Freshly Picked. Perfectly Prepped. Made for Every Day.</p>
+              <div className="auth-service-grid" aria-label="ORGANIGO services">
+                <span className="auth-service-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Zm4 0V6a3 3 0 0 1 6 0v2" /></svg>Grocery</span>
+                <span className="auth-service-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 18 18 4l2 2-8 8-4 1-4 3Zm0 3h16" /></svg>Fresh Cut</span>
+                <span className="auth-service-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12h11a5.5 5.5 0 0 1-11 0ZM15 8h6l-1 13h-4L15 8Zm3 0 2-5" /></svg>Salads &amp; Juices</span>
+                <span className="auth-service-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 5V3h8v2M4 7h16v6H4zM4 15h16v6H4z" /></svg>School Tiffin</span>
+              </div>
 
               <p className="auth-subtitle">
                 {share ? "Test login - your OTP will appear here" : "Log in or Sign up"}
