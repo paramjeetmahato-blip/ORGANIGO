@@ -1,13 +1,99 @@
-import React from "react";
 import { Link } from "react-router-dom";
 import "../styles/Footer.css";
 
+/* =========================================
+   ORGANIGO FOOTER LINKS
+========================================= */
+
+const usefulLinks = [
+  { name: "About Us", path: "/about" },
+  { name: "Contact Us", path: "/about/contact" },
+  { name: "Careers", path: "/about/careers" },
+  { name: "Partner With Us", path: "/about/partner" },
+  { name: "Help Center", path: "/about/help" },
+  { name: "FAQs", path: "/about/faqs" },
+  { name: "Order Support", path: "/about/order-support" },
+  { name: "Delivery Information", path: "/about/delivery" },
+  { name: "Privacy Policy", path: "/about/privacy" },
+  { name: "Terms & Conditions", path: "/about/terms" },
+  { name: "Refund & Cancellation", path: "/about/refund" },
+  { name: "Licenses & Registrations", path: "/about/licenses" },
+  { name: "Open Source Libraries", path: "/about/open-source" },
+];
+
+const categories = [
+  { name: "Fresh Fruits", value: "Fruits" },
+  { name: "Fresh Vegetables", value: "Vegetables" },
+  { name: "Milk & Dairy Products", value: "Dairy" },
+  { name: "Fresh Juice", value: "Juice" },
+  { name: "Bakery & Bread", value: "Bakery" },
+  { name: "Snacks", value: "Snacks" },
+  { name: "Beverages", value: "Beverages" },
+  { name: "Grocery & Essentials", value: "Grocery" },
+];
+
+/* =========================================
+   PROFESSIONAL SVG ICONS
+========================================= */
+
+function FooterIcon({ name }) {
+  const paths = {
+    location: (
+      <>
+        <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" />
+        <circle cx="12" cy="10" r="2.5" />
+      </>
+    ),
+
+    phone: (
+      <>
+        <rect x="6" y="2" width="12" height="20" rx="3" />
+        <path d="M10 5h4M11 18h2" />
+      </>
+    ),
+
+    arrow: (
+      <>
+        <path d="M7 17 17 7M7 7h10v10" />
+      </>
+    ),
+
+    leaf: (
+      <>
+        <path d="M20 4c-8 0-14 4-14 11a5 5 0 0 0 5 5c7 0 11-6 9-16Z" />
+        <path d="M4 21c3-6 7-9 13-13" />
+      </>
+    ),
+
+    top: (
+      <>
+        <path d="m6 14 6-6 6 6" />
+      </>
+    ),
+  };
+
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {paths[name]}
+    </svg>
+  );
+}
+
+/* =========================================
+   FOOTER COMPONENT
+========================================= */
+
 function Footer() {
 
-  // CATEGORY FILTER
-  const selectCategory = (event, category) => {
-    event.preventDefault();
-
+  const selectCategory = (category) => {
     window.dispatchEvent(
       new CustomEvent("organigoCategorySelect", {
         detail: category,
@@ -15,187 +101,255 @@ function Footer() {
     );
   };
 
-  // CATEGORY LINK
-  const CategoryLink = ({ name, category }) => (
-    <a
-      href="/#shop-products"
-      onClick={(event) => selectCategory(event, category)}
-    >
-      {name}
-    </a>
-  );
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  };
 
   return (
     <footer className="organigo-footer">
+      {/* MOBILE BRAND FOOTER */}
 
-      {/* DESKTOP FOOTER */}
-      <div className="footer-desktop">
+<div className="og-mobile-brand-footer">
 
-        <div className="footer-main">
+  <div className="og-mobile-brand-banner">
 
-          {/* BRAND */}
-          <div className="footer-brand">
-            <img src="/organigo-logo.png" alt="ORGANIGO" />
+    <h2>
+      Freshness
+      <br />
+      delivered to
+      <br />
+      your doorstep.
+      <svg
+        viewBox="0 0 24 24"
+        className="og-mobile-footer-heart"
+        aria-hidden="true"
+      >
+        <path d="M12 21S2 15 2 8.5C2 2.5 9 1 12 6c3-5 10-3.5 10 2.5C22 15 12 21 12 21Z" />
+      </svg>
+    </h2>
 
-            <h3>Eat Healthy. Live Fresh.</h3>
+    <div className="og-mobile-brand-divider" />
 
-            <p>
-              Fresh fruits, vegetables and daily essentials
-              delivered fresh to your doorstep.
-            </p>
+    <img
+      src="/organigo_logo.svg"
+      alt="ORGANIGO"
+      className="og-mobile-brand-logo"
+    />
 
-            <div className="footer-app">
-              <span>🥬</span>
+  </div>
 
-              <div>
-                <strong>ORGANIGO APP</strong>
-                <small>Coming Soon!</small>
-              </div>
-            </div>
-          </div>
+  <details className="og-mobile-footer-details">
 
-          {/* COMPANY */}
-          <div className="footer-column">
-            <h4>Company</h4>
+    <summary>
+      <span>Freshness delivered — ORGANIGO</span>
+      <span className="og-mobile-expand-icon" />
+    </summary>
 
-            <Link to="/">Home</Link>
-            <Link to="/#shop-products">Shop Products</Link>
-            <Link to="/about">About ORGANIGO</Link>
-            <Link to="/about/contact">Contact Us</Link>
-          </div>
+    <div className="og-mobile-expanded-content">
 
-          {/* CATEGORIES */}
-          <div className="footer-column">
-            <h4>Categories</h4>
+      <h3>Useful Links</h3>
 
-            <CategoryLink name="Fresh Fruits" category="Fruits" />
-            <CategoryLink name="Vegetables" category="Vegetables" />
-            <CategoryLink name="Fresh Juice" category="Juice" />
-            <CategoryLink name="Dairy Products" category="Dairy" />
-            <CategoryLink name="Bakery" category="Bakery" />
-          </div>
+      <div className="og-mobile-footer-grid">
 
-          {/* CUSTOMER SUPPORT */}
-          <div className="footer-column">
-            <h4>Customer Support</h4>
-
-            <Link to="/about/help">Help Center</Link>
-            <Link to="/about/faqs">FAQs</Link>
-            <Link to="/about/order-support">Order Support</Link>
-            <Link to="/about/delivery">Delivery Information</Link>
-          </div>
-
-          {/* LEGAL */}
-          <div className="footer-column">
-            <h4>Legal</h4>
-
-            <Link to="/about/terms">Terms of Service</Link>
-            <Link to="/about/privacy">Privacy Policy</Link>
-            <Link to="/about/refund">Refund & Cancellation</Link>
-            <Link to="/about/open-source">Open Source Libraries</Link>
-            <Link to="/about/licenses">Licenses and Registrations</Link>
-          </div>
-
-          {/* CONTACT */}
-          <div className="footer-column footer-contact">
-            <h4>Get In Touch</h4>
-
-            <p>📍 Chaibasa, Jharkhand, India</p>
-            <p>🥬 Freshness Delivered Daily</p>
-            <p>💚 Thank you for choosing ORGANIGO</p>
-          </div>
-
-        </div>
-
-        {/* DOWNLOAD APP */}
-        <div className="footer-download">
-          <div>
-            <strong>Shop Fresh with ORGANIGO</strong>
-            <p>Your daily freshness partner.</p>
-          </div>
-
-          <span>APP COMING SOON</span>
-        </div>
-
-        {/* COPYRIGHT */}
-        <div className="footer-bottom">
-          <p>
-            © {new Date().getFullYear()} ORGANIGO. All Rights Reserved.
-          </p>
-        </div>
+        {usefulLinks.map((item) => (
+          <Link
+            key={item.path}
+            to={item.path}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {item.name}
+          </Link>
+        ))}
 
       </div>
 
-      {/* MOBILE FOOTER */}
-      <div className="footer-mobile">
+      <h3>Categories</h3>
 
-        {/* APP BANNER */}
-        <div className="mobile-footer-app">
-          <div>
-            <strong>🥬 ORGANIGO APP</strong>
-            <p>Your daily freshness partner</p>
-          </div>
+      <div className="og-mobile-footer-grid">
 
-          <span>Coming Soon</span>
-        </div>
+        {categories.map((item) => (
+          <button
+            key={item.value}
+            type="button"
+            onClick={() => selectCategory(item.value)}
+          >
+            {item.name}
+          </button>
+        ))}
 
-        <div className="mobile-footer-links">
+      </div>
 
-          {/* COMPANY */}
-          <details>
-            <summary>Company</summary>
+      <div className="og-mobile-footer-copyright">
+        © {new Date().getFullYear()} ORGANIGO.
+        All rights reserved.
+      </div>
 
-            <Link to="/">Home</Link>
-            <Link to="/#shop-products">Shop Products</Link>
-            <Link to="/about">About ORGANIGO</Link>
-            <Link to="/about/contact">Contact Us</Link>
-          </details>
+    </div>
+
+  </details>
+
+</div>
+
+      <div className="og-footer-container">
+
+        {/* MAIN FOOTER LINKS */}
+
+        <div className="og-footer-main">
+
+          {/* USEFUL LINKS */}
+
+          <section className="og-footer-useful">
+
+            <h2>Useful Links</h2>
+
+            <div className="og-footer-useful-grid">
+
+              {usefulLinks.map((item) => (
+               <Link
+  key={item.path}
+  to={item.path}
+  target="_blank"
+  rel="noopener noreferrer"
+>
+  {item.name}
+</Link>
+              ))}
+
+            </div>
+
+          </section>
 
           {/* CATEGORIES */}
-          <details>
-            <summary>Shop by Category</summary>
 
-            <CategoryLink name="Fresh Fruits" category="Fruits" />
-            <CategoryLink name="Vegetables" category="Vegetables" />
-            <CategoryLink name="Fresh Juice" category="Juice" />
-            <CategoryLink name="Dairy Products" category="Dairy" />
-            <CategoryLink name="Bakery" category="Bakery" />
-          </details>
+          <section className="og-footer-categories">
 
-          {/* CUSTOMER SUPPORT */}
-          <details>
-            <summary>Customer Support</summary>
+            <div className="og-footer-heading">
 
-            <Link to="/about/help">Help Center</Link>
-            <Link to="/about/faqs">FAQs</Link>
-            <Link to="/about/order-support">Order Support</Link>
-            <Link to="/about/delivery">Delivery Information</Link>
-          </details>
+              <h2>Categories</h2>
 
-          {/* LEGAL */}
-          <details>
-            <summary>Legal</summary>
+              <button
+                type="button"
+                className="og-footer-see-all"
+                onClick={() => selectCategory("All")}
+              >
+                See all
+                <FooterIcon name="arrow" />
+              </button>
 
-            <Link to="/about/terms">Terms of Service</Link>
-            <Link to="/about/privacy">Privacy Policy</Link>
-            <Link to="/about/refund">Refund & Cancellation</Link>
-            <Link to="/about/open-source">Open Source Libraries</Link>
-            <Link to="/about/licenses">Licenses and Registrations</Link>
-          </details>
+            </div>
+
+            <div className="og-footer-category-grid">
+
+              {categories.map((item) => (
+                <button
+                  key={item.value}
+                  type="button"
+                  onClick={() => selectCategory(item.value)}
+                >
+                  {item.name}
+                </button>
+              ))}
+
+            </div>
+
+          </section>
 
         </div>
 
-        {/* LOCATION */}
-        <div className="mobile-footer-location">
-          <strong>📍 Delivering in</strong>
-          <p>Chaibasa, Jharkhand, India</p>
+        {/* BRAND AND APP INFORMATION */}
+
+        <div className="og-footer-information">
+
+          <div className="og-footer-brand">
+
+            <Link to="/" onClick={scrollToTop}>
+
+              <img
+                src="/organigo_logo.svg"
+                alt="ORGANIGO"
+              />
+
+            </Link>
+
+            <p>Freshness. Trust. Convenience.</p>
+
+          </div>
+
+          <div className="og-footer-service">
+
+            <span className="og-footer-icon-box">
+              <FooterIcon name="location" />
+            </span>
+
+            <div>
+
+              <strong>Delivery Location</strong>
+
+              <p>Chaibasa, Jharkhand, India</p>
+
+            </div>
+
+          </div>
+
+          <div className="og-footer-app">
+
+            <span className="og-footer-icon-box">
+              <FooterIcon name="phone" />
+            </span>
+
+            <div>
+
+              <strong>ORGANIGO App</strong>
+
+              <p>Coming Soon</p>
+
+            </div>
+
+          </div>
+
+          <button
+            type="button"
+            className="og-footer-back-top"
+            onClick={scrollToTop}
+            aria-label="Back to top"
+          >
+            <FooterIcon name="top" />
+          </button>
+
         </div>
 
-        {/* MOBILE COPYRIGHT */}
-        <div className="mobile-footer-bottom">
-          <p>© {new Date().getFullYear()} ORGANIGO</p>
+        {/* COMPANY DESCRIPTION */}
 
-          <small>Freshness from Farm to Family 🌿</small>
+        <div className="og-footer-description">
+
+          <FooterIcon name="leaf" />
+
+          <p>
+            ORGANIGO is your everyday destination for
+            fresh fruits, vegetables, dairy products
+            and grocery essentials. Shop conveniently
+            and enjoy freshness delivered to your doorstep.
+          </p>
+
+        </div>
+
+        {/* COPYRIGHT */}
+
+        <div className="og-footer-bottom">
+
+          <p>
+            © {new Date().getFullYear()} ORGANIGO.
+            All rights reserved.
+          </p>
+
+          <span>
+            Freshness from Farm to Family
+          </span>
+
         </div>
 
       </div>

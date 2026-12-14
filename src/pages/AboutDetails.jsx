@@ -6,6 +6,51 @@ import "../styles/About.css";
 // ======================================
 
 const aboutContent = {
+    // CAREERS
+
+  careers: {
+    title: "Careers at ORGANIGO",
+
+    sections: [
+      {
+        heading: "Grow With ORGANIGO",
+        text: "We aim to build a team focused on fresh groceries, customer satisfaction and reliable delivery.",
+      },
+      {
+        heading: "Career Opportunities",
+        text: "Future opportunities may include store operations, inventory management, customer support and delivery services.",
+      },
+      {
+        heading: "Current Openings",
+        text: "Verified job openings and application details will be published here when available.",
+      },
+    ],
+  },
+
+  // PARTNER WITH US
+
+  partner: {
+    title: "Partner With ORGANIGO",
+
+    sections: [
+      {
+        heading: "Grow Together",
+        text: "ORGANIGO aims to build relationships with local farmers, suppliers and grocery businesses.",
+      },
+      {
+        heading: "Farmers and Suppliers",
+        text: "We aim to work with suppliers who focus on freshness, quality and reliable product availability.",
+      },
+      {
+        heading: "Business Partnerships",
+        text: "Partnership opportunities and eligibility details will be published as our business expands.",
+      },
+      {
+        heading: "Become a Partner",
+        text: "Official partnership enquiry details will be published when available.",
+      },
+    ],
+  },
   // TERMS OF SERVICE
   terms: {
     title: "Terms of Service",

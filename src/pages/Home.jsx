@@ -1,878 +1,1072 @@
-import API_BASE_URL from "../services/api";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
-import React, {
-useEffect,
-useState,
-useCallback,
-useMemo,
-} from "react";
-
+import API_BASE_URL from "../services/api";
 import { useCart } from "../context/CartContext";
 import Footer from "../components/Footer";
+
 import "../styles/Home.css";
 
 const API_URL = `${API_BASE_URL}/api`;
 
-// =========================================
-// CATEGORY IMAGES
-// =========================================
+/* =========================================
+   CATEGORY CONFIGURATION
+========================================= */
 
-const categoryImages = {
-Fruits:
-"https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=400&q=85",
-Vegetables:
-"https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&q=85",
-Juice:
-"https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400&q=85",
-Dairy:
-"https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&q=85",
-Bakery:
-"https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&q=85",
-Snacks:
-"https://images.unsplash.com/photo-1621939514649-280e2aa2f7c1?w=400&q=85",
-Beverages:
-"https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400&q=85",
-Grocery:
-"https://images.unsplash.com/photo-1542838132-92c53300491e?w=400&q=85",
+const DEFAULT_IMAGE =
+  "https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&q=85";
+
+const CATEGORY_IMAGES = {
+  Fruits:
+    "https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=400&q=85",
+
+  Vegetables:
+    "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&q=85",
+
+  Juice:
+    "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400&q=85",
+
+  Dairy:
+    "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&q=85",
+
+  Bakery:
+    "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&q=85",
+
+  Snacks:
+    "https://images.unsplash.com/photo-1621939514649-280e2aa2f7c1?w=400&q=85",
+
+  Beverages:
+    "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400&q=85",
+
+  Grocery: DEFAULT_IMAGE,
 };
 
-// =========================================
-// HOME COMPONENT
-// =========================================
-
-function Home() {
-const navigate = useNavigate();
-
-const {
-cartItems,
-addToCart,
-increaseQuantity,
-decreaseQuantity,
-cartCount,
-cartTotal,
-} = useCart();
-
-const [products, setProducts] = useState([]);
-const [selectedCategory, setSelectedCategory] = useState("All");
-const [searchQuery, setSearchQuery] = useState("");
-const [loading, setLoading] = useState(true);
-const [error, setError] = useState("");
-const [activeHeroIndex, setActiveHeroIndex] = useState(0);
-
-// =========================================
-// FOOTER CATEGORY EVENT
-// =========================================
-
-useEffect(() => {
-const handleFooterCategory = (event) => {
-setSelectedCategory(event.detail);
-
-  setTimeout(() => {
-    document
-      .getElementById("shop-products")
-      ?.scrollIntoView({ behavior: "smooth" });
-  }, 100);
-};
-
-window.addEventListener(
-  "organigoCategorySelect",
-  handleFooterCategory
-);
-
-return () => {
-  window.removeEventListener(
-    "organigoCategorySelect",
-    handleFooterCategory
-  );
-};
-
-}, []);
-
-// =========================================
-// LOAD PRODUCTS FROM MONGODB
-// =========================================
-
-const loadProducts = useCallback(async () => {
-try {
-setError("");
-
-  const response = await fetch(`${API_URL}/products`);
-
-  if (!response.ok) {
-    throw new Error("Products load nahi ho paaye.");
-  }
-
-  const data = await response.json();
-
-  const productList = Array.isArray(data)
-    ? data
-    : data.products || data.data || [];
-
-  const formattedProducts = productList.map((product) => ({
-    ...product,
-
-    id: String(
-      product._id || product.id || product.name
-    ),
-
-    quantity:
-      product.quantity || product.unit || "1 Unit",
-
-    oldPrice:
-      product.originalPrice || product.oldPrice || 0,
-
-    isSpecial: Boolean(product.isSpecial),
-    isDemanding: Boolean(product.isDemanding),
-    isOnOffer: Boolean(product.isOnOffer),
-  }));
-
-  setProducts(formattedProducts);
-} catch (err) {
-  console.error("Product Loading Error:", err);
-
-  setError(
-    "Products load nahi ho pa rahe hain. Backend check karo."
-  );
-} finally {
-  setLoading(false);
-}
-
-}, []);
-
-// =========================================
-// LOAD PRODUCTS AND LISTEN TO EVENTS
-// =========================================
-
-useEffect(() => {
-loadProducts();
-
-const handleProductUpdate = () => {
-  loadProducts();
-};
-
-const handleSearch = (event) => {
-  setSearchQuery(event.detail || "");
-};
-
-window.addEventListener(
-  "organigoProductsUpdated",
-  handleProductUpdate
-);
-
-window.addEventListener(
-  "organigoSearch",
-  handleSearch
-);
-
-return () => {
-  window.removeEventListener(
-    "organigoProductsUpdated",
-    handleProductUpdate
-  );
-
-  window.removeEventListener(
-    "organigoSearch",
-    handleSearch
-  );
-};
-
-}, [loadProducts]);
-
-// =========================================
-// CART PRODUCT QUANTITY
-// =========================================
-
-const getProductQuantity = (product) => {
-const productId = String(
-product._id || product.id || product.name
-);
-
-const cartProduct = cartItems.find(
-  (item) => String(item.id) === productId
-);
-
-return cartProduct ? cartProduct.quantity : 0;
-
-};
-
-// =========================================
-// SEARCH FILTER
-// =========================================
-
-const searchFilteredProducts = useMemo(() => {
-return products.filter((product) => {
-const searchText = searchQuery.trim().toLowerCase();
-
-  const nameMatch = product.name
-    ?.toLowerCase()
-    .includes(searchText);
-
-  const categoryMatch = product.category
-    ?.toLowerCase()
-    .includes(searchText);
-
-  return !searchText || nameMatch || categoryMatch;
-});
-
-}, [products, searchQuery]);
-
-// =========================================
-// AVAILABLE PRODUCTS
-// =========================================
-
-const availableProducts = useMemo(() => {
-return searchFilteredProducts.filter(
-(product) => Number(product.stock) > 0
-);
-}, [searchFilteredProducts]);
-
-// =========================================
-// DYNAMIC CATEGORIES
-// =========================================
-
-const categories = useMemo(() => {
-const uniqueCategories = [
-...new Set(
-products
-.map((product) => product.category)
-.filter(Boolean)
-),
+const CATEGORY_ORDER = [
+  "Fruits",
+  "Vegetables",
+  "Dairy",
+  "Juice",
+  "Bakery",
+  "Snacks",
+  "Beverages",
+  "Grocery",
 ];
 
-return uniqueCategories.sort((a, b) =>
-  a.localeCompare(b)
-);
+/* =========================================
+   NORMALIZE CATEGORY NAMES
+========================================= */
 
-}, [products]);
+function normalizeCategory(value) {
+  const category = String(value || "").trim().toLowerCase();
 
-// =========================================
-// CATEGORY FILTER
-// =========================================
+  const aliases = {
+    fruit: "Fruits",
+    fruits: "Fruits",
+    vegetable: "Vegetables",
+    vegetables: "Vegetables",
+    veg: "Vegetables",
+    milk: "Dairy",
+    dairy: "Dairy",
+    "milk/dairy": "Dairy",
+    "milk & dairy": "Dairy",
+    juice: "Juice",
+    juices: "Juice",
+    bakery: "Bakery",
+    bread: "Bakery",
+    snacks: "Snacks",
+    snack: "Snacks",
+    beverage: "Beverages",
+    beverages: "Beverages",
+    grocery: "Grocery",
+    groceries: "Grocery",
+    all: "All",
+  };
 
-const filteredProducts = useMemo(() => {
-return availableProducts.filter((product) => {
-return (
-selectedCategory === "All" ||
-product.category?.toLowerCase() ===
-selectedCategory.toLowerCase()
-);
-});
-}, [availableProducts, selectedCategory]);
-
-// =========================================
-// OFFER PRODUCTS
-// =========================================
-
-const offerProducts = useMemo(() => {
-return availableProducts.filter(
-(product) =>
-product.isOnOffer &&
-Number(product.oldPrice) > Number(product.price)
-);
-}, [availableProducts]);
-
-// =========================================
-// LATEST PRODUCTS
-// =========================================
-
-const latestProducts = useMemo(() => {
-return [...availableProducts]
-.sort((a, b) => {
-const dateA = new Date(a.createdAt || 0).getTime();
-const dateB = new Date(b.createdAt || 0).getTime();
-
-    return dateB - dateA;
-  })
-  .slice(0, 5);
-
-}, [availableProducts]);
-
-// =========================================
-// HERO BANNER SLIDES
-// =========================================
-
-const heroSlides = useMemo(() => {
-const slides = [];
-
-offerProducts.forEach((product) => {
-  slides.push({
-    product,
-    type: "offer",
-  });
-});
-
-latestProducts.forEach((product) => {
-  const alreadyAdded = slides.some(
-    (slide) => slide.product.id === product.id
+  return (
+    aliases[category] ||
+    category.replace(/\b\w/g, (letter) => letter.toUpperCase()) ||
+    "Grocery"
   );
+}
 
-  if (!alreadyAdded) {
-    slides.push({
-      product,
-      type: "latest",
-    });
+/* =========================================
+   PROFESSIONAL SVG ICONS
+========================================= */
+
+function Icon({ name, size = 24 }) {
+  const icons = {
+    cart: (
+      <>
+        <path d="M3 3h2l3 12h11l3-9H6" />
+        <circle cx="9" cy="20" r="1.5" />
+        <circle cx="19" cy="20" r="1.5" />
+      </>
+    ),
+
+    leaf: (
+      <>
+        <path d="M20 4C10 4 4 9 4 16a5 5 0 0 0 5 5c7 0 11-7 11-17Z" />
+        <path d="M4 21 15 10" />
+      </>
+    ),
+
+    truck: (
+      <>
+        <path d="M2 5h13v13H2z" />
+        <path d="M15 9h4l3 4v5h-7" />
+        <circle cx="6" cy="19" r="2" fill="white" />
+        <circle cx="18" cy="19" r="2" fill="white" />
+      </>
+    ),
+
+    shield: (
+      <>
+        <path d="M12 2 3 6v6c0 5 4 9 9 11 5-2 9-6 9-11V6Z" />
+        <path d="m8 12 3 3 5-6" />
+      </>
+    ),
+
+    heart: (
+      <path d="M12 21 3.5 12.5C-2 6 7 0 12 7c5-7 14-1 8.5 5.5Z" />
+    ),
+
+    arrow: (
+      <>
+        <path d="M4 12h16" />
+        <path d="m14 6 6 6-6 6" />
+      </>
+    ),
+
+    image: (
+      <>
+        <rect x="3" y="3" width="18" height="18" rx="3" />
+        <circle cx="8" cy="8" r="2" />
+        <path d="m3 17 6-6 5 5 3-3 4 4" />
+      </>
+    ),
+
+    alert: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v6" />
+        <path d="M12 17h.01" />
+      </>
+    ),
+
+    search: (
+      <>
+        <circle cx="10" cy="10" r="6" />
+        <path d="m15 15 6 6" />
+      </>
+    ),
+  };
+
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {icons[name]}
+    </svg>
+  );
+}
+
+/* =========================================
+   SAFE PRODUCT IMAGE
+========================================= */
+
+function SafeImage({ src, alt, className, lazy = true }) {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  if (!src || failed) {
+    return (
+      <div className={`product-placeholder ${className || ""}`}>
+        <Icon name="image" size={38} />
+      </div>
+    );
   }
-});
 
-return slides;
-
-}, [offerProducts, latestProducts]);
-
-// =========================================
-// HERO AUTO SLIDER
-// =========================================
-
-useEffect(() => {
-if (heroSlides.length <= 1) {
-setActiveHeroIndex(0);
-return;
-}
-
-const interval = setInterval(() => {
-  setActiveHeroIndex(
-    (previousIndex) =>
-      (previousIndex + 1) % heroSlides.length
+  return (
+    <img
+      className={className}
+      src={src}
+      alt={alt}
+      loading={lazy ? "lazy" : "eager"}
+      decoding="async"
+      onError={() => setFailed(true)}
+    />
   );
-}, 4500);
-
-return () => clearInterval(interval);
-
-}, [heroSlides]);
-
-useEffect(() => {
-if (activeHeroIndex >= heroSlides.length) {
-setActiveHeroIndex(0);
 }
-}, [heroSlides.length, activeHeroIndex]);
 
-const activeHero = heroSlides[activeHeroIndex];
+/* =========================================
+   PRICE HELPERS
+========================================= */
 
-// =========================================
-// OPEN PRODUCT DETAILS
-// =========================================
+function getDiscount(product) {
+  const price = Number(product.price);
+  const oldPrice = Number(product.oldPrice);
 
-const openProductDetails = (product) => {
-navigate(`/product/${product.id}`, {
-state: { product },
-});
-};
+  if (oldPrice <= 0 || oldPrice <= price) {
+    return 0;
+  }
 
-// =========================================
-// PRODUCT CARD
-// =========================================
+  return Math.round(((oldPrice - price) / oldPrice) * 100);
+}
 
-const renderProductCard = (product) => {
-const quantity = getProductQuantity(product);
+/* =========================================
+   HOME COMPONENT
+========================================= */
 
-const hasDiscount =
-  Number(product.oldPrice) > Number(product.price);
+function Home() {
+  const navigate = useNavigate();
 
-const discountPercentage = hasDiscount
-  ? Math.round(
-      ((Number(product.oldPrice) -
-        Number(product.price)) /
-        Number(product.oldPrice)) *
-        100
-    )
-  : 0;
+  const {
+    cartItems,
+    addToCart,
+    increaseQuantity,
+    decreaseQuantity,
+    cartCount,
+    cartTotal,
+  } = useCart();
 
-return (
-  <div
-    className="organigo-product-card"
-    key={product._id || product.id || product.name}
-    onClick={() => openProductDetails(product)}
-    onKeyDown={(event) => {
-      if (
-        event.key === "Enter" ||
-        event.key === " "
-      ) {
-        event.preventDefault();
-        openProductDetails(product);
+  const [products, setProducts] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [activeHeroIndex, setActiveHeroIndex] = useState(0);
+
+  /* =========================================
+     LOAD PRODUCTS
+  ========================================= */
+
+  const loadProducts = useCallback(async () => {
+    try {
+      setError("");
+
+      const response = await fetch(`${API_URL}/products`);
+
+      if (!response.ok) {
+        throw new Error("Unable to load products.");
       }
-    }}
-    role="button"
-    tabIndex={0}
-    aria-label={`View ${product.name} details`}
-    style={{ cursor: "pointer" }}
-  >
-    <div className="product-image-box">
-      {product.image ? (
-        <img
-          src={product.image}
-          alt={product.name}
-          loading="lazy"
-        />
-      ) : (
-        <span className="product-placeholder">
-          {product.icon || "🥬"}
-        </span>
-      )}
 
-      {hasDiscount ? (
-        <span className="fresh-tag">
-          {discountPercentage}% OFF
-        </span>
-      ) : (
-        <span className="fresh-tag">FRESH</span>
-      )}
-    </div>
+      const data = await response.json();
 
-    <div className="product-details">
-      <span className="product-category">
-        {product.category || "Fresh"}
-      </span>
+      const productList = Array.isArray(data)
+        ? data
+        : data.products || data.data || [];
 
-      <h3>{product.name}</h3>
+      if (!Array.isArray(productList)) {
+        throw new Error("Invalid product response.");
+      }
 
-      <p className="product-unit">
-        {product.quantity || "1 Unit"}
-      </p>
+      const formattedProducts = productList.map((product) => ({
+        ...product,
 
-      <div className="product-bottom">
-        <div className="product-price">
-          <strong>₹{product.price}</strong>
+        id: String(product._id || product.id || product.name),
 
-          {hasDiscount && (
-            <del>₹{product.oldPrice}</del>
+        category: normalizeCategory(product.category),
+
+        quantity: product.quantity || product.unit || "1 Unit",
+
+        oldPrice: product.originalPrice || product.oldPrice || 0,
+
+        isSpecial: Boolean(product.isSpecial),
+
+        isDemanding: Boolean(product.isDemanding),
+
+        isOnOffer: Boolean(product.isOnOffer),
+      }));
+
+      setProducts(formattedProducts);
+    } catch (err) {
+      console.error("ORGANIGO Product Error:", err);
+
+      setError(
+        "We couldn't load fresh products right now. Please try again."
+      );
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  /* =========================================
+     CATEGORY NAVIGATION
+  ========================================= */
+
+  const selectCategory = useCallback((category) => {
+    setSelectedCategory(normalizeCategory(category));
+    setSearchQuery("");
+
+    requestAnimationFrame(() => {
+      document
+        .getElementById("shop-products")
+        ?.scrollIntoView({
+          behavior: "smooth",
+          block: "start",
+        });
+    });
+  }, []);
+
+  /* =========================================
+     WEBSITE EVENTS
+  ========================================= */
+
+  useEffect(() => {
+    loadProducts();
+
+    const handleProductUpdate = () => {
+      loadProducts();
+    };
+
+    const handleSearch = (event) => {
+      setSearchQuery(String(event.detail || ""));
+      setSelectedCategory("All");
+    };
+
+    const handleFooterCategory = (event) => {
+      selectCategory(event.detail);
+    };
+
+    window.addEventListener(
+      "organigoProductsUpdated",
+      handleProductUpdate
+    );
+
+    window.addEventListener(
+      "organigoSearch",
+      handleSearch
+    );
+
+    window.addEventListener(
+      "organigoCategorySelect",
+      handleFooterCategory
+    );
+
+    return () => {
+      window.removeEventListener(
+        "organigoProductsUpdated",
+        handleProductUpdate
+      );
+
+      window.removeEventListener(
+        "organigoSearch",
+        handleSearch
+      );
+
+      window.removeEventListener(
+        "organigoCategorySelect",
+        handleFooterCategory
+      );
+    };
+  }, [loadProducts, selectCategory]);
+
+  /* =========================================
+     AVAILABLE PRODUCTS
+  ========================================= */
+
+  const availableProducts = useMemo(() => {
+    return products.filter(
+      (product) => Number(product.stock) > 0
+    );
+  }, [products]);
+
+  /* =========================================
+     DYNAMIC CATEGORIES
+  ========================================= */
+
+  const categories = useMemo(() => {
+    const uniqueCategories = [
+      ...new Set(products.map((product) => product.category)),
+    ];
+
+    const ordered = CATEGORY_ORDER.filter((category) =>
+      uniqueCategories.includes(category)
+    );
+
+    const remaining = uniqueCategories.filter(
+      (category) => !CATEGORY_ORDER.includes(category)
+    );
+
+    return [...ordered, ...remaining];
+  }, [products]);
+
+  /* =========================================
+     SEARCH AND CATEGORY FILTER
+  ========================================= */
+
+  const filteredProducts = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+
+    return availableProducts.filter((product) => {
+      const matchesSearch =
+        !query ||
+        String(product.name || "")
+          .toLowerCase()
+          .includes(query) ||
+        String(product.category || "")
+          .toLowerCase()
+          .includes(query);
+
+      const matchesCategory =
+        selectedCategory === "All" ||
+        (selectedCategory === "Special Offers"
+          ? product.isOnOffer && getDiscount(product) > 0
+          : product.category === selectedCategory);
+
+      return matchesSearch && matchesCategory;
+    });
+  }, [availableProducts, selectedCategory, searchQuery]);
+
+  /* =========================================
+     SPECIAL OFFERS
+  ========================================= */
+
+  const offerProducts = useMemo(() => {
+    return availableProducts.filter(
+      (product) =>
+        product.isOnOffer && getDiscount(product) > 0
+    );
+  }, [availableProducts]);
+
+  /* =========================================
+     LATEST PRODUCTS
+  ========================================= */
+
+  const latestProducts = useMemo(() => {
+    return [...availableProducts]
+      .sort(
+        (a, b) =>
+          new Date(b.createdAt || 0).getTime() -
+          new Date(a.createdAt || 0).getTime()
+      )
+      .slice(0, 5);
+  }, [availableProducts]);
+
+  /* =========================================
+     HERO SLIDES
+  ========================================= */
+
+  const heroSlides = useMemo(() => {
+    const slides = offerProducts.map((product) => ({
+      product,
+      type: "offer",
+    }));
+
+    latestProducts.forEach((product) => {
+      if (
+        !slides.some(
+          (slide) => slide.product.id === product.id
+        )
+      ) {
+        slides.push({
+          product,
+          type: "latest",
+        });
+      }
+    });
+
+    return slides.slice(0, 6);
+  }, [offerProducts, latestProducts]);
+
+  useEffect(() => {
+    setActiveHeroIndex(0);
+
+    if (heroSlides.length <= 1) return;
+
+    const interval = setInterval(() => {
+      setActiveHeroIndex(
+        (previous) => (previous + 1) % heroSlides.length
+      );
+    }, 5000);
+
+    return () => clearInterval(interval);
+  }, [heroSlides]);
+
+  const activeHero = heroSlides[activeHeroIndex];
+
+  /* =========================================
+     CART QUANTITY
+  ========================================= */
+
+  const cartQuantities = useMemo(() => {
+    return new Map(
+      cartItems.map((item) => [
+        String(item.id),
+        Number(item.quantity),
+      ])
+    );
+  }, [cartItems]);
+
+  /* =========================================
+     PRODUCT DETAILS
+  ========================================= */
+
+  const openProductDetails = (product) => {
+    navigate(`/product/${product.id}`, {
+      state: { product },
+    });
+  };
+
+  /* =========================================
+     PRODUCT CARD
+  ========================================= */
+
+  const renderProductCard = (product) => {
+    const quantity = cartQuantities.get(product.id) || 0;
+    const discount = getDiscount(product);
+    const stock = Number(product.stock);
+
+    return (
+      <article
+        className="organigo-product-card"
+        key={product.id}
+      >
+        <div
+          className="product-image-box"
+          onClick={() => openProductDetails(product)}
+        >
+          <SafeImage
+            src={product.image}
+            alt={product.name}
+          />
+
+          {discount > 0 && (
+            <span className="fresh-tag">
+              {discount}% OFF
+            </span>
           )}
         </div>
 
-        {quantity === 0 ? (
-          <button
-            className="product-add-button"
-            onClick={(event) => {
-              event.stopPropagation();
-              addToCart(product);
-            }}
-          >
-            ADD +
-          </button>
-        ) : (
-          <div
-            className="product-quantity-control"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <button
-              onClick={(event) => {
-                event.stopPropagation();
-                decreaseQuantity(product.id);
-              }}
+        <div className="product-details">
+          <span className="product-category">
+            {product.category}
+          </span>
+
+          <h3>
+            <Link
+              to={`/product/${product.id}`}
+              state={{ product }}
             >
-              −
-            </button>
+              {product.name}
+            </Link>
+          </h3>
 
-            <span>{quantity}</span>
+          <p className="product-unit">
+            {product.quantity}
+          </p>
 
-            <button
-              onClick={(event) => {
-                event.stopPropagation();
-                increaseQuantity(product.id);
-              }}
-            >
-              +
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
-  </div>
-);
+          <div className="product-bottom">
+            <div className="product-price">
+              <strong>₹{product.price}</strong>
 
-};
-
-// =========================================
-// LOADING SCREEN
-// =========================================
-
-if (loading) {
-return (
-<>
-<main className="organigo-home">
-<div className="organigo-empty-state">
-<span>🥬</span>
-<h3>Loading ORGANIGO...</h3>
-<p>Fresh products are coming.</p>
-</div>
-</main>
-
-    <Footer />
-  </>
-);
-
-}
-
-// =========================================
-// ERROR SCREEN
-// =========================================
-
-if (error) {
-return (
-<>
-<main className="organigo-home">
-<div className="organigo-empty-state">
-<span>⚠️</span>
-<h3>Something Went Wrong</h3>
-<p>{error}</p>
-
-        <button onClick={loadProducts}>
-          Try Again
-        </button>
-      </div>
-    </main>
-
-    <Footer />
-  </>
-);
-
-}
-
-// =========================================
-// MAIN HOME PAGE
-// =========================================
-
-return (
-<>
-<main className="organigo-home">
-
-    {/* HERO BANNER */}
-
-    <section className="organigo-hero">
-      <div className="hero-content">
-        {activeHero ? (
-          <>
-            <span className="hero-tag">
-              {activeHero.type === "offer"
-                ? "🔥 SPECIAL OFFER"
-                : "✨ JUST ARRIVED"}
-            </span>
-
-            <h1>
-              {activeHero.type === "offer"
-                ? "Amazing Deals."
-                : "Fresh Arrival."}
-
-              <br />
-
-              <span>{activeHero.product.name}</span>
-            </h1>
-
-            <p>
-              {activeHero.product.description ||
-                "Fresh quality products delivered straight to your doorstep."}
-            </p>
-
-            <div className="hero-product-price">
-              <strong>
-                ₹{activeHero.product.price}
-              </strong>
-
-              {Number(activeHero.product.oldPrice) >
-                Number(activeHero.product.price) && (
-                <del>
-                  ₹{activeHero.product.oldPrice}
-                </del>
+              {discount > 0 && (
+                <del>₹{product.oldPrice}</del>
               )}
             </div>
 
-            <button
-              className="hero-button"
-              onClick={() =>
-                openProductDetails(activeHero.product)
-              }
-            >
-              View Product →
-            </button>
-          </>
-        ) : (
-          <>
-            <span className="hero-tag">
-              FRESHNESS YOU CAN TRUST
-            </span>
-
-            <h1>
-              Eat Healthy.
-              <br />
-              <span>Live Fresh.</span>
-            </h1>
-
-            <p>
-              Fresh fruits, vegetables, dairy, bakery and
-              healthy products delivered straight to your
-              doorstep.
-            </p>
-
-            <a
-              href="#shop-products"
-              className="hero-button"
-            >
-              Shop Fresh Products →
-            </a>
-          </>
-        )}
-
-        <div className="hero-features">
-          <span>✓ Fresh Quality</span>
-          <span>✓ Great Prices</span>
-          <span>✓ Quick Delivery</span>
-        </div>
-
-        {heroSlides.length > 1 && (
-          <div className="hero-slider-dots">
-            {heroSlides.map((slide, index) => (
+            {quantity === 0 ? (
               <button
-                key={`${slide.product.id}-${index}`}
-                className={
-                  activeHeroIndex === index
-                    ? "active"
-                    : ""
-                }
-                onClick={() => setActiveHeroIndex(index)}
-                aria-label={`Show ${slide.product.name}`}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-
-      <div className="hero-visual">
-        {activeHero?.product.image ? (
-          <img
-            className="hero-real-image"
-            src={activeHero.product.image}
-            alt={activeHero.product.name}
-          />
-        ) : (
-          <img
-            className="hero-real-image"
-            src="https://images.unsplash.com/photo-1542838132-92c53300491e?w=900&q=90"
-            alt="Fresh fruits and vegetables"
-          />
-        )}
-
-        <div className="hero-fresh-badge">
-          {activeHero?.type === "offer" ? (
-            <>
-              <strong>
-                {Math.round(
-                  ((Number(activeHero.product.oldPrice) -
-                    Number(activeHero.product.price)) /
-                    Number(activeHero.product.oldPrice)) *
-                    100
-                )}%
-              </strong>
-
-              <span>OFF</span>
-            </>
-          ) : activeHero ? (
-            <>
-              <strong>NEW</strong>
-              <span>ARRIVAL</span>
-            </>
-          ) : (
-            <>
-              <strong>100%</strong>
-              <span>Freshness</span>
-            </>
-          )}
-        </div>
-      </div>
-    </section>
-
-    {/* PREMIUM BENEFITS */}
-
-    <section className="organigo-benefits">
-
-      <div className="benefit-card">
-        <span className="benefit-icon benefit-icon--fresh" aria-hidden="true">
-          <svg viewBox="0 0 48 48" fill="none">
-            <path d="M24 39C13 33 8 24 13 15C19 16 23 20 24 26C25 20 30 15 37 14C41 24 35 34 24 39Z" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/>
-            <path d="M24 26V39M24 26C22 20 18 18 14 17M24 29C27 22 31 19 36 17" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"/>
-          </svg>
-        </span>
-        <div className="benefit-text">
-          <h4>Fresh Products</h4>
-          <p>Quality you deserve</p>
-        </div>
-      </div>
-
-      <div className="benefit-card">
-        <span className="benefit-icon benefit-icon--delivery" aria-hidden="true">
-          <svg viewBox="0 0 48 48" fill="none">
-            <path d="M5 13H29V32H5V13Z" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"/>
-            <path d="M29 20H37L43 26V32H29V20Z" stroke="currentColor" strokeWidth="2.4" strokeLinejoin="round"/>
-            <circle cx="14" cy="34" r="4" fill="white" stroke="currentColor" strokeWidth="2.4"/>
-            <circle cx="36" cy="34" r="4" fill="white" stroke="currentColor" strokeWidth="2.4"/>
-            <path d="M11 19H23M11 24H20" stroke="currentColor" strokeWidth="2" strokeLinecap="round"/>
-          </svg>
-        </span>
-        <div className="benefit-text">
-          <h4>Fast Delivery</h4>
-          <p>At your doorstep</p>
-        </div>
-      </div>
-
-      <div className="benefit-card">
-        <span className="benefit-icon benefit-icon--healthy" aria-hidden="true">
-          <svg viewBox="0 0 48 48" fill="none">
-            <path d="M24 39S8 29 8 18C8 9 19 6 24 16C29 6 40 9 40 18C40 29 24 39 24 39Z" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/>
-            <path d="M24 16V31M18 22L24 27L30 20" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
-        </span>
-        <div className="benefit-text">
-          <h4>Healthy Choices</h4>
-          <p>Eat better every day</p>
-        </div>
-      </div>
-
-      <div className="benefit-card">
-        <span className="benefit-icon benefit-icon--quality" aria-hidden="true">
-          <svg viewBox="0 0 48 48" fill="none">
-            <path d="M24 5L29.5 9L36 9.5L38.5 16L43 21L40 27.5L40.5 34L34 37L29 43L22 40.5L15.5 42L12 35.5L6 31L8 24L6 17L12 12.5L15 6L22 7L24 5Z" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"/>
-            <path d="M16 24L21.5 29.5L32 19" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/>
-          </svg>
-        </span>
-        <div className="benefit-text">
-          <h4>Best Quality</h4>
-          <p>Freshness matters</p>
-        </div>
-      </div>
-
-    </section>
-
-    {/* CATEGORIES */}
-
-    {categories.length > 0 && (
-      <section className="organigo-categories">
-        <div className="category-list">
-          <button
-            className={`category-item ${
-              selectedCategory === "All" ? "active" : ""
-            }`}
-            onClick={() => setSelectedCategory("All")}
-          >
-            <div className="category-image">
-              <img
-                src="https://images.unsplash.com/photo-1542838132-92c53300491e?w=400&q=85"
-                alt="All Products"
-                loading="lazy"
-              />
-            </div>
-
-            <strong>All</strong>
-          </button>
-
-          {categories.map((category) => (
-            <button
-              key={category}
-              className={`category-item ${
-                selectedCategory === category ? "active" : ""
-              }`}
-              onClick={() => setSelectedCategory(category)}
-            >
-              <div className="category-image">
-                <img
-                  src={
-                    categoryImages[category] ||
-                    "https://images.unsplash.com/photo-1542838132-92c53300491e?w=400&q=85"
+                type="button"
+                className="product-add-button"
+                onClick={() => addToCart(product)}
+                aria-label={`Add ${product.name} to cart`}
+              >
+                ADD <span>+</span>
+              </button>
+            ) : (
+              <div className="product-quantity-control">
+                <button
+                  type="button"
+                  aria-label={`Remove one ${product.name}`}
+                  onClick={() =>
+                    decreaseQuantity(product.id)
                   }
-                  alt={category}
-                  loading="lazy"
-                />
-              </div>
+                >
+                  −
+                </button>
 
-              <strong>{category}</strong>
-            </button>
-          ))}
+                <span>{quantity}</span>
+
+                <button
+                  type="button"
+                  disabled={quantity >= stock}
+                  aria-label={`Add one ${product.name}`}
+                  onClick={() =>
+                    increaseQuantity(product.id)
+                  }
+                >
+                  +
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      </article>
+    );
+  };
+
+  /* =========================================
+     REUSABLE PRODUCT SECTION
+  ========================================= */
+
+  const renderProductSection = (
+    title,
+    productList,
+    category
+  ) => {
+    if (!productList.length) return null;
+
+    return (
+      <section
+        className="organigo-products-section"
+        key={title}
+      >
+        <div className="section-heading">
+          <div>
+            <h2>{title}</h2>
+          </div>
+
+          <button
+            type="button"
+            className="section-view-all"
+            onClick={() => selectCategory(category)}
+          >
+            View All
+            <Icon name="arrow" size={16} />
+          </button>
+        </div>
+
+        <div className="organigo-product-grid">
+          {productList
+            .slice(0, 6)
+            .map(renderProductCard)}
         </div>
       </section>
-    )}
+    );
+  };
 
-    {/* ALL PRODUCTS */}
+  const isBrowsing =
+    selectedCategory === "All" &&
+    !searchQuery.trim();
 
-    <section
-      className="organigo-products-section"
-      id="shop-products"
-    >
-      <div className="section-heading">
-        <div>
-          <span className="section-label">
-            FRESH PICKS FOR YOU
-          </span>
+  /* =========================================
+     MAIN WEBSITE
+  ========================================= */
 
-          <h2>
-            {selectedCategory === "All"
-              ? "Our Fresh Products"
-              : selectedCategory}
-          </h2>
-        </div>
+  return (
+    <>
+      <main className="organigo-home">
 
-        <span className="product-count">
-          {filteredProducts.length} Products
-        </span>
-      </div>
+        {/* HERO BANNER */}
 
-      {filteredProducts.length > 0 ? (
-        <div className="organigo-product-grid">
-          {filteredProducts.map((product) =>
-            renderProductCard(product)
+        <section className="organigo-hero">
+          <div className="hero-content">
+            <span className="hero-tag">
+              <Icon name="leaf" size={15} />
+
+              {activeHero?.type === "offer"
+                ? "SPECIAL OFFER"
+                : activeHero
+                ? "FRESH ARRIVAL"
+                : "FRESHNESS YOU CAN TRUST"}
+            </span>
+
+            {activeHero ? (
+              <>
+                <h1>
+                  {activeHero.type === "offer"
+                    ? "Fresh Deals."
+                    : "Fresh Arrival."}
+
+                  <br />
+
+                  <span>
+                    {activeHero.product.name}
+                  </span>
+                </h1>
+
+                <p>
+                  {activeHero.product.description ||
+                    "Fresh quality products delivered to your doorstep."}
+                </p>
+
+                <div className="hero-product-price">
+                  <strong>
+                    ₹{activeHero.product.price}
+                  </strong>
+
+                  {getDiscount(activeHero.product) > 0 && (
+                    <del>
+                      ₹{activeHero.product.oldPrice}
+                    </del>
+                  )}
+                </div>
+
+                <button
+                  className="hero-button"
+                  onClick={() =>
+                    openProductDetails(activeHero.product)
+                  }
+                >
+                  Shop Now
+                  <Icon name="arrow" size={18} />
+                </button>
+              </>
+            ) : (
+              <>
+                <h1>
+                  Eat Healthy.
+                  <br />
+                  <span>Live Fresh.</span>
+                </h1>
+
+                <p>
+                  Fresh fruits, vegetables and everyday
+                  essentials delivered to your doorstep.
+                </p>
+
+                <button
+                  className="hero-button"
+                  onClick={() => selectCategory("All")}
+                >
+                  Explore Products
+                  <Icon name="arrow" size={18} />
+                </button>
+              </>
+            )}
+
+            {heroSlides.length > 1 && (
+              <div className="hero-slider-dots">
+                {heroSlides.map((slide, index) => (
+                  <button
+                    key={slide.product.id}
+                    className={
+                      activeHeroIndex === index
+                        ? "active"
+                        : ""
+                    }
+                    onClick={() =>
+                      setActiveHeroIndex(index)
+                    }
+                    aria-label={`Show ${slide.product.name}`}
+                    aria-pressed={
+                      activeHeroIndex === index
+                    }
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="hero-visual">
+            <SafeImage
+              className="hero-real-image"
+              src={
+                activeHero?.product.image ||
+                DEFAULT_IMAGE
+              }
+              alt={
+                activeHero?.product.name ||
+                "Fresh groceries"
+              }
+              lazy={false}
+            />
+
+            <div className="hero-fresh-badge">
+              <strong>
+                {activeHero?.type === "offer"
+                  ? `${getDiscount(activeHero.product)}%`
+                  : activeHero
+                  ? "NEW"
+                  : "FRESH"}
+              </strong>
+
+              <span>
+                {activeHero?.type === "offer"
+                  ? "OFF"
+                  : activeHero
+                  ? "ARRIVAL"
+                  : "PICKS"}
+              </span>
+            </div>
+          </div>
+        </section>
+
+        {/* CATEGORY SECTION */}
+
+        {categories.length > 0 && (
+          <section className="organigo-categories">
+            <div className="section-heading">
+              <div>
+                <span className="section-label">
+                  EXPLORE OUR STORE
+                </span>
+
+                <h2>Shop by Category</h2>
+              </div>
+            </div>
+
+            <div className="category-list">
+              {["All", ...categories].map((category) => (
+                <button
+                  key={category}
+                  type="button"
+                  className={`category-item ${
+                    selectedCategory === category
+                      ? "active"
+                      : ""
+                  }`}
+                  onClick={() =>
+                    selectCategory(category)
+                  }
+                  aria-pressed={
+                    selectedCategory === category
+                  }
+                >
+                  <div className="category-image">
+                    <SafeImage
+                      src={
+                        CATEGORY_IMAGES[category] ||
+                        DEFAULT_IMAGE
+                      }
+                      alt={category}
+                    />
+                  </div>
+
+                  <strong>{category}</strong>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* PRODUCT AREA */}
+
+        <div
+          id="shop-products"
+          className="organigo-shopping-area"
+        >
+          {loading ? (
+            <section className="organigo-products-section">
+              <div className="section-heading">
+                <h2>Loading Fresh Products</h2>
+              </div>
+
+              <div
+                className="organigo-product-grid"
+                aria-busy="true"
+              >
+                {Array.from({ length: 6 }).map(
+                  (_, index) => (
+                    <div
+                      className="organigo-skeleton-card"
+                      key={index}
+                    >
+                      <div className="skeleton-image" />
+                      <div className="skeleton-line" />
+                      <div className="skeleton-line short" />
+                      <div className="skeleton-button" />
+                    </div>
+                  )
+                )}
+              </div>
+            </section>
+          ) : error ? (
+            <section className="organigo-empty-state">
+              <Icon name="alert" size={45} />
+
+              <h3>Unable to Load Products</h3>
+
+              <p>{error}</p>
+
+              <button
+                onClick={() => {
+                  setLoading(true);
+                  loadProducts();
+                }}
+              >
+                Try Again
+              </button>
+            </section>
+          ) : isBrowsing && availableProducts.length > 0 ? (
+            <>
+              {/* CATEGORY WISE PRODUCTS */}
+
+              {categories.map((category) =>
+                renderProductSection(
+                  category === "Fruits"
+                    ? "Fresh Fruits"
+                    : category === "Vegetables"
+                    ? "Fresh Vegetables"
+                    : category,
+
+                  availableProducts.filter(
+                    (product) =>
+                      product.category === category
+                  ),
+
+                  category
+                )
+              )}
+
+              {/* SPECIAL OFFERS */}
+
+              {renderProductSection(
+                "Special Offers",
+                offerProducts,
+                "Special Offers"
+              )}
+            </>
+          ) : (
+            <section className="organigo-products-section">
+              <div className="section-heading">
+                <div>
+                  <span className="section-label">
+                    FRESH PICKS FOR YOU
+                  </span>
+
+                  <h2>
+                    {searchQuery.trim()
+                      ? `Search results for "${searchQuery}"`
+                      : selectedCategory === "All"
+                      ? "Our Fresh Products"
+                      : selectedCategory}
+                  </h2>
+                </div>
+
+                <span className="product-count">
+                  {filteredProducts.length} Products
+                </span>
+              </div>
+
+              {filteredProducts.length > 0 ? (
+                <div className="organigo-product-grid">
+                  {filteredProducts.map(
+                    renderProductCard
+                  )}
+                </div>
+              ) : (
+                <div className="organigo-empty-state">
+                  <Icon name="search" size={42} />
+
+                  <h3>No Products Found</h3>
+
+                  <p>
+                    {searchQuery.trim()
+                      ? "Try searching for another product."
+                      : "Fresh products are currently unavailable."}
+                  </p>
+
+                  <button
+                    onClick={() =>
+                      selectCategory("All")
+                    }
+                  >
+                    View All Products
+                  </button>
+                </div>
+              )}
+            </section>
           )}
         </div>
-      ) : (
-        <div className="organigo-empty-state">
-          <span>🥬</span>
 
-          <h3>No Products Found</h3>
+        {/* ORGANIGO BENEFITS */}
 
-          <p>
-            {products.length === 0
-              ? "Products will appear here when Admin adds them."
-              : searchQuery
-              ? "No products match your search."
-              : "No products are currently available in this category."}
-          </p>
-
-          {(selectedCategory !== "All" || searchQuery) && (
-            <button
-              onClick={() => {
-                setSelectedCategory("All");
-                setSearchQuery("");
-              }}
+        <section className="organigo-benefits">
+          {[
+            {
+              icon: "leaf",
+              type: "fresh",
+              title: "Fresh Products",
+              text: "Quality you deserve",
+            },
+            {
+              icon: "truck",
+              type: "delivery",
+              title: "Doorstep Delivery",
+              text: "Convenient shopping",
+            },
+            {
+              icon: "heart",
+              type: "healthy",
+              title: "Healthy Choices",
+              text: "Eat better every day",
+            },
+            {
+              icon: "shield",
+              type: "quality",
+              title: "Quality First",
+              text: "Freshness matters",
+            },
+          ].map((benefit) => (
+            <div
+              className="benefit-card"
+              key={benefit.title}
             >
-              View All Products
-            </button>
-          )}
+              <span
+                className={`benefit-icon benefit-icon--${benefit.type}`}
+              >
+                <Icon
+                  name={benefit.icon}
+                  size={30}
+                />
+              </span>
+
+              <div className="benefit-text">
+                <h4>{benefit.title}</h4>
+                <p>{benefit.text}</p>
+              </div>
+            </div>
+          ))}
+        </section>
+      </main>
+
+      {/* MOBILE FLOATING CART */}
+
+      {cartCount > 0 && (
+        <div className="organigo-floating-cart">
+          <div className="floating-cart-info">
+            <span className="floating-cart-icon">
+              <Icon name="cart" size={25} />
+            </span>
+
+            <div>
+              <strong>
+                {cartCount}{" "}
+                {cartCount === 1 ? "Item" : "Items"}
+              </strong>
+
+              <p>
+                ₹{Number(cartTotal).toFixed(2)}
+              </p>
+            </div>
+          </div>
+
+          <Link
+            to="/cart"
+            className="floating-cart-button"
+          >
+            View Cart
+            <Icon name="arrow" size={18} />
+          </Link>
         </div>
       )}
-    </section>
-  </main>
 
-  {/* FLOATING CART BAR */}
-
-  {cartCount > 0 && (
-    <div className="organigo-floating-cart">
-      <div className="floating-cart-info">
-        <span className="floating-cart-icon">🛒</span>
-
-        <div>
-          <strong>
-            {cartCount} {cartCount === 1 ? "Item" : "Items"}
-          </strong>
-
-          <p>₹{Number(cartTotal).toFixed(0)}</p>
-        </div>
-      </div>
-
-      <Link to="/cart" className="floating-cart-button">
-        View Cart <span>→</span>
-      </Link>
-    </div>
-  )}
-
-  <Footer />
-</>
-
-);
+      <Footer />
+    </>
+  );
 }
 
 export default Home;

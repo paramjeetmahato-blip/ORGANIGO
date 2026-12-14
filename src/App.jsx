@@ -9,6 +9,7 @@ import { CheckoutProvider } from "./context/CheckoutContext";
 
 import CustomerLayout from "./layouts/CustomerLayout";
 import AccountLayout from "./layouts/AccountLayout";
+import CorporateLayout from "./corporate/layouts/CorporateLayout";
 
 import Admin from "./pages/Admin";
 import AdminLogin from "./pages/AdminLogin";
@@ -43,6 +44,23 @@ function App() {
 
             {/* LOGIN */}
             <Route path="/login" element={<Login />} />
+            {/* =================================
+    ORGANIGO CORPORATE WEBSITE
+================================= */}
+
+<Route element={<CorporateLayout />}>
+
+  <Route
+    path="/about"
+    element={<About />}
+  />
+
+  <Route
+    path="/about/:section"
+    element={<AboutDetails />}
+  />
+
+</Route>
 
             {/* CUSTOMER LAYOUT */}
             <Route element={<CustomerLayout />}>
@@ -79,8 +97,7 @@ function App() {
               <Route path="/addresses" element={<Addresses />} />
               <Route path="/support" element={<HelpSupport />} />
               <Route path="/account-privacy" element={<AccountPrivacy />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/about/:section" element={<AboutDetails />} />
+             
               <Route path="/my-orders" element={<MyOrders />} />
 
               <Route

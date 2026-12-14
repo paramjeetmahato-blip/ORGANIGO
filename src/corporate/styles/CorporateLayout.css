@@ -1,0 +1,171 @@
+/* =========================================
+   ORGANIGO CORPORATE WEBSITE LAYOUT
+========================================= */
+
+.og-corporate-layout {
+  --corporate-green: #168b45;
+  --corporate-orange: #ff851b;
+  --corporate-dark: #172b21;
+  --corporate-muted: #68756d;
+
+  width: 100%;
+  min-height: 100dvh;
+
+  display: flex;
+  flex-direction: column;
+
+  background: #ffffff;
+  color: var(--corporate-dark);
+
+  font-family: inherit;
+}
+
+.og-corporate-layout,
+.og-corporate-layout * {
+  box-sizing: border-box;
+}
+
+.og-corporate-main {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+}
+
+/* EXISTING INFORMATION PAGE COMPATIBILITY */
+
+.og-corporate-main .about-page {
+  min-height: auto;
+  background: #ffffff;
+}
+
+.og-corporate-main .about-header {
+  display: none;
+}
+
+.og-corporate-main .about-detail-content {
+  width: 100%;
+  max-width: 1100px;
+
+  margin: 35px auto;
+  padding: 0 24px 30px;
+}
+
+.og-corporate-main .about-detail-footer {
+  display: none;
+}
+
+/* =========================================
+   CORPORATE FOOTER
+========================================= */
+
+.og-corporate-footer {
+  width: 100%;
+
+  background: #f6f9f6;
+
+  border-top: 1px solid #e5ebe6;
+}
+
+.og-corporate-footer-inner {
+  width: calc(100% - 64px);
+  max-width: 1380px;
+
+  margin: 0 auto;
+  padding: 30px 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 25px;
+}
+
+.og-corporate-footer-logo {
+  display: inline-flex;
+  align-items: center;
+}
+
+.og-corporate-footer-logo img {
+  display: block;
+
+  width: 145px;
+  height: 45px;
+
+  object-fit: contain;
+}
+
+.og-corporate-footer-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+
+  gap: 22px;
+}
+
+.og-corporate-footer-links a {
+  color: #526257;
+
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+
+  transition: color 0.2s ease;
+}
+
+.og-corporate-footer-links a:hover {
+  color: var(--corporate-green);
+}
+
+.og-corporate-footer-inner p {
+  margin: 0;
+
+  color: #77827a;
+  font-size: 12px;
+}
+
+/* =========================================
+   TABLET RESPONSIVE
+========================================= */
+
+@media (max-width: 1000px) {
+
+  .og-corporate-footer-inner {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+}
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 767px) {
+
+  .og-corporate-main .about-detail-content {
+    margin: 20px auto;
+    padding: 0 16px 20px;
+  }
+
+  .og-corporate-footer-inner {
+    width: calc(100% - 32px);
+
+    flex-direction: column;
+
+    gap: 20px;
+    padding: 25px 0;
+  }
+
+  .og-corporate-footer-links {
+    justify-content: center;
+    gap: 15px 20px;
+  }
+
+  .og-corporate-footer-inner p {
+    text-align: center;
+    line-height: 1.6;
+  }
+
+}
+
+/* END CORPORATE LAYOUT */

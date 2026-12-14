@@ -2668,46 +2668,256 @@ body.organigo-location-modal-open .header-cart {
 }
 
 /* =====================================================
-   ORGANIGO DESKTOP HEADER — BALANCED WIDTH FINAL
-   Desktop only: location, search and cart proportions
+   ORGANIGO PREMIUM DESKTOP HEADER
+   GREEN + ORANGE BRAND THEME
 ===================================================== */
 
 @media (min-width: 1101px) {
 
-  .Organigo-header .header-container {
-    justify-content: flex-start !important;
-    gap: 14px !important;
+  /* HEADER CONTAINER */
+
+  .Organigo-header {
+    background: #ffffff;
+    border-bottom: 1px solid #e4ece6;
+    box-shadow: 0 3px 12px rgba(20, 70, 35, 0.05);
   }
 
-  /* WIDER DELIVERY LOCATION */
+  .Organigo-header .header-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    max-width: 1600px;
+    min-height: 76px;
+
+    margin: 0 auto;
+    padding: 8px 24px;
+    gap: 16px;
+  }
+
+  /* BRAND LOGO */
+
+  .Organigo-header .organigo-header-logo {
+    flex: 0 0 150px;
+    width: 150px;
+  }
+
+  .Organigo-header .organigo-header-logo-image {
+    width: 148px;
+    height: 52px;
+    object-fit: contain;
+  }
+
+  /* DELIVERY LOCATION */
+
   .Organigo-header .organigo-location-bar {
-    flex: 0 0 250px;
-    width: 250px;
+    flex: 0 1 310px;
+
+    width: 310px;
     min-width: 250px;
-    padding: 6px 10px;
+    max-width: 310px;
+    min-height: 58px;
+
+    padding: 8px 12px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    gap: 5px;
+
+    background: #f5faf6;
+    border: 1px solid #e0ece3;
+    border-radius: 12px;
+
+    transition: background 0.2s ease,
+                border-color 0.2s ease;
+  }
+
+  .Organigo-header .organigo-location-bar:hover {
+    background: #edf7ef;
+    border-color: #b7d9c0;
+  }
+
+  .Organigo-header .organigo-location-details {
+    width: 100%;
+    min-width: 0;
+
+    display: flex;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .Organigo-header .organigo-pin-icon {
+    width: 23px;
+    height: 23px;
+    flex-shrink: 0;
+    color: #168b45;
+  }
+
+  .Organigo-header .organigo-location-address {
+    flex: 1;
+    min-width: 0;
+    gap: 3px;
+  }
+
+  .Organigo-header .organigo-location-address > span {
+    color: #168b45;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
   }
 
   .Organigo-header .organigo-location-address > strong {
-    max-width: 165px;
-  }
-
-  /* CONTROL SEARCH WIDTH */
-  .Organigo-header .header-search {
-    flex: 1 1 0;
+    display: block;
     width: 100%;
-    max-width: none;
-    min-width: 260px;
+    max-width: 100%;
+
+    color: #23382a;
+    font-size: 13px;
+    font-weight: 700;
+
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
-  /* MORE PROMINENT CART */
-  .Organigo-header .header-cart {
-    flex: 0 0 160px;
-    width: 160px;
-    min-width: 160px;
-    min-height: 50px;
-    padding: 7px 10px;
-    gap: 9px;
+  .Organigo-header .organigo-location-chevron {
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  /* DELIVERY STATUS */
+
+  .Organigo-header .organigo-delivery-status {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+
+    width: 100%;
+    padding-left: 32px;
+    margin: 0;
+    gap: 6px;
+  }
+
+  .Organigo-header .organigo-delivery-status > span {
+    padding: 3px 7px;
+    font-size: 9px;
+    font-weight: 700;
+  }
+
+  .Organigo-header .organigo-delivery-status > small {
+    padding: 3px 6px;
+    font-size: 9px;
+  }
+
+  /* PREMIUM SEARCH BAR */
+
+  .Organigo-header .header-search {
+    flex: 1 1 400px;
+
+    width: 100%;
+    min-width: 180px;
+    max-width: 540px;
+    height: 48px;
+
+    padding: 0 8px 0 15px;
+    gap: 10px;
+
+    background: #f7f9f7;
+    border: 1px solid #dce6de;
     border-radius: 12px;
+
+    transition: background 0.2s ease,
+                border-color 0.2s ease,
+                box-shadow 0.2s ease;
+  }
+
+  .Organigo-header .header-search:focus-within {
+    background: #ffffff;
+    border-color: #168b45;
+    box-shadow: 0 0 0 3px rgba(22, 139, 69, 0.09);
+  }
+
+  .Organigo-header .header-search-icon {
+    width: 21px;
+    height: 21px;
+    color: #65796b;
+    flex-shrink: 0;
+  }
+
+  .Organigo-header .header-search-input-wrap {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .Organigo-header .header-search input {
+    font-size: 14px;
+  }
+
+  .Organigo-header .header-search-placeholder {
+    font-size: 13px;
+  }
+
+  /* VOICE SEARCH */
+
+  .Organigo-header .header-search-mic {
+    width: 34px;
+    min-width: 34px;
+    height: 34px;
+
+    border-radius: 9px;
+    background: #fff0df;
+    color: #ed7c15;
+  }
+
+  .Organigo-header .header-search-mic:hover {
+    background: #ed7c15;
+    color: #ffffff;
+  }
+
+  .Organigo-header .header-search-mic.listening {
+    background: #168b45;
+    color: #ffffff;
+  }
+
+  /* PREMIUM CART BUTTON */
+
+  .Organigo-header .header-cart {
+    flex: 0 0 auto;
+
+    width: auto;
+    min-width: 160px;
+    min-height: 52px;
+
+    padding: 8px 13px;
+    gap: 10px;
+
+    color: #ffffff;
+
+    background: linear-gradient(
+      135deg,
+      #19994c,
+      #087536
+    );
+
+    border: 1px solid #168b45;
+    border-radius: 12px;
+
+    box-shadow: 0 4px 12px rgba(22, 139, 69, 0.15);
+  }
+
+  .Organigo-header .header-cart:hover {
+    background: linear-gradient(
+      135deg,
+      #087536,
+      #168b45
+    );
+
+    box-shadow: 0 6px 16px rgba(22, 139, 69, 0.22);
   }
 
   .Organigo-header .header-cart-icon-wrapper {
@@ -2717,8 +2927,9 @@ body.organigo-location-modal-open .header-cart {
   }
 
   .Organigo-header .header-cart-icon {
-    width: 27px;
-    height: 27px;
+    width: 25px;
+    height: 25px;
+    color: #ffffff;
   }
 
   .Organigo-header .header-cart-info {
@@ -2728,18 +2939,425 @@ body.organigo-location-modal-open .header-cart {
   .Organigo-header .header-cart-label {
     font-size: 9px;
     font-weight: 800;
+    letter-spacing: 0.8px;
   }
 
-  .Organigo-header .header-cart-count,
-  .Organigo-header .header-cart-total {
+  .Organigo-header .header-cart-count {
+    color: #ffffff;
     font-size: 12px;
+    font-weight: 700;
+  }
+
+  .Organigo-header .header-cart-total {
+    color: #ffffff;
+    font-size: 14px;
     font-weight: 800;
   }
 
   .Organigo-header .header-cart-badge {
+    background: #ff851b;
     z-index: 2;
   }
+
+  /* ACCOUNT BUTTON */
+
+  .Organigo-header .header-account {
+    flex: 0 0 auto;
+  }
+
+  .Organigo-header .header-account-button {
+    min-width: 96px;
+    min-height: 46px;
+
+    padding: 6px 8px;
+    gap: 7px;
+
+    background: #ffffff;
+    border: 1px solid #e2ebe4;
+    border-radius: 11px;
+
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .Organigo-header .header-account-button:hover {
+    background: #eff8f1;
+    border-color: #b7d9c0;
+  }
+
+  .Organigo-header .account-icon {
+    width: 30px;
+    height: 30px;
+
+    background: #eaf6ed;
+    color: #168b45;
+  }
+
+  .Organigo-header .account-icon svg {
+    width: 21px;
+    height: 21px;
+  }
+
 }
+
+/* =====================================================
+   COMPACT DESKTOP SCREENS
+===================================================== */
+
+@media (min-width: 1101px) and (max-width: 1250px) {
+
+  .Organigo-header .header-container {
+    padding: 8px 16px;
+    gap: 10px;
+  }
+
+  .Organigo-header .organigo-header-logo {
+    flex-basis: 125px;
+    width: 125px;
+  }
+
+  .Organigo-header .organigo-header-logo-image {
+    width: 123px;
+  }
+
+  .Organigo-header .organigo-location-bar {
+    flex-basis: 260px;
+    min-width: 240px;
+  }
+
+  .Organigo-header .header-search {
+    min-width: 160px;
+  }
+
+  .Organigo-header .header-cart {
+    min-width: 150px;
+  }
+
+  .Organigo-header .header-account-button {
+    min-width: 44px;
+  }
+
+  .Organigo-header .header-account-button::after,
+  .Organigo-header .header-account-button::before {
+    display: none;
+  }
+
+}
+
+/* END OF PREMIUM DESKTOP HEADER */
+/* =====================================================
+   ORGANIGO PROFESSIONAL COMPACT HEADER
+   BLINKIT INSPIRED DESKTOP LAYOUT
+===================================================== */
+
+@media (min-width: 1101px) {
+
+  /* MAIN HEADER */
+
+  .Organigo-header {
+    background: #ffffff;
+    border-bottom: 1px solid #e8ede9;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.035);
+  }
+
+  .Organigo-header .header-container {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start !important;
+
+    width: 100%;
+    max-width: none;
+    min-height: 76px;
+
+    padding: 8px 28px;
+    margin: 0 auto;
+    gap: 20px !important;
+
+    box-sizing: border-box;
+  }
+
+  /* LOGO */
+
+  .Organigo-header .organigo-header-logo {
+    order: 1;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    flex: 0 0 175px;
+    width: 175px;
+    min-height: 54px;
+
+    padding-right: 18px;
+    border-right: 1px solid #e5e9e6;
+  }
+
+  .Organigo-header .organigo-header-logo-image {
+    width: 155px;
+    height: 55px;
+    object-fit: contain;
+  }
+
+  /* ACCOUNT PAGE BACK BUTTON */
+
+  .Organigo-header .organigo-account-back-button {
+    order: 2;
+    flex-shrink: 0;
+  }
+
+  /* DELIVERY LOCATION */
+
+  .Organigo-header .organigo-location-bar {
+    order: 3;
+
+    flex: 0 0 265px;
+
+    width: 265px;
+    min-width: 265px;
+    max-width: 265px;
+    min-height: 56px;
+
+    padding: 5px 8px;
+
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 10px;
+
+    gap: 4px;
+  }
+
+  .Organigo-header .organigo-location-bar:hover {
+    background: #f0f8f2;
+    border-color: #dcece0;
+  }
+
+  .Organigo-header .organigo-location-details {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .Organigo-header .organigo-location-address {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .Organigo-header .organigo-location-address > span {
+    color: #168b45;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+  }
+
+  .Organigo-header .organigo-location-address > strong {
+    width: 100%;
+    max-width: 100%;
+
+    color: #172b21;
+    font-size: 14px;
+    font-weight: 700;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .Organigo-header .organigo-delivery-status {
+    width: 100%;
+    padding-left: 31px;
+    gap: 5px;
+  }
+
+  /* SEARCH BAR — FILL AVAILABLE SPACE */
+
+  .Organigo-header .header-search {
+    order: 4;
+
+    flex: 1 1 0%;
+
+    width: auto;
+    min-width: 160px;
+    max-width: none;
+
+    height: 49px;
+    margin: 0;
+
+    padding: 0 9px 0 16px;
+    gap: 12px;
+
+    background: #f6f8f6;
+    border: 1px solid #e0e7e1;
+    border-radius: 11px;
+  }
+
+  .Organigo-header .header-search:focus-within {
+    background: #ffffff;
+    border-color: #168b45;
+    box-shadow: 0 0 0 3px rgba(22, 139, 69, 0.08);
+  }
+
+  .Organigo-header .header-search-input-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .Organigo-header .header-search input {
+    width: 100%;
+    font-size: 14px;
+  }
+
+  .Organigo-header .header-search-placeholder {
+    font-size: 14px;
+  }
+
+  .Organigo-header .header-search-mic {
+    width: 35px;
+    min-width: 35px;
+    height: 35px;
+
+    background: #fff1e2;
+    color: #ed7c15;
+    border-radius: 8px;
+  }
+
+  /* ACCOUNT */
+
+  .Organigo-header .header-account {
+    order: 5;
+    flex: 0 0 auto;
+    margin: 0;
+  }
+
+  .Organigo-header .header-login {
+    order: 5;
+    flex-shrink: 0;
+  }
+
+  .Organigo-header .header-account-button {
+    min-width: 105px;
+    min-height: 48px;
+
+    padding: 7px 10px;
+    gap: 8px;
+
+    background: #ffffff;
+    border: 1px solid transparent;
+    border-radius: 10px;
+
+    color: #25382a;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .Organigo-header .header-account-button:hover {
+    background: #f0f8f2;
+    border-color: #dcece0;
+  }
+
+  /* CART */
+
+  .Organigo-header .header-cart {
+    order: 6;
+
+    flex: 0 0 160px;
+
+    width: 160px;
+    min-width: 160px;
+    min-height: 50px;
+
+    padding: 8px 12px;
+    margin: 0;
+    gap: 9px;
+
+    background: linear-gradient(
+      135deg,
+      #168b45,
+      #087536
+    );
+
+    color: #ffffff;
+    border: 1px solid #168b45;
+    border-radius: 10px;
+
+    box-shadow: 0 3px 9px rgba(22, 139, 69, 0.14);
+  }
+
+  .Organigo-header .header-cart:hover {
+    background: #087536;
+  }
+
+  .Organigo-header .header-cart-icon {
+    width: 26px;
+    height: 26px;
+  }
+
+  .Organigo-header .header-cart-label {
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 800;
+  }
+
+  .Organigo-header .header-cart-count {
+    color: #ffffff;
+    font-size: 12px;
+  }
+
+  .Organigo-header .header-cart-total {
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .Organigo-header .header-cart-badge {
+    background: #ff851b;
+    color: #ffffff;
+  }
+
+}
+
+/* =====================================================
+   SMALL DESKTOP OPTIMIZATION
+===================================================== */
+
+@media (min-width: 1101px) and (max-width: 1350px) {
+
+  .Organigo-header .header-container {
+    padding: 8px 16px;
+    gap: 12px !important;
+  }
+
+  .Organigo-header .organigo-header-logo {
+    flex-basis: 140px;
+    width: 140px;
+    padding-right: 10px;
+  }
+
+  .Organigo-header .organigo-header-logo-image {
+    width: 128px;
+    height: 48px;
+  }
+
+  .Organigo-header .organigo-location-bar {
+    flex-basis: 235px;
+    width: 235px;
+    min-width: 235px;
+    max-width: 235px;
+  }
+
+  .Organigo-header .header-account-button {
+    min-width: 85px;
+    padding: 6px;
+  }
+
+  .Organigo-header .header-cart {
+    flex-basis: 145px;
+    width: 145px;
+    min-width: 145px;
+  }
+
+}
+
+/* END OF PROFESSIONAL COMPACT HEADER */
 
 /* =========================================
    ORGANIGO GPS WARNING CARD

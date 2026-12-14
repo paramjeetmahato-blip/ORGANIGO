@@ -1,364 +1,516 @@
 /* =========================================
-   ORGANIGO PREMIUM FOOTER
-   Desktop + Tablet + Mobile
+   ORGANIGO PROFESSIONAL FOOTER
+   DESKTOP + TABLET + MOBILE
 ========================================= */
 
 .organigo-footer {
+  --footer-green: #168b45;
+  --footer-dark: #203329;
+  --footer-muted: #747b76;
+  --footer-border: #e8ece9;
+
   width: 100%;
-  background: #f7faf7;
-  color: #26352a;
-  font-family: Arial, sans-serif;
+  background: #ffffff;
+  color: var(--footer-dark);
+  font-family: inherit;
+
+  border-top: 1px solid var(--footer-border);
 }
 
-.footer-desktop {
-  display: block;
+.organigo-footer,
+.organigo-footer * {
+  box-sizing: border-box;
 }
 
-.footer-mobile {
-  display: none;
+.organigo-footer button {
+  font-family: inherit;
+}
+
+.organigo-footer .og-footer-container {
+  width: calc(100% - 64px);
+  max-width: 1380px;
+  margin: 0 auto;
 }
 
 /* =========================================
-   DESKTOP MAIN FOOTER
+   MAIN FOOTER LAYOUT
 ========================================= */
 
-.footer-main {
-  width: 100%;
-  max-width: 1500px;
-  margin: auto;
-  padding: 55px 4%;
-
+.organigo-footer .og-footer-main {
   display: grid;
-  grid-template-columns: 1.4fr 0.8fr 0.9fr 1fr 1fr 1.1fr;
-  gap: 25px;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1.25fr);
 
   align-items: start;
+
+  gap: 65px;
+  padding: 38px 0 32px;
 }
 
-/* BRAND */
+.organigo-footer h2 {
+  margin: 0 0 22px;
 
-.footer-brand img {
-  width: 175px;
-  height: auto;
-  object-fit: contain;
-}
+  font-size: 19px;
+  font-weight: 750;
+  line-height: 1.4;
 
-.footer-brand h3 {
-  font-size: 17px;
-  margin: 15px 0 10px;
-  color: #16833b;
-}
-
-.footer-brand p {
-  color: #69766d;
-  font-size: 13px;
-  line-height: 1.7;
-}
-
-/* APP CARD */
-
-.footer-app {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-
-  background: #e8f5e9;
-  padding: 12px;
-  border-radius: 10px;
-
-  margin-top: 20px;
-  width: fit-content;
-}
-
-.footer-app span {
-  font-size: 27px;
-}
-
-.footer-app strong,
-.footer-app small {
-  display: block;
-}
-
-.footer-app strong {
-  font-size: 12px;
-  color: #16833b;
-}
-
-.footer-app small {
-  font-size: 11px;
-  margin-top: 4px;
-  color: #69766d;
+  color: #202820;
 }
 
 /* =========================================
-   FOOTER COLUMNS
+   USEFUL LINKS
 ========================================= */
 
-.footer-column h4 {
-  font-size: 15px;
-  margin: 0 0 20px;
-  color: #183d25;
-  font-weight: 700;
+.organigo-footer .og-footer-useful-grid {
+  display: grid;
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  column-gap: 18px;
+  row-gap: 15px;
 }
 
-.footer-column a {
+.organigo-footer .og-footer-useful-grid a {
   display: block;
 
+  color: var(--footer-muted);
   text-decoration: none;
-  color: #68756b;
 
   font-size: 13px;
   line-height: 1.6;
 
-  margin-bottom: 13px;
-
-  transition: 0.2s ease;
+  transition: color 0.2s ease;
 }
 
-.footer-column a:hover {
-  color: #16833b;
-  padding-left: 4px;
-}
-
-/* CONTACT */
-
-.footer-contact p {
-  font-size: 13px;
-  color: #68756b;
-  line-height: 1.7;
-  margin: 0 0 12px;
+.organigo-footer .og-footer-useful-grid a:hover {
+  color: var(--footer-green);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 /* =========================================
-   DOWNLOAD APP BANNER
+   CATEGORY HEADING
 ========================================= */
 
-.footer-download {
-  max-width: 1300px;
-  margin: 0 auto 30px;
+.organigo-footer .og-footer-heading {
+  display: flex;
+  align-items: center;
+  gap: 20px;
 
-  padding: 22px 30px;
+  margin-bottom: 22px;
+}
 
-  background: #e8f5e9;
-  border-radius: 12px;
+.organigo-footer .og-footer-heading h2 {
+  margin: 0;
+}
 
+.organigo-footer .og-footer-see-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  padding: 0;
+
+  background: transparent;
+  border: none;
+
+  color: var(--footer-green);
+
+  font-size: 14px;
+  font-weight: 700;
+
+  cursor: pointer;
+}
+
+.organigo-footer .og-footer-see-all svg {
+  width: 15px;
+  height: 15px;
+}
+
+/* =========================================
+   CATEGORY LINKS
+========================================= */
+
+.organigo-footer .og-footer-category-grid {
+  display: grid;
+
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  column-gap: 22px;
+  row-gap: 15px;
+}
+
+.organigo-footer .og-footer-category-grid button {
+  display: block;
+
+  padding: 0;
+  margin: 0;
+
+  background: transparent;
+  border: none;
+
+  color: var(--footer-muted);
+
+  text-align: left;
+  font-size: 13px;
+  line-height: 1.6;
+
+  cursor: pointer;
+
+  transition: color 0.2s ease;
+}
+
+.organigo-footer .og-footer-category-grid button:hover {
+  color: var(--footer-green);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* =========================================
+   BRAND INFORMATION BAR
+========================================= */
+
+.organigo-footer .og-footer-information {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 15px;
+
+  gap: 24px;
+
+  padding: 20px 24px;
+
+  background: #f7f9f7;
+
+  border: 1px solid #edf0ed;
+  border-radius: 12px;
 }
 
-.footer-download strong {
-  font-size: 17px;
-  color: #176b32;
+/* BRAND */
+
+.organigo-footer .og-footer-brand {
+  min-width: 0;
 }
 
-.footer-download p {
-  font-size: 13px;
-  color: #69766d;
-  margin-top: 5px;
-}
-
-.footer-download span {
-  background: #16833b;
-  color: white;
-
-  padding: 10px 18px;
-  border-radius: 7px;
-
-  font-size: 11px;
-  font-weight: bold;
-}
-
-/* =========================================
-   DESKTOP BOTTOM
-========================================= */
-
-.footer-bottom {
-  border-top: 1px solid #e1e9e2;
-
-  padding: 22px 5%;
-
-  display: flex;
-  justify-content: center;
+.organigo-footer .og-footer-brand a {
+  display: inline-flex;
   align-items: center;
 }
 
-.footer-bottom p {
+.organigo-footer .og-footer-brand img {
+  display: block;
+
+  width: 145px;
+  height: 42px;
+
+  object-fit: contain;
+}
+
+.organigo-footer .og-footer-brand p {
+  margin: 5px 0 0;
+
+  color: var(--footer-muted);
+  font-size: 11px;
+}
+
+/* =========================================
+   DELIVERY AND APP
+========================================= */
+
+.organigo-footer .og-footer-service,
+.organigo-footer .og-footer-app {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.organigo-footer .og-footer-icon-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 42px;
+  height: 42px;
+
+  background: #e8f4eb;
+  color: var(--footer-green);
+
+  border-radius: 11px;
+}
+
+.organigo-footer .og-footer-icon-box svg {
+  width: 23px;
+  height: 23px;
+}
+
+.organigo-footer .og-footer-service strong,
+.organigo-footer .og-footer-app strong {
+  display: block;
+
+  font-size: 13px;
+  font-weight: 700;
+
+  color: #25382a;
+}
+
+.organigo-footer .og-footer-service p,
+.organigo-footer .og-footer-app p {
+  margin: 5px 0 0;
+
+  color: var(--footer-muted);
   font-size: 12px;
-  color: #78837a;
+}
+
+.organigo-footer .og-footer-app p {
+  color: #d97518;
+  font-weight: 600;
+}
+
+/* =========================================
+   BACK TO TOP
+========================================= */
+
+.organigo-footer .og-footer-back-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  width: 42px;
+  height: 42px;
+
+  padding: 0;
+
+  background: #ffffff;
+  color: var(--footer-green);
+
+  border: 1px solid #dce8df;
+  border-radius: 10px;
+
+  cursor: pointer;
+
+  transition: background 0.2s ease,
+              color 0.2s ease;
+}
+
+.organigo-footer .og-footer-back-top svg {
+  width: 24px;
+  height: 24px;
+}
+
+.organigo-footer .og-footer-back-top:hover {
+  background: var(--footer-green);
+  color: #ffffff;
+}
+
+/* =========================================
+   COMPANY DESCRIPTION
+========================================= */
+
+.organigo-footer .og-footer-description {
+  display: flex;
+  align-items: flex-start;
+
+  gap: 10px;
+  padding: 22px 0;
+}
+
+.organigo-footer .og-footer-description svg {
+  width: 20px;
+  height: 20px;
+
+  color: var(--footer-green);
+  flex-shrink: 0;
+}
+
+.organigo-footer .og-footer-description p {
   margin: 0;
+
+  color: var(--footer-muted);
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+/* =========================================
+   COPYRIGHT BAR
+========================================= */
+
+.organigo-footer .og-footer-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  gap: 15px;
+
+  padding: 17px 0 22px;
+
+  border-top: 1px solid var(--footer-border);
+}
+
+.organigo-footer .og-footer-bottom p {
+  margin: 0;
+
+  color: var(--footer-muted);
+  font-size: 12px;
+}
+
+.organigo-footer .og-footer-bottom span {
+  color: var(--footer-green);
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* =========================================
+   KEYBOARD ACCESSIBILITY
+========================================= */
+
+.organigo-footer a:focus-visible,
+.organigo-footer button:focus-visible {
+  outline: 2px solid var(--footer-green);
+  outline-offset: 4px;
+  border-radius: 4px;
 }
 
 /* =========================================
    TABLET RESPONSIVE
 ========================================= */
 
-@media (min-width: 768px) and (max-width: 1200px) {
+@media (max-width: 1050px) {
 
-  .footer-main {
-    grid-template-columns: repeat(3, 1fr);
+  .organigo-footer .og-footer-main {
     gap: 35px;
-    padding: 45px 4%;
   }
 
-  .footer-brand {
-    grid-column: span 3;
-  }
-
-  .footer-download {
-    margin-left: 4%;
-    margin-right: 4%;
+  .organigo-footer .og-footer-useful-grid,
+  .organigo-footer .og-footer-category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
 }
 
 /* =========================================
-   MOBILE FOOTER
+   MOBILE RESPONSIVE
 ========================================= */
 
 @media (max-width: 767px) {
 
-  .footer-desktop {
-    display: none !important;
+  .organigo-footer .og-footer-container {
+    width: calc(100% - 32px);
   }
 
-  .footer-mobile {
-    display: block !important;
-    padding: 28px 18px 18px;
+  .organigo-footer .og-footer-main {
+    grid-template-columns: 1fr;
+
+    gap: 28px;
+    padding: 26px 0;
   }
 
-  /* APP BANNER */
+  .organigo-footer h2 {
+    font-size: 17px;
+    margin-bottom: 17px;
+  }
 
-  .mobile-footer-app {
-    background: #e8f5e9;
+  .organigo-footer .og-footer-heading {
+    margin-bottom: 17px;
+  }
 
-    border-radius: 12px;
+  .organigo-footer .og-footer-useful-grid,
+  .organigo-footer .og-footer-category-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    column-gap: 15px;
+    row-gap: 13px;
+  }
+
+  .organigo-footer .og-footer-useful-grid a,
+  .organigo-footer .og-footer-category-grid button {
+    font-size: 12px;
+  }
+
+  .organigo-footer .og-footer-information {
+    position: relative;
+
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 20px;
+
     padding: 16px;
+  }
 
-    display: flex;
+  .organigo-footer .og-footer-brand {
+    grid-column: 1 / -1;
+  }
+
+  .organigo-footer .og-footer-brand img {
+    width: 130px;
+    height: 38px;
+  }
+
+  .organigo-footer .og-footer-service,
+  .organigo-footer .og-footer-app {
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .organigo-footer .og-footer-icon-box {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+  }
+
+  .organigo-footer .og-footer-icon-box svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .organigo-footer .og-footer-service strong,
+  .organigo-footer .og-footer-app strong {
+    font-size: 11px;
+  }
+
+  .organigo-footer .og-footer-service p,
+  .organigo-footer .og-footer-app p {
+    font-size: 10px;
+    line-height: 1.5;
+  }
+
+  .organigo-footer .og-footer-back-top {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+
+    width: 35px;
+    height: 35px;
+  }
+
+  .organigo-footer .og-footer-description {
+    padding: 18px 0;
+  }
+
+  .organigo-footer .og-footer-description p {
+    font-size: 11px;
+  }
+
+  .organigo-footer .og-footer-bottom {
+    flex-direction: column;
     align-items: center;
-    justify-content: space-between;
+
     gap: 8px;
 
-    margin-bottom: 22px;
-  }
+    padding: 17px 0 85px;
 
-  .mobile-footer-app strong {
-    font-size: 13px;
-    color: #176b32;
-  }
-
-  .mobile-footer-app p {
-    font-size: 11px;
-    color: #69766d;
-    margin-top: 5px;
-  }
-
-  .mobile-footer-app span {
-    background: #16833b;
-    color: white;
-
-    padding: 8px 10px;
-    border-radius: 6px;
-
-    font-size: 10px;
-    font-weight: bold;
-    white-space: nowrap;
-  }
-
-  /* ACCORDION */
-
-  .mobile-footer-links {
-    border-top: 1px solid #e1e9e2;
-  }
-
-  .mobile-footer-links details {
-    border-bottom: 1px solid #e1e9e2;
-    padding: 16px 2px;
-  }
-
-  .mobile-footer-links summary {
-    list-style: none;
-
-    font-size: 14px;
-    font-weight: 700;
-    color: #24452d;
-
-    cursor: pointer;
-
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
-  .mobile-footer-links summary::-webkit-details-marker {
-    display: none;
-  }
-
-  .mobile-footer-links summary::after {
-    content: "+";
-    font-size: 20px;
-    color: #16833b;
-  }
-
-  .mobile-footer-links details[open] summary::after {
-    content: "−";
-  }
-
-  .mobile-footer-links details a {
-    display: block;
-
-    text-decoration: none;
-    color: #718075;
-
-    font-size: 13px;
-
-    padding: 12px 8px 0;
-
-    transition: 0.2s ease;
-  }
-
-  .mobile-footer-links details a:hover {
-    color: #16833b;
-  }
-
-  /* LOCATION */
-
-  .mobile-footer-location {
-    padding: 20px 0;
-    border-bottom: 1px solid #e1e9e2;
-  }
-
-  .mobile-footer-location strong {
-    font-size: 13px;
-    color: #24452d;
-  }
-
-  .mobile-footer-location p {
-    color: #718075;
-    font-size: 12px;
-    margin-top: 7px;
-  }
-
-  /* COPYRIGHT */
-
-  .mobile-footer-bottom {
     text-align: center;
-    padding-top: 20px;
   }
 
-  .mobile-footer-bottom p {
-    color: #526256;
-    font-size: 12px;
-    margin-bottom: 12px;
-  }
-
-  .mobile-footer-bottom small {
-    display: block;
-    color: #16833b;
+  .organigo-footer .og-footer-bottom p,
+  .organigo-footer .og-footer-bottom span {
     font-size: 11px;
-    margin-top: 17px;
   }
 
 }
@@ -369,17 +521,255 @@
 
 @media (max-width: 360px) {
 
-  .footer-mobile {
-    padding-left: 13px;
-    padding-right: 13px;
+  .organigo-footer .og-footer-container {
+    width: calc(100% - 24px);
   }
 
-  .mobile-footer-app {
-    padding: 13px;
-  }
-
-  .mobile-footer-app strong {
-    font-size: 12px;
+  .organigo-footer .og-footer-information {
+    grid-template-columns: 1fr;
   }
 
 }
+/* =========================================
+   ORGANIGO PREMIUM MOBILE BRAND FOOTER
+   BLINKIT INSPIRED
+========================================= */
+
+.organigo-footer .og-mobile-brand-footer {
+  display: none;
+}
+
+@media (max-width: 767px) {
+
+  /* HIDE DESKTOP FOOTER ON MOBILE */
+
+  .organigo-footer .og-footer-container {
+    display: none;
+  }
+
+  .organigo-footer .og-mobile-brand-footer {
+    display: block;
+    width: 100%;
+    background: #ffffff;
+  }
+
+  /* LARGE BRAND BANNER */
+
+  .organigo-footer .og-mobile-brand-banner {
+    position: relative;
+
+    width: 100%;
+    min-height: 275px;
+
+    padding: 38px 18px 35px;
+
+    background: linear-gradient(
+      180deg,
+      #f5f7f8 0%,
+      #f8f9fa 55%,
+      #ffffff 100%
+    );
+
+    overflow: hidden;
+  }
+
+  /* BRAND SLOGAN */
+
+  .organigo-footer .og-mobile-brand-banner h2 {
+    margin: 0;
+
+    color: #c3c9d0;
+
+    font-size: clamp(34px, 10vw, 52px);
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: -1.8px;
+  }
+
+  /* HEART ICON */
+
+  .organigo-footer .og-mobile-footer-heart {
+    display: inline-block;
+
+    width: 30px;
+    height: 30px;
+
+    margin-left: 8px;
+
+    fill: #ff7467;
+
+    vertical-align: baseline;
+  }
+
+  /* DECORATIVE DIVIDER */
+
+  .organigo-footer .og-mobile-brand-divider {
+    width: 100%;
+    height: 1px;
+
+    margin: 30px 0 22px;
+
+    background: linear-gradient(
+      90deg,
+      #e9edf0,
+      #f0f2f4
+    );
+  }
+
+  /* FADED BRAND LOGO */
+
+  .organigo-footer .og-mobile-brand-logo {
+    display: block;
+
+    width: 105px;
+    height: 35px;
+
+    object-fit: contain;
+    object-position: left center;
+
+    filter: grayscale(100%);
+    opacity: 0.25;
+  }
+
+  /* COLLAPSIBLE FOOTER */
+
+  .organigo-footer .og-mobile-footer-details {
+    width: 100%;
+
+    border-top: 1px solid #e9ecef;
+    background: #ffffff;
+
+    padding-bottom: 85px;
+  }
+
+  .organigo-footer .og-mobile-footer-details summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    min-height: 50px;
+    padding: 14px 16px;
+
+    color: #686e73;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .organigo-footer
+  .og-mobile-footer-details
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* PLUS AND MINUS ICON */
+
+  .organigo-footer .og-mobile-expand-icon {
+    position: relative;
+
+    width: 16px;
+    height: 16px;
+
+    flex-shrink: 0;
+  }
+
+  .organigo-footer .og-mobile-expand-icon::before,
+  .organigo-footer .og-mobile-expand-icon::after {
+    content: "";
+
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    width: 11px;
+    height: 1.5px;
+
+    background: #747b80;
+
+    transform: translate(-50%, -50%);
+  }
+
+  .organigo-footer .og-mobile-expand-icon::after {
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+
+  .organigo-footer
+  .og-mobile-footer-details[open]
+  .og-mobile-expand-icon::after {
+    display: none;
+  }
+
+  /* EXPANDED FOOTER CONTENT */
+
+  .organigo-footer .og-mobile-expanded-content {
+    padding: 12px 18px 25px;
+
+    border-top: 1px solid #f0f1f2;
+  }
+
+  .organigo-footer .og-mobile-expanded-content h3 {
+    margin: 18px 0 15px;
+
+    color: #27352b;
+
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  .organigo-footer .og-mobile-footer-grid {
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    gap: 15px 12px;
+  }
+
+  .organigo-footer .og-mobile-footer-grid a,
+  .organigo-footer .og-mobile-footer-grid button {
+    display: block;
+
+    padding: 0;
+    margin: 0;
+
+    background: transparent;
+    border: none;
+
+    color: #747b80;
+
+    font-size: 12px;
+    line-height: 1.5;
+
+    text-align: left;
+    text-decoration: none;
+
+    cursor: pointer;
+  }
+
+  .organigo-footer .og-mobile-footer-grid a:hover,
+  .organigo-footer .og-mobile-footer-grid button:hover {
+    color: #168b45;
+  }
+
+  .organigo-footer .og-mobile-footer-copyright {
+    margin-top: 25px;
+    padding-top: 18px;
+
+    border-top: 1px solid #eeeeee;
+
+    color: #92989c;
+
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+}
+
+/* END MOBILE BRAND FOOTER */
+
+/* END OF ORGANIGO FOOTER */

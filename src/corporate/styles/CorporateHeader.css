@@ -1,0 +1,264 @@
+/* =========================================
+   ORGANIGO CORPORATE HEADER
+========================================= */
+
+.og-corporate-header {
+  position: sticky;
+  top: 0;
+  z-index: 1500;
+
+  width: 100%;
+
+  background: #ffffff;
+  border-bottom: 1px solid #e7ece8;
+
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.035);
+}
+
+.og-corporate-header,
+.og-corporate-header * {
+  box-sizing: border-box;
+}
+
+.og-corporate-header-inner {
+  width: 100%;
+  max-width: 1600px;
+  min-height: 76px;
+
+  margin: auto;
+  padding: 10px 32px;
+
+  display: flex;
+  align-items: center;
+  gap: 30px;
+}
+
+/* LOGO */
+
+.og-corporate-logo {
+  display: inline-flex;
+  align-items: center;
+
+  flex-shrink: 0;
+  margin-right: auto;
+}
+
+.og-corporate-logo img {
+  display: block;
+
+  width: 160px;
+  height: 52px;
+
+  object-fit: contain;
+}
+
+/* NAVIGATION */
+
+.og-corporate-navigation {
+  display: flex;
+  align-items: center;
+  gap: 34px;
+}
+
+.og-corporate-navigation a {
+  position: relative;
+
+  padding: 12px 0;
+
+  color: #26352b;
+
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+
+  transition: color 0.2s ease;
+}
+
+.og-corporate-navigation a:hover,
+.og-corporate-navigation a.active {
+  color: #168b45;
+}
+
+.og-corporate-navigation a.active::after {
+  content: "";
+
+  position: absolute;
+  bottom: 3px;
+  left: 0;
+  right: 0;
+
+  height: 3px;
+
+  background: #ff851b;
+  border-radius: 5px;
+}
+
+/* MENU BUTTON */
+
+.og-corporate-menu-button {
+  position: relative;
+  z-index: 1503;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 44px;
+  height: 44px;
+
+  padding: 0;
+
+  background: #f0f8f2;
+  color: #168b45;
+
+  border: 1px solid #e0eee3;
+  border-radius: 10px;
+
+  cursor: pointer;
+
+  transition: background 0.2s ease;
+}
+
+.og-corporate-menu-button:hover {
+  background: #dcefe1;
+}
+
+.og-corporate-menu-button svg {
+  width: 25px;
+  height: 25px;
+}
+
+/* MENU BACKDROP */
+
+.og-corporate-menu-backdrop {
+  position: fixed;
+  inset: 76px 0 0;
+
+  z-index: 1501;
+
+  width: 100%;
+
+  background: rgba(15, 30, 20, 0.28);
+
+  border: none;
+  cursor: pointer;
+}
+
+/* MENU PANEL */
+
+.og-corporate-menu-panel {
+  position: absolute;
+
+  top: 100%;
+  right: 25px;
+
+  z-index: 1502;
+
+  width: 340px;
+  max-width: calc(100vw - 30px);
+  max-height: calc(100dvh - 90px);
+
+  overflow-y: auto;
+
+  padding: 24px;
+
+  background: #ffffff;
+
+  border: 1px solid #e5ece7;
+  border-radius: 0 0 16px 16px;
+
+  box-shadow: 0 15px 45px rgba(0, 0, 0, 0.12);
+}
+
+.og-corporate-menu-panel h3 {
+  margin: 0 0 18px;
+
+  font-size: 19px;
+  font-weight: 700;
+  color: #168b45;
+}
+
+.og-corporate-menu-panel a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  min-height: 45px;
+  padding: 10px 5px;
+
+  color: #39443c;
+
+  font-size: 14px;
+  text-decoration: none;
+
+  border-bottom: 1px solid #edf0ed;
+
+  transition: color 0.2s ease;
+}
+
+.og-corporate-menu-panel a:hover {
+  color: #168b45;
+}
+
+.og-corporate-menu-panel a span {
+  color: #168b45;
+  font-size: 22px;
+}
+
+.og-corporate-mobile-links {
+  display: none;
+}
+
+/* ACCESSIBILITY */
+
+.og-corporate-header a:focus-visible,
+.og-corporate-header button:focus-visible {
+  outline: 2px solid #168b45;
+  outline-offset: 4px;
+}
+
+/* MOBILE RESPONSIVE */
+
+@media (max-width: 767px) {
+
+  .og-corporate-header-inner {
+    min-height: 64px;
+
+    padding: 8px 16px;
+    gap: 15px;
+  }
+
+  .og-corporate-logo img {
+    width: 135px;
+    height: 44px;
+  }
+
+  .og-corporate-navigation {
+    display: none;
+  }
+
+  .og-corporate-mobile-links {
+    display: block;
+  }
+
+  .og-corporate-menu-button {
+    width: 40px;
+    height: 40px;
+  }
+
+  .og-corporate-menu-backdrop {
+    top: 64px;
+  }
+
+  .og-corporate-menu-panel {
+    right: 10px;
+
+    width: 340px;
+    max-height: calc(100dvh - 78px);
+
+    padding: 20px;
+  }
+
+}
+
+/* END CORPORATE HEADER */
