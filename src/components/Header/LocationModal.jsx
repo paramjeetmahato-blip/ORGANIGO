@@ -74,7 +74,7 @@ function LocationModal({
 
           <img
             className="location-modal-logo"
-            src="/organigo_logo.svg"
+            src="/organigo-final.png"
             alt="ORGANIGO"
           />
         </div>
