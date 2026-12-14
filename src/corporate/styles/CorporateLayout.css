@@ -169,3 +169,65 @@
 }
 
 /* END CORPORATE LAYOUT */
+
+/* Corporate hero — scoped to public information pages */
+.og-corporate-hero {
+  background: linear-gradient(115deg, #f5f9d9, #dcefd0 65%, #b8dfac);
+  color: #173c25;
+}
+.og-corporate-hero-inner {
+  width: min(1380px, calc(100% - 64px));
+  margin: 0 auto;
+  padding: 48px 0;
+  min-height: 300px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+}
+.og-corporate-eyebrow {
+  display: inline-block;
+  color: #28683b;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .15em;
+}
+.og-corporate-hero h1 {
+  margin: 12px 0;
+  font-size: clamp(32px, 4.5vw, 60px);
+  line-height: 1.1;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+.og-corporate-hero p {
+  max-width: 570px;
+  margin: 0 0 24px;
+  color: #385640;
+  font-size: 17px;
+  line-height: 1.6;
+}
+.og-corporate-hero-link {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  background: #146c37;
+  color: white;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.og-corporate-hero-link:hover { background: #0c5228; color: white; }
+.og-corporate-hero-link:focus-visible { outline: 3px solid #173c25; outline-offset: 4px; }
+.og-corporate-hero-art { width: 100%; max-width: 360px; justify-self: center; }
+.og-corporate-main .about-brand-card { display: none; }
+@media (max-width: 767px) {
+  .og-corporate-hero-inner {
+    width: calc(100% - 36px);
+    grid-template-columns: 1fr;
+    padding: 32px 0 18px;
+    gap: 8px;
+  }
+  .og-corporate-hero p { font-size: 15px; }
+  .og-corporate-hero-art { max-width: 190px; }
+}
