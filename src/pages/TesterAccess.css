@@ -1,0 +1,10 @@
+.auth-card:has(.tester-access) { max-height: 94dvh; overflow-y: auto; }
+.tester-access { text-align: center; color: #254333; }
+.tester-owner-link, .tester-access .tester-link { background: transparent; border: 0; font: inherit; font-size: 14px; font-weight: 700; color: #086b32; min-height: 44px; padding: 9px; cursor: pointer; }
+.tester-access .tester-link:hover { text-decoration: underline; }
+.tester-access small, .tester-access p { font-size: 14px; line-height: 1.45; }
+.tester-access [role="status"] { margin: 12px 0 0; color: #85400c; }
+.tester-result code { display: block; background: #eff9f1; padding: 14px 6px; border-radius: 12px; font-size: 16px; user-select: all; overflow-wrap: anywhere; }
+.tester-result p { margin: 12px 0; }
+
+.tester-owner-link { display:block; margin: 4px auto; }

@@ -126,6 +126,7 @@ const userSchema = new mongoose.Schema(
     },
 
     // ACCOUNT STATUS
+    testerInvite: { type: String, select: false },
     isActive: {
       type: Boolean,
       default: true,

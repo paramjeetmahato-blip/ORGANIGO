@@ -407,6 +407,69 @@ const { phone, otp } = req.body;
 // 6. CUSTOMER PASSWORDLESS OTP LOGIN
 // =====================================
 
+// Private invitations are independent of SMS and only available in the sandbox.
+const testerEnabled = () => Boolean(User.db.name === "organigo_testing" &&
+  process.env.OTP_DEV_MODE === "true" && process.env.TEST_LOGIN_KEY?.length >= 32);
+const testerCodes = () => User.db.collection("tester_invites");
+const digestCode = code => crypto.createHmac("sha256", process.env.TEST_LOGIN_KEY)
+  .update("tester-v1:" + code).digest("hex");
+const denyTester = res => res.status(403).json({ message: "Check your number or request a new invitation link." });
+
+router.get("/tester-mode", (req, res) => {
+  res.set("Cache-Control", "no-store").json({ enabled: testerEnabled() });
+});
+
+router.post("/tester-invite", loginLimiter, async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const ownerKey = req.body?.ownerKey;
+  if (!testerEnabled() || typeof ownerKey !== "string" ||
+      Buffer.byteLength(ownerKey) !== Buffer.byteLength(process.env.TEST_LOGIN_KEY) ||
+      !crypto.timingSafeEqual(Buffer.from(ownerKey), Buffer.from(process.env.TEST_LOGIN_KEY))) {
+    return res.status(403).json({ message: "Check your private owner key." });
+  }
+  try {
+    const code = crypto.randomBytes(15).toString("base64url");
+    const expires = new Date(Date.now() + 30 * 86400000);
+    await testerCodes().insertOne({ _id: digestCode(code), phone: null, expires, active: true });
+    return res.json({ code, expires });
+  } catch {
+    return res.status(503).json({ message: "Could not create an invitation link." });
+  }
+});
+
+router.post("/tester-login", loginLimiter, async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const { phone, code } = req.body || {};
+  if (!testerEnabled() || !validPhone(phone) || typeof code !== "string" ||
+      !/^[A-Za-z0-9_-]{20}$/.test(code)) return denyTester(res);
+  try {
+    const id = digestCode(code);
+    const account = await User.db.transaction(async session => {
+      // Claim and account creation commit together, even on concurrent first logins.
+      const claim = await testerCodes().updateOne({
+        _id: id, active: true, expires: { $gt: new Date() }, phone: { $in: [null, phone] }
+      }, { $set: { phone } }, { session });
+      if (!claim.matchedCount) throw new Error("INVITE_DENIED");
+      const existing = await User.findOne({ phone }).select("+testerInvite").session(session);
+      if (existing) {
+        if (existing.role !== "customer" || !existing.isActive || existing.testerInvite !== id)
+          throw new Error("INVITE_DENIED");
+        return existing;
+      }
+      const [created] = await User.create([{
+        phone, name: "Tester", role: "customer", testerInvite: id,
+        password: await bcrypt.hash(crypto.randomBytes(32).toString("hex"), 12)
+      }], { session });
+      return created;
+    });
+    return res.json({ success: true, token: createToken(account),
+      user: { id: account._id, phone, name: account.name, role: "customer", email: account.email } });
+  } catch (error) {
+    if (error.message === "INVITE_DENIED" || error.code === 11000) return denyTester(res);
+    return res.status(503).json({ message: "Tester login unavailable. Please retry later." });
+  }
+});
+
 // Synthetic number is invalid for real Indian mobile subscribers.
 const TEST_PHONE = "0000000000";
 const validCustomerLoginPhone = (phone) => validPhone(phone) || (

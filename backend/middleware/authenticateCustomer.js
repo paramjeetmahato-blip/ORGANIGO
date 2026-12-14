@@ -1,3 +1,4 @@
+const testerSessionValid = require("./testerSessionValid");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
@@ -24,7 +25,7 @@ const authenticateCustomer = async (req, res, next) => {
     }
 
     const user = await User.findById(decoded.userId).select(
-      "-password -otpHash -otpExpiresAt -otpPurpose -otpAttempts -otpLastSentAt"
+      "-password -otpHash -otpExpiresAt -otpPurpose -otpAttempts -otpLastSentAt +testerInvite"
     );
 
     if (!user || !user.isActive || user.role !== "customer") {
@@ -34,6 +35,9 @@ const authenticateCustomer = async (req, res, next) => {
       });
     }
 
+    if (!await testerSessionValid(user)) {
+      return res.status(401).json({ message: "Testing access ended." });
+    }
     req.user = user;
 
     next();

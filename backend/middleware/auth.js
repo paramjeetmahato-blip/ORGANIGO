@@ -1,3 +1,4 @@
+const testerSessionValid = require("./testerSessionValid");
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 
@@ -22,7 +23,7 @@ const protect = async (req, res, next) => {
 
     // Get latest user from MongoDB
     const user = await User.findById(decoded.userId).select(
-      "_id name phone email role isActive"
+      "_id name phone email role isActive +testerInvite"
     );
 
     if (!user || !user.isActive) {
@@ -30,6 +31,10 @@ const protect = async (req, res, next) => {
         success: false,
         message: "Account inactive or unavailable.",
       });
+    }
+
+    if (!await testerSessionValid(user)) {
+      return res.status(401).json({ message: "Testing access ended." });
     }
 
     // Always use current database role

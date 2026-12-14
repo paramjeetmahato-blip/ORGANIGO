@@ -4,6 +4,7 @@ import { saveSession, clearSession } from "../utils/auth";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import "../styles/CustomerAuth.css";
 
+import TesterAccess from "./TesterAccess";
 import Home from "./Home";
 import Header from "../components/Header";
 
@@ -17,6 +18,19 @@ function Login() {
   // =====================================
   // STATES
   // =====================================
+
+  const invite = /^#invite=([A-Za-z0-9_-]{20})$/.exec(location.hash)?.[1];
+  const [owner, setOwner] = useState(false);
+  const [showInvites, setShowInvites] = useState(false);
+  useEffect(() => {
+    if (invite) return;
+    const controller = new AbortController();
+    fetch(API_URL + "/tester-mode", { signal: controller.signal, cache: "no-store" })
+      .then(response => response.json())
+      .then(data => setShowInvites(data.enabled === true))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [invite]);
 
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
@@ -476,7 +490,11 @@ function Login() {
               STEP 1: PHONE NUMBER
           ===================================== */}
 
-          {step === "login" && (
+          {(invite || owner) && (
+            <TesterAccess api={API_URL} invite={invite} onSuccess={finishLogin}
+              onClose={() => setOwner(false)} />
+          )}
+          {!invite && !owner && step === "login" && (
             <>
               <h2>India's Fresh Grocery App</h2>
 
@@ -515,6 +533,8 @@ function Login() {
                   {loading ? "Sending OTP..." : "Continue"}
                 </button>
               </form>
+              {showInvites && <button type="button" className="tester-owner-link"
+                onClick={() => { setMessage(""); setOwner(true); }}>Create tester link</button>}
             </>
           )}
 

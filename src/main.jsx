@@ -3,6 +3,11 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 
+// Root links also work on static hosts without a /login rewrite.
+if (window.location.pathname === "/" && /^#invite=[A-Za-z0-9_-]{20}$/.test(window.location.hash)) {
+  window.history.replaceState(null, "", "/login" + window.location.hash)
+}
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />
