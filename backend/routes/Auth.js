@@ -2,6 +2,7 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const crypto = require("crypto");
+const totp = require("../config/adminTotp");
 const { rateLimit } = require("express-rate-limit");
 
 const User = require("../models/User");
@@ -908,6 +909,41 @@ const { phone, password } = req.body;
 );
 
 // =====================================
+// First testing owner only. Render pins the phone and the setup tab's public digest.
+// The 256-bit proof stays in that tab. No existing user is promoted or overwritten.
+router.post("/setup-testing-owner", loginLimiter, async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const {phone, proof, secret, otp, password, name} = req.body || {};
+  const binding = process.env.ADMIN_SETUP_BINDING || "";
+  const [number, digest, deadline] = binding.split(":");
+  if (User.db.name !== "organigo_testing" || !validPhone(phone) || phone !== number ||
+      !Number.isSafeInteger(Number(deadline)) || Number(deadline) <= Date.now() ||
+      typeof proof !== "string" || !/^[a-f0-9]{64}$/.test(proof) ||
+      crypto.createHash("sha256").update(proof).digest("hex") !== digest) {
+    return res.status(403).json({message:"This setup tab is not approved or has expired."});
+  }
+  if (!validName(name) || typeof password !== "string" || password.length < 12 ||
+      Buffer.byteLength(password) > 72 || typeof secret !== "string" || !/^[A-Z2-7]{32}$/.test(secret)) {
+    return res.status(400).json({message:"Check your name and password (12 characters minimum, 72 bytes maximum)."});
+  }
+  try {
+    const counter = totp.verify(secret, otp);
+    if (counter < 0) return res.status(400).json({message:"Enter the current Google Authenticator code."});
+    if (await User.exists({$or:[{phone},{role:"superadmin"}]})) {
+      return res.status(409).json({message:"Account already exists. Use admin login."});
+    }
+    const owner = await User.create({
+      phone, name: cleanName(name), role:"superadmin", isActive:true,
+      password: await bcrypt.hash(password,12),
+      adminTotp: totp.seal(secret, phone), adminTotpCounter: counter
+    });
+    return res.status(201).json({success:true, token:createToken(owner),
+      user:{id:owner._id,phone,name:owner.name,role:owner.role}});
+  } catch {
+    return res.status(409).json({message:"Could not create owner. Check the testing account."});
+  }
+});
+
 // 8. ADMIN LOGIN - REQUEST OTP
 // =====================================
 
@@ -928,7 +964,7 @@ const { phone } = req.body;
   const user = await User.findOne({
     phone,
     role: { $in: ["admin", "superadmin"] },
-  });
+  }).select("+adminTotp");
 
   if (!user || !user.isActive) {
     return res.status(404).json({
@@ -936,6 +972,10 @@ const { phone } = req.body;
       message: "Admin account not found or inactive.",
     });
   }
+
+  if (user.adminTotp) return res.json({
+    success: true, authenticator: true, message: "Use your Google Authenticator code."
+  });
 
   if (
     user.otpLastSentAt &&
@@ -995,13 +1035,26 @@ const { phone, otp } = req.body;
   const user = await User.findOne({
     phone,
     role: { $in: ["admin", "superadmin"] },
-  });
+  }).select("+adminTotp");
 
   if (!user || !user.isActive) {
     return res.status(404).json({
       success: false,
       message: "Admin account not found.",
     });
+  }
+
+  if (user.adminTotp) {
+    const counter = totp.verify(totp.open(user.adminTotp, phone), otp);
+    const challenge = crypto.randomBytes(24).toString("hex");
+    if (counter < 0 || !(await User.updateOne({
+      _id:user._id, isActive:true, adminTotpCounter:{$lt:counter}
+    }, {$set:{adminTotpCounter:counter, adminChallenge:challenge}})).modifiedCount) {
+      return res.status(400).json({message:"Use a fresh Authenticator code."});
+    }
+    return res.json({success:true, verificationToken:jwt.sign({
+      userId:user._id, phone, purpose:"admin-login-verified", challenge
+    }, JWT_SECRET, {expiresIn:"5m"})});
   }
 
   if (
@@ -1104,7 +1157,7 @@ const { phone, password, verificationToken } = req.body;
     _id: verified.userId,
     phone,
     role: { $in: ["admin", "superadmin"] },
-  });
+  }).select("+adminTotp");
 
   if (!user || !user.isActive) {
     return res.status(403).json({
@@ -1123,6 +1176,12 @@ const { phone, password, verificationToken } = req.body;
       success: false,
       message: "Incorrect password.",
     });
+  }
+
+  if (user.adminTotp && (typeof verified.challenge !== "string" ||
+      !(await User.updateOne({_id:user._id, adminChallenge:verified.challenge, isActive:true},
+        {$unset:{adminChallenge:1}})).modifiedCount)) {
+    return res.status(401).json({message:"Please verify again."});
   }
 
   return res.json({

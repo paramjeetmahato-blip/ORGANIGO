@@ -26,7 +26,7 @@ const protect = async (req, res, next) => {
       "_id name phone email role isActive +testerInvite"
     );
 
-    if (!user || !user.isActive) {
+    if (!user || !user.isActive || decoded.purpose || decoded.role !== user.role) {
       return res.status(401).json({
         success: false,
         message: "Account inactive or unavailable.",

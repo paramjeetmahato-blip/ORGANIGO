@@ -1,3 +1,4 @@
+import OwnerSetup from "./OwnerSetup";
 import API_BASE_URL from "../services/api";
 import { useState } from "react";
 import { saveSession } from "../utils/auth";
@@ -7,6 +8,11 @@ import "../styles/Auth.css";
 const API_URL = `${API_BASE_URL}/api/auth`;
 
 function AdminLogin() {
+  return window.location.hash === "#setup" ? <OwnerSetup /> : <AdminSignIn />;
+}
+
+function AdminSignIn() {
+  const [authenticator,setAuthenticator] = useState(false);
   const navigate = useNavigate();
 
   const [phone, setPhone] = useState("");
@@ -51,6 +57,7 @@ function AdminLogin() {
         return;
       }
 
+      setAuthenticator(Boolean(data.authenticator));
       setDevOtp(data.devOtp || "");
       setStep("otp");
       setMessage(data.message);
@@ -246,7 +253,7 @@ function AdminLogin() {
                 "Sign in to access your admin dashboard."}
 
               {step === "otp" &&
-                "Enter the verification code sent to your mobile."}
+                (authenticator ? "Enter the current Google Authenticator code." : "Enter the verification code sent to your mobile.")}
 
               {step === "password" &&
                 "Your number is verified. Enter your password."}

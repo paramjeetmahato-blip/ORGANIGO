@@ -187,6 +187,10 @@ const userSchema = new mongoose.Schema(
     },
 
     // =====================================
+    adminTotp: { type: String, select: false },
+    adminTotpCounter: { type: Number, select: false },
+    adminChallenge: { type: String, select: false },
+
     // ACCOUNT SECURITY
     // =====================================
 
