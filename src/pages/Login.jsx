@@ -408,8 +408,8 @@ function Login() {
           )}
           {!invite && !owner && step === "login" && (
             <>
-              <h2>Fresh Food. Everyday Essentials.</h2>
-              <p className="auth-service-line">Freshly Picked. Perfectly Prepped. Made for Every Day.</p>
+              <h2>From Farm to Family.</h2>
+              <p className="auth-service-line">Welcome to a Fresher Way of Living.</p>
               <div className="auth-service-grid" aria-label="ORGANIGO services">
                 <span className="auth-service-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Zm4 0V6a3 3 0 0 1 6 0v2" /></svg>Grocery</span>
                 <span className="auth-service-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 18 18 4l2 2-8 8-4 1-4 3Zm0 3h16" /></svg>Fresh Cut</span>
@@ -448,11 +448,13 @@ function Login() {
                 <button
                   type="submit"
                   className="auth-primary-button"
-                  disabled={loading}
+                  disabled={loading || !(/^[6-9]\d{9}$/.test(cleanPhone) || cleanPhone === (share ? "0000000001" : "0000000000"))}
                 >
-                  {loading ? "Sending OTP..." : "Continue"}
+                  {loading ? "Sending OTP..." : <>Continue <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></>}
                 </button>
               </form>
+              {!share && <Link className="auth-guest-link" to="/">Continue as Guest</Link>}
+              <p className="auth-trust-line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>OTP-based login</p>
               {showInvites && <button type="button" className="tester-owner-link auth-testing-link"
                 onClick={() => { setMessage(""); setOwner(true); }}>Create tester link</button>}
             </>
@@ -610,6 +612,7 @@ function Login() {
               Privacy Policy
             </Link>.
           </div>
+          <p className="auth-local-line">Made for Chaibasa, Jharkhand.</p>
 
         </div>
       </div>
