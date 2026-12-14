@@ -382,22 +382,10 @@ function Login() {
             ←
           </button>
 
-          {/* BRAND */}
-
-          <div className="auth-brand">
-            <img src="/organigo-final.png" alt="ORGANIGO" />
-          </div>
-
-          {/* =====================================
-              STEP 1: PHONE NUMBER
-          ===================================== */}
-
-          {(invite || owner) && (
-            <TesterAccess api={API_URL} invite={invite} onSuccess={finishLogin}
-              onClose={() => setOwner(false)} />
-          )}
-          {!invite && !owner && step === "login" && (
-            <>
+          <div className="login-intro">
+            <div className="auth-brand">
+              <img src="/organigo-final.png" alt="ORGANIGO" />
+            </div>
               <h2>Fresh Food. Everyday Essentials.</h2>
               <p className="auth-service-line">Freshly Picked. Perfectly Prepped. Made for Every Day.</p>
               <div className="auth-service-grid" aria-label="ORGANIGO services">
@@ -406,202 +394,214 @@ function Login() {
                 <span className="auth-service-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12h11a5.5 5.5 0 0 1-11 0ZM15 8h6l-1 13h-4L15 8Zm3 0 2-5" /></svg>Salads &amp; Juices</span>
                 <span className="auth-service-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 5V3h8v2M4 7h16v6H4zM4 15h16v6H4z" /></svg>School Tiffin</span>
               </div>
+          </div>
 
-              <p className="auth-subtitle">
-                {share ? "Test login - your OTP will appear here" : "Log in or Sign up"}
-              </p>
+          <div className="login-panel">
+            {/* =====================================
+                STEP 1: PHONE NUMBER
+            ===================================== */}
 
-              <form onSubmit={handleContinue}>
-                <div className="phone-input-wrapper">
-                  <span>+91</span>
+            {(invite || owner) && (
+              <TesterAccess api={API_URL} invite={invite} onSuccess={finishLogin}
+                onClose={() => setOwner(false)} />
+            )}
+            {!invite && !owner && step === "login" && (
+              <>
+                <h2 className="login-title">Log in or Sign up</h2>
+                {share && <p className="auth-subtitle">Test login - your OTP will appear here</p>}
+
+                <form onSubmit={handleContinue}>
+                  <label className="phone-input-wrapper" htmlFor="login-phone">
+                    <span>+91</span>
+
+                    <input
+                      id="login-phone"
+                      aria-label="Mobile number"
+                      name="phone"
+                      type="tel"
+                      inputMode="numeric"
+                      autoComplete="tel-national"
+                      placeholder="Enter mobile number"
+                      value={phone}
+                      onChange={(e) => {
+                        setPhone(
+                          e.target.value.replace(/\D/g, "").slice(0, 10)
+                        );
+                        setMessage("");
+                      }}
+                      maxLength={10}
+                      required
+                    />
+                  </label>
+
+                  <button
+                    type="submit"
+                    className="auth-primary-button"
+                    disabled={loading || !(/^[6-9]\d{9}$/.test(cleanPhone) || cleanPhone === (share ? "0000000001" : "0000000000"))}
+                  >
+                    {loading ? "Sending OTP..." : <>Continue <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></>}
+                  </button>
+                </form>
+
+                <p className="auth-trust-line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>OTP-based login</p>
+
+              </>
+            )}
+
+            {/* =====================================
+                STEP 2: OTP VERIFICATION
+            ===================================== */}
+
+            {step === "otp" && (
+              <>
+                <h2>Verify Mobile Number</h2>
+
+                <p className="auth-subtitle">
+                  {share ? "Enter the test OTP shown below for" : "Enter the 6-digit OTP sent to"}
+                </p>
+
+                <div className="auth-phone-display">
+                  <span>+91 {cleanPhone}</span>
+
+                  <button type="button" onClick={backToPhone}>
+                    Change
+                  </button>
+                </div>
+
+                <form onSubmit={handleVerifyOTP}>
+                  <label htmlFor="login-otp">6-Digit OTP</label>
 
                   <input
-                    id="login-phone"
-                    aria-label="Mobile number"
-                    name="phone"
-                    type="tel"
+                    id="login-otp"
+                    name="otp"
+                    type="text"
                     inputMode="numeric"
-                    autoComplete="tel-national"
-                    placeholder="Enter mobile number"
-                    value={phone}
+                    autoComplete="one-time-code"
+                    placeholder="Enter OTP"
+                    value={otp}
                     onChange={(e) => {
-                      setPhone(
-                        e.target.value.replace(/\D/g, "").slice(0, 10)
+                      setOtp(
+                        e.target.value.replace(/\D/g, "").slice(0, 6)
                       );
                       setMessage("");
                     }}
-                    maxLength={10}
+                    maxLength={6}
                     required
                   />
-                </div>
 
-                <button
-                  type="submit"
-                  className="auth-primary-button"
-                  disabled={loading || !(/^[6-9]\d{9}$/.test(cleanPhone) || cleanPhone === (share ? "0000000001" : "0000000000"))}
-                >
-                  {loading ? "Sending OTP..." : <>Continue <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></>}
-                </button>
-              </form>
+                  {devOtp && (
+                    <p className="dev-otp">
+                      {share ? "Test OTP" : "Development OTP"}: <strong>{devOtp}</strong>
+                    </p>
+                  )}
 
-              <p className="auth-trust-line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>OTP-based login</p>
-
-            </>
-          )}
-
-          {/* =====================================
-              STEP 2: OTP VERIFICATION
-          ===================================== */}
-
-          {step === "otp" && (
-            <>
-              <h2>Verify Mobile Number</h2>
-
-              <p className="auth-subtitle">
-                {share ? "Enter the test OTP shown below for" : "Enter the 6-digit OTP sent to"}
-              </p>
-
-              <div className="auth-phone-display">
-                <span>+91 {cleanPhone}</span>
-
-                <button type="button" onClick={backToPhone}>
-                  Change
-                </button>
-              </div>
-
-              <form onSubmit={handleVerifyOTP}>
-                <label htmlFor="login-otp">6-Digit OTP</label>
-
-                <input
-                  id="login-otp"
-                  name="otp"
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  placeholder="Enter OTP"
-                  value={otp}
-                  onChange={(e) => {
-                    setOtp(
-                      e.target.value.replace(/\D/g, "").slice(0, 6)
-                    );
-                    setMessage("");
-                  }}
-                  maxLength={6}
-                  required
-                />
-
-                {devOtp && (
-                  <p className="dev-otp">
-                    {share ? "Test OTP" : "Development OTP"}: <strong>{devOtp}</strong>
-                  </p>
-                )}
-
-                <button
-                  type="submit"
-                  className="auth-primary-button"
-                  disabled={loading}
-                >
-                  {loading ? "Verifying..." : "Verify & Continue"}
-                </button>
-              </form>
-
-              <div className="auth-resend-section">
-                {resendTimer > 0 ? (
-                  <p>
-                    Resend OTP in <strong>{resendTimer}s</strong>
-                  </p>
-                ) : (
                   <button
-                    type="button"
-                    className="auth-link-button"
-                    onClick={resendOTP}
+                    type="submit"
+                    className="auth-primary-button"
                     disabled={loading}
                   >
-                    Resend OTP
+                    {loading ? "Verifying..." : "Verify & Continue"}
                   </button>
-                )}
-              </div>
-            </>
-          )}
+                </form>
 
-          {/* =====================================
-              STEP 3: NEW CUSTOMER PROFILE
-          ===================================== */}
+                <div className="auth-resend-section">
+                  {resendTimer > 0 ? (
+                    <p>
+                      Resend OTP in <strong>{resendTimer}s</strong>
+                    </p>
+                  ) : (
+                    <button
+                      type="button"
+                      className="auth-link-button"
+                      onClick={resendOTP}
+                      disabled={loading}
+                    >
+                      Resend OTP
+                    </button>
+                  )}
+                </div>
+              </>
+            )}
 
-          {step === "profile" && (
-            <>
-              <h2>Welcome to ORGANIGO!</h2>
+            {/* =====================================
+                STEP 3: NEW CUSTOMER PROFILE
+            ===================================== */}
 
-              <p className="auth-subtitle">
-                Let's create your account.
+            {step === "profile" && (
+              <>
+                <h2>Welcome to ORGANIGO!</h2>
+
+                <p className="auth-subtitle">
+                  Let's create your account.
+                </p>
+
+                <div className="auth-phone-display">
+                  <span>+91 {cleanPhone}</span>
+                  <span>✓ Verified</span>
+                </div>
+
+                <form onSubmit={handleCompleteProfile}>
+                  <label htmlFor="customer-name">Your Name</label>
+
+                  <input
+                    id="customer-name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    placeholder="Enter your full name"
+                    value={name}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      setMessage("");
+                    }}
+                    maxLength={50}
+                    required
+                  />
+
+                  <button
+                    type="submit"
+                    className="auth-primary-button"
+                    disabled={loading}
+                  >
+                    {loading ? "Creating Account..." : "Create Account"}
+                  </button>
+                </form>
+
+                <p className="auth-subtitle">
+                  Your mobile number is your login ID.
+                </p>
+              </>
+            )}
+
+            {/* MESSAGE */}
+
+            {message && (
+              <p
+                className="auth-message"
+                role="status"
+                aria-live="polite"
+              >
+                {message}
               </p>
+            )}
 
-              <div className="auth-phone-display">
-                <span>+91 {cleanPhone}</span>
-                <span>✓ Verified</span>
-              </div>
+            {/* TERMS */}
 
-              <form onSubmit={handleCompleteProfile}>
-                <label htmlFor="customer-name">Your Name</label>
+            <div className="auth-terms">
+              By continuing, you agree to our{" "}
 
-                <input
-                  id="customer-name"
-                  name="name"
-                  type="text"
-                  autoComplete="name"
-                  placeholder="Enter your full name"
-                  value={name}
-                  onChange={(e) => {
-                    setName(e.target.value);
-                    setMessage("");
-                  }}
-                  maxLength={50}
-                  required
-                />
+              <Link to="/about/terms" target="_blank" rel="noopener noreferrer">
+                Terms of Service
+              </Link>
 
-                <button
-                  type="submit"
-                  className="auth-primary-button"
-                  disabled={loading}
-                >
-                  {loading ? "Creating Account..." : "Create Account"}
-                </button>
-              </form>
+              {" & "}
 
-              <p className="auth-subtitle">
-                Your mobile number is your login ID.
-              </p>
-            </>
-          )}
-
-          {/* MESSAGE */}
-
-          {message && (
-            <p
-              className="auth-message"
-              role="status"
-              aria-live="polite"
-            >
-              {message}
-            </p>
-          )}
-
-          {/* TERMS */}
-
-          <div className="auth-terms">
-            By continuing, you agree to our{" "}
-
-            <Link to="/about/terms" target="_blank" rel="noopener noreferrer">
-              Terms of Service
-            </Link>
-
-            {" & "}
-
-            <Link to="/about/privacy" target="_blank" rel="noopener noreferrer">
-              Privacy Policy
-            </Link>.
+              <Link to="/about/privacy" target="_blank" rel="noopener noreferrer">
+                Privacy Policy
+              </Link>.
+            </div>
+            <p className="auth-local-line">Made for Chaibasa, Jharkhand.</p>
           </div>
-          <p className="auth-local-line">Made for Chaibasa, Jharkhand.</p>
 
         </div>
       </div>
