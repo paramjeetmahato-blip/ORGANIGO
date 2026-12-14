@@ -364,6 +364,7 @@ function Home() {
     const next = normalizeCategory(category);
     if (next !== "All" && next !== "Special Offers") setService(serviceFor(next));
     setSelectedCategory(next);
+    window.dispatchEvent(new Event("organigoSearchReset"));
     setSearchQuery("");
 
     requestAnimationFrame(() => {
@@ -807,7 +808,7 @@ function Home() {
           </section>
         )}
 
-        {storefront && (
+        {storefront && !searchQuery.trim() && (
           <nav className="home-services service-promos" aria-label="Shop by service">
             {SERVICES.map(({ name, detail, icon }) => (
               <button key={name} type="button"
@@ -815,6 +816,7 @@ function Home() {
                 onClick={() => {
                   setSort("");
                   setService(name);
+                  window.dispatchEvent(new Event("organigoSearchReset"));
                   setSearchQuery("");
                   setSelectedCategory("All");
                 }}>

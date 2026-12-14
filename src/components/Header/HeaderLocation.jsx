@@ -1,4 +1,3 @@
-import React from "react";
 
 // LOCATION ICON
 function LocationIcon({ className = "" }) {
@@ -21,11 +20,38 @@ function LocationIcon({ className = "" }) {
 
 // HEADER LOCATION
 function HeaderLocation({
+  storefront,
+  expanded,
   selectedLocation,
   deliveryText,
   displayDistance,
   onOpen,
 }) {
+  if (storefront) {
+    const address = selectedLocation?.name || selectedLocation?.fullAddress;
+    return (
+      <button type="button" className="organigo-location-bar shop-location"
+        onClick={onOpen} aria-expanded={expanded}
+        title={selectedLocation?.fullAddress || address || "Choose delivery location"}>
+        <span className="shop-pin"><LocationIcon /></span>
+        <span className="shop-address">
+          <span className="shop-location-label">
+            {selectedLocation ? "Deliver to" : "Delivery location"}
+          </span>
+          <strong>{address || "Select location"}</strong>
+          {selectedLocation && (
+            <span className="shop-status" data-available={selectedLocation.available}>
+              {deliveryText}{selectedLocation.distance != null && <span> · {displayDistance}</span>}
+            </span>
+          )}
+        </span>
+        <svg className="shop-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="m5 7 5 5 5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+    );
+  }
+
   return (
     <button
       type="button"

@@ -1,14 +1,7 @@
-import React, { useEffect, useState } from "react";
-
-const defaultSuggestions = [
-  "Fresh Apples",
-  "Farm Fresh Tomatoes",
-  "Green Capsicum",
-  "Fresh Mangoes",
-  "Fresh Vegetables",
-];
+import { useEffect, useRef, useState } from "react";
 
 function HeaderSearch({
+  storefront,
   searchQuery,
   onSearch,
   onClear,
@@ -16,21 +9,25 @@ function HeaderSearch({
   onVoiceSearch,
   products = [],
 }) {
+  const input = useRef(null);
+  const [focused, setFocused] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
 
   const suggestions = [
     ...new Set(
       products
+        .filter(item => item?.isActive !== false && Number(item?.stock) > 0)
         .map((product) => product?.name?.trim())
         .filter(Boolean)
     ),
   ].slice(0, 12);
 
   const searchSuggestions =
-    suggestions.length > 0 ? suggestions : defaultSuggestions;
+    suggestions.length > 0 ? suggestions : ["groceries"];
 
   useEffect(() => {
-    setActiveIndex(0);
+    if (focused || searchQuery || searchSuggestions.length < 2 ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const timer = window.setInterval(() => {
       setActiveIndex((previous) => (
@@ -39,7 +36,9 @@ function HeaderSearch({
     }, 2400);
 
     return () => window.clearInterval(timer);
-  }, [searchSuggestions.length]);
+  }, [searchSuggestions.length, focused, searchQuery]);
+
+  const suggestion = searchSuggestions[activeIndex % searchSuggestions.length];
 
   return (
     <div className={`header-search ${searchQuery ? "has-query" : ""}`}>
@@ -60,17 +59,17 @@ function HeaderSearch({
 
       <div className="header-search-input-wrap">
 
-        {!searchQuery && (
+        {!searchQuery && !focused && (
           <span className="header-search-placeholder" aria-hidden="true">
             <span className="header-search-placeholder-label">
               Search for
             </span>
 
             <span
-              key={searchSuggestions[activeIndex] || "default"}
+              key={suggestion}
               className="header-search-placeholder-product"
             >
-              {searchSuggestions[activeIndex]}
+              {suggestion}
             </span>
           </span>
         )}
@@ -79,7 +78,22 @@ function HeaderSearch({
           id="organigo-search"
           name="search"
           type="search"
-          placeholder=""
+          ref={input}
+          placeholder={focused ? "Search products" : ""}
+          enterKeyHint="search"
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+          onKeyDown={event => {
+            if (event.key === "Escape" && searchQuery) {
+              event.preventDefault();
+              onClear();
+            }
+            if (storefront && event.key === "Enter" && !event.nativeEvent.isComposing) {
+              event.preventDefault();
+              input.current.blur();
+              document.getElementById("shop-products")?.scrollIntoView({ block: "start" });
+            }
+          }}
           value={searchQuery}
           onChange={onSearch}
           aria-label="Search ORGANIGO products"
@@ -92,7 +106,7 @@ function HeaderSearch({
         <button
           type="button"
           className="header-search-clear"
-          onClick={onClear}
+          onClick={() => { onClear(); input.current.focus(); }}
           aria-label="Clear search"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"

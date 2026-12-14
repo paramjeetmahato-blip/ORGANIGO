@@ -136,6 +136,12 @@ function Header() {
   const [isListening, setIsListening] = useState(false);
   const [searchProducts, setSearchProducts] = useState([]);
 
+  useEffect(() => {
+    const reset = () => setSearchQuery("");
+    window.addEventListener("organigoSearchReset", reset);
+    return () => window.removeEventListener("organigoSearchReset", reset);
+  }, []);
+
   // LOAD PRODUCT NAMES FOR SEARCH SUGGESTIONS
   useEffect(() => {
     let active = true;
@@ -1170,7 +1176,7 @@ useEffect(() => {
   // =====================================
 
   return (
-    <header className="Organigo-header">
+    <header className={location.pathname === "/" ? "Organigo-header shop-header" : "Organigo-header"}>
 
       <HeaderBanner
         visible={appBannerVisible && location.pathname !== "/"}
@@ -1195,6 +1201,8 @@ useEffect(() => {
         )}
 
         <HeaderLocation
+          storefront={location.pathname === "/"}
+          expanded={locationOpen}
           selectedLocation={selectedLocation}
           deliveryText={deliveryText}
           displayDistance={displayDistance}
@@ -1202,6 +1210,8 @@ useEffect(() => {
         />
 
         <HeaderSearch
+          key={location.pathname}
+          storefront={location.pathname === "/"}
           searchQuery={searchQuery}
           products={searchProducts}
           onSearch={handleSearch}
