@@ -36,7 +36,7 @@ function CorporateHeader() {
           onClick={closeMenu}
         >
           <img
-            src="/organigo_logo.svg"
+            src="/organigo-final.png"
             alt="ORGANIGO"
           />
         </Link>
