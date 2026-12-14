@@ -5,7 +5,7 @@ function HeaderLogo() {
   return (
     <Link to="/" className="organigo-header-logo">
       <img
-        src="/organigo_logo.svg"
+        src="/organigo-final.png"
         alt="ORGANIGO"
         className="organigo-header-logo-image"
       />
