@@ -26,10 +26,10 @@ function AdminSidebar({
         }`}
       >
         <div className="admin-brand">
-          <div className="admin-brand-icon">🥬</div>
+          <img src="/organigo-final.png" alt="ORGANIGO" style={{ width: "100%", maxWidth: 190, height: "auto", background: "#fff", borderRadius: 6 }} />
 
           <div>
-            <h2>ORGANIGO</h2>
+            
             <span>ADMIN PANEL</span>
           </div>
         </div>
