@@ -142,6 +142,7 @@ message,
 
 if (
 process.env.NODE_ENV !== "production" &&
+!process.env.TEST_LOGIN_KEY &&
 process.env.OTP_DEV_MODE === "true"
 ) {
 response.devOtp = otp;
@@ -406,6 +407,15 @@ const { phone, otp } = req.body;
 // 6. CUSTOMER PASSWORDLESS OTP LOGIN
 // =====================================
 
+// Synthetic number is invalid for real Indian mobile subscribers.
+const TEST_PHONE = "0000000000";
+const validCustomerLoginPhone = (phone) => validPhone(phone) || (
+  phone === TEST_PHONE &&
+  process.env.OTP_DEV_MODE === "true" &&
+  process.env.TEST_LOGIN_KEY?.length >= 32 &&
+  User.db.name === "organigo_testing"
+);
+
 // REQUEST CUSTOMER LOGIN OTP
 
 router.post(
@@ -415,11 +425,21 @@ async (req, res) => {
 try {
 const { phone } = req.body;
 
-  if (!validPhone(phone)) {
+  if (!validCustomerLoginPhone(phone)) {
     return res.status(400).json({
       success: false,
       message: "Enter a valid mobile number.",
     });
+  }
+
+  if (phone === TEST_PHONE) {
+    const key = process.env.TEST_LOGIN_KEY;
+    const supplied = req.body.testKey;
+    if (!key || key.length < 32 || typeof supplied !== "string" ||
+        Buffer.byteLength(key) !== Buffer.byteLength(supplied) ||
+        !crypto.timingSafeEqual(Buffer.from(key), Buffer.from(supplied))) {
+      return res.status(403).json({ success: false, message: "Invalid test access key." });
+    }
   }
 
   const existingUser = await User.findOne({ phone });
@@ -477,6 +497,11 @@ const { phone } = req.body;
     }
   );
 
+  if (phone === TEST_PHONE) {
+    res.set("Cache-Control", "no-store");
+    return res.json({ success: true, message: "Test OTP generated.", devOtp: otp });
+  }
+
   return sendOTPResponse(
     res,
     otp,
@@ -503,7 +528,7 @@ async (req, res) => {
 try {
 const { phone, otp } = req.body;
 
-  if (!validPhone(phone) || !validOTP(otp)) {
+  if (!validCustomerLoginPhone(phone) || !validOTP(otp)) {
     return res.status(400).json({
       success: false,
       message: "Invalid phone number or OTP.",
@@ -636,7 +661,7 @@ const { name, verificationToken } = req.body;
 
   if (
     verified.purpose !== "customer-profile-setup" ||
-    !validPhone(verified.phone)
+    !validCustomerLoginPhone(verified.phone)
   ) {
     return res.status(401).json({
       success: false,
