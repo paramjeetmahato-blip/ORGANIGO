@@ -910,13 +910,24 @@
 .login-panel input { min-width: 0; }
 .auth-page .login-panel input { font-size: 16px; }
 
+/* Login has no bottom navigation. Leave the shared page spacing intact elsewhere. */
+@media (max-width: 650px) {
+  body:has(#root > .auth-page) {
+    padding-bottom: 0;
+    min-height: 100dvh;
+  }
+  #root:has(> .auth-page) { min-height: 100dvh; }
+}
+
 @media (max-width: 600px) {
   .auth-page {
     --edge: clamp(10px, 3.5vw, 20px);
+    --top: max(var(--edge), env(safe-area-inset-top));
+    --bottom: max(var(--edge), env(safe-area-inset-bottom));
     --inset: clamp(15px, 5vw, 26px);
     --gap: clamp(12px, 2.2svh, 22px);
-    padding: max(var(--edge), env(safe-area-inset-top)) var(--edge)
-      max(var(--edge), env(safe-area-inset-bottom));
+    min-height: 100dvh;
+    padding: var(--top) var(--edge) var(--bottom);
     background: linear-gradient(155deg, #e4f5e9, #f5faee 48%, #fff6e7);
     justify-content: flex-start;
   }
@@ -925,7 +936,7 @@
     display: flex;
     flex-direction: column;
     max-width: none;
-    min-height: calc(100svh - 2 * var(--edge));
+    min-height: calc(100dvh - var(--top) - var(--bottom));
     border: 1px solid #e3ece4;
     border-top: 4px solid #148247;
     border-radius: 23px;
@@ -1012,6 +1023,15 @@
   .login-panel .auth-terms { margin-top: var(--gap); text-wrap: balance; }
   .login-panel .auth-terms a { white-space: nowrap; }
   .login-panel .auth-local-line { margin-top: 10px; }
+}
+
+@media (max-width: 600px) and (max-height: 690px) {
+  .auth-page { --edge: 8px; --gap: 10px; }
+  .login-intro { padding-top: 38px; }
+  .auth-page .login-intro img { max-height: 60px; }
+  .auth-page .login-intro h2 { font-size: 21px; margin-bottom: 6px; }
+  .login-panel form { gap: 10px; }
+  .login-panel .auth-terms { padding-top: 8px; }
 }
 
 @media (min-width: 601px) {
