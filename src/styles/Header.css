@@ -3682,3 +3682,7 @@ body.organigo-location-modal-open .header-cart {
     font-size: 15px !important;
   }
 }
+
+/* Approved wide brand artwork */
+.organigo-header-logo-image { max-width: 100%; object-fit: contain; }
+@media (min-width: 1101px) { .Organigo-header .organigo-header-logo-image { width: 100%; height: 56px; } }
