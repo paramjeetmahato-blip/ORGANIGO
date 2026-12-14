@@ -175,8 +175,7 @@ function AdminSignIn() {
         <div className="login-brand-panel">
 
           <Link to="/" className="login-brand-logo">
-            <span className="brand-icon">🌿</span>
-            <span>ORGANIGO</span>
+            <img src="/organigo-final.png" alt="ORGANIGO" style={{ width: "min(100%, 260px)", height: "auto", background: "#fff", borderRadius: 8 }} />
           </Link>
 
           <div className="brand-content">
@@ -231,8 +230,7 @@ function AdminSignIn() {
         <div className="login-form-panel">
 
           <div className="login-mobile-logo">
-            <span>🌿</span>
-            ORGANIGO
+            <img src="/organigo-final.png" alt="ORGANIGO" style={{ width: "min(100%, 220px)", height: "auto" }} />
           </div>
 
           <div className="login-form-content">
