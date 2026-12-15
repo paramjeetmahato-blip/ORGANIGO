@@ -1,8 +1,9 @@
 export function serviceFor(category) {
   const key = category.toLowerCase().replace(/[-_]+/g, " ");
   if (/\btiffins?\b/.test(key)) return "School Tiffin";
-  if (/\b(fresh cut|pre cut|cut fruits?|cut vegetables?)\b/.test(key)) return "Fresh Cut";
-  if (/\b(salads?|juices?)\b/.test(key)) return "Salads & Juices";
+  if (/\b(fresh cut|pre cut|cut fruits?|cut vegetables?)\b/.test(key) || key === "salads") return "Fresh Cut & Salads";
+  if (key === "salads & juices" || key === "juices & beverages" || key === "juice") return "Juices & Beverages";
+  if (/\bsalads?\b/.test(key)) return "Fresh Cut & Salads";
   return "Grocery";
 }
 
