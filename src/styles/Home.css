@@ -2148,3 +2148,27 @@ body:has(.location-modal-backdrop) .organigo-floating-cart {
   .shop-front .category-explorer .category-item strong {font-size:11px; min-height:30px;}
   .shop-front .category-refine {padding:12px; margin:12px 0;}
 }
+
+/* Service storefront and category shopping */
+.shop-front .category-group {margin:0 0 22px;}
+.shop-front .category-group h2 {font-size:21px;margin:0 0 12px;color:#173b29;}
+.shop-front .category-browser-heading,.shop-front .category-browser {width:calc(100% - 32px);max-width:1280px;margin:16px auto;}
+.shop-front .category-browser {display:flex;align-items:flex-start;gap:18px;}
+.shop-front .category-browser > .organigo-shopping-area {flex:1;min-width:0;width:auto;margin:0;padding:0;}
+.shop-front .category-sidebar {flex:0 0 144px;display:flex;flex-direction:column;gap:6px;position:sticky;top:100px;max-height:calc(100dvh - 190px);overflow:auto;background:#fff;border:1px solid #e2e9e3;border-radius:12px;padding:6px;}
+.shop-front .category-sidebar button {display:flex;flex-direction:column;align-items:center;gap:5px;border:0;border-radius:8px;background:white;padding:8px 4px;color:#243b2e;font:inherit;font-size:12px;cursor:pointer;text-align:center;}
+.shop-front .category-sidebar button[aria-pressed="true"] {background:#e5f4e8;box-shadow:inset 3px 0 #16823b;font-weight:700;}
+.shop-front .category-sidebar img {width:58px;height:58px;object-fit:contain;border-radius:8px;}
+.shop-front .category-browser .organigo-product-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;}
+@media(max-width:600px){
+.shop-front .category-group h2 {font-size:17px;margin-bottom:8px;}
+.shop-front .category-group {margin-bottom:16px;}
+.shop-front .category-browser-heading,.shop-front .category-browser {width:100%;margin:8px 0;}
+.shop-front .category-browser {gap:6px;padding:0 5px;}
+.shop-front .category-sidebar {flex-basis:76px;top:120px;padding:3px;max-height:calc(100dvh - 200px);}
+.shop-front .category-sidebar img {width:43px;height:43px;}
+.shop-front .category-sidebar button {font-size:10px;padding:6px 2px;overflow-wrap:anywhere;}
+.shop-front .category-browser .organigo-product-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;}
+.shop-front .category-browser .organigo-product-grid > * {min-width:0;width:100%;}
+.shop-front .category-browser .section-heading h2 {font-size:16px;}
+}
