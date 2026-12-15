@@ -1,4 +1,4 @@
-export const services = [["Grocery","grocery"],["Fresh Cut","fresh-cut"],["Salads & Juices","salads-juices"],["School Tiffin","school-tiffin"]];
+export const services = [["Grocery","grocery"],["Fresh Cut & Salads","fresh-cut"],["Juices & Beverages","salads-juices"],["School Tiffin","school-tiffin"]];
 export const money = n => Number(n).toLocaleString("en-IN",{style:"currency",currency:"INR",minimumFractionDigits:0,maximumFractionDigits:2});
 export const isCash = order => ["Cash on Delivery","COD"].includes(order.paymentMethod);
 export function paymentState(order) {
