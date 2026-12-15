@@ -261,6 +261,9 @@ const data = {};
 const allowedFields = [
 "name",
 "description",
+"supplierName",
+"licenceType",
+"licenceNumber",
 "image",
 "productType",
 "pricingMode",
@@ -455,6 +458,10 @@ if (data.description !== undefined) {
 data.description = String(data.description).trim();
 }
 
+for (const field of ["supplierName", "licenceType", "licenceNumber"]) {
+  if (data[field] !== undefined) data[field] = String(data[field] ?? "").trim();
+}
+
 // SELLER INFORMATION
 
 // Currently all products belong to ORGANIGO.
@@ -476,7 +483,7 @@ try {
 const products = await Product.find({
 isActive: true,
 })
-.select("-purchasePrice -variants.purchasePrice -sellerId")
+.select("-purchasePrice -variants.purchasePrice -sellerId -supplierName -licenceType -licenceNumber")
 .sort({ createdAt: -1 });
 
 res.status(200).json({
