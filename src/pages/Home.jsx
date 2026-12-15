@@ -281,6 +281,7 @@ function Home() {
   const [service, setService] = useState("Grocery");
   const [products, setProducts] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState("All");
+  const [selectedSubcategory, setSelectedSubcategory] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -302,7 +303,7 @@ function Home() {
         .then(response => response.ok ? response.json() : null)
         .then(data => {
           if (!controller.signal.aborted && Array.isArray(data?.categories)) {
-            setCategoryInfo(data.categories.filter(item => !item.parentCategory && item.isActive !== false));
+            setCategoryInfo(data.categories.filter(item => item.isActive !== false));
           }
         })
         .catch(() => {}); // Keep the product-based category fallback when offline.
@@ -368,12 +369,13 @@ function Home() {
     const next = normalizeCategory(category);
     if (next !== "All" && next !== "Special Offers") setService(serviceFor(next));
     setSelectedCategory(next);
+    setSelectedSubcategory("");
     window.dispatchEvent(new Event("organigoSearchReset"));
     setSearchQuery("");
 
     requestAnimationFrame(() => {
       document
-        .getElementById("shop-products")
+        .getElementById("shop-categories")
         ?.scrollIntoView({
           behavior: "smooth",
           block: "start",
@@ -401,6 +403,7 @@ function Home() {
     const handleSearch = (event) => {
       setSearchQuery(String(event.detail || ""));
       setSelectedCategory("All");
+      setSelectedSubcategory("");
     };
 
     const handleFooterCategory = (event) => {
@@ -447,7 +450,7 @@ function Home() {
   ========================================= */
 
   const published = useMemo(() => {
-    const byId = new Map(categoryInfo.map(item => [String(item._id), item]));
+    const byId = new Map(categoryInfo.filter(item => !item.parentCategory).map(item => [String(item._id), item]));
     return products.filter(product => product.isActive !== false).map(product => {
       const category = byId.get(String(product.categoryId?._id || product.categoryId));
       return category ? { ...product, category: normalizeCategory(category.name) } : product;
@@ -491,7 +494,7 @@ function Home() {
     for (const product of availableProducts) {
       if (product.image && !photos.has(product.category)) photos.set(product.category, product.image);
     }
-    for (const item of categoryInfo) {
+    for (const item of categoryInfo.filter(item => !item.parentCategory)) {
       if (item.image) photos.set(normalizeCategory(item.name), item.image);
     }
     return photos;
@@ -500,6 +503,12 @@ function Home() {
   /* =========================================
      SEARCH AND CATEGORY FILTER
   ========================================= */
+
+  const subcategories = useMemo(() => {
+    const root = categoryInfo.find(item => !item.parentCategory && normalizeCategory(item.name) === selectedCategory);
+    if (!root) return [];
+    return categoryInfo.filter(item => String(item.parentCategory?._id || item.parentCategory) === String(root._id));
+  }, [categoryInfo, selectedCategory]);
 
   const filteredProducts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -520,14 +529,14 @@ function Home() {
           ? product.isOnOffer && getDiscount(product) > 0
           : product.category === selectedCategory);
 
-      return matchesSearch && matchesCategory;
+      return matchesSearch && matchesCategory && (!selectedSubcategory || String(product.subCategoryId?._id || product.subCategoryId) === selectedSubcategory);
     });
 
     if (sort === "low") return matches.sort((a, b) => a.price - b.price);
     if (sort === "high") return matches.sort((a, b) => b.price - a.price);
     if (sort === "discount") return matches.sort((a, b) => getDiscount(b) - getDiscount(a));
     return matches;
-  }, [availableProducts, selectedCategory, searchQuery, sort]);
+  }, [availableProducts, selectedCategory, selectedSubcategory, searchQuery, sort]);
 
   /* =========================================
      SPECIAL OFFERS
@@ -823,6 +832,7 @@ function Home() {
                   window.dispatchEvent(new Event("organigoSearchReset"));
                   setSearchQuery("");
                   setSelectedCategory("All");
+      setSelectedSubcategory("");
                 }}>
                 <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.8"
                   strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{icon}</svg>
@@ -971,7 +981,7 @@ function Home() {
         {/* CATEGORY SECTION */}
 
         {categories.length > 0 && (!storefront || !searchQuery.trim()) && (
-          <section className="organigo-categories">
+          <section id="shop-categories" className="organigo-categories category-explorer">
             <div className="section-heading">
               <div>
                 <span className="section-label">
@@ -1014,6 +1024,20 @@ function Home() {
                 </button>
               ))}
             </div>
+          </section>
+        )}
+
+        {storefront && !searchQuery.trim() && selectedCategory !== "All" && (
+          <section className="category-refine" aria-label="Filter products">
+            <div className="category-refine-heading">
+              <div><button type="button" onClick={() => selectCategory("All")}>All categories</button><span> / </span><strong>{selectedCategory}</strong></div>
+              {sortControl}
+            </div>
+            {subcategories.length > 0 && <nav className="category-chips" aria-label="Subcategories">
+              <button type="button" aria-pressed={!selectedSubcategory} onClick={() => setSelectedSubcategory("")}>All {selectedCategory}</button>
+              {subcategories.map(item => <button key={item._id} type="button" aria-pressed={selectedSubcategory === String(item._id)} onClick={() => setSelectedSubcategory(String(item._id))}>{item.name}</button>)}
+            </nav>}
+            <small aria-live="polite">{filteredProducts.length} products available</small>
           </section>
         )}
 
