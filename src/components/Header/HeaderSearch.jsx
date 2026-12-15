@@ -77,7 +77,8 @@ function HeaderSearch({
         <input
           id="organigo-search"
           name="search"
-          type="search"
+          type="text"
+          inputMode="search"
           ref={input}
           placeholder={focused ? "Search products" : ""}
           enterKeyHint="search"
@@ -106,8 +107,9 @@ function HeaderSearch({
         <button
           type="button"
           className="header-search-clear"
-          onClick={() => { onClear(); input.current.focus(); }}
+          onClick={() => { onClear(); input.current?.focus(); }}
           aria-label="Clear search"
+          title="Clear search"
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
             strokeWidth="2" strokeLinecap="round">
