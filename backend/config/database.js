@@ -10,7 +10,7 @@ const connectDB = async () => {
       throw new Error("MONGO_URI is missing in .env file");
     }
 
-    await mongoose.connect(process.env.MONGO_URI);
+    await mongoose.connect(process.env.MONGO_URI, { family: 4 });
 
     console.log("MongoDB Connected Successfully!");
 

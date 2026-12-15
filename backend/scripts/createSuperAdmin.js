@@ -60,7 +60,7 @@ const createSuperAdmin = async () => {
       throw new Error("JWT_SECRET missing in .env");
     }
 
-    await mongoose.connect(process.env.MONGO_URI);
+    await mongoose.connect(process.env.MONGO_URI, { family: 4 });
 
     console.log("\nMongoDB Connected!");
 
