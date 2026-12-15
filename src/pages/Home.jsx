@@ -979,22 +979,19 @@ function Home() {
         )}
 
         {/* CATEGORY SECTION */}
-
-        {categories.length > 0 && (!storefront || !searchQuery.trim()) && (
+        {categories.length > 0 && (!storefront || isBrowsing) && (
           <section id="shop-categories" className="organigo-categories category-explorer">
-            <div className="section-heading">
-              <div>
-                <span className="section-label">
-                  EXPLORE OUR STORE
-                </span>
-
-                <h2>Shop by category</h2>
-              </div>
-              {storefront && isBrowsing && availableProducts.length > 6 && !sort && sortControl}
-            </div>
-
-            <div className="category-list" data-count={categories.length + 1}>
-              {["All", ...categories].map((category) => (
+            {(storefront && service === "Grocery" ? [
+              ["Grocery & Kitchen", ["All","Fruits","Vegetables","Atta, Rice & Dal","Oil & Masala","Dairy","Eggs","Bakery"]],
+              ["Snacks & Drinks", ["Snacks","Beverages","Instant Food","Sauces & Spreads"]],
+              ["Beauty & Personal Care", ["Personal Care"]],
+              ["Home & Everyday Essentials", ["Household Essentials","Pooja Essentials","Baby Care","Stationery"]],
+              ["More categories", categories.filter(name => !["Fruits","Vegetables","Atta, Rice & Dal","Oil & Masala","Dairy","Eggs","Bakery","Snacks","Beverages","Instant Food","Sauces & Spreads","Personal Care","Household Essentials","Pooja Essentials","Baby Care","Stationery"].includes(name))]
+            ] : [["Shop by category", ["All", ...categories]]]).map(([title, names]) => {
+              const visible = names.filter(name => name === "All" || categories.includes(name));
+              if (!visible.length) return null;
+              return <div className="category-group" key={title}><h2>{title}</h2>
+                <div className="category-list">{visible.map(category => (
                 <button
                   key={category}
                   type="button"
@@ -1022,25 +1019,27 @@ function Home() {
 
                   <strong>{category === "All" ? "All products" : category}</strong>
                 </button>
-              ))}
-            </div>
+
+                ))}</div></div>;
+            })}
           </section>
         )}
-
         {storefront && !searchQuery.trim() && selectedCategory !== "All" && (
-          <section className="category-refine" aria-label="Filter products">
+          <section id="shop-categories" className="category-refine category-browser-heading">
             <div className="category-refine-heading">
-              <div><button type="button" onClick={() => selectCategory("All")}>All categories</button><span> / </span><strong>{selectedCategory}</strong></div>
+              <div><button type="button" onClick={() => selectCategory("All")}>← All categories</button><span> / </span><strong>{selectedCategory}</strong></div>
               {sortControl}
             </div>
-            {subcategories.length > 0 && <nav className="category-chips" aria-label="Subcategories">
-              <button type="button" aria-pressed={!selectedSubcategory} onClick={() => setSelectedSubcategory("")}>All {selectedCategory}</button>
-              {subcategories.map(item => <button key={item._id} type="button" aria-pressed={selectedSubcategory === String(item._id)} onClick={() => setSelectedSubcategory(String(item._id))}>{item.name}</button>)}
-            </nav>}
             <small aria-live="polite">{filteredProducts.length} products available</small>
           </section>
         )}
-
+        <div className={storefront && !searchQuery.trim() && selectedCategory !== "All" ? "category-browser" : ""}>
+          {storefront && !searchQuery.trim() && selectedCategory !== "All" && subcategories.length > 0 && <nav className="category-sidebar" aria-label="Subcategories">
+            {[{_id:"",name:"All",image:""}, ...subcategories].map(item => <button key={item._id} type="button" aria-pressed={selectedSubcategory === String(item._id)} onClick={() => setSelectedSubcategory(String(item._id))}>
+              <SafeImage src={item.image || availableProducts.find(p => String(p.subCategoryId?._id || p.subCategoryId) === String(item._id))?.image || CATEGORY_IMAGES[selectedCategory] || categoryPictures.get(selectedCategory) || DEFAULT_IMAGE} alt="" />
+              <span>{item.name}</span>
+            </button>)}
+          </nav>}
         {/* PRODUCT AREA */}
 
         <div
@@ -1173,6 +1172,8 @@ function Home() {
               )}
             </section>
           )}
+        </div>
+
         </div>
 
         {/* ORGANIGO BENEFITS */}
