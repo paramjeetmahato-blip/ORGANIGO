@@ -113,6 +113,10 @@ const productSchema = new mongoose.Schema(
       default: "",
     },
 
+    supplierName: { type: String, trim: true, default: "", maxlength: 150 },
+    licenceType: { type: String, trim: true, default: "", maxlength: 80 },
+    licenceNumber: { type: String, trim: true, default: "", maxlength: 100 },
+
     // CATEGORY SYSTEM
 
     categoryId: {
