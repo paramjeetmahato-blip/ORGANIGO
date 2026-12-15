@@ -217,6 +217,16 @@ function Icon({ name, size = 24 }) {
    SAFE PRODUCT IMAGE
 ========================================= */
 
+function CategoryPhoto({ item, products, allImage }) {
+  const photo = item.image || (item._id ? products.find(p =>
+    String(p.subCategoryId?._id || p.subCategoryId) === String(item._id) && p.image
+  )?.image : allImage);
+  return photo ? <SafeImage src={photo} alt={item.name} /> :
+    <div aria-hidden="true" style={{width:"100%",aspectRatio:"1",display:"grid",placeItems:"center",background:"#edf5ee",color:"#16823b",borderRadius:10,fontSize:20,fontWeight:700}}>
+      {item.name.split(/\s+/).slice(0,2).map(word => word[0]).join("").toUpperCase()}
+    </div>;
+}
+
 function SafeImage(props) {
   return <ImageWithFallback key={props.src} {...props} />;
 }
@@ -992,7 +1002,7 @@ function Home() {
                     selectCategory(parent.name);
                     setSelectedSubcategory(String(item._id));
                   }}>
-                    <div className="category-image"><SafeImage src={item.image || availableProducts.find(p => String(p.subCategoryId?._id || p.subCategoryId) === String(item._id))?.image || SERVICE_PHOTOS[service]} alt="" /></div>
+                    <div className="category-image"><CategoryPhoto item={item} products={availableProducts} /></div>
                     <strong>{item.name}</strong>
                   </button>
                 ))}
@@ -1058,7 +1068,7 @@ function Home() {
         <div className={storefront && !searchQuery.trim() && selectedCategory !== "All" ? "category-browser" : ""}>
           {storefront && !searchQuery.trim() && selectedCategory !== "All" && subcategories.length > 0 && <nav className="category-sidebar" aria-label="Subcategories">
             {[{_id:"",name:"All",image:""}, ...subcategories].map(item => <button key={item._id} type="button" aria-pressed={selectedSubcategory === String(item._id)} onClick={() => setSelectedSubcategory(String(item._id))}>
-              <SafeImage src={item.image || availableProducts.find(p => String(p.subCategoryId?._id || p.subCategoryId) === String(item._id))?.image || CATEGORY_IMAGES[selectedCategory] || categoryPictures.get(selectedCategory) || DEFAULT_IMAGE} alt="" />
+              <CategoryPhoto item={item} products={availableProducts} allImage={CATEGORY_IMAGES[selectedCategory] || categoryPictures.get(selectedCategory)} />
               <span>{item.name}</span>
             </button>)}
           </nav>}
