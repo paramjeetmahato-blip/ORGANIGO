@@ -4,6 +4,7 @@ import { notifyCatalogChange, serviceFor } from "../../utils/storeCatalog";
 import { getToken } from "../../utils/auth";
 import API_BASE_URL from "../../services/api";
 
+import { suggestCategory } from "../../utils/categoryMaster";
 import "./ProductInventory.css";
 
 const API_URL = `${API_BASE_URL}/api`;
@@ -75,6 +76,7 @@ function ProductInventory({startAdd,service,onChangeTab}) {
   const [success, setSuccess] = useState("");
 
   const [form, setForm] = useState(initialForm);
+  const [manualCategory, setManualCategory] = useState(false);
 
   const [editingId, setEditingId] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
@@ -183,18 +185,16 @@ function ProductInventory({startAdd,service,onChangeTab}) {
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
 
-    setForm((previous) => ({
+    if (name === "categoryId" || name === "subCategoryId") setManualCategory(true);
+    const suggestion = name === "name" && !editingId && !manualCategory
+      ? suggestCategory(value, categories, choices) : null;
+    setForm(previous => ({
       ...previous,
       [name]: type === "checkbox" ? checked : value,
+      ...(name === "categoryId" ? {subCategoryId: ""} : {}),
+      ...(name === "name" && !editingId && !manualCategory
+        ? suggestion || {categoryId: "", subCategoryId: ""} : {}),
     }));
-
-    if (name === "categoryId") {
-      setForm((previous) => ({
-        ...previous,
-        categoryId: value,
-        subCategoryId: "",
-      }));
-    }
   };
 
   // =====================================
@@ -240,6 +240,7 @@ function ProductInventory({startAdd,service,onChangeTab}) {
   // =====================================
 
   const resetForm = () => {
+    setManualCategory(false);
     setForm(initialForm);
     setAdvanced(false);
     setEditingId(null);
@@ -644,6 +645,8 @@ function ProductInventory({startAdd,service,onChangeTab}) {
 
             <div className="pi-field">
               <label>Main Category *</label>
+              {!editingId && <small>{manualCategory ? "Manual selection" : "Suggested from product name; you can change it."}</small>}
+              {!editingId && manualCategory && <button type="button" className="st-link" onClick={() => {setManualCategory(false); const match = suggestCategory(form.name, categories, choices); setForm(p => ({...p, ...(match || {categoryId: "", subCategoryId: ""})}));}}>Auto detect again</button>}
 
               <select
                 name="categoryId"
