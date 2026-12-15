@@ -121,6 +121,8 @@ organizationSchema.index({
 // EXPORT MODEL
 // =====================================
 
+const {expose}=require("../utils/businessId");
+expose(organizationSchema,"organization");
 module.exports =
   mongoose.models.Organization ||
   mongoose.model("Organization", organizationSchema);

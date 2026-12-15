@@ -1,0 +1,7 @@
+.store-commerce {margin:20px 0;padding:clamp(16px,3vw,32px);overflow-wrap:anywhere;color:#153f31}
+.store-commerce :is(h2,h3,p) {margin:10px 0 16px}
+.store-commerce :is(small,p) {color:#516d62;font-size:13px;line-height:1.6}
+.store-commerce label {display:grid;gap:7px;font-size:14px;font-weight:600;min-width:0}
+.store-commerce :is(input,select){display:block;width:100%;background:#f8fcf9;border:1px solid #cbdfd3;border-radius:10px;min-height:43px;font:inherit;padding:10px;color:#174032}
+.store-commerce .store-fields {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:15px;margin:16px 0}
+.store-commerce details {padding:12px;border-block:1px solid #e2ebe5;margin-bottom:16px;cursor:pointer}

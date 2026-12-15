@@ -18,7 +18,7 @@ function exportRows(rows) {
   setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 }
 
-export default function Payments({orders,loading,error,refresh,gateway}) {
+export default function Payments({owner,orders,loading,error,refresh,gateway}) {
   const [query,setQuery] = useState("");
   const [status,setStatus] = useState("All");
   const [method,setMethod] = useState("All");
@@ -28,13 +28,14 @@ export default function Payments({orders,loading,error,refresh,gateway}) {
     (status==="All" || status===paymentState(o)) &&
     (method==="All" || isCash(o)===(method==="COD")) &&
     [o.orderId,o.paymentReference,o.customer?.name].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
-  async function record(o) {
+  async function record(o, refund=false) {
+    if(refund && !o.refundId && !window.confirm("Refund the entire "+money(o.total)+" sandbox payment for "+o.orderId+"?")) return;
     const cash = isCash(o);
     if (cash && !window.confirm("Confirm you received "+money(o.total)+" in cash for "+o.orderId+"? This records the receipt and cannot be undone here.")) return;
     setBusy(o.orderId);
     setMessage("");
     try {
-      const response = await fetch(API+"/api/orders/"+encodeURIComponent(o.orderId)+(cash?"/collect":"/payment/check"), {
+      const response = await fetch(API+"/api/orders/"+encodeURIComponent(o.orderId)+(refund?"/refund":cash?"/collect":"/payment/check"), {
         method:"POST",headers:{Authorization:"Bearer "+getToken()}
       });
       const data = await response.json();
@@ -56,7 +57,7 @@ export default function Payments({orders,loading,error,refresh,gateway}) {
       <div className="st-tools">
         <input type="search" aria-label="Search payments" placeholder="Order ID, name or receipt" value={query} onChange={e=>setQuery(e.target.value)}/>
         <select aria-label="Payment method" value={method} onChange={e=>setMethod(e.target.value)}><option value="All">All methods</option><option>COD</option><option>Online</option></select>
-        <select aria-label="Payment status" value={status} onChange={e=>setStatus(e.target.value)}>{["All","Pending","Due","Collected","Paid","Cancelled","Expired"].map(s=><option key={s} value={s}>{s==="All"?"All statuses":s}</option>)}</select>
+        <select aria-label="Payment status" value={status} onChange={e=>setStatus(e.target.value)}>{["All","Pending","Due","Collected","Paid","Cancelled","Expired","Refunded"].map(s=><option key={s} value={s}>{s==="All"?"All statuses":s}</option>)}</select>
       </div>
       {message && <p role="status">{message}</p>}
       {error || loading || !rows.length ? <div className="st-empty">{error || (loading?"Loading transactions…":orders.length?"No matching payments":"No transactions yet")}</div>:
@@ -65,7 +66,11 @@ export default function Payments({orders,loading,error,refresh,gateway}) {
         <td>{isCash(o)?"COD":o.paymentMethod}</td><td>{money(o.total)}</td><td><span className="st-tag" data-state={paymentState(o)}>{paymentState(o)}</span></td>
         <td>{paymentState(o)==="Due" || o.status==="Awaiting Payment" ?
           <button className="st-btn" disabled={!!busy} onClick={()=>record(o)}>{busy===o.orderId?"Checking…":isCash(o)?"Record cash":"Check status"}</button>:
-          <>{o.paymentReference || "—"}{o.paidAt && <small>{new Date(o.paidAt).toLocaleString("en-IN")}</small>}</>}</td></tr>)}</tbody></table></div>}
+          <>
+          {o.refundStatus && <small>Refund · {o.refundStatus}</small>}
+          {gateway && owner && o.paymentMethod==="Cashfree Sandbox" && o.paymentStatus==="Paid" && o.status==="Delivered" &&
+            <button className="st-btn" disabled={!!busy} onClick={()=>record(o,true)}>{o.refundId?"Check refund":"Refund test payment"}</button>}
+          {o.paymentReference || "—"}{o.paidAt && <small>{new Date(o.paidAt).toLocaleString("en-IN")}</small>}</>}</td></tr>)}</tbody></table></div>}
     </section>
   </div>;
 }

@@ -1,3 +1,4 @@
+import { downloadBill } from "../utils/orderBill";
 import SandboxPayment from "../components/SandboxPayment";
 import API_BASE_URL from "../services/api";
 import { useState, useEffect, useCallback } from "react";
@@ -270,7 +271,7 @@ return (
 
                     <div className="order-actions">
 
-                      {/* TRACK ORDER */}
+                      <button type="button" className="order-btn track-btn" onClick={()=>downloadBill(order)}>Download bill (PDF)</button>
                       <button
                         className="order-btn track-btn"
                         onClick={() => trackOrder(order)}

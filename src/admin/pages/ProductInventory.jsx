@@ -12,6 +12,7 @@ const API_URL = `${API_BASE_URL}/api`;
 const initialForm = {
   name: "",
   description: "",
+  sku:"", barcode:"", hsn:"",
   supplierName: "",
   licenceType: "",
   licenceNumber: "",
@@ -716,6 +717,10 @@ function ProductInventory({startAdd,service,onChangeTab}) {
             />
           </div>
 
+          <h3 className="pi-form-section-title">Product identification</h3>
+          {["sku","barcode","hsn"].map(key=><label className="pi-field" key={key}>{key.toUpperCase()}
+            <input name={key} value={form[key]||""} maxLength={key==="hsn"?12:80} onChange={handleChange}/>
+          </label>)}
           <h3 className="pi-form-section-title">Supplier & licence details (optional)</h3>
           <div className="pi-field">
             <label>Supplier / shop / manufacturer name</label>

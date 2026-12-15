@@ -148,6 +148,11 @@
    MAP AREA
 ===================================================== */
 
+.organigo-address-map-area .organigo-map-marker-inner {
+  background: #00834c;
+  box-shadow: 0 0 0 6px #009a5430, 0 4px 12px #063d2933;
+}
+.pin-help {position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#124933;color:white;border-radius:16px;padding:8px 14px;z-index:450;font-size:12px;white-space:nowrap;pointer-events:none}
 .organigo-address-map-area {
   grid-column: 1;
   grid-row: 2;
