@@ -2172,3 +2172,26 @@ body:has(.location-modal-backdrop) .organigo-floating-cart {
 .shop-front .category-browser .organigo-product-grid > * {min-width:0;width:100%;}
 .shop-front .category-browser .section-heading h2 {font-size:16px;}
 }
+
+/* Desktop storefront: deliberately different from the compact mobile shop. */
+@media (min-width: 1024px) {
+  .shop-front .category-explorer {max-width:1280px;width:calc(100% - 64px);margin:24px auto;padding:0;}
+  .shop-front .category-group {background:#fff;border:1px solid #e5ebe6;border-radius:18px;padding:22px 26px;margin-bottom:20px;}
+  .shop-front .category-group h2 {font-size:23px;margin-bottom:18px;}
+  .shop-front .category-explorer .category-list {grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px;}
+  .shop-front .category-explorer .category-item {display:flex;flex-direction:row;align-items:center;text-align:left;gap:10px;padding:10px;background:#f7faf7;border:1px solid #e6eee7;border-radius:12px;min-height:84px;}
+  .shop-front .category-explorer .category-item .category-image {flex:0 0 56px;width:56px;height:56px;aspect-ratio:1;}
+  .shop-front .category-explorer .category-item strong {min-height:0;font-size:13px;text-align:left;flex:1;}
+  .shop-front .category-browser {gap:24px;width:calc(100% - 64px);}
+  .shop-front .category-browser-heading {width:calc(100% - 64px);margin:24px auto;}
+  .shop-front .category-sidebar {flex-basis:224px;padding:12px;border-radius:14px;}
+  .shop-front .category-sidebar button {flex-direction:row;justify-content:flex-start;text-align:left;gap:12px;font-size:14px;padding:10px;}
+  .shop-front .category-sidebar img,.shop-front .category-sidebar button > div {width:44px!important;height:44px!important;flex:0 0 44px;}
+  .shop-front .category-browser .organigo-product-grid {grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:18px;}
+  .shop-front .organigo-product-grid {grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:18px;}
+}
+/* Phones and tablets retain touch-first square category cards. */
+@media (min-width:601px) and (max-width:1023px) {
+  .shop-front .category-explorer .category-list {grid-template-columns:repeat(5,minmax(0,1fr));}
+  .shop-front .category-browser .organigo-product-grid {grid-template-columns:repeat(3,minmax(0,1fr));}
+}
