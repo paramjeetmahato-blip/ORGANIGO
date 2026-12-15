@@ -978,6 +978,28 @@ function Home() {
 
         )}
 
+        {storefront && isBrowsing && service !== "Grocery" && (
+          <section className="organigo-categories category-explorer">
+            <div className="category-group">
+              <h2>Explore {service}</h2>
+              <div className="category-list">
+                {categoryInfo.filter(item => {
+                  const parent = categoryInfo.find(root => !root.parentCategory && String(root._id) === String(item.parentCategory?._id || item.parentCategory));
+                  return parent && serviceFor(normalizeCategory(parent.name)) === service;
+                }).map(item => (
+                  <button key={item._id} type="button" className="category-item" onClick={() => {
+                    const parent = categoryInfo.find(root => String(root._id) === String(item.parentCategory?._id || item.parentCategory));
+                    selectCategory(parent.name);
+                    setSelectedSubcategory(String(item._id));
+                  }}>
+                    <div className="category-image"><SafeImage src={item.image || availableProducts.find(p => String(p.subCategoryId?._id || p.subCategoryId) === String(item._id))?.image || SERVICE_PHOTOS[service]} alt="" /></div>
+                    <strong>{item.name}</strong>
+                  </button>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
         {/* CATEGORY SECTION */}
         {categories.length > 0 && (!storefront || isBrowsing) && (
           <section id="shop-categories" className="organigo-categories category-explorer">
@@ -987,7 +1009,7 @@ function Home() {
               ["Beauty & Personal Care", ["Personal Care"]],
               ["Home & Everyday Essentials", ["Household Essentials","Pooja Essentials","Baby Care","Stationery"]],
               ["More categories", categories.filter(name => !["Fruits","Vegetables","Atta, Rice & Dal","Oil & Masala","Dairy","Eggs","Bakery","Snacks","Beverages","Instant Food","Sauces & Spreads","Personal Care","Household Essentials","Pooja Essentials","Baby Care","Stationery"].includes(name))]
-            ] : [["Shop by category", ["All", ...categories]]]).map(([title, names]) => {
+            ] : [["All categories", ["All", ...categories]]]).map(([title, names]) => {
               const visible = names.filter(name => name === "All" || categories.includes(name));
               if (!visible.length) return null;
               return <div className="category-group" key={title}><h2>{title}</h2>
