@@ -1,3 +1,4 @@
+import { categoryMaster } from "../../utils/categoryMaster";
 import { notifyCatalogChange } from "../../utils/storeCatalog";
 import React, { useEffect, useState, useCallback, useMemo } from "react";
 
@@ -210,6 +211,48 @@ function CategoryManagement() {
   // =====================================
   // ADD / UPDATE CATEGORY
   // =====================================
+
+  const installDefaults = async () => {
+    if (saving || loading || !token) return;
+    setSaving(true);
+    setError("");
+    setSuccess("");
+    let created = 0;
+    let skipped = 0;
+    try {
+      const existing = await fetchCategories();
+      const ensure = async (name, parentCategory, image) => {
+        const slug = createSlug(name);
+        const found = existing.find(c => c.slug === slug);
+        if (found) {
+          if (getParentId(found) !== (parentCategory || "") || !found.isActive) return null;
+          return found;
+        }
+        const response = await fetch(API_URL, {
+          method: "POST",
+          headers: {"Content-Type":"application/json", Authorization: `Bearer ${token}`},
+          body: JSON.stringify({name, parentCategory, image, sortOrder: 0}),
+        });
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.message || "Category installation failed.");
+        existing.push(data.category);
+        created++;
+        return data.category;
+      };
+      for (const [parent, image, child] of categoryMaster) {
+        const root = await ensure(parent, null, `/categories/${image}.webp`);
+        if (!root) { skipped++; continue; }
+        if (!await ensure(child, String(root._id), "")) skipped++;
+      }
+      setSuccess(`Installed ${created} new categories. ${skipped} conflicting or inactive rules skipped. Existing categories preserved.`);
+    } catch (err) {
+      setError(`${err.message} (${created} categories already installed; retry safely.)`);
+    } finally {
+      notifyCatalogChange();
+      await reloadCategories();
+      setSaving(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -469,6 +512,7 @@ function CategoryManagement() {
         </div>
 
         <div className="category-total">
+          <button type="button" className="category-save-btn" disabled={saving || loading} onClick={installDefaults}>{saving ? "Working..." : "Install Default Categories"}</button>
           <strong>{categories.length}</strong>
           <span>Total Categories</span>
         </div>
