@@ -2089,3 +2089,37 @@ body:has(.location-modal-backdrop) .organigo-floating-cart {
   .shop-front .product-add-button, .shop-front .product-quantity-control { min-width: 70px; }
   .shop-front .product-quantity-control button { width: 26px; }
 }
+
+/* ORGANIGO CATEGORY IMAGE STANDARD */
+
+.organigo-home .category-list .category-item {
+  min-width: 0;
+  align-self: start;
+}
+
+.organigo-home .category-list .category-image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #f4f7f2;
+}
+
+.organigo-home .category-list .category-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.organigo-home .category-list .category-item strong {
+  display: block;
+  min-height: 36px;
+  text-align: center;
+  line-height: 1.3;
+  padding-top: 4px;
+}
+

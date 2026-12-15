@@ -18,28 +18,32 @@ const DEFAULT_IMAGE =
   "https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&q=85";
 
 const CATEGORY_IMAGES = {
-  Fruits:
-    "https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=400&q=85",
-
-  Vegetables:
-    "https://images.unsplash.com/photo-1540420773420-3366772f4999?w=400&q=85",
-
-  Juice:
-    "https://images.unsplash.com/photo-1600271886742-f049cd451bba?w=400&q=85",
-
-  Dairy:
-    "https://images.unsplash.com/photo-1563636619-e9143da7973b?w=400&q=85",
-
-  Bakery:
-    "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=400&q=85",
-
-  Snacks:
-    "https://images.unsplash.com/photo-1621939514649-280e2aa2f7c1?w=400&q=85",
-
-  Beverages:
-    "https://images.unsplash.com/photo-1544145945-f90425340c7e?w=400&q=85",
-
-  Grocery: DEFAULT_IMAGE,
+  "Fruits": "/categories/fruits.webp",
+  "Fresh Fruits": "/categories/fruits.webp",
+  "Vegetables": "/categories/vegetables.webp",
+  "Fresh Vegetables": "/categories/vegetables.webp",
+  "Dairy": "/categories/dairy.webp",
+  "Milk & Dairy": "/categories/dairy.webp",
+  "Juice": "/categories/salads-juices.webp",
+  "Bakery": "/categories/bakery.webp",
+  "Snacks": "/categories/snacks.webp",
+  "Beverages": "/categories/beverages.webp",
+  "Grocery": "/categories/staples.webp",
+  "All": "/categories/staples.webp",
+  "Atta, Rice & Dal": "/categories/staples.webp",
+  "Atta Rice & Dal": "/categories/staples.webp",
+  "Oil & Masala": "/categories/spices.webp",
+  "Oil & Spices": "/categories/spices.webp",
+  "Personal Care": "/categories/personal-care.webp",
+  "Household": "/categories/household.webp",
+  "Household Essentials": "/categories/household.webp",
+  "Cleaning Supplies": "/categories/household.webp",
+  "Pooja Essentials": "/categories/pooja.webp",
+  "Baby Care": "/categories/baby-care.webp",
+  "Stationery": "/categories/stationery.webp",
+  "Fresh Cut": "/categories/fresh-cut.webp",
+  "Salads & Juices": "/categories/salads-juices.webp",
+  "School Tiffin": "/categories/school-tiffin.webp"
 };
 
 const SERVICES = [
@@ -999,7 +1003,7 @@ function Home() {
                   <div className="category-image">
                     <SafeImage
                       src={
-                        categoryPictures.get(category) || CATEGORY_IMAGES[category] ||
+                        (category === "All" ? "/services/grocery.jpg" : CATEGORY_IMAGES[category]) || categoryPictures.get(category) ||
                         DEFAULT_IMAGE
                       }
                       alt=""
