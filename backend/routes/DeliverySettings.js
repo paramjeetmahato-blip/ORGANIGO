@@ -9,7 +9,7 @@ const { protect, authorize } = require("../middleware/auth");
 // PUBLIC API
 // =================================
 
-router.get("/", async (req, res) => {
+async function getSettings(req,res) {
   try {
     let settings = await DeliverySettings.findOne({
       storeCode: "CHAIBASA_MAIN",
@@ -27,9 +27,10 @@ router.get("/", async (req, res) => {
       });
     }
 
+    const {storeCode,storeName,hubLatitude,hubLongitude,deliveryRadiusKm,isDeliveryActive} = settings;
     res.status(200).json({
       success: true,
-      settings,
+      settings:req.user ? settings : {storeCode,storeName,hubLatitude,hubLongitude,deliveryRadiusKm,isDeliveryActive},
     });
   } catch (error) {
     console.error("Get Delivery Settings Error:", error);
@@ -39,7 +40,9 @@ router.get("/", async (req, res) => {
       message: "Unable to fetch delivery settings.",
     });
   }
-});
+}
+router.get("/",getSettings);
+router.get("/admin",protect,authorize("admin","superadmin"),getSettings);
 
 // =================================
 // UPDATE DELIVERY SETTINGS
@@ -60,6 +63,15 @@ router.patch(
       } = req.body;
 
       const updates = {};
+      for (const field of ["storeName","address","city","state","pincode"]) {
+        const value = req.body[field];
+        if (value === undefined) continue;
+        if (typeof value !== "string" || value.trim().length > (field==="address"?300:90) ||
+            (field === "pincode" ? (value && !/^[0-9]{6}$/.test(value)) : !value.trim())) {
+          return res.status(400).json({success:false,message:"Please check "+field+"."});
+        }
+        updates[field] = value.trim();
+      }
 
       if (deliveryRadiusKm !== undefined) {
         const radius = Number(deliveryRadiusKm);
@@ -122,9 +134,7 @@ router.patch(
         { storeCode: "CHAIBASA_MAIN" },
         {
           $set: updates,
-          $setOnInsert: {
-            storeName: "ORGANIGO Chaibasa",
-          },
+
         },
         {
           new: true,

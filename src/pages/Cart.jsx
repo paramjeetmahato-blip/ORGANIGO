@@ -194,12 +194,16 @@ function Cart() {
      CHECKOUT STAGES
   ========================================= */
 
-  const [checkoutStep, setCheckoutStep] = useState("cart");
+  const [checkoutStep, setCheckoutStep] = useState(()=>sessionStorage.getItem("organigoCheckoutReturnStep")==="address"?"address":"cart");
 
+  const [sandbox,setSandbox] = useState(false);
+  useEffect(()=>{
+    if (checkoutStep==="payment") fetch(ORDER_API+"/payment-options")
+      .then(r=>r.json()).then(d=>setSandbox(d.sandbox===true)).catch(()=>setSandbox(false));
+  },[checkoutStep]);
   const [selectedPaymentMethod, setSelectedPaymentMethod] =
     useState("cod");
 
-  const [showAddressDrawer, setShowAddressDrawer] = useState(false);
 
   /* =========================================
      CART STATES
@@ -251,8 +255,6 @@ function Cart() {
     if (returnStep === "address") {
       sessionStorage.removeItem("organigoCheckoutReturnStep");
 
-      setCheckoutStep("address");
-      setShowAddressDrawer(true);
     }
   }, []);
 
@@ -269,6 +271,7 @@ function Cart() {
 
     updateDelivery();
 
+    window.addEventListener("organigoDeliverySettingsUpdated",updateDelivery);
     window.addEventListener("focus", updateDelivery);
     window.addEventListener("storage", updateDelivery);
 
@@ -283,6 +286,7 @@ function Cart() {
     );
 
     return () => {
+      window.removeEventListener("organigoDeliverySettingsUpdated",updateDelivery);
       window.removeEventListener("focus", updateDelivery);
       window.removeEventListener("storage", updateDelivery);
 
@@ -480,7 +484,6 @@ function Cart() {
     }
 
     setCheckoutStep("address");
-    setShowAddressDrawer(true);
   };
 
   /* =========================================
@@ -593,7 +596,6 @@ function Cart() {
       "address"
     );
 
-    setShowAddressDrawer(false);
 
     navigate("/addresses", {
       state: {
@@ -603,13 +605,14 @@ function Cart() {
   };
 
   /* =========================================
-     PLACE COD ORDER
+     PLACE ORDER
   ========================================= */
 
   const handlePlaceOrder = async () => {
     if (paymentLoading) return;
 
-    if (selectedPaymentMethod !== "cod") {
+    const online = selectedPaymentMethod==="sandbox" && sandbox;
+    if (!online && selectedPaymentMethod !== "cod") {
       setCheckoutMessage(
         "This payment method is coming soon. Please select Cash on Delivery."
       );
@@ -702,7 +705,8 @@ function Cart() {
 
       deliveryAddressType: "saved",
 
-      paymentMethod: "Cash on Delivery",
+      paymentMethod: online ? "Cashfree Sandbox" : "Cash on Delivery",
+      expectedTotal: Number(payableTotal.toFixed(2)),
     };
 
     try {
@@ -731,7 +735,6 @@ function Cart() {
 
       clearCart();
 
-      setShowAddressDrawer(false);
 
       navigate("/my-orders", {
         replace: true,
@@ -766,7 +769,6 @@ function Cart() {
 
     if (checkoutStep === "address") {
       setCheckoutStep("cart");
-      setShowAddressDrawer(false);
       return;
     }
 
@@ -1253,51 +1255,11 @@ function Cart() {
             </div>
 
             <div className="cart-payment-methods">
-
-              <button
-                type="button"
-                className={`cart-payment-option ${
-                  selectedPaymentMethod === "upi" ? "selected" : ""
-                }`}
-                onClick={() => setSelectedPaymentMethod("upi")}
-              >
-                <span>UPI</span>
-                <small>Coming Soon</small>
-              </button>
-
-              <button
-                type="button"
-                className={`cart-payment-option ${
-                  selectedPaymentMethod === "card" ? "selected" : ""
-                }`}
-                onClick={() => setSelectedPaymentMethod("card")}
-              >
-                <span>Credit / Debit Cards</span>
-                <small>Coming Soon</small>
-              </button>
-
-              <button
-                type="button"
-                className={`cart-payment-option ${
-                  selectedPaymentMethod === "netbanking" ? "selected" : ""
-                }`}
-                onClick={() => setSelectedPaymentMethod("netbanking")}
-              >
-                <span>Net Banking</span>
-                <small>Coming Soon</small>
-              </button>
-
-              <button
-                type="button"
-                className={`cart-payment-option ${
-                  selectedPaymentMethod === "wallet" ? "selected" : ""
-                }`}
-                onClick={() => setSelectedPaymentMethod("wallet")}
-              >
-                <span>Wallets</span>
-                <small>Coming Soon</small>
-              </button>
-
+              {sandbox && <button type="button" className={"cart-payment-option "+(selectedPaymentMethod==="sandbox"?"selected":"")}
+                onClick={()=>{setSelectedPaymentMethod("sandbox");setCheckoutMessage("");}}>
+                <span>Pay online &middot; Cashfree test</span>
+                <small>UPI, cards &amp; more. Test only. No real money. Pay within 30 minutes.</small>
+              </button>}
               <button
                 type="button"
                 className={`cart-payment-option ${
@@ -1395,7 +1357,7 @@ function Cart() {
           >
             {paymentLoading
               ? "Placing Order..."
-              : "Place Order"}
+              : selectedPaymentMethod==="sandbox" ? "Continue to test payment" : "Place Order"}
             {!paymentLoading && <span>›</span>}
           </button>
         )}

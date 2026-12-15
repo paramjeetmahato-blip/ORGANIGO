@@ -17,6 +17,11 @@ const deliverySettingsSchema = new mongoose.Schema(
       trim: true,
     },
 
+    address: String,
+    city: String,
+    state: String,
+    pincode: String,
+
     // Delivery Hub Coordinates
     hubLatitude: {
       type: Number,

@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import API from "../services/api";
 import { Outlet, useLocation } from "react-router-dom";
 
 import Header from "../components/Header";
@@ -15,6 +17,25 @@ const showTestNavigation = navigationOverride === undefined
 function CustomerLayout() {
   const location = useLocation();
   const isCartPage = location.pathname === "/cart";
+
+  useEffect(()=>{
+    const controller = new AbortController();
+    const sync = async ()=>{
+      try {
+        const res = await fetch(API+"/api/delivery-settings",{signal:controller.signal});
+        if (!res.ok) return;
+        const {settings:s} = await res.json();
+        if (!s || controller.signal.aborted) return;
+        localStorage.setItem("organigoDeliverySettings",JSON.stringify({
+          latitude:s.hubLatitude,longitude:s.hubLongitude,radius:s.deliveryRadiusKm,active:s.isDeliveryActive
+        }));
+        window.dispatchEvent(new Event("organigoDeliverySettingsUpdated"));
+      } catch { /* Keep the last settings offline. The server verifies each delivery. */ }
+    };
+    sync();
+    window.addEventListener("focus",sync);
+    return ()=>{ controller.abort();window.removeEventListener("focus",sync); };
+  },[isCartPage]);
 
   const isAccountPage = location.pathname.startsWith("/account");
 

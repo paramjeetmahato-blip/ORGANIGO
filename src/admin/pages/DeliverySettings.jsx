@@ -1,4 +1,5 @@
 function DeliverySettings({
+  disabled,
   deliverySettings,
   handleDeliveryChange,
   saveDeliverySettings,
@@ -11,7 +12,7 @@ function DeliverySettings({
       {/* HEADING */}
       <div className="delivery-settings-heading">
         <div>
-          <h2>🚚 Delivery Settings</h2>
+          <h2>Delivery Settings</h2>
           <p>Manage your business address and delivery area.</p>
         </div>
 
@@ -27,10 +28,11 @@ function DeliverySettings({
       </div>
 
       <form onSubmit={saveDeliverySettings}>
+        <fieldset disabled={disabled} style={{minWidth:0,padding:0,border:0,margin:0}}>
 
         {/* HUB INFORMATION */}
         <div className="delivery-settings-note">
-          <strong>📍 Current Hub Location</strong>
+          <strong>Current Hub Location</strong>
           <p>
             This address is used as the ORGANIGO delivery centre.
             You can update it whenever your business location changes.
@@ -124,7 +126,7 @@ function DeliverySettings({
             <input
               type="number"
               name="radius"
-              min="1"
+              min="1" max="100"
               step="0.5"
               value={deliverySettings.radius}
               onChange={handleDeliveryChange}
@@ -159,7 +161,7 @@ function DeliverySettings({
         {/* MAP PREVIEW */}
         <div className="delivery-map-preview">
           <div>
-            <strong>📍 Hub Map Location</strong>
+            <strong>Hub Map Location</strong>
             <p>
               {deliverySettings.city}, {deliverySettings.state}
             </p>
@@ -170,8 +172,7 @@ function DeliverySettings({
             onClick={openHubMap}
             className="view-hub-map-btn"
           >
-            View on Google Maps ↗
-          </button>
+            View on Google Maps </button>
         </div>
 
         {/* SUCCESS MESSAGE */}
@@ -184,11 +185,12 @@ function DeliverySettings({
         {/* SAVE BUTTON */}
         <button
           type="submit"
-          className="save-delivery-settings-btn"
+          disabled={disabled} className="save-delivery-settings-btn"
         >
-          💾 Save Delivery Settings
+          Save Delivery Settings
         </button>
 
+        </fieldset>
       </form>
     </section>
   );

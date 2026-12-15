@@ -1,5 +1,6 @@
 const express = require("express");
 const router = express.Router();
+const payments = require("../config/payments");
 const mongoose = require("mongoose");
 
 const Product = require("../models/Product");
@@ -30,6 +31,14 @@ router.post("/", protect, authorize("customer"), async (req, res) => {
       selectedAddressId,
       deliveryAddressType,
     } = req.body;
+
+    const online = req.body.paymentMethod === payments.online;
+    if (online && !payments.enabled(Order.db.name)) {
+      return res.status(400).json({success:false,message:"Online test payments are disabled."});
+    }
+    if (req.body.paymentMethod && !online && req.body.paymentMethod !== "Cash on Delivery") {
+      return res.status(400).json({success:false,message:"Unsupported payment method."});
+    }
 
     // REQUIRED DETAILS
     if (!customer?.phone || !Array.isArray(items) || items.length === 0) {
@@ -317,6 +326,10 @@ router.post("/", protect, authorize("customer"), async (req, res) => {
       // CREATE NEW ORDER
       // =================================
 
+      if (online && (calculatedTotal < 1 || Number(calculatedTotal.toFixed(2)) !== req.body.expectedTotal)) {
+        throw new Error("Check updated prices before paying. Minimum online amount is INR 1.");
+      }
+      const initialStatus = online ? payments.waiting : "Order Placed";
       const newOrder = new Order({
 
         userId: user._id,
@@ -344,16 +357,17 @@ router.post("/", protect, authorize("customer"), async (req, res) => {
 
         deliveryDistance: Number(deliveryDistance.toFixed(2)),
 
-        paymentMethod: "Cash on Delivery",
+        paymentMethod: online ? payments.online : "Cash on Delivery",
+        ...(online && {checkoutKey:require("node:crypto").randomUUID(),paymentExpiresAt:new Date(Date.now()+payments.duration)}),
 
-        paymentStatus: "Pending - Cash on Delivery",
+        paymentStatus: online ? payments.pending : "Pending - Cash on Delivery",
 
-        status: "Order Placed",
+        status: initialStatus,
 
         statusHistory: [
           {
-            status: "Order Placed",
-            message: "Your order has been placed successfully.",
+            status: initialStatus,
+            message: online ? "Waiting for test payment." : "Your order has been placed successfully.",
             updatedAt: new Date(),
           },
         ],
@@ -374,7 +388,7 @@ router.post("/", protect, authorize("customer"), async (req, res) => {
     return res.status(201).json({
       success: true,
       message: "Order placed successfully!",
-      order: savedOrder,
+      order: online ? {orderId:savedOrder.orderId, status:savedOrder.status, total:savedOrder.total} : savedOrder,
     });
 
   } catch (error) {
@@ -487,6 +501,7 @@ router.patch(
         });
       }
 
+      if (order.paymentMethod === payments.online) return res.status(409).json({message:"Contact the store for a paid test order."});
       const cancellableStatuses = ["Order Placed", "Confirmed"];
 
       if (!cancellableStatuses.includes(order.status)) {
@@ -613,7 +628,7 @@ router.patch(
         });
       }
 
-      if (["Cancelled", "Delivered"].includes(order.status)) {
+      if (["Cancelled", "Delivered", payments.waiting].includes(order.status)) {
         return res.status(400).json({
           success: false,
           message: "Cannot assign a rider to this order.",
@@ -717,7 +732,7 @@ router.patch(
         });
       }
 
-      if (["Cancelled", "Delivered"].includes(order.status)) {
+      if (["Cancelled", "Delivered", payments.waiting].includes(order.status)) {
         return res.status(400).json({
           success: false,
           message: "This order is already completed or cancelled.",
@@ -910,6 +925,8 @@ router.patch(
       }
 
       if (
+        (updatedOrder.paymentMethod === payments.online && status === "Cancelled") ||
+        updatedOrder.status === payments.waiting ||
         updatedOrder.status === "Cancelled" ||
         updatedOrder.status === "Delivered"
       ) {
@@ -955,4 +972,5 @@ router.patch(
 // EXPORT ROUTER
 // =================================
 
+payments.install(router,{Order,Product,protect,authorize});
 module.exports = router;

@@ -150,6 +150,13 @@ const orderSchema = new mongoose.Schema(
       required: true,
     },
 
+    paymentReference: String,
+    paidAt: Date,
+    collectedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", select: false },
+    checkoutKey: { type: String, select: false },
+    paymentExpiresAt: Date,
+    paymentStartedAt: Date,
+
     paymentMethod: {
       type: String,
       default: "Cash on Delivery",

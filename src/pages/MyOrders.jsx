@@ -1,3 +1,4 @@
+import SandboxPayment from "../components/SandboxPayment";
 import API_BASE_URL from "../services/api";
 import { useState, useEffect, useCallback } from "react";
 import { getToken, getUser } from "../utils/auth";
@@ -51,7 +52,8 @@ function MyOrders() {
   }, []);
 
   useEffect(() => {
-    fetchOrders();
+    const timer = setTimeout(fetchOrders,0);
+    return ()=>clearTimeout(timer);
   }, [fetchOrders]);
 
   // CANCEL ORDER
@@ -176,7 +178,7 @@ return (
             orders.map((order) => {
               const isCancelled = order.status === "Cancelled";
 
-              const canCancel = [
+              const canCancel = order.paymentMethod !== "Cashfree Sandbox" && [
                 "Order Placed",
                 "Confirmed",
               ].includes(order.status);
@@ -207,6 +209,8 @@ return (
                     </span>
                   </div>
 
+                  {order.paymentMethod==="Cashfree Sandbox" &&
+                    <SandboxPayment order={order} refresh={fetchOrders}/>}
                   {/* ORDER PRODUCTS */}
                   <div className="order-products">
                     {(order.items || []).map((item, index) => (

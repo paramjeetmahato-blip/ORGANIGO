@@ -13,6 +13,8 @@ import {
 } from "../utils/auth";
 
 import "../styles/Admin.css";
+import Payments from "../admin/pages/Payments";
+import "../styles/StoreAdmin.css";
 
 // =============================================
 // ADMIN COMPONENTS
@@ -129,7 +131,10 @@ function Admin() {
     }
   }, [isAdmin, navigate]);
 
-  const changeTab = (tab) => {
+  const [service,setService] = useState("");
+  const changeTab = (tab, selected = "") => {
+    setService(selected);
+    window.scrollTo(0,0);
     setActiveTab(tab);
     setSidebarOpen(false);
   };
@@ -158,11 +163,28 @@ function Admin() {
     getSavedDeliverySettings
   );
 
+  const [gateway,setGateway] = useState(false);
+  const [delivery,setDelivery] = useState(null);
+  const [settingsBusy,setSettingsBusy] = useState(false);
   const [settingsMessage, setSettingsMessage] = useState("");
 
   // ===========================================
   // HANDLE DELIVERY SETTINGS CHANGE
   // ===========================================
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    const controller = new AbortController();
+    const opt = {signal:controller.signal};
+    fetch(API_URL+"/orders/payment-options",opt).then(r=>r.json()).then(d=>setGateway(d.sandbox === true)).catch(()=>{});
+    fetch(API_URL+"/delivery-settings/admin",{...opt,headers:{Authorization:"Bearer "+token}}).then(r=>r.json()).then(({settings})=>{
+      const values = {latitude:settings.hubLatitude,longitude:settings.hubLongitude,radius:settings.deliveryRadiusKm,active:settings.isDeliveryActive,
+        businessName:settings.storeName, address:settings.address || "",city:settings.city || "Chaibasa",state:settings.state || "Jharkhand",pincode:settings.pincode || ""};
+      setDelivery(values);
+      setDeliverySettings(values);
+    }).catch(()=>{ if (!controller.signal.aborted) setSettingsMessage("Could not load delivery settings. Reload the page to retry."); });
+    return ()=>controller.abort();
+  },[isAdmin,token]);
 
   const handleDeliveryChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -179,7 +201,7 @@ function Admin() {
   // SAVE DELIVERY SETTINGS
   // ===========================================
 
-  const saveDeliverySettings = (e) => {
+  const saveDeliverySettings = async (e) => {
     e.preventDefault();
 
     const latitude = Number(deliverySettings.latitude);
@@ -205,7 +227,7 @@ function Admin() {
       return;
     }
 
-    if (!Number.isFinite(radius) || radius <= 0) {
+    if (!Number.isFinite(radius) || radius < 1 || radius > 100) {
       alert("Please enter a valid delivery radius.");
       return;
     }
@@ -217,25 +239,25 @@ function Admin() {
       radius: String(radius),
     };
 
-    localStorage.setItem(
-      "organigoDeliverySettings",
-      JSON.stringify(updatedSettings)
-    );
-
-    setDeliverySettings(updatedSettings);
-
-    window.dispatchEvent(
-      new Event("organigoDeliverySettingsUpdated")
-    );
-
-    setSettingsMessage("Delivery settings saved successfully!");
-
-    alert("Your delivery settings have been updated successfully!");
+    if (settingsBusy || !delivery) return;
+    setSettingsBusy(true);
+    try {
+      const response = await fetch(API_URL+"/delivery-settings",{
+        method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},
+        body:JSON.stringify({hubLatitude:latitude,hubLongitude:longitude,deliveryRadiusKm:radius,
+          isDeliveryActive:deliverySettings.active,storeName:deliverySettings.businessName,
+          address:deliverySettings.address,city:deliverySettings.city,state:deliverySettings.state,pincode:deliverySettings.pincode})
+      });
+      const data=await response.json();
+      if (!response.ok || !data.success) throw new Error(data.message || "Unable to save settings.");
+      setDelivery(updatedSettings);
+      setDeliverySettings(updatedSettings);
+      localStorage.setItem("organigoDeliverySettings",JSON.stringify({latitude,longitude,radius,active:updatedSettings.active}));
+      window.dispatchEvent(new Event("organigoDeliverySettingsUpdated"));
+      setSettingsMessage("Delivery settings saved.");
+    } catch(err) { setSettingsMessage(err.message); }
+    finally { setSettingsBusy(false); }
   };
-
-  // ===========================================
-  // OPEN HUB MAP
-  // ===========================================
 
   const openHubMap = () => {
     window.open(
@@ -250,7 +272,7 @@ function Admin() {
   // ===========================================
 
   const [orders, setOrders] = useState([]);
-  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [ordersLoading, setOrdersLoading] = useState(true);
   const [ordersError, setOrdersError] = useState("");
 
   // ===========================================
@@ -412,8 +434,8 @@ function Admin() {
 
   useEffect(() => {
     if (isAdmin) {
-      fetchOrders();
-      fetchRiders();
+      const timer = setTimeout(()=>{ fetchOrders(); fetchRiders(); },0);
+      return ()=>clearTimeout(timer);
     }
   }, [fetchOrders, fetchRiders, isAdmin]);
 
@@ -486,7 +508,7 @@ function Admin() {
   ).length;
 
   const totalRevenue = orders
-    .filter((order) => order.status === "Delivered")
+    .filter((order) => order.status === "Delivered" && order.paymentMethod!=="Cashfree Sandbox")
     .reduce((total, order) => total + Number(order.total || 0), 0);
 
   // ===========================================
@@ -502,7 +524,7 @@ function Admin() {
 
   const todaySales = orders
     .filter((order) => {
-      if (order.status !== "Delivered") return false;
+      if (order.status !== "Delivered" || order.paymentMethod==="Cashfree Sandbox") return false;
 
       const deliveredHistory = [...(order.statusHistory || [])]
         .reverse()
@@ -520,41 +542,10 @@ function Admin() {
   // ===========================================
 
   const menuItems = [
-    {
-      id: "dashboard",
-      icon: "▦",
-      label: "Dashboard",
-    },
-    {
-      id: "inventory",
-      icon: "📦",
-      label: "Product Inventory",
-    },
-    {
-      id: "orders",
-      icon: "🛒",
-      label: "Customer Orders",
-    },
-    {
-      id: "delivery",
-      icon: "🚚",
-      label: "Delivery Settings",
-    },
-    {
-      id: "categories",
-      icon: "📂",
-      label: "Category Management",
-    },
-    {
-      id: "about",
-      icon: "🌿",
-      label: "About ORGANIGO",
-    },
+    {id:"dashboard",label:"Dashboard"}, {id:"orders",label:"Orders"}, {id:"payments",label:"Payments"},
+    {id:"inventory",label:"Products"}, {id:"categories",label:"Categories"},
+    {id:"delivery",label:"Delivery settings"}, {id:"about",label:"About ORGANIGO"}
   ];
-
-  // ===========================================
-  // MAIN ADMIN UI
-  // ===========================================
 
   return (
     <AdminLayout
@@ -583,7 +574,8 @@ function Admin() {
           pendingOrders={pendingOrders}
           deliveredOrders={deliveredOrders}
           totalRevenue={totalRevenue}
-          deliverySettings={deliverySettings}
+          delivery={delivery}
+          onAdd={name=>changeTab("add",name)}
           onRefreshOrders={refreshDashboard}
           onChangeTab={changeTab}
           todayOrders={todayOrders}
@@ -595,8 +587,9 @@ function Admin() {
           PRODUCT INVENTORY
       ===================================== */}
 
-      {activeTab === "inventory" && (
-        <ProductInventory />
+      {activeTab === "payments" && <Payments orders={orders} loading={ordersLoading} error={ordersError} gateway={gateway} refresh={fetchOrders}/>}
+      {["inventory","add"].includes(activeTab) && (
+        <ProductInventory startAdd={activeTab==="add"} service={service} onChangeTab={changeTab}/>
       )}
 
       {/* =====================================
@@ -623,10 +616,11 @@ function Admin() {
 
       {activeTab === "delivery" && (
         <DeliverySettings
+          disabled={!delivery || settingsBusy}
           deliverySettings={deliverySettings}
           handleDeliveryChange={handleDeliveryChange}
           saveDeliverySettings={saveDeliverySettings}
-          settingsMessage={settingsMessage}
+          settingsMessage={settingsBusy?"Saving...":settingsMessage}
           openHubMap={openHubMap}
         />
       )}

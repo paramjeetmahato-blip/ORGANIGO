@@ -81,7 +81,7 @@ function OrderDetailsModal({ order, onClose }) {
         </div>
 
         <div className="co-detail-section">
-          <h3>👤 Customer Information</h3>
+          <h3>Customer Information</h3>
 
           <div className="co-detail-grid">
             <div>
@@ -117,7 +117,7 @@ function OrderDetailsModal({ order, onClose }) {
         </div>
 
         <div className="co-detail-section">
-          <h3>📍 Customer GPS Location</h3>
+          <h3>Customer GPS Location</h3>
 
           {hasLocation ? (
             <>
@@ -130,7 +130,7 @@ function OrderDetailsModal({ order, onClose }) {
                 rel="noreferrer"
                 className="co-map-link"
               >
-                📍 Open Customer Location in Google Maps
+                Open Customer Location in Google Maps
               </a>
             </>
           ) : (
@@ -139,7 +139,7 @@ function OrderDetailsModal({ order, onClose }) {
         </div>
 
         <div className="co-detail-section">
-          <h3>🛒 Ordered Products</h3>
+          <h3>Ordered Products</h3>
 
           {items.length ? (
             <div className="co-product-list">
@@ -170,7 +170,7 @@ function OrderDetailsModal({ order, onClose }) {
         </div>
 
         <div className="co-detail-section">
-          <h3>💳 Payment Information</h3>
+          <h3>Payment Information</h3>
 
           <div className="co-detail-grid">
             <div>
@@ -199,7 +199,7 @@ function OrderDetailsModal({ order, onClose }) {
         </div>
 
         <div className="co-detail-section">
-          <h3>🚴 Delivery Rider</h3>
+          <h3>Delivery Rider</h3>
 
           <p>
             <strong>Name:</strong> {order.riderName || "Not assigned"}
@@ -211,7 +211,7 @@ function OrderDetailsModal({ order, onClose }) {
         </div>
 
         <div className="co-detail-section">
-          <h3>📋 Order History</h3>
+          <h3>Order History</h3>
 
           {history.length ? (
             <div className="co-history">
@@ -353,7 +353,7 @@ function CustomerOrders({
       <div className="co-page-header">
         <div>
           <span className="co-eyebrow">ORGANIGO MANAGEMENT</span>
-          <h2>Customer Orders 📦</h2>
+          <h2>Customer Orders </h2>
           <p>Manage, track and process your customer orders.</p>
         </div>
 
@@ -375,7 +375,7 @@ function CustomerOrders({
           className={`co-stat-card ${statusFilter === "All" ? "active" : ""}`}
           onClick={() => setStatusFilter("All")}
         >
-          <span>🛒</span>
+
           <small>Total Orders</small>
           <h3>{orderCounts.total}</h3>
         </button>
@@ -385,7 +385,7 @@ function CustomerOrders({
           className={`co-stat-card ${statusFilter === "Order Placed" ? "active" : ""}`}
           onClick={() => setStatusFilter("Order Placed")}
         >
-          <span>🆕</span>
+
           <small>New Orders</small>
           <h3>{orderCounts.new}</h3>
         </button>
@@ -395,7 +395,7 @@ function CustomerOrders({
           className={`co-stat-card ${statusFilter === "Processing" ? "active" : ""}`}
           onClick={() => setStatusFilter("Processing")}
         >
-          <span>📦</span>
+
           <small>Processing</small>
           <h3>{orderCounts.processing}</h3>
         </button>
@@ -405,7 +405,7 @@ function CustomerOrders({
           className={`co-stat-card ${statusFilter === "Delivered" ? "active" : ""}`}
           onClick={() => setStatusFilter("Delivered")}
         >
-          <span>✅</span>
+
           <small>Delivered</small>
           <h3>{orderCounts.delivered}</h3>
         </button>
@@ -415,7 +415,7 @@ function CustomerOrders({
           className={`co-stat-card ${statusFilter === "Cancelled" ? "active" : ""}`}
           onClick={() => setStatusFilter("Cancelled")}
         >
-          <span>❌</span>
+
           <small>Cancelled</small>
           <h3>{orderCounts.cancelled}</h3>
         </button>
@@ -425,7 +425,7 @@ function CustomerOrders({
 
       <div className="co-filter-panel">
         <div className="co-search-box">
-          <span>🔍</span>
+
 
           <input
             type="text"
@@ -479,12 +479,12 @@ function CustomerOrders({
 
       {ordersLoading && orders.length === 0 ? (
         <div className="co-empty-state">
-          <span>⏳</span>
+
           <h3>Loading Orders...</h3>
         </div>
       ) : ordersError ? (
         <div className="co-empty-state">
-          <span>⚠️</span>
+
           <h3>Unable to Load Orders</h3>
           <p>{ordersError}</p>
 
@@ -494,7 +494,7 @@ function CustomerOrders({
         </div>
       ) : filteredOrders.length === 0 ? (
         <div className="co-empty-state">
-          <span>📦</span>
+
           <h3>No Orders Found</h3>
           <p>Try changing your search or filters.</p>
         </div>
@@ -509,7 +509,7 @@ function CustomerOrders({
               location.latitude != null &&
               location.longitude != null;
 
-            const isFinalStatus = ["delivered", "cancelled"].includes(
+            const isFinalStatus = ["delivered", "cancelled", "awaiting payment"].includes(
               normalizeStatus(order.status)
             );
 
@@ -540,7 +540,7 @@ function CustomerOrders({
                   <div>
                     <strong>{customer.name || "Customer"}</strong>
                     <span>
-                      📞 {customer.phone || "Mobile unavailable"}
+                      {customer.phone || "Mobile unavailable"}
                     </span>
                   </div>
                 </div>
@@ -575,7 +575,7 @@ function CustomerOrders({
 
                 <div className="co-rider-box">
                   <div className="co-rider-heading">
-                    <h4>🚴 Delivery Management</h4>
+                    <h4>Delivery Management</h4>
 
                     {order.riderId && <span>Rider Assigned</span>}
                   </div>
@@ -637,26 +637,28 @@ function CustomerOrders({
                   </label>
 
                   <select
+                    disabled={isFinalStatus}
                     id={`status-${order.orderId}`}
                     value={order.status || "Order Placed"}
                     onChange={(e) =>
                       updateOrderStatus(order.orderId, e.target.value)
                     }
                   >
+                    {order.status==="Awaiting Payment" && <option>Awaiting Payment</option>}
                     <option>Order Placed</option>
                     <option>Confirmed</option>
                     <option>Packed</option>
                     <option>Out for Delivery</option>
                     <option>Delivered</option>
-                    <option>Cancelled</option>
+                    {order.paymentMethod!=="Cashfree Sandbox" && <option>Cancelled</option>}
                   </select>
                 </div>
 
                 <div className="co-order-footer">
                   <span>
                     {hasLocation
-                      ? "📍 GPS Location Available"
-                      : "📍 GPS Not Available"}
+                      ? "GPS Location Available"
+                      : "GPS Not Available"}
                   </span>
 
                   <button

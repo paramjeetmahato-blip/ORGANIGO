@@ -57,7 +57,12 @@ const calculateProfit = (purchase, selling) => {
 // COMPONENT
 // =====================================
 
-function ProductInventory() {
+function ProductInventory({startAdd,service,onChangeTab}) {
+  const [showForm,setShowForm] = useState(startAdd);
+  const [advanced,setAdvanced] = useState(false);
+  const [group,setGroup] = useState(service);
+  const [stockFilter,setStockFilter] = useState(false);
+  const [imageBusy,setImageBusy] = useState(false);
   const token = getToken();
 
   const [products, setProducts] = useState([]);
@@ -87,6 +92,7 @@ function ProductInventory() {
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [categories]);
 
+  const choices = mainCategories.filter(c=>!group || serviceFor(c.name)===group);
   const selectedMain = mainCategories.find(item => String(item._id) === form.categoryId);
   const storefrontService = selectedMain && serviceFor(selectedMain.name);
   const previewPrice = form.pricingMode === "variants"
@@ -212,9 +218,12 @@ function ProductInventory() {
       return;
     }
 
+    setImageBusy(true);
     const reader = new FileReader();
 
     reader.onloadend = () => {
+      setImageBusy(false);
+      if (!reader.result) return setError("Image could not be read.");
       setForm((previous) => ({
         ...previous,
         image: reader.result,
@@ -232,6 +241,7 @@ function ProductInventory() {
 
   const resetForm = () => {
     setForm(initialForm);
+    setAdvanced(false);
     setEditingId(null);
     setImagePreview("");
   };
@@ -361,6 +371,9 @@ function ProductInventory() {
       return;
     }
 
+    if (saving || imageBusy) return;
+    const formElement = e.currentTarget;
+    const again = e.nativeEvent.submitter?.value === "again";
     const payload = {
       ...form,
 
@@ -438,7 +451,11 @@ function ProductInventory() {
       );
 
       resetForm();
-
+      if (again) {
+        setForm({...initialForm,categoryId:form.categoryId,subCategoryId:form.subCategoryId,unit:form.unit});
+        formElement.querySelector('input[type="file"]').value="";
+      } else { setShowForm(false); setGroup(""); setSearch(""); setStockFilter(false); setFilterType("all"); }
+      window.scrollTo(0,0);
       await fetchProducts();
     } catch (err) {
       console.error("Save Product Error:", err);
@@ -453,6 +470,9 @@ function ProductInventory() {
   // =====================================
 
   const handleEdit = (product) => {
+    setGroup("");
+    setShowForm(true);
+    setAdvanced(true);
     setEditingId(product._id);
 
     setForm({
@@ -539,9 +559,9 @@ function ProductInventory() {
         filterType === "all" ||
         product.productType === filterType;
 
-      return matchesSearch && matchesType;
+      return matchesSearch && matchesType && (!stockFilter || Number(product.stock || 0)<=5);
     });
-  }, [products, search, filterType]);
+  }, [products, search, filterType, stockFilter]);
 
   // =====================================
   // SUMMARY
@@ -569,10 +589,12 @@ function ProductInventory() {
 
       <div className="pi-header">
         <div>
-          <span className="pi-eyebrow">ORGANIGO MANAGEMENT</span>
-          <h1>Product Inventory</h1>
-          <p>Manage products, pricing, variants and stock.</p>
+
+          <h1>{showForm ? editingId ? "Edit product" : "Add product" : "Products"}</h1>
+          <p>{showForm ? "Choose a category, set the price and enter available stock." : "Manage products, pricing and stock."}</p>
         </div>
+        {showForm ? <button className="st-btn" disabled={saving || imageBusy} onClick={()=>{resetForm();setGroup("");setShowForm(false);setError("");}}>Back to products</button> :
+          <button className="st-primary" onClick={()=>{setSuccess("");setShowForm(true);}}>+ Add product</button>}
       </div>
 
       {/* MESSAGES */}
@@ -582,38 +604,30 @@ function ProductInventory() {
 
       {/* SUMMARY */}
 
-      <div className="pi-summary-grid">
+      {!showForm && <div className="pi-summary-grid">
         <div className="pi-summary-card">
           <span>Total Products</span>
           <strong>{totalProducts}</strong>
         </div>
 
-        <div className="pi-summary-card">
-          <span>Low Stock</span>
-          <strong>{lowStockProducts}</strong>
-        </div>
+        <button className="pi-summary-card" aria-pressed={stockFilter} onClick={()=>setStockFilter(!stockFilter)}>
+          <span>{stockFilter?"Show all products":"Low stock (5 or fewer)"}</span><strong>{lowStockProducts}</strong>
+        </button>
 
         <div className="pi-summary-card">
           <span>Total Variants</span>
           <strong>{totalVariants}</strong>
         </div>
-      </div>
+      </div>}
 
-      {/* PRODUCT FORM */}
-
-      <div className="pi-card">
-        <div className="pi-card-heading">
-          <div>
-            <h2>{editingId ? "Edit Product" : "Add New Product"}</h2>
-            <p>Choose the main category to place your product on the homepage. Use Fresh Cut, Salads &amp; Juices or School Tiffin for those services. Other grocery categories appear under Grocery.</p>
-          </div>
-        </div>
-
+      {showForm && <div className="pi-card">
         <form onSubmit={handleSubmit}>
-
+          <div className="st-head"><h2>{group || "Product details"}</h2>
+            {group && <button className="st-link" type="button" onClick={()=>setGroup("")}>All services</button>}</div>
+          {!loading && !choices.length && <p role="alert">Create a main category {group && "for "+group} first. <button type="button" className="st-link" onClick={()=>onChangeTab("categories")}>Add category</button></p>}
           {/* BASIC DETAILS */}
 
-          <h3 className="pi-form-section-title">Basic Information</h3>
+
 
           <div className="pi-form-grid">
 
@@ -639,7 +653,7 @@ function ProductInventory() {
               >
                 <option value="">Select Category</option>
 
-                {mainCategories.map((category) => (
+                {choices.map((category) => (
                   <option key={category._id} value={category._id}>
                     {category.name}
                   </option>
@@ -698,6 +712,8 @@ function ProductInventory() {
 
           {/* PRODUCT TYPE */}
 
+          <button type="button" className="st-link" aria-expanded={advanced} onClick={()=>setAdvanced(!advanced)}>{advanced?"Hide":"Show"} wholesale, bulk &amp; variant options</button>
+          <div hidden={!advanced}>
           <h3 className="pi-form-section-title">Product Type</h3>
 
           <div className="pi-choice-grid">
@@ -746,7 +762,8 @@ function ProductInventory() {
             </select>
           </div>
 
-          {/* SINGLE / TIERED PRICING */}
+          </div>
+          <h3 className="pi-form-section-title">Price &amp; stock</h3>
 
           {form.pricingMode !== "variants" && (
             <>
@@ -796,10 +813,10 @@ function ProductInventory() {
                 </div>
 
                 <div className="pi-field">
-                  <label>Unit</label>
+                  <label>Unit</label><datalist id="pack-units">{["1 kg","500 g","250 g","1 pc","1 bunch","250 ml","1 L","1 box"].map(u=><option key={u}>{u}</option>)}</datalist>
 
                   <input
-                    name="unit"
+                    name="unit" list="pack-units" required
                     value={form.unit}
                     onChange={handleChange}
                     placeholder="Example: 1 kg"
@@ -832,7 +849,7 @@ function ProductInventory() {
 
               </div>
 
-              <div className="pi-profit-preview">
+              {form.purchasePrice !== "" && form.price !== "" && <div className="pi-profit-preview">
                 Estimated Profit Per Unit:
                 <strong>
                   {" "}
@@ -843,7 +860,7 @@ function ProductInventory() {
                     )
                   )}
                 </strong>
-              </div>
+              </div>}
             </>
           )}
 
@@ -1147,12 +1164,13 @@ function ProductInventory() {
 
           {/* ACTIONS */}
 
+          {error && <p role="alert">{error}</p>}
           <div className="pi-form-actions">
 
             <button
               type="submit"
               className="pi-primary-btn"
-              disabled={saving}
+              disabled={saving || imageBusy}
             >
               {saving
                 ? "Saving..."
@@ -1161,11 +1179,12 @@ function ProductInventory() {
                 : "Save Product"}
             </button>
 
+            {!editingId && <button type="submit" value="again" className="st-btn" disabled={saving || imageBusy}>Save &amp; add another</button>}
             {editingId && (
               <button
                 type="button"
                 className="pi-cancel-btn"
-                onClick={resetForm}
+                onClick={()=>{resetForm();setShowForm(false)}}
               >
                 Cancel
               </button>
@@ -1174,11 +1193,9 @@ function ProductInventory() {
           </div>
 
         </form>
-      </div>
+      </div>}
 
-      {/* PRODUCT LIST */}
-
-      <div className="pi-card">
+      {!showForm && <div className="pi-card">
 
         <div className="pi-section-heading">
           <div>
@@ -1220,9 +1237,9 @@ function ProductInventory() {
           <div className="pi-empty">Loading products...</div>
         ) : filteredProducts.length === 0 ? (
           <div className="pi-empty">
-            <span>🥬</span>
+            <span></span>
             <h3>No Products Found</h3>
-            <p>Add your first product using the form above.</p>
+            <p>Use Add product or change your filters.</p>
           </div>
         ) : (
           <div className="pi-table-wrapper">
@@ -1255,8 +1272,7 @@ function ProductInventory() {
                           />
                         ) : (
                           <div className="pi-product-placeholder">
-                            🥬
-                          </div>
+                            </div>
                         )}
 
                         <strong>{product.name}</strong>
@@ -1320,7 +1336,7 @@ function ProductInventory() {
           </div>
         )}
 
-      </div>
+      </div>}
 
     </section>
   );
