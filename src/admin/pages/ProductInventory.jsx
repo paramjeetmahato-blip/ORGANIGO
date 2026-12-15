@@ -12,6 +12,9 @@ const API_URL = `${API_BASE_URL}/api`;
 const initialForm = {
   name: "",
   description: "",
+  supplierName: "",
+  licenceType: "",
+  licenceNumber: "",
   image: "",
   categoryId: "",
   subCategoryId: "",
@@ -711,6 +714,21 @@ function ProductInventory({startAdd,service,onChangeTab}) {
               rows="3"
               placeholder="Describe your product..."
             />
+          </div>
+
+          <h3 className="pi-form-section-title">Supplier & licence details (optional)</h3>
+          <div className="pi-field">
+            <label>Supplier / shop / manufacturer name</label>
+            <input name="supplierName" value={form.supplierName || ""} onChange={handleChange} maxLength={150} placeholder="Registered business name" />
+          </div>
+          <div className="pi-field">
+            <label>Licence type</label>
+            <input name="licenceType" value={form.licenceType || ""} onChange={handleChange} maxLength={80} placeholder="e.g. FSSAI, trade licence" />
+          </div>
+          <div className="pi-field">
+            <label>Licence / registration number</label>
+            <input name="licenceNumber" value={form.licenceNumber || ""} onChange={handleChange} maxLength={100} placeholder="Enter registration number" />
+            <small>Recorded for internal reference; not independently verified.</small>
           </div>
 
           {/* PRODUCT TYPE */}
