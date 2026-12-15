@@ -2123,3 +2123,28 @@ body:has(.location-modal-backdrop) .organigo-floating-cart {
   padding-top: 4px;
 }
 
+
+
+/* Customer category explorer */
+.shop-front .category-explorer {scroll-margin-top: 110px; padding: 18px 0 8px;}
+.shop-front .category-explorer .category-list {display:grid; grid-template-columns:repeat(auto-fill,minmax(108px,1fr)); gap:16px 12px; overflow:visible; align-items:start;}
+.shop-front .category-explorer .category-item {width:100%; min-width:0; padding:5px; border:1px solid transparent; border-radius:16px; background:transparent; transition:background .18s,border-color .18s;}
+.shop-front .category-explorer .category-item:hover {background:#f0f8f2;}
+.shop-front .category-explorer .category-item.active {background:#eaf7ed;border-color:#16823b;}
+.shop-front .category-explorer .category-item .category-image {width:100%; height:auto; aspect-ratio:1; border-radius:12px; overflow:hidden;}
+.shop-front .category-explorer .category-item strong {font-size:13px; line-height:1.35; min-height:36px; overflow-wrap:anywhere;}
+.shop-front .category-refine {margin:16px 0 22px; padding:16px; border:1px solid #dce9df; border-radius:16px; background:#fff;}
+.shop-front .category-refine-heading {display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; color:#153d2a;}
+.shop-front .category-refine-heading button {border:0; background:none; color:#16823b; font:inherit; cursor:pointer; padding:6px 0;}
+.shop-front .category-chips {display:flex; gap:8px; overflow-x:auto; padding:14px 2px; scrollbar-width:thin;}
+.shop-front .category-chips button {flex:none; border:1px solid #dce9df; border-radius:24px; background:#f7faf7; color:#244b35; padding:10px 16px; font:inherit; font-size:13px; cursor:pointer; white-space:nowrap;}
+.shop-front .category-chips button[aria-pressed="true"] {background:#126b38; color:white; border-color:#126b38;}
+.shop-front .category-refine small {color:#64756b; font-size:12px;}
+.shop-front .category-explorer button:focus-visible,.shop-front .category-refine button:focus-visible {outline:2px solid #16823b; outline-offset:3px;}
+@media(max-width:600px) {
+  .shop-front .category-explorer {padding-top:10px; scroll-margin-top:125px;}
+  .shop-front .category-explorer .category-list {grid-template-columns:repeat(4,minmax(0,1fr)); gap:8px 5px;}
+  .shop-front .category-explorer .category-item {padding:3px; border-radius:12px;}
+  .shop-front .category-explorer .category-item strong {font-size:11px; min-height:30px;}
+  .shop-front .category-refine {padding:12px; margin:12px 0;}
+}
