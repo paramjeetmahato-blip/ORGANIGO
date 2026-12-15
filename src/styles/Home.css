@@ -2195,3 +2195,24 @@ body:has(.location-modal-backdrop) .organigo-floating-cart {
   .shop-front .category-explorer .category-list {grid-template-columns:repeat(5,minmax(0,1fr));}
   .shop-front .category-browser .organigo-product-grid {grid-template-columns:repeat(3,minmax(0,1fr));}
 }
+
+/* Desktop catalog: centered photo tiles and dense shopping shelves. */
+@media (min-width:1024px) {
+ .shop-front .category-explorer .category-list {grid-template-columns:repeat(10,minmax(0,1fr));gap:14px 10px;}
+ .shop-front .category-explorer .category-item {flex-direction:column;justify-content:flex-start;background:transparent;border-color:transparent;padding:4px;gap:7px;}
+ .shop-front .category-explorer .category-item .category-image {flex:none;width:100%;height:auto;aspect-ratio:1;}
+ .shop-front .category-explorer .category-item strong {text-align:center;font-size:12px;}
+ .shop-front .category-group {border:0;padding:12px 0;background:transparent;}
+ .shop-front .category-browser {max-width:1280px;gap:12px;}
+ .shop-front .category-sidebar {flex-basis:104px;padding:4px;}
+ .shop-front .category-sidebar button {flex-direction:column;text-align:center;font-size:11px;gap:5px;}
+ .shop-front .category-browser .organigo-product-grid {grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;}
+ .shop-front .organigo-product-card {min-width:0;}
+ .shop-front .product-image-box {aspect-ratio:1;height:auto;}
+ .shop-front .product-details {padding:10px;}
+ .shop-front .product-details h3 {font-size:14px;overflow-wrap:anywhere;}
+}
+@media (min-width:1024px) and (max-width:1199px) {
+ .shop-front .category-browser .organigo-product-grid {grid-template-columns:repeat(4,minmax(0,1fr));}
+ .shop-front .category-explorer .category-list {grid-template-columns:repeat(8,minmax(0,1fr));}
+}
