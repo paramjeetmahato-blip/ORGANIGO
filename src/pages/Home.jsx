@@ -49,13 +49,13 @@ const SERVICES = [
     icon: <><path d="M5 10h22l-3 16H8z" fill="#afe4a8"/><path d="M10 11V9a6 6 0 0 1 12 0v2M12 16v5m8-5v5"/></>,
   },
   {
-    name: "Fresh Cut",
-    detail: "Pre-cut fruits & vegetables",
+    name: "Fresh Cut & Salads",
+    detail: "Pre-cut fruits, vegetables & salads",
     icon: <><path d="M4 26h24M6 21 20 7l5 5-8 8q-6 5-11 1Z" fill="#ffcd91"/><path d="m20 7 4-4 5 5-4 4M8 13C4 13 3 9 3 6q7 0 7 6"/></>,
   },
   {
-    name: "Salads & Juices",
-    detail: "Fresh salads & fruit juices",
+    name: "Juices & Beverages",
+    detail: "Juices, chai, coffee & shakes",
     icon: <><path d="M17 10h12l-2 17h-7Z" fill="#ffd18b"/><path d="m23 14 2-10 4-1M3 17h16q-1 10-8 10T3 17Z" fill="#bde69d"/><path d="M6 17q-3-5 1-7l4 4q1-5 5-4v7"/></>,
   },
   {
@@ -67,8 +67,8 @@ const SERVICES = [
 
 const SERVICE_PHOTOS = {
   Grocery: "/services/grocery.jpg",
-  "Fresh Cut": "/services/fresh-cut.jpg",
-  "Salads & Juices": "/services/salads-juices.jpg",
+  "Fresh Cut & Salads": "/services/fresh-cut.jpg",
+  "Juices & Beverages": "/services/salads-juices.jpg",
   "School Tiffin": "/services/school-tiffin.jpg",
 };
 
@@ -467,7 +467,7 @@ function Home() {
 
   const categories = useMemo(() => {
     const uniqueCategories = [
-      ...new Set(availableProducts.map((product) => product.category)),
+      ...new Set([...availableProducts.map(product => product.category), ...categoryInfo.filter(item => !item.parentCategory && item.isActive !== false).map(item => normalizeCategory(item.name)).filter(name => name !== "All" && serviceFor(name) === service)]),
     ];
 
     const ordered = CATEGORY_ORDER.filter((category) =>
@@ -480,7 +480,7 @@ function Home() {
 
     const priority = new Map(categoryInfo.map((item, i) => [normalizeCategory(item.name), i]));
     return [...ordered, ...remaining].sort((a,b) => (priority.get(a) ?? Infinity) - (priority.get(b) ?? Infinity));
-  }, [availableProducts, categoryInfo]);
+  }, [availableProducts, categoryInfo, service]);
 
   const categoryPictures = useMemo(() => {
     const photos = new Map();
@@ -966,7 +966,7 @@ function Home() {
 
         {/* CATEGORY SECTION */}
 
-        {categories.length > 0 && (!storefront || (!searchQuery.trim() && availableProducts.length > 0)) && (
+        {categories.length > 0 && (!storefront || !searchQuery.trim()) && (
           <section className="organigo-categories">
             <div className="section-heading">
               <div>
