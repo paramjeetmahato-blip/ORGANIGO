@@ -490,10 +490,13 @@ const sharedLimiter = rateLimit({
 router.post("/shared-test/:step", sharedLimiter, async (req, res) => {
   res.set("Cache-Control", "no-store");
   const { phone, device, share, otp } = req.body || {};
-  if (!testerEnabled() || (!validPhone(phone) && phone !== "0000000001") ||
-      typeof device !== "string" || !/^[a-f0-9]{64}$/.test(device) ||
-      typeof share !== "string" || share.length !== 32 ||
-      crypto.createHash("sha256").update(share).digest("hex") !== shareDigest) {
+  if (!testerEnabled() || typeof device !== "string" || !/^[a-f0-9]{64}$/.test(device) ||
+      typeof share !== "string" || share.length !== 32) return denyTester(res);
+  const digest = crypto.createHash("sha256").update(share).digest("hex");
+  // The demo invitation is restricted to one synthetic customer, never a real number.
+  if (phone === "0000000002") {
+    if (digest !== "6b585245be98e9ccc5b199a5f02428fd7e41e5254cc66b1ddd8fb5da5869152c") return denyTester(res);
+  } else if ((!validPhone(phone) && phone !== "0000000001") || digest !== shareDigest) {
     return denyTester(res);
   }
   const id = digestCode("browser:" + phone + ":" + device);

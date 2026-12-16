@@ -43,7 +43,7 @@ function Login() {
   const invite = /^#invite=([A-Za-z0-9_-]{20})$/.exec(location.hash)?.[1];
   const [owner, setOwner] = useState(false);
 
-  const [phone, setPhone] = useState("");
+  const [phone, setPhone] = useState(share && location.search === "?demo" ? "0000000002" : "");
   const [otp, setOtp] = useState("");
   const [name, setName] = useState("");
 
@@ -58,6 +58,8 @@ function Login() {
 
 
   const cleanPhone = phone.replace(/\D/g, "");
+  const phoneAllowed = /^[6-9]\d{9}$/.test(cleanPhone) ||
+    (share ? ["0000000001", "0000000002"].includes(cleanPhone) : cleanPhone === "0000000000");
 
   // =====================================
   // OTP RESEND TIMER
@@ -107,7 +109,7 @@ function Login() {
     setMessage("");
     setDevOtp("");
 
-    if (cleanPhone !== (share ? "0000000001" : "0000000000") && !/^[6-9]\d{9}$/.test(cleanPhone)) {
+    if (!phoneAllowed) {
       setMessage("Please enter a valid 10-digit mobile number.");
       return;
     }
@@ -447,7 +449,7 @@ function Login() {
                   <button
                     type="submit"
                     className="auth-primary-button"
-                    disabled={loading || !(/^[6-9]\d{9}$/.test(cleanPhone) || cleanPhone === (share ? "0000000001" : "0000000000"))}
+                    disabled={loading || !phoneAllowed}
                   >
                     {loading ? "Sending OTP..." : <>Continue <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" /></svg></>}
                   </button>
