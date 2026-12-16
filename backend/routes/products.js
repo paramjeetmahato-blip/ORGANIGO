@@ -507,7 +507,7 @@ sendError(res, error, "Unable to fetch products.");
 router.get(
 "/admin/all",
 protect,
-authorize("admin", "superadmin"),
+authorize("superadmin"),
 async (req, res) => {
 try {
 const products = await Product.find({
@@ -533,7 +533,7 @@ isActive: true,
 router.get(
 "/admin/deleted",
 protect,
-authorize("admin", "superadmin"),
+authorize("superadmin"),
 async (req, res) => {
 try {
 const products = await Product.find({
@@ -559,7 +559,7 @@ isActive: false,
 router.get(
 "/admin/:id",
 protect,
-authorize("admin", "superadmin"),
+authorize("superadmin"),
 async (req, res) => {
 try {
 if (!isValidId(req.params.id)) {
@@ -596,7 +596,7 @@ message: "Invalid product ID.",
 router.patch(
 "/:id/restore",
 protect,
-authorize("admin", "superadmin"),
+authorize("superadmin"),
 async (req, res) => {
 try {
 if (!isValidId(req.params.id)) {
@@ -638,7 +638,7 @@ message: "Invalid product ID.",
 router.post(
 "/",
 protect,
-authorize("admin", "superadmin"),
+authorize("superadmin"),
 async (req, res) => {
 try {
 const productData = await buildProductData(req.body);
@@ -664,7 +664,7 @@ const productData = await buildProductData(req.body);
 router.put(
 "/:id",
 protect,
-authorize("admin", "superadmin"),
+authorize("superadmin"),
 async (req, res) => {
 try {
 if (!isValidId(req.params.id)) {
@@ -718,7 +718,7 @@ message: "Invalid product ID.",
 router.delete(
 "/:id",
 protect,
-authorize("admin", "superadmin"),
+authorize("superadmin"),
 async (req, res) => {
 try {
 if (!isValidId(req.params.id)) {

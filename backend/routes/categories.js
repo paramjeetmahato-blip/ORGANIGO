@@ -55,7 +55,7 @@ router.get("/", async (req, res) => {
 router.get(
   "/admin/all",
   protect,
-  authorize("admin", "superadmin"),
+  authorize("superadmin"),
   async (req, res) => {
     try {
       const categories = await Category.find()
@@ -86,7 +86,7 @@ router.get(
 router.post(
   "/",
   protect,
-  authorize("admin", "superadmin"),
+  authorize("superadmin"),
   async (req, res) => {
     try {
       const {
@@ -180,7 +180,7 @@ router.post(
 router.put(
   "/:id",
   protect,
-  authorize("admin", "superadmin"),
+  authorize("superadmin"),
   async (req, res) => {
     try {
       const { id } = req.params;
@@ -303,7 +303,7 @@ router.put(
 router.patch(
   "/:id/status",
   protect,
-  authorize("admin", "superadmin"),
+  authorize("superadmin"),
   async (req, res) => {
     try {
       const { id } = req.params;

@@ -47,7 +47,7 @@ async function getSettings(req,res) {
   }
 }
 router.get("/",getSettings);
-router.get("/admin",protect,authorize("admin","superadmin"),getSettings);
+router.get("/admin",protect,authorize("superadmin"),getSettings);
 
 // =================================
 // UPDATE DELIVERY SETTINGS
@@ -57,7 +57,7 @@ router.get("/admin",protect,authorize("admin","superadmin"),getSettings);
 router.patch(
   "/",
   protect,
-  authorize("admin", "superadmin"),
+  authorize("superadmin"),
   async (req, res) => {
     try {
       const {
