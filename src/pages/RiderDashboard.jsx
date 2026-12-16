@@ -1,3 +1,4 @@
+import { getToken } from "../utils/auth";
 import API_BASE_URL from "../services/api";
 import React, { useCallback, useEffect, useState } from "react";
 
@@ -14,9 +15,7 @@ function RiderDashboard() {
   const [updatingOrder, setUpdatingOrder] = useState("");
   const [error, setError] = useState("");
 
-  const token =
-    localStorage.getItem("token") ||
-    localStorage.getItem("authToken");
+  const token = getToken();
 
   const fetchOrders = useCallback(async () => {
     if (!token) {

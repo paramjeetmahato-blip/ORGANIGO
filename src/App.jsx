@@ -20,6 +20,9 @@ import Signup from "./pages/Signup";
 import MyOrders from "./pages/MyOrders";
 import OrderTracking from "./pages/OrderTracking";
 import RiderDashboard from "./pages/RiderDashboard";
+import RiderLogin from "./pages/RiderLogin";
+import { Navigate } from "react-router-dom";
+import { getToken, getUser } from "./utils/auth";
 import Account from "./pages/Account";
 import About from "./pages/About";
 import AboutDetails from "./pages/AboutDetails";
@@ -40,7 +43,16 @@ function App() {
             <Route path="/admin-login" element={<AdminLogin />} />
 
             {/* RIDER */}
-            <Route path="/rider" element={<RiderDashboard />} />
+            <Route path="/rider-login" element={<RiderLogin />} />
+
+            <Route
+              path="/rider"
+              element={
+                getToken() && getUser()?.role === "rider"
+                  ? <RiderDashboard />
+                  : <Navigate to="/rider-login" replace />
+              }
+            />
 
             {/* LOGIN */}
             <Route path="/login" element={<Login />} />
