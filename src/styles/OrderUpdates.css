@@ -1,0 +1,4 @@
+.og-alerts,.og-payment{font:600 14px/1.5 system-ui;color:#09573c;background:#eef9f2;border-radius:12px;padding:10px 14px;margin:10px 0;overflow-wrap:anywhere}
+.og-alerts{border-left:4px solid #ff861a;max-height:158px;overflow:auto}
+.og-alerts button{float:right;background:white;border:1px solid #b8d8c5;color:#09573c;cursor:pointer;padding:6px 10px;border-radius:10px}
+.og-alerts div{font-weight:450;margin-top:5px}

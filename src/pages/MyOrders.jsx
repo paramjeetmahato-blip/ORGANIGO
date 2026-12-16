@@ -1,3 +1,5 @@
+import OrderUpdates, { PaymentLine } from "../components/OrderUpdates";
+import { useRef } from "react";
 import { downloadBill } from "../utils/orderBill";
 import SandboxPayment from "../components/SandboxPayment";
 import API_BASE_URL from "../services/api";
@@ -16,7 +18,11 @@ function MyOrders() {
   const [error, setError] = useState("");
   const [cancelling, setCancelling] = useState("");
 
-  const fetchOrders = useCallback(async () => {
+  const sequence = useRef(0);
+  const inFlight = useRef(false);
+  const fetchOrders = useCallback(async (silent = false) => {
+    if (silent === true && inFlight.current) return;
+    const request = ++sequence.current;
     const token = getToken();
     const user = getUser();
 
@@ -28,8 +34,9 @@ function MyOrders() {
       return;
     }
 
+    inFlight.current = true;
     try {
-      setLoading(true);
+      if (silent !== true) setLoading(true);
       setError("");
 
       const response = await fetch(`${API_URL}/orders/my-orders`, {
@@ -39,6 +46,7 @@ function MyOrders() {
       });
 
       const data = await response.json();
+      if (request !== sequence.current) return;
 
       if (!response.ok) {
         throw new Error(data.message || "Unable to fetch orders.");
@@ -46,9 +54,13 @@ function MyOrders() {
 
       setOrders(data.orders || []);
     } catch (err) {
+      if (request !== sequence.current) return;
       setError(err.message);
     } finally {
-      setLoading(false);
+      if (request === sequence.current) {
+        inFlight.current = false;
+        setLoading(false);
+      }
     }
   }, []);
 
@@ -133,6 +145,7 @@ return (
 
       <div className="my-orders-page">
         <div className="my-orders-container">
+        <OrderUpdates role="Customer" orders={orders} ready={!loading && !error} refresh={fetchOrders} />
 
           <div className="my-orders-heading">
             <h1>My Orders</h1>
@@ -210,6 +223,7 @@ return (
                     </span>
                   </div>
 
+                  <PaymentLine order={order} />
                   {order.paymentMethod==="Cashfree Sandbox" &&
                     <SandboxPayment order={order} refresh={fetchOrders}/>}
                   {/* ORDER PRODUCTS */}

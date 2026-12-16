@@ -1,9 +1,11 @@
+import OrderUpdates, { PaymentLine } from "../components/OrderUpdates";
+import { useRef } from "react";
 import RiderEarnings from "../rider/components/RiderEarnings";
 import RiderHelp from "../rider/components/RiderHelp";
 import { getToken, clearSession } from "../utils/auth";
 import { useNavigate } from "react-router-dom";
 import API_BASE_URL from "../services/api";
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import "../styles/RiderDashboard.css";
 import "../styles/RiderDashboard.mobile.css";
@@ -69,7 +71,8 @@ function RiderDashboard() {
   }, [token, logout]);
 
   useEffect(() => {
-    loadProfile();
+    const timer = setTimeout(loadProfile, 0);
+    return () => clearTimeout(timer);
   }, [loadProfile]);
 
   const changeDuty = async () => {
@@ -134,13 +137,18 @@ function RiderDashboard() {
     ["profile", "Profile"],
   ];
 
-  const fetchOrders = useCallback(async () => {
+  const sequence = useRef(0);
+  const inFlight = useRef(false);
+  const fetchOrders = useCallback(async (silent = false) => {
+    if (silent === true && inFlight.current) return;
+    const request = ++sequence.current;
     if (!token) {
       setError("Please login with your rider account.");
       setLoading(false);
       return;
     }
 
+    inFlight.current = true;
     try {
       const response = await fetch(
         `${API_URL}/orders/rider/my-orders`,
@@ -152,6 +160,7 @@ function RiderDashboard() {
       );
 
       const data = await response.json();
+      if (request !== sequence.current) return;
 
       if (!response.ok) {
         throw new Error(data.message || "Unable to load orders.");
@@ -160,14 +169,19 @@ function RiderDashboard() {
       setOrders(Array.isArray(data) ? data : data.orders || []);
       setError("");
     } catch (err) {
+      if (request !== sequence.current) return;
       setError(err.message);
     } finally {
-      setLoading(false);
+      if (request === sequence.current) {
+        inFlight.current = false;
+        setLoading(false);
+      }
     }
   }, [token]);
 
   useEffect(() => {
-    fetchOrders();
+    const timer = setTimeout(fetchOrders, 0);
+    return () => clearTimeout(timer);
   }, [fetchOrders]);
 
   const updateStatus = async (orderId, status) => {
@@ -290,6 +304,7 @@ function RiderDashboard() {
       </aside>
 
       <main className="rd-content">
+        <OrderUpdates role="Rider" orders={orders} ready={!loading && !error} refresh={fetchOrders} />
 
       <header style={styles.header} className="rider-header">
         <div>
@@ -516,10 +531,7 @@ function RiderDashboard() {
                 </strong>
               </div>
 
-              <p>
-                <strong>Payment:</strong>{" "}
-                {order.paymentMethod || "N/A"}
-              </p>
+              <PaymentLine order={order} />
 
               <div style={styles.actions}>
                 {!["Delivered", "Cancelled"].includes(order.status) && Number.isFinite(order.location?.latitude) && Number.isFinite(order.location?.longitude) && (

@@ -1,3 +1,5 @@
+import OrderUpdates, { PaymentLine } from "../components/OrderUpdates";
+import { useRef } from "react";
 import API_BASE_URL from "../services/api";
 import { useCallback, useEffect, useState } from "react";
 import { getToken } from "../utils/auth";
@@ -10,31 +12,31 @@ const trackingSteps = [
     status: "Order Placed",
     title: "Order Placed",
     description: "We have received your order.",
-    icon: "🛒",
+    stepNumber: 1,
   },
   {
     status: "Confirmed",
     title: "Order Confirmed",
     description: "Your order has been accepted.",
-    icon: "✓",
+    stepNumber: 2,
   },
   {
     status: "Packed",
     title: "Order Packed",
     description: "Your groceries are packed and ready.",
-    icon: "📦",
+    stepNumber: 3,
   },
   {
     status: "Out for Delivery",
     title: "Out for Delivery",
     description: "Your delivery partner is on the way.",
-    icon: "🛵",
+    stepNumber: 4,
   },
   {
     status: "Delivered",
     title: "Delivered",
     description: "Your order has been delivered.",
-    icon: "🏠",
+    stepNumber: 5,
   },
 ];
 
@@ -45,7 +47,12 @@ function OrderTracking() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  const fetchOrder = useCallback(async () => {
+  const sequence = useRef(0);
+  const inFlight = useRef(false);
+  const fetchOrder = useCallback(async (silent = false) => {
+    if (silent === true && inFlight.current) return;
+    const request = ++sequence.current;
+    inFlight.current = true;
     try {
       const token = getToken();
 
@@ -65,6 +72,7 @@ function OrderTracking() {
       );
 
       const data = await response.json();
+      if (request !== sequence.current) return;
 
       if (!response.ok) {
         throw new Error(data.message || "Unable to load order.");
@@ -73,18 +81,19 @@ function OrderTracking() {
       setOrder(data.order);
       setError("");
     } catch (err) {
+      if (request !== sequence.current) return;
       setError(err.message);
     } finally {
-      setLoading(false);
+      if (request === sequence.current) {
+        inFlight.current = false;
+        setLoading(false);
+      }
     }
   }, [orderId]);
 
   useEffect(() => {
-    fetchOrder();
-
-    const interval = setInterval(fetchOrder, 10000);
-
-    return () => clearInterval(interval);
+    const timer = setTimeout(fetchOrder, 0);
+    return () => clearTimeout(timer);
   }, [fetchOrder]);
 
   const formatDate = (date) => {
@@ -357,6 +366,7 @@ function OrderTracking() {
 
       <div className="tracking-page">
         <div className="tracking-container">
+        <OrderUpdates role="Customer" key={orderId} interval={10000} orders={order ? [order] : []} ready={!loading && !error} refresh={fetchOrder} />
 
           <Link to="/my-orders" className="tracking-back">
             ← Back to My Orders
@@ -397,6 +407,13 @@ function OrderTracking() {
                 </div>
               </div>
 
+              <PaymentLine order={order} />
+              {order.status === "Out for Delivery" && order.riderLocation?.updatedAt &&
+                Number.isFinite(order.riderLocation.latitude) && Number.isFinite(order.riderLocation.longitude) && (
+                <a target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps?q=${order.riderLocation.latitude},${order.riderLocation.longitude}`}>
+                  Last rider location · {formatDate(order.riderLocation.updatedAt)}
+                </a>
+              )}
               {isCancelled ? (
                 <div className="tracking-cancelled">
                   <h2>Order Cancelled</h2>
@@ -451,7 +468,7 @@ function OrderTracking() {
                               completed ? "active" : ""
                             }`}
                           >
-                            {completed ? "✓" : step.icon}
+                            {completed ? "✓" : step.stepNumber}
                           </div>
 
                           <div className="tracking-item-content">

@@ -1,3 +1,5 @@
+import OrderUpdates from "../components/OrderUpdates";
+import { useRef } from "react";
 import { summarizeOrders } from "../admin/orderSummary.mjs";
 import RiderManagement from "../admin/pages/RiderManagement";
 import StoreAdminManagement from "../admin/pages/StoreAdminManagement";
@@ -271,15 +273,20 @@ function Admin() {
   // FETCH ORDERS
   // ===========================================
 
-  const fetchOrders = useCallback(async () => {
+  const sequence = useRef(0);
+  const inFlight = useRef(false);
+  const fetchOrders = useCallback(async (silent = false) => {
+    if (silent === true && inFlight.current) return;
+    const request = ++sequence.current;
     if (!token || !["admin", "superadmin"].includes(currentUser?.role)) {
       setOrdersError("Please log in with an Admin account.");
       setOrders([]);
       return;
     }
 
+    inFlight.current = true;
     try {
-      setOrdersLoading(true);
+      if (silent !== true) setOrdersLoading(true);
       setOrdersError("");
 
       const response = await fetch(`${API_URL}/orders`, {
@@ -289,6 +296,7 @@ function Admin() {
       });
 
       const data = await response.json();
+      if (request !== sequence.current) return;
 
       if (response.status === 401) {
         logoutAdmin(
@@ -303,10 +311,14 @@ function Admin() {
 
       setOrders(Array.isArray(data.orders) ? data.orders : []);
     } catch (error) {
+      if (request !== sequence.current) return;
       console.error("Fetch Orders Error:", error);
       setOrdersError(error.message);
     } finally {
-      setOrdersLoading(false);
+      if (request === sequence.current) {
+        inFlight.current = false;
+        setOrdersLoading(false);
+      }
     }
   }, [token, currentUser?.role, logoutAdmin]);
 
@@ -465,7 +477,7 @@ function Admin() {
         )
       );
 
-      alert("Order status has been updated successfully!");
+      await fetchOrders();
     } catch (error) {
       console.error("Update Status Error:", error);
       alert(error.message);
@@ -530,6 +542,7 @@ function Admin() {
       onOpenSidebar={() => setSidebarOpen(true)}
       onCloseSidebar={() => setSidebarOpen(false)}
     >
+        <OrderUpdates role="Admin" orders={orders} ready={!ordersLoading && !ordersError} refresh={fetchOrders} />
 
       {/* =====================================
           DASHBOARD
