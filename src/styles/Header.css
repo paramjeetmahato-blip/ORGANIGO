@@ -3731,7 +3731,7 @@ body.organigo-location-modal-open .header-cart {
   min-width: 0;
   gap: 3px;
 }
-.shop-address strong, .shop-location-label, .shop-status > span:first-child {
+.shop-address strong, .shop-location-label {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -3743,34 +3743,17 @@ body.organigo-location-modal-open .header-cart {
   letter-spacing: -.025em;
 }
 .shop-location-label { color: #496458; font-size: 12px; line-height: 1.3; }
-.shop-status {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  color: #93520a;
-  font-size: 11px;
-  line-height: 1.35;
-  font-weight: 600;
+.shop-header .shop-address { flex: 1; gap: 4px; }
+.shop-header .shop-address strong { display: flex; align-items: center; gap: 7px; color: #063e29; }
+.shop-header .shop-address strong[data-available="false"] { color: #993811; }
+.shop-header .delivery-distance {
+  color: #91410a; background: #ffecd5; padding: 3px 7px; border-radius: 20px;
+  font-size: 11px; line-height: 1.25; font-weight: 700; letter-spacing: 0;
 }
-.shop-status::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  flex: none;
-  background: currentColor;
-  border-radius: 50%;
-}
-.shop-status[data-available="true"] { color: #08743e; }
-.shop-status[data-available="false"] { color: #ac3620; }
-.shop-distance {
-  flex: none;
-  white-space: nowrap;
-  color: #52675c;
-  border-left: 1px solid #c9dbcf;
-  padding-left: 6px;
-}
-@media (max-width: 380px) {
-  .shop-distance { display: none; }
+.shop-header .shop-location-label { color: #394a43; font-weight: 500; }
+.shop-header .shop-chevron { background: #fff; border-radius: 50%; }
+.location-modal .use-current-location-btn[aria-busy="true"] {
+  opacity: 1; color: #075d3a; background: #ecf8ef; cursor: progress;
 }
 .shop-chevron { width: 18px; height: 18px; color: #13683d; flex: none; }
 .shop-location[aria-expanded="true"] .shop-chevron { transform: rotate(180deg); }
@@ -3836,7 +3819,7 @@ body.organigo-location-modal-open .header-cart {
     max-width: clamp(260px, 23vw, 350px);
   }
 
-  .shop-header .shop-status { white-space: nowrap; font-size: 12px; }
+
   .Organigo-header.shop-header .header-cart {
     flex: 0 0 auto;
     width: max-content;

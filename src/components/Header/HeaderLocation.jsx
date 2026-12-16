@@ -28,24 +28,24 @@ function HeaderLocation({
   onOpen,
 }) {
   if (storefront) {
-    const address = selectedLocation?.name || selectedLocation?.fullAddress;
+    const full = selectedLocation?.fullAddress?.trim();
+    const address = full && full !== "Address could not be identified" ? full : selectedLocation?.name;
+    const status = selectedLocation?.available === true ? "Delivery available"
+      : selectedLocation?.available === false ? "Delivery unavailable"
+      : address ? "Check delivery" : "Select delivery location";
     return (
       <button type="button" className="organigo-location-bar shop-location"
         onClick={onOpen} aria-expanded={expanded}
-        title={selectedLocation?.fullAddress || address || "Choose delivery location"}>
+        title={address || "Choose delivery location"}>
         <span className="shop-pin"><LocationIcon /></span>
         <span className="shop-address">
-          <strong>{address || "Select delivery location"}</strong>
-          {selectedLocation ? (
-            <span className="shop-status" data-available={selectedLocation.available}>
-              <span>{selectedLocation.available === false ? "Delivery unavailable" : deliveryText}</span>
-              {selectedLocation.distance != null && (
-                <span className="shop-distance">{displayDistance.replace(/ away$/, "")}</span>
-              )}
-            </span>
-          ) : (
-            <span className="shop-location-label">Use GPS or enter address</span>
-          )}
+          <strong data-available={selectedLocation?.available}>
+            {status}
+            {selectedLocation?.distance != null && (
+              <span className="delivery-distance">{displayDistance.replace(/ away$/, "")}</span>
+            )}
+          </strong>
+          <span className="shop-location-label">{address || "Use GPS or enter your address"}</span>
         </span>
         <svg className="shop-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
           <path d="m5 7 5 5 5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />

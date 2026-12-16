@@ -7,6 +7,8 @@ import { serviceFor, catalogEvent, catalogKey } from "../utils/storeCatalog";
 import Footer from "../components/Footer";
 
 import "../styles/Home.css";
+import "../styles/Storefront.mobile.css";
+import "../styles/Storefront.desktop.css";
 
 const API_URL = `${API_BASE_URL}/api`;
 
@@ -1016,8 +1018,7 @@ function Home() {
             {(storefront && service === "Grocery" ? [
               ["Grocery & Kitchen", ["All","Fruits","Vegetables","Atta, Rice & Dal","Oil & Masala","Dairy","Eggs","Bakery"]],
               ["Snacks & Drinks", ["Snacks","Beverages","Instant Food","Sauces & Spreads"]],
-              ["Beauty & Personal Care", ["Personal Care"]],
-              ["Home & Everyday Essentials", ["Household Essentials","Pooja Essentials","Baby Care","Stationery"]],
+              ["Home & Personal Care", ["Personal Care","Household Essentials","Pooja Essentials","Baby Care","Stationery"]],
               ["More categories", categories.filter(name => !["Fruits","Vegetables","Atta, Rice & Dal","Oil & Masala","Dairy","Eggs","Bakery","Snacks","Beverages","Instant Food","Sauces & Spreads","Personal Care","Household Essentials","Pooja Essentials","Baby Care","Stationery"].includes(name))]
             ] : [["All categories", ["All", ...categories]]]).map(([title, names]) => {
               const visible = names.filter(name => name === "All" || categories.includes(name));
