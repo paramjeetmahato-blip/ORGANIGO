@@ -1007,31 +1007,10 @@ const { phone } = req.body;
     success: true, authenticator: true, message: "Use your Google Authenticator code."
   });
 
-  if (
-    user.otpLastSentAt &&
-    Date.now() - user.otpLastSentAt.getTime() < 60000
-  ) {
-    return res.status(429).json({
+  return res.status(403).json({
       success: false,
-      message: "Please wait 60 seconds before requesting another OTP.",
+      message: "Google Authenticator setup required."
     });
-  }
-
-  const otp = generateOTP();
-
-  user.otpHash = hashOTP(otp);
-  user.otpExpiresAt = new Date(Date.now() + 5 * 60 * 1000);
-  user.otpPurpose = "admin-login";
-  user.otpAttempts = 0;
-  user.otpLastSentAt = new Date();
-
-  await user.save();
-
-  return sendOTPResponse(
-    res,
-    otp,
-    "Admin login OTP generated successfully."
-  );
 } catch (error) {
   console.error("Admin Login OTP Error:", error);
 
@@ -1087,46 +1066,10 @@ const { phone, otp } = req.body;
     }, JWT_SECRET, {expiresIn:"5m"})});
   }
 
-  if (
-    user.otpPurpose !== "admin-login" ||
-    !user.otpHash ||
-    !user.otpExpiresAt ||
-    user.otpExpiresAt < new Date()
-  ) {
-    return res.status(400).json({
+  return res.status(403).json({
       success: false,
-      message: "OTP expired. Request a new OTP.",
+      message: "Google Authenticator setup required."
     });
-  }
-
-  if (user.otpAttempts >= 5) {
-    return res.status(429).json({
-      success: false,
-      message: "Too many incorrect attempts. Request a new OTP.",
-    });
-  }
-
-  if (!compareOTP(otp, user.otpHash)) {
-    user.otpAttempts += 1;
-    await user.save();
-
-    return res.status(400).json({
-      success: false,
-      message: "Incorrect OTP.",
-    });
-  }
-
-  clearOTP(user);
-  await user.save();
-
-  return res.json({
-    success: true,
-    message: "Admin mobile verified successfully.",
-    verificationToken: createVerificationToken(
-      user,
-      "admin-login-verified"
-    ),
-  });
 } catch (error) {
   console.error("Admin OTP Verification Error:", error);
 
@@ -1208,7 +1151,7 @@ const { phone, password, verificationToken } = req.body;
     });
   }
 
-  if (user.adminTotp && (typeof verified.challenge !== "string" ||
+  if (!user.adminTotp || (typeof verified.challenge !== "string" ||
       !(await User.updateOne({_id:user._id, adminChallenge:verified.challenge, isActive:true},
         {$unset:{adminChallenge:1}})).modifiedCount)) {
     return res.status(401).json({message:"Please verify again."});
@@ -1379,52 +1322,10 @@ router.post(
 otpRequestLimiter,
 async (req, res) => {
 try {
-const { phone } = req.body;
-
-  if (!validPhone(phone)) {
-    return res.status(400).json({
+return res.status(403).json({
       success: false,
-      message: "Enter a valid mobile number.",
+      message: "Contact your authorized administrator for secure password recovery."
     });
-  }
-
-  const user = await User.findOne({
-    phone,
-    role: { $in: ["admin", "superadmin"] },
-  });
-
-  if (!user || !user.isActive) {
-    return res.status(404).json({
-      success: false,
-      message: "Admin account not found.",
-    });
-  }
-
-  if (
-    user.otpLastSentAt &&
-    Date.now() - user.otpLastSentAt.getTime() < 60000
-  ) {
-    return res.status(429).json({
-      success: false,
-      message: "Please wait 60 seconds before requesting another OTP.",
-    });
-  }
-
-  const otp = generateOTP();
-
-  user.otpHash = hashOTP(otp);
-  user.otpExpiresAt = new Date(Date.now() + 5 * 60 * 1000);
-  user.otpPurpose = "reset-password";
-  user.otpAttempts = 0;
-  user.otpLastSentAt = new Date();
-
-  await user.save();
-
-  return sendOTPResponse(
-    res,
-    otp,
-    "Admin password reset OTP generated."
-  );
 } catch (error) {
   console.error("Admin Reset OTP Error:", error);
 
@@ -1558,7 +1459,10 @@ router.post(
 "/admin-reset-password",
 passwordResetLimiter,
 (req, res) => {
-return resetPassword(req, res, ["admin", "superadmin"]);
+return res.status(403).json({
+  success: false,
+  message: "Admin OTP password reset is disabled."
+});
 }
 );
 
