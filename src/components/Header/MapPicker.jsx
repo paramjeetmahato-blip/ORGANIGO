@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -6,25 +6,17 @@ const DEFAULT_LOCATION = [22.5504, 85.8025];
 
 const ORGANIGO_MARKER = L.divIcon({
   className: "organigo-map-marker-wrapper",
-  html: `
-    <div class="organigo-map-marker">
-      <div class="organigo-map-marker-inner">
-        <svg viewBox="0 0 24 24" width="25" height="25"
-          fill="none" stroke="white" stroke-width="2"
-          stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 10.5L12 3l9 7.5"/>
-          <path d="M5 9.5V21h14V9.5"/>
-          <path d="M9 21v-7h6v7"/>
-        </svg>
-      </div>
-      <span class="organigo-map-marker-shadow"></span>
-    </div>
-  `,
-  iconSize: [42, 52],
-  iconAnchor: [21, 48],
+  html: `<svg width="54" height="66" viewBox="0 0 54 66" aria-hidden="true">
+    <ellipse cx="27" cy="61" rx="10" ry="3" fill="#123f36" opacity=".32"/>
+    <path d="M27 61C22 52 3 40 3 26a24 24 0 0 1 48 0C51 40 32 52 27 61Z" fill="#006c41" stroke="white" stroke-width="3"/>
+    <path d="M15 25 27 15 39 25M18 24V36H36V24M24 36V28H30V36" fill="none" stroke="white" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+  </svg>`,
+  iconSize: [54, 66],
+  iconAnchor: [27, 61],
 });
 
 function MapPicker({ latitude, longitude, onLocationChange }) {
+const initialCoords = useRef([latitude, longitude]);
 const mapElement = useRef(null);
 const mapInstance = useRef(null);
 const markerInstance = useRef(null);
@@ -40,8 +32,7 @@ onLocationChangeRef.current = onLocationChange;
 useEffect(() => {
 if (!mapElement.current || mapInstance.current) return;
 
-const lat = Number(latitude);
-const lng = Number(longitude);
+const [lat, lng] = initialCoords.current.map(Number);
 
 const validCoordinates =
   Number.isFinite(lat) &&
@@ -158,11 +149,7 @@ const marker = L.marker(initialPosition, {
   autoPan: true,
 }).addTo(map);
 
-marker.bindTooltip("Drag pin to your main entrance", {
-  direction: "top",
-  offset: [0, -42],
-});
-
+marker.getElement().setAttribute("aria-label", "Delivery entrance pin");
 markerInstance.current = marker;
 
 const updateLocation = (position) => {
@@ -190,13 +177,11 @@ const handleMarkerDrag = () => {
 map.on("click", handleMapClick);
 marker.on("dragend", handleMarkerDrag);
 
-const resizeTimer = setTimeout(() => {
-  map.invalidateSize();
-}, 300);
+const observer = new ResizeObserver(() => map.invalidateSize({ animate: false }));
+observer.observe(mapElement.current);
 
 return () => {
-  clearTimeout(resizeTimer);
-
+  observer.disconnect();
   map.off("click", handleMapClick);
   marker.off("dragend", handleMarkerDrag);
 
@@ -244,37 +229,6 @@ map.setView(newPosition, Math.max(map.getZoom(), 17), {
 
 return (
 <section className="organigo-map-section">
-<div className="organigo-map-heading">
-<div>
-<span className="organigo-map-eyebrow">
-ORGANIGO DELIVERY
-</span>
-
-      <strong>Pinpoint your entrance</strong>
-
-      <small>
-        Select your home's main gate or office entrance.
-      </small>
-    </div>
-
-    <span className="organigo-map-heading-icon">
-      <svg
-        viewBox="0 0 24 24"
-        width="25"
-        height="25"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z" />
-        <path d="M9 3v15" />
-        <path d="M15 6v15" />
-      </svg>
-    </span>
-  </div>
-
   <div className="organigo-map-picker">
     <div
       ref={mapElement}
@@ -289,45 +243,6 @@ ORGANIGO DELIVERY
     </div>
   </div>
 
-  <div className="organigo-map-hint">
-    <span className="organigo-map-hint-icon">
-      <svg
-        viewBox="0 0 24 24"
-        width="21"
-        height="21"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      >
-        <path d="M12 21s7-5.5 7-12a7 7 0 1 0-14 0c0 6.5 7 12 7 12z" />
-        <circle cx="12" cy="9" r="2.5" />
-      </svg>
-    </span>
-
-    <span className="organigo-map-hint-text">
-      <strong>Mark your main entrance</strong>
-
-      <small>
-        Zoom in and drag the pin to your home gate,
-        building entrance or office door.
-      </small>
-    </span>
-  </div>
-
-  {Number.isFinite(Number(latitude)) &&
-    Number.isFinite(Number(longitude)) && (
-      <div className="organigo-map-coordinates">
-        <span>
-          Latitude: {Number(latitude).toFixed(7)}
-        </span>
-
-        <span>
-          Longitude: {Number(longitude).toFixed(7)}
-        </span>
-      </div>
-    )}
 </section>
 
 );

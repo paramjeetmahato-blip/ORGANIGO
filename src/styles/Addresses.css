@@ -24,7 +24,7 @@
 .organigo-add-address-page {
   position: fixed;
   inset: 20px;
-  z-index: 1000;
+  z-index: 110000;
   width: min(1240px, calc(100% - 40px));
   height: min(860px, calc(100% - 40px));
   margin: auto;
@@ -1252,38 +1252,6 @@
 }
 
 
-/* =========================================
-   MOBILE SAVE ADDRESS BUTTON - FINAL FIX
-========================================= */
-
-@media (max-width: 767px) {
-
-  .organigo-add-address-page .organigo-address-next {
-    position: fixed !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    left: 0 !important;
-    z-index: 2000 !important;
-    width: 100% !important;
-    min-height: 78px !important;
-    padding: 11px 16px calc(11px + env(safe-area-inset-bottom)) !important;
-    display: flex !important;
-    align-items: center !important;
-    background: #fff !important;
-    box-shadow: 0 -6px 20px rgba(20, 50, 30, 0.12) !important;
-  }
-
-  .organigo-add-address-page .organigo-address-next button {
-    width: 100% !important;
-    min-height: 49px !important;
-  }
-
-  .organigo-add-address-page .organigo-add-address-content {
-    padding-bottom: 120px !important;
-  }
-
-}
-
 /* CITY - STATE - PIN CODE SINGLE ROW */
 
 .organigo-address-location-row {
@@ -1385,3 +1353,86 @@
   }
 }
 
+
+/* Address editor sits above the storefront, with a dedicated action row. */
+.organigo-add-address-page {
+  grid-template-rows: 72px minmax(0,1fr) auto;
+}
+.organigo-add-address-page .organigo-address-map-area {
+  grid-row: 2 / -1;
+  isolation: isolate;
+}
+.organigo-add-address-page .organigo-map-picker { height: 100%; border: 0; border-radius: 0; }
+.organigo-address-map-area .organigo-map-marker-wrapper svg {
+  display: block;
+  filter: drop-shadow(0 3px 4px #12382f66);
+}
+.organigo-address-map-area .organigo-address-gps-button { left: 12px; right: auto; bottom: 26px; }
+.organigo-address-map-area .pin-help { z-index: 3; }
+.organigo-address-map-area .leaflet-control-layers-toggle { background-image: none; display: grid; place-items: center; }
+.organigo-address-map-area .leaflet-control-layers-toggle::after { content: "Tiles"; color: #075b3c; font-weight: 700; }
+.organigo-address-map-area .leaflet-control-layers-expanded .leaflet-control-layers-toggle { display:none; }
+.organigo-map-status {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  font-size: 10px;
+  background: white;
+  color: #254635;
+  pointer-events: none;
+}
+.organigo-add-address-page .organigo-address-next {
+  position: static;
+  grid-column: 2;
+  grid-row: 3;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  min-height: 0;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+  background: white;
+}
+.address-feedback { color: #a52b12; font-size: 13px; font-weight: 600; }
+.organigo-add-address-page .organigo-address-next button {
+  background: #087747;
+  box-shadow: 0 3px 10px #085b3826;
+  font-size: 15px;
+}
+.organigo-add-address-page .organigo-address-next button:hover { background: #045b36; }
+.organigo-add-address-page .organigo-add-address-content { padding-bottom: 24px; }
+.address-expand { display:none; }
+@media (max-width:767px) {
+  .organigo-add-address-page {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: 60px min(44dvh, 460px) minmax(0,1fr) auto;
+    background: white;
+  }
+  .organigo-add-address-page .organigo-add-address-header { position: relative; height: auto; }
+  .organigo-add-address-page .organigo-address-map-area {
+    position: relative; inset: auto; height: auto; min-height: 0; grid-row: 2;
+  }
+  .organigo-add-address-page .organigo-add-address-content {
+    position: relative; inset: auto; grid-column: 1; grid-row: 3;
+    height: auto; min-height: 0; padding: 16px; border-radius: 0;
+  }
+  .organigo-add-address-page .organigo-address-next { grid-column: 1; grid-row: 4; }
+  .organigo-add-address-page input { font-size: 16px; }
+  .organigo-address-location-row { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .organigo-address-location-row > :last-child { grid-column: 1/-1; }
+  .address-expand {
+    display: block; position: absolute; top: 10px; left: 12px; z-index: 4;
+    padding: 11px 14px; background: white; color: #075b3c; font-weight: 700;
+    border: 1px solid #d8e9e0; border-radius: 12px; box-shadow: 0 2px 8px #17382926;
+  }
+  .organigo-add-address-page[data-expanded="true"] { grid-template-rows: 60px 1fr 0 auto; }
+  .organigo-add-address-page[data-expanded="true"] form { display: none; }
+  @media (max-height: 560px) {
+  .organigo-add-address-page:has(form input:focus):not([data-expanded="true"]) {
+    grid-template-rows: 60px 0 minmax(0,1fr) auto;
+  }
+    .organigo-add-address-page { grid-template-rows: 54px 32dvh minmax(0,1fr) auto; }
+    .organigo-address-map-area .pin-help { display:none; }
+  }
+}

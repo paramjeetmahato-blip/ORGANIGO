@@ -1,4 +1,3 @@
-import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../../styles/header/HeaderAccount.css";
 
@@ -69,18 +68,18 @@ function HeaderAccount({
       <div className="header-account" ref={accountRef}>
         <button
           type="button"
-          className="header-account-button"
+          className={`header-account-button ${user ? "is-member" : "is-guest"}`}
           onClick={toggleAccount}
           aria-label={user ? "Open account menu" : "Login"}
           aria-expanded={accountOpen}
         >
-          <span className="account-icon">
+          {user ? <span className="account-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
               strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="12" cy="8" r="4" />
               <path d="M5 21a7 7 0 0 1 14 0" />
             </svg>
-          </span>
+          </span> : "Login"}
         </button>
 
         {user && accountOpen && (

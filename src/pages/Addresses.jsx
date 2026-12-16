@@ -1,4 +1,4 @@
-
+import { createPortal } from "react-dom";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -49,7 +49,7 @@ function Addresses() {
   const [saving, setSaving] = useState(false);
   const [gpsLoading, setGpsLoading] = useState(false);
 
-  const [showForm, setShowForm] = useState(false);
+  const [showForm, setShowForm] = useState(location.state?.returnToCart === true);
   const [editingId, setEditingId] = useState(null);
 
   const [message, setMessage] = useState("");
@@ -61,6 +61,7 @@ function Addresses() {
   const [searchResults, setSearchResults] = useState([]);
   const [searchLoading, setSearchLoading] = useState(false);
 
+  const [largeMap, setLargeMap] = useState(false);
   const [mapLocation, setMapLocation] = useState(DEFAULT_LOCATION);
   const [locationAddress, setLocationAddress] = useState("");
 
@@ -330,7 +331,7 @@ function Addresses() {
   // OPEN ADD ADDRESS
   // =====================================
 
-  const handleAddNew = async () => {
+  const handleAddNew = () => {
     setForm({ ...EMPTY_FORM });
     setEditingId(null);
     setRecipientType("Myself");
@@ -343,20 +344,20 @@ function Addresses() {
     setMessage("");
     setShowForm(true);
 
-    try {
-      const profile = await request(
-        `${API_BASE_URL}/api/customer/profile`
-      );
-
-      setForm((previous) => ({
-        ...previous,
-        fullName: previous.fullName || profile.user?.name || "",
-        phone: previous.phone || profile.user?.phone || "",
-      }));
-    } catch (error) {
-      console.warn("Customer profile could not be loaded:", error);
-    }
   };
+
+  useEffect(() => {
+    if (!showForm || editingId) return;
+    let active = true;
+    request(`${API_BASE_URL}/api/customer/profile`).then(({ user }) => {
+      if (active) setForm(previous => ({
+        ...previous,
+        fullName: previous.fullName || user?.name || "",
+        phone: previous.phone || user?.phone || "",
+      }));
+    }).catch(() => { /* Manual entry remains available. */ });
+    return () => { active = false; };
+  }, [showForm, editingId, request]);
 
   // =====================================
   // EDIT ADDRESS
@@ -472,22 +473,11 @@ function Addresses() {
 
       const data = await request(url, {
         method: editingId ? "PUT" : "POST",
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, selectForDelivery: !editingId && (returnToCart || form.isDefault) }),
       });
 
-      if (form.isDefault) {
-        const savedAddresses = data.addresses || [];
-
-        const savedAddress = editingId
-          ? savedAddresses.find(
-              (item) => item._id === editingId
-            )
-          : savedAddresses.find(
-              (item) =>
-                item.fullName === form.fullName &&
-                item.phone === form.phone &&
-                item.houseNo === form.houseNo
-            );
+      if (editingId && form.isDefault) {
+        const savedAddress = data.addresses?.find(item => item._id === editingId);
 
         if (savedAddress?._id) {
           await request(
@@ -598,6 +588,7 @@ function Addresses() {
   const closeForm = () => {
     requestId.current++;
     setShowForm(false);
+    setLargeMap(false);
     setEditingId(null);
     setMessage("");
 
@@ -673,8 +664,8 @@ function Addresses() {
   // =====================================
 
   if (showForm) {
-    return (
-      <div className="organigo-add-address-page">
+    return createPortal(
+      <div className="organigo-add-address-page" data-expanded={largeMap}>
 
         <div className="organigo-add-address-header">
 
@@ -726,7 +717,11 @@ function Addresses() {
 
         <div className="organigo-address-map-area">
 
-          <span className="pin-help">Drag the pin to your entrance</span>
+          <button className="address-expand" type="button" aria-expanded={largeMap}
+            onClick={() => setLargeMap(value => !value)}>
+            {largeMap ? "Show address form" : "Expand map"}
+          </button>
+          <span className="pin-help">Tap the map or drag the pin</span>
           <MapPicker
             latitude={mapLocation.latitude}
             longitude={mapLocation.longitude}
@@ -1037,31 +1032,27 @@ function Addresses() {
 
           </section>
 
-          {message && (
-            <p className={`addresses-message ${messageType}`}>
-              {message}
-            </p>
-          )}
-
         </form>
 
         <div className="organigo-address-next">
+          {message && <div role="alert" className="address-feedback">{message}</div>}
 
           <button
-            type="submit"
+            type={largeMap ? "button" : "submit"}
+            onClick={largeMap ? event => { event.preventDefault(); setLargeMap(false); } : undefined}
             form="organigo-address-form"
             disabled={saving}
           >
-            {saving
+            {largeMap ? "Continue to address details" : saving
               ? "Saving address..."
               : editingId
               ? "Update address"
-              : "Save address"}
+              : returnToCart ? "Save & return to cart" : "Save address"}
           </button>
 
         </div>
 
-      </div>
+      </div>, document.body
     );
   }
 

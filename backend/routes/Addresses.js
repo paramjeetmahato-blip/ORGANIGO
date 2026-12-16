@@ -95,8 +95,8 @@ router.post("/", authenticateCustomer, async (req, res) => {
     const newAddress =
       req.user.addresses[req.user.addresses.length - 1];
 
-    // First saved address automatically becomes selected
-    if (!req.user.selectedAddressId) {
+    // Select the first address or an explicit checkout choice
+    if (!req.user.selectedAddressId || req.body.selectForDelivery === true) {
       req.user.selectedAddressId = newAddress._id;
     }
 
