@@ -1,3 +1,5 @@
+import RiderEarnings from "../rider/components/RiderEarnings";
+import RiderHelp from "../rider/components/RiderHelp";
 import { getToken, clearSession } from "../utils/auth";
 import { useNavigate } from "react-router-dom";
 import API_BASE_URL from "../services/api";
@@ -125,10 +127,11 @@ function RiderDashboard() {
   };
 
   const navigation = [
-    ["dashboard", "Dashboard"],
-    ["orders", "My Orders"],
-    ["history", "History"],
-    ["profile", "My Profile"],
+    ["dashboard", "Home"],
+    ["orders", "Orders"],
+    ["earnings", "Earnings"],
+    ["help", "Help"],
+    ["profile", "Profile"],
   ];
 
   const fetchOrders = useCallback(async () => {
@@ -335,7 +338,23 @@ function RiderDashboard() {
         </div>
       )}
 
-      {section === "profile" ? (
+      {section === "dashboard" && (
+        <RiderEarnings
+          token={token}
+          onUnauthorized={logout}
+          compact
+          onOpen={() => openSection("earnings")}
+        />
+      )}
+
+      {section === "earnings" ? (
+        <RiderEarnings
+          token={token}
+          onUnauthorized={logout}
+        />
+      ) : section === "help" ? (
+        <RiderHelp profile={profile} riderId={riderId} />
+      ) : section === "profile" ? (
         <section className="rd-profile-card">
           <div className="rd-avatar">
             {profile?.userId?.name?.charAt(0)?.toUpperCase() || "R"}

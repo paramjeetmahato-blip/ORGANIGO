@@ -1,0 +1,187 @@
+.rf-page {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.rf-card {
+  background: #fff;
+  border: 1px solid #e1e8e2;
+  border-radius: 14px;
+  padding: 20px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rf-card h2,
+.rf-card h3 {
+  margin: 0 0 16px;
+  color: #193b25;
+}
+
+.rf-card p {
+  color: #637269;
+  line-height: 1.6;
+}
+
+.rf-wallet {
+  background: #146c36;
+  color: white;
+  padding: 24px;
+  border-radius: 18px;
+}
+
+.rf-wallet h1 {
+  font-size: clamp(30px, 5vw, 44px);
+  margin: 12px 0;
+  overflow-wrap: anywhere;
+}
+
+.rf-wallet-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+
+.rf-wallet-details strong,
+.rf-wallet-details small {
+  display: block;
+  margin-bottom: 8px;
+}
+
+.rf-wallet-details strong {
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.rf-withdraw,
+.rf-button {
+  min-height: 46px;
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  font-weight: 700;
+}
+
+.rf-withdraw {
+  width: 100%;
+  margin-bottom: 12px;
+  background: #e8f5eb;
+  color: #146c36;
+}
+
+.rf-button {
+  background: #16823b;
+  color: white;
+  cursor: pointer;
+}
+
+.rf-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.rf-grid small,
+.rf-grid strong {
+  display: block;
+}
+
+.rf-grid small {
+  color: #637269;
+  margin-bottom: 10px;
+}
+
+.rf-grid strong {
+  font-size: 22px;
+  color: #146c36;
+}
+
+.rf-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 15px 0;
+  border-bottom: 1px solid #edf0ed;
+}
+
+.rf-row strong {
+  text-align: right;
+}
+
+.rf-row small {
+  display: block;
+  color: #637269;
+  margin-top: 6px;
+}
+
+.rf-home-earnings {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  background: white;
+  padding: 20px;
+  border: 1px solid #dce8df;
+  border-radius: 14px;
+  margin-bottom: 20px;
+}
+
+.rf-home-earnings h2 {
+  color: #146c36;
+  margin: 8px 0 0;
+}
+
+.rf-help-topic {
+  border-bottom: 1px solid #e1e8e2;
+  padding: 16px 0;
+}
+
+.rf-help-topic summary {
+  cursor: pointer;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.rf-emergency {
+  display: block;
+  padding: 16px;
+  border: 1px solid #efb5b5;
+  background: #fff0f0;
+  color: #a52222;
+  text-align: center;
+  text-decoration: none;
+  font-weight: 700;
+  border-radius: 12px;
+}
+
+@media (max-width: 767px) {
+  .rf-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .rf-card {
+    padding: 16px;
+  }
+
+  .rf-grid strong {
+    font-size: 19px;
+  }
+
+  .rf-wallet {
+    padding: 20px;
+  }
+
+  .rf-row {
+    font-size: 13px;
+  }
+
+  .rf-home-earnings .rf-button {
+    width: 100%;
+  }
+}

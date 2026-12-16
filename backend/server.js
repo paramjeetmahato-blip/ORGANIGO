@@ -95,6 +95,7 @@ app.use(
 app.use("/api/commerce", require("./routes/commerce"));
 app.use("/api/orders", require("./routes/Order"));
 app.use("/api/riders", require("./routes/riders"));
+app.use("/api/rider-finance", require("./routes/riderFinance"));
 
 // PRODUCTS
 app.use("/api/products", require("./routes/products"));

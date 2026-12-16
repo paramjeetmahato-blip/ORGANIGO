@@ -28,3 +28,10 @@
     margin: auto;
   }
 }
+
+@media (min-width: 768px) {
+  .rider-dashboard .rd-content {
+    margin: 0 auto;
+    align-self: start;
+  }
+}
