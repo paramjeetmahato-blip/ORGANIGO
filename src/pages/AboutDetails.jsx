@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import "../styles/About.css";
 
 // ======================================
@@ -330,7 +330,10 @@ function AboutDetails() {
   const navigate = useNavigate();
   const { section } = useParams();
 
-  const content = aboutContent[section];
+  const { pathname } = useLocation();
+  const isCorporate = pathname.startsWith("/about/");
+  const isOpportunity = isCorporate && (section === "careers" || section === "partner");
+  const content = Object.hasOwn(aboutContent, section) ? aboutContent[section] : null;
 
   // PAGE NOT FOUND
   if (!content) {
@@ -339,7 +342,7 @@ function AboutDetails() {
         <div className="about-header">
           <button
             className="about-back"
-            onClick={() => navigate("/account/about")}
+            onClick={() => navigate(isCorporate ? "/about" : "/account/about")}
             aria-label="Go back"
           >
             ←
@@ -350,6 +353,7 @@ function AboutDetails() {
 
         <div className="about-content">
           <p>This page is not available.</p>
+          {isCorporate && <Link to="/about">Return to About ORGANIGO</Link>}
         </div>
       </div>
     );
@@ -372,7 +376,7 @@ function AboutDetails() {
       </div>
 
       {/* PAGE CONTENT */}
-      <div className="about-detail-content">
+      <div className={`about-detail-content${isOpportunity ? " og-corporate-story" : ""}`}>
 
         {/* ORGANIGO BRAND CARD */}
         <div className="about-brand-card">
@@ -396,6 +400,17 @@ function AboutDetails() {
             <p>{item.text}</p>
           </section>
         ))}
+
+        {isOpportunity && (
+          <section className="og-corporate-next">
+            <h2>{section === "careers" ? "Interested in joining us?" : "Interested in working with us?"}</h2>
+            <p>Official application and enquiry channels will be announced when available.</p>
+            <div className="og-corporate-next-links">
+              <Link to="/about/contact">Contact information <span aria-hidden="true">→</span></Link>
+              <Link to="/about">About ORGANIGO <span aria-hidden="true">→</span></Link>
+            </div>
+          </section>
+        )}
 
         {/* FOOTER */}
         <div className="about-detail-footer">

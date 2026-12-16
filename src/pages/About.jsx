@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import "../styles/About.css";
 
 function About() {
@@ -20,7 +20,7 @@ function About() {
 
       </div>
 
-      <div className="about-detail-content">
+      <div className="about-detail-content og-corporate-story">
 
         <div className="about-brand-card">
           <div className="about-brand-icon">
@@ -68,6 +68,14 @@ function About() {
           <h3>Our Location</h3>
 
           <p>Chaibasa, Jharkhand, India.</p>
+        </section>
+
+        <section className="og-corporate-next" aria-label="Explore ORGANIGO">
+          <h2>Build the future of fresh groceries with us</h2>
+          <div className="og-corporate-next-links">
+            <Link to="/about/careers">Explore careers <span aria-hidden="true">→</span></Link>
+            <Link to="/about/partner">Partner with us <span aria-hidden="true">→</span></Link>
+          </div>
         </section>
 
         <div className="about-detail-footer">
