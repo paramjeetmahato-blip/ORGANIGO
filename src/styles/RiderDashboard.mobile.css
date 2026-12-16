@@ -1,0 +1,7 @@
+@media (max-width:767px) {
+.rider-dashboard { padding:16px !important; }
+.rider-dashboard .rider-order-grid { grid-template-columns:minmax(0,1fr) !important; }
+.rider-dashboard .rider-summary { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:6px !important; }
+.rider-summary > div { padding:10px 4px !important; font-size:12px; }
+.rider-tabs button { flex:1; padding:10px 6px; font-size:13px; }
+}
