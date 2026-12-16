@@ -1,9 +1,14 @@
 import API_BASE_URL from "../services/api";
 import React, { useCallback, useEffect, useState } from "react";
 
+import "../styles/RiderDashboard.css";
+import "../styles/RiderDashboard.mobile.css";
+import "../styles/RiderDashboard.desktop.css";
+
 const API_URL = `${API_BASE_URL}/api`;
 
 function RiderDashboard() {
+  const [filter, setFilter] = useState("active");
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [updatingOrder, setUpdatingOrder] = useState("");
@@ -136,8 +141,8 @@ function RiderDashboard() {
   }
 
   return (
-    <div style={styles.page}>
-      <header style={styles.header}>
+    <div style={styles.page} className="rider-dashboard">
+      <header style={styles.header} className="rider-header">
         <div>
           <img src="/organigo-final.png" alt="ORGANIGO" style={{ width: 180, maxWidth: "100%", height: "auto", background: "#fff", borderRadius: 6 }} />
           <h1 style={styles.heading}>Rider Dashboard</h1>
@@ -152,7 +157,7 @@ function RiderDashboard() {
       {error && <div style={styles.error}>{error}</div>}
 
       {!error && (
-        <div style={styles.summary}>
+        <div style={styles.summary} className="rider-summary">
           <div style={styles.summaryCard}>
             <h2>{orders.length}</h2>
             <p>Assigned Orders</p>
@@ -174,6 +179,9 @@ function RiderDashboard() {
         </div>
       )}
 
+      <nav className="rider-tabs" aria-label="Order filters">
+        {["active", "completed", "all"].map(tab => <button key={tab} type="button" aria-pressed={filter === tab} onClick={() => setFilter(tab)}>{tab === "active" ? "Active deliveries" : tab === "completed" ? "History" : "All orders"}</button>)}
+      </nav>
       <h2 style={styles.sectionTitle}>My Assigned Orders</h2>
 
       {!error && orders.length === 0 && (
@@ -183,8 +191,8 @@ function RiderDashboard() {
         </div>
       )}
 
-      <div style={styles.orderList}>
-        {orders.map((order) => {
+      <div style={styles.orderList} className="rider-order-grid">
+        {(!error ? orders : []).filter(order => filter === "all" || (filter === "completed" ? ["Delivered", "Cancelled"].includes(order.status) : !["Delivered", "Cancelled"].includes(order.status))).map((order) => {
           const orderId = order._id || order.id;
           const isUpdating = updatingOrder === orderId;
 
@@ -192,7 +200,7 @@ function RiderDashboard() {
             <div style={styles.orderCard} key={orderId}>
               <div style={styles.orderTop}>
                 <div>
-                  <h3>Order #{String(orderId).slice(-6)}</h3>
+                  <h3>Order #{order.orderId || String(orderId).slice(-6)}</h3>
                   <p style={styles.date}>
                     {formatDate(order.createdAt)}
                   </p>
@@ -209,17 +217,17 @@ function RiderDashboard() {
 
               <p>
                 <strong>Name:</strong>{" "}
-                {order.customerName || order.name || "Customer"}
+                {order.customer?.name || order.customerName || order.name || "Customer"}
               </p>
 
               <p>
                 <strong>Phone:</strong>{" "}
-                {order.phone || order.customerPhone || "N/A"}
+                {order.customer?.phone || order.phone || order.customerPhone || "N/A"}
               </p>
 
               <p>
                 <strong>Address:</strong>{" "}
-                {order.address || order.deliveryAddress || "N/A"}
+                {order.customer?.address || order.address || order.deliveryAddress || "N/A"}
               </p>
 
               <div style={styles.divider} />
@@ -242,7 +250,7 @@ function RiderDashboard() {
               <div style={styles.payment}>
                 <strong>Total Amount</strong>
                 <strong>
-                  ₹{order.totalAmount || order.total || 0}
+                  ₹{order.totalAmount ?? order.total ?? 0}
                 </strong>
               </div>
 
@@ -252,6 +260,9 @@ function RiderDashboard() {
               </p>
 
               <div style={styles.actions}>
+                {!["Delivered", "Cancelled"].includes(order.status) && Number.isFinite(order.location?.latitude) && Number.isFinite(order.location?.longitude) && (
+                  <a className="rider-directions" href={`https://www.google.com/maps/dir/?api=1&destination=${order.location.latitude},${order.location.longitude}`} target="_blank" rel="noopener noreferrer">Get directions</a>
+                )}
                 {order.status !== "Out for Delivery" &&
                   order.status !== "Delivered" &&
                   order.status !== "Cancelled" && (
