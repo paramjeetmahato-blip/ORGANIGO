@@ -78,6 +78,7 @@ export default function StoreAdminManagement() {
     return () => clearTimeout(timer);
   }, [load]);
 
+  const addingStore = mode === "partner" || mode === "own";
   function openForm(nextMode, branchId) {
     const secret = nextMode === "create" ? Array.from(crypto.getRandomValues(new Uint8Array(32)),
       byte => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"[byte & 31]).join("") : "";
@@ -104,7 +105,7 @@ export default function StoreAdminManagement() {
     setMessage("");
 
     try {
-      if (mode === "partner") {
+      if (addingStore) {
         const data = await request("/partner", "POST", Object.fromEntries(new FormData(event.currentTarget)));
         await load();
         openForm(admins.length ? "assign" : "create", data.branchId);
@@ -181,6 +182,7 @@ export default function StoreAdminManagement() {
         </div>
 
         <div className="sam-actions">
+          <button disabled={busy || loading} onClick={() => openForm("own")}>+ Own Store</button>
           <button disabled={busy || loading} onClick={() => openForm("partner")}>+ Partner Store</button>
           <button disabled={busy || loading || !admins.length || !stores.length}
             onClick={() => openForm("assign")}>
@@ -188,7 +190,7 @@ export default function StoreAdminManagement() {
           </button>
 
           <button className="sam-primary"
-            disabled={busy || loading}
+            disabled={busy || loading || !stores.length}
             onClick={() => openForm("create")}>
             + Add Store Admin
           </button>
@@ -212,15 +214,25 @@ export default function StoreAdminManagement() {
       {error && <div role="alert" className="sam-error">{error}</div>}
       {message && <div role="status" className="sam-success">{message}</div>}
 
-      {mode === "partner" && (
+      {!loading && !error && !mode && (
+        <section className="sam-card">
+          <strong>Active admin accounts ({admins.length})</strong>
+          {admins.map(admin => <div key={admin._id}>
+            {admin.name} · •••• {admin.phone.slice(-4)}
+          </div>)}
+          {!stores.length && <p>Add your own store or a partner store first. Then assign an existing admin or create a new one.</p>}
+        </section>
+      )}
+      {addingStore && (
         <form className="sam-form" onSubmit={submit}>
-          <h2>Add a partner store</h2>
-          <p className="sam-note">Choose an approved business or approve a new partner. This does not publish a customer catalogue.</p>
+          <h2>{mode === "own" ? "Add your own store" : "Add a partner store"}</h2>
+          <input type="hidden" name="branchType" value={mode === "own" ? "OWN" : "PARTNER"} />
+          <p className="sam-note">Choose an approved business or approve a new one. This does not publish a customer catalogue.</p>
           <div className="sam-fields">
             <label>Business
               <select name="organizationId" required defaultValue="">
                 <option value="">Select business</option>
-                <option value="new">Approve as a new independent partner</option>
+                <option value="new">Approve as a new business</option>
                 {organizations.map(org => <option key={org._id} value={org._id}>{org.businessName} · {org.organizationCode}</option>)}
               </select>
             </label>
@@ -234,7 +246,7 @@ export default function StoreAdminManagement() {
           </div>
           <div className="sam-actions">
             <button type="button" disabled={busy} onClick={() => setMode("")}>Cancel</button>
-            <button className="sam-primary" disabled={busy}>{busy ? "Saving…" : "Save partner store"}</button>
+            <button className="sam-primary" disabled={busy}>{busy ? "Saving…" : "Save store"}</button>
           </div>
         </form>
       )}
@@ -249,7 +261,7 @@ export default function StoreAdminManagement() {
           </div>
         </article>)}
       </section>}
-      {mode && mode !== "partner" && (
+      {mode && !addingStore && (
         <form className="sam-form" onSubmit={submit}>
           <h2>{mode === "create"
             ? "Register Store Admin"

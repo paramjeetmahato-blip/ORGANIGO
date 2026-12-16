@@ -101,12 +101,13 @@ router.post("/partner", run(async req => {
       !text(addressLine, 180) || !text(state, 60) || !text(pincode, 6) || !/^[1-9][0-9]{5}$/.test(pincode))
     fail("Check the partner name, code, mobile and address.");
   const code = branchCode.toUpperCase();
+  const branchType = req.body.branchType === "OWN" ? "OWN" : "PARTNER";
   const address = { addressLine: addressLine.trim(), city: city.trim(), state: state.trim(), pincode };
   return mongoose.connection.transaction(async session => {
     let organization;
     if (organizationId === "new") {
       const [created] = await Organization.create([{
-        organizationCode: "PARTNER-" + code, businessName: branchName.trim(),
+        organizationCode: branchType + "-" + code, businessName: branchName.trim(),
         approvalStatus: "APPROVED", phone, address, onlineStoreEnabled: false
       }], { session });
       organization = created;
@@ -119,9 +120,9 @@ router.post("/partner", run(async req => {
     }
     const [branch] = await Branch.create([{
       organizationId: organization._id, branchName: branchName.trim(), branchCode: code,
-      branchType: "PARTNER", phone, address, isDefault: false
+      branchType, phone, address, isDefault: false
     }], { session });
-    return { branchId: branch._id, message: "Partner store added. Choose an administrator below." };
+    return { branchId: branch._id, message: "Store added. Choose an administrator below." };
   });
 }));
 
