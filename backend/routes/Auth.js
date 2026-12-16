@@ -477,6 +477,18 @@ const sharedLimiter = rateLimit({
   message: { message: "Too many test requests. Please try later." }
 });
 
+// Public demo identities are confined to the testing database. Never look up a
+// caller-supplied number here, even when a tester supplies one in the request.
+router.post("/demo-customer/:step", sharedLimiter, async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  const { device, otp } = req.body || {};
+  if (!testerEnabled() || typeof device !== "string" || !/^[a-f0-9]{64}$/.test(device))
+    return denyTester(res);
+  const id = digestCode("demo-customer:" + device);
+  const phone = "01" + (parseInt(id.slice(0, 12), 16) % 100000000).toString().padStart(8, "0");
+  return sandboxOtp(res, req.params.step, phone, id, otp);
+});
+
 router.post("/shared-test/:step", sharedLimiter, async (req, res) => {
   res.set("Cache-Control", "no-store");
   const { phone, device, share, otp } = req.body || {};

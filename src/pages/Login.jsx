@@ -57,6 +57,18 @@ function Login() {
   const [resendTimer, setResendTimer] = useState(0);
 
 
+  const [demo, setDemo] = useState(false);
+  const [demoAvailable, setDemoAvailable] = useState(false);
+  useEffect(() => {
+    if (share || invite) return;
+    const controller = new AbortController();
+    fetch(API_URL + "/tester-mode", { signal: controller.signal })
+      .then(response => response.ok && response.json())
+      .then(data => setDemoAvailable(data?.enabled === true))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [share, invite]);
+
   const cleanPhone = phone.replace(/\D/g, "");
   const phoneAllowed = /^[6-9]\d{9}$/.test(cleanPhone) ||
     (share ? ["0000000001", "0000000002"].includes(cleanPhone) : cleanPhone === "0000000000");
@@ -103,13 +115,14 @@ function Login() {
   // STEP 1: REQUEST OTP
   // =====================================
 
-  const handleContinue = async (e) => {
+  const handleContinue = async (e, useDemo = false) => {
+    setDemo(useDemo);
     e.preventDefault();
 
     setMessage("");
     setDevOtp("");
 
-    if (!phoneAllowed) {
+    if (!useDemo && !phoneAllowed) {
       setMessage("Please enter a valid 10-digit mobile number.");
       return;
     }
@@ -118,13 +131,13 @@ function Login() {
 
     try {
       const response = await fetch(
-        API_URL + (share ? "/shared-test/request" : "/request-customer-login-otp"),
+        API_URL + (useDemo ? "/demo-customer/request" : share ? "/shared-test/request" : "/request-customer-login-otp"),
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({
+          body: JSON.stringify(useDemo ? { device: browserKey() } : {
             phone: cleanPhone,
             ...testerDetails(share),
             ...(cleanPhone === "0000000000" ? {
@@ -176,13 +189,13 @@ function Login() {
 
     try {
       const response = await fetch(
-        API_URL + (share ? "/shared-test/verify" : "/verify-customer-login-otp"),
+        API_URL + (demo ? "/demo-customer/verify" : share ? "/shared-test/verify" : "/verify-customer-login-otp"),
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({
+          body: JSON.stringify(demo ? { device: browserKey(), otp } : {
             phone: cleanPhone,
             ...testerDetails(share),
             otp,
@@ -282,13 +295,13 @@ function Login() {
 
     try {
       const response = await fetch(
-        API_URL + (share ? "/shared-test/request" : "/request-customer-login-otp"),
+        API_URL + (demo ? "/demo-customer/request" : share ? "/shared-test/request" : "/request-customer-login-otp"),
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({
+          body: JSON.stringify(demo ? { device: browserKey() } : {
             phone: cleanPhone,
             ...testerDetails(share),
             ...(cleanPhone === "0000000000" ? {
@@ -455,7 +468,12 @@ function Login() {
                   </button>
                 </form>
 
-                <p className="auth-trust-line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>OTP-based login</p>
+                {demoAvailable ? (
+                  <button type="button" className="auth-demo-action" disabled={loading}
+                    onClick={event => handleContinue(event, true)}>
+                    Try Developer OTP · Demo customer
+                  </button>
+                ) : <p className="auth-trust-line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>OTP-based login</p>}
 
               </>
             )}
@@ -473,7 +491,7 @@ function Login() {
                 </p>
 
                 <div className="auth-phone-display">
-                  <span>+91 {cleanPhone}</span>
+                  <span>{demo ? "Demo customer" : "+91 " + cleanPhone}</span>
 
                   <button type="button" onClick={backToPhone}>
                     Change
@@ -548,7 +566,7 @@ function Login() {
                 </p>
 
                 <div className="auth-phone-display">
-                  <span>+91 {cleanPhone}</span>
+                  <span>{demo ? "Demo customer" : "+91 " + cleanPhone}</span>
                   <span>✓ Verified</span>
                 </div>
 

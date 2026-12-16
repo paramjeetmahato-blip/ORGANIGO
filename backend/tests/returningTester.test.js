@@ -57,3 +57,27 @@ test("No false SMS confirmation or cooldown for ordinary numbers without a trans
   assert.equal(result.devOtp,undefined);
   assert.equal(save.mock.callCount(),0);
 });
+
+test("public demo OTP isolates each device and ignores supplied phone numbers", async t => {
+  const oldName = User.db.name;
+  t.after(() => { User.db.name = oldName; });
+  const lookups = [];
+  t.mock.method(User, "findOne", ({phone}) => {
+    lookups.push(phone);
+    return {select: async () => null};
+  });
+  t.mock.method(OTP, "findOneAndUpdate", async () => ({}));
+  const res = {set(){}, status(){return this;}, json(data){return data;}};
+  const request = device => handler("/demo-customer/:step")({
+    params:{step:"request"},body:{device,phone:"9876543210"}
+  },res);
+  User.db.name = "production";
+  assert.equal((await request("a".repeat(64))).devOtp, undefined);
+  User.db.name = "organigo_testing";
+  assert.equal((await request("invalid")).devOtp, undefined);
+  for (const key of ["a","b","a"])
+    assert.match((await request(key.repeat(64))).devOtp,/^\d{6}$/);
+  assert.equal(lookups.length,3);
+  assert.ok(lookups.every(phone => /^01\d{8}$/.test(phone)));
+  assert.equal(lookups[0],lookups[2]);
+});

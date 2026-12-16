@@ -1063,3 +1063,16 @@
   .login-panel { align-self: center; padding: 40px clamp(30px, 4vw, 52px); }
   .auth-page .login-panel h2 { font-size: 28px; margin-bottom: 24px; }
 }
+
+.auth-demo-action {
+  margin: 8px auto 0;
+  padding: 9px 12px;
+  display: block;
+  background: #fff6e8;
+  color: #864100;
+  border: 1px solid #ffd9ab;
+  border-radius: 10px;
+  font: 600 13px/1.35 system-ui;
+  cursor: pointer;
+}
+.auth-demo-action:disabled { opacity: .6; cursor: wait; }
