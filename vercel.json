@@ -1,4 +1,7 @@
 {
+  "redirects": [
+    { "source": "/home", "destination": "/", "permanent": false }
+  ],
   "rewrites": [
     {
       "source": "/admin-login",

@@ -1,5 +1,7 @@
 import {
   BrowserRouter,
+  Navigate,
+  useLocation,
   Routes,
   Route,
 } from "react-router-dom";
@@ -29,12 +31,18 @@ import Home from "./pages/Home";
 import HelpSupport from "./pages/HelpSupport";
 import AccountPrivacy from "./pages/AccountPrivacy";
 
+function HomeRedirect() {
+  const { search, hash, state } = useLocation();
+  return <Navigate to={{ pathname: "/", search, hash }} replace state={state} />;
+}
+
 function App() {
   return (
     <BrowserRouter>
       <CartProvider>
         <CheckoutProvider>
           <Routes>
+            <Route path="/home" element={<HomeRedirect />} />
             {/* ADMIN */}
             <Route path="/admin" element={<Admin />} />
             <Route path="/admin-login" element={<AdminLogin />} />
