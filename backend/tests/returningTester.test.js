@@ -42,3 +42,18 @@ test("Developer OTP on normal login stays bound to an active sandbox browser", a
   assert.equal((await request(device)).devOtp,undefined);
   assert.equal(save.mock.callCount(),1);
 });
+
+test("No false SMS confirmation or cooldown for ordinary numbers without a transport", async t => {
+  const oldName = User.db.name;
+  User.db.name = "organigo_testing";
+  t.after(() => { User.db.name = oldName; });
+  t.mock.method(User, "findOne", () => ({select: async () => null}));
+  const save = t.mock.method(OTP, "findOneAndUpdate", async () => ({}));
+  let status;
+  const res = {status(n){status=n;return this;},json(data){return data;}};
+  const result = await handler("/request-customer-login-otp")({body:{phone:"9876543210"}},res);
+  assert.equal(status,503);
+  assert.match(result.message,/private test link/);
+  assert.equal(result.devOtp,undefined);
+  assert.equal(save.mock.callCount(),0);
+});

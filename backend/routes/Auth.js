@@ -124,17 +124,19 @@ JWT_SECRET,
 );
 };
 
+const canDisplayLocalOtp = () => (
+process.env.NODE_ENV !== "production" &&
+!process.env.TEST_LOGIN_KEY &&
+process.env.OTP_DEV_MODE === "true"
+);
+
 const sendOTPResponse = (res, otp, message) => {
 const response = {
 success: true,
 message,
 };
 
-if (
-process.env.NODE_ENV !== "production" &&
-!process.env.TEST_LOGIN_KEY &&
-process.env.OTP_DEV_MODE === "true"
-) {
+if (canDisplayLocalOtp()) {
 response.devOtp = otp;
 }
 
@@ -585,6 +587,16 @@ const { phone } = req.body;
     });
   }
 
+  // No SMS transport is wired here. Do not create an unusable OTP or start a cooldown.
+  if (phone !== TEST_PHONE && !canDisplayLocalOtp()) {
+    return res.status(503).json({
+      success: false,
+      message: testerEnabled()
+        ? "SMS is off for testing. Open your private test link in the browser you used to register."
+        : "SMS login is currently unavailable. Please contact support.",
+    });
+  }
+
   const existingOTP = await SignupOTP.findOne({ phone });
 
   if (
@@ -632,7 +644,7 @@ const { phone } = req.body;
   return sendOTPResponse(
     res,
     otp,
-    "Login OTP sent successfully."
+    "Use the test OTP below."
   );
 } catch (error) {
   console.error("Customer Login OTP Error:", error);
