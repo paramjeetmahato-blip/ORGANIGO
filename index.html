@@ -4,7 +4,30 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/organigo-favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>organigo</title>
+    <title>ORGANIGO</title>
+    <script>
+      // Start the public catalog alongside the app bundle on storefront visits only.
+      if (location.pathname === "/" && !/^#(invite|test)=/.test(location.hash)) {
+        const api = "__STOREFRONT_API__";
+        if (api.startsWith("https://")) {
+          for (const resource of ["products", "categories"]) {
+            const link = document.createElement("link");
+            link.rel = "preload";
+            link.as = "fetch";
+            link.crossOrigin = "anonymous";
+            link.href = api + "/api/" + resource;
+            document.head.appendChild(link);
+          }
+        }
+        if (matchMedia("(min-width: 951px)").matches) {
+          const hero = document.createElement("link");
+          hero.rel = "preload";
+          hero.as = "image";
+          hero.href = "https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=1400&q=85";
+          document.head.appendChild(hero);
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

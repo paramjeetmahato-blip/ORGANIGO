@@ -1,3 +1,4 @@
+import { readCategories, rememberCategories } from "../services/categoryCache";
 import { fetchPublicProducts } from "../services/productApi";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -305,7 +306,7 @@ function Home() {
      LOAD PRODUCTS
   ========================================= */
 
-  const [categoryInfo, setCategoryInfo] = useState([]);
+  const [categoryInfo, setCategoryInfo] = useState(() => storefront ? readCategories(API_URL) : []);
   const [catalogVersion, setCatalogVersion] = useState(0);
   const loadProducts = useCallback(() => setCatalogVersion(value => value + 1), []);
 
@@ -316,7 +317,9 @@ function Home() {
         .then(response => response.ok ? response.json() : null)
         .then(data => {
           if (!controller.signal.aborted && Array.isArray(data?.categories)) {
-            setCategoryInfo(data.categories.filter(item => item.isActive !== false));
+            const active = data.categories.filter(item => item.isActive !== false);
+            setCategoryInfo(active);
+            rememberCategories(API_URL, active);
           }
         })
         .catch(() => {}); // Keep the product-based category fallback when offline.

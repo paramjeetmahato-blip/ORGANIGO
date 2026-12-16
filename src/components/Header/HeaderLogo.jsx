@@ -1,4 +1,3 @@
-import React from "react";
 import { Link } from "react-router-dom";
 
 function HeaderLogo() {
@@ -6,6 +5,7 @@ function HeaderLogo() {
     <Link to="/" className="organigo-header-logo">
       <img
         src="/organigo-final.png"
+        loading="lazy"
         alt="ORGANIGO"
         className="organigo-header-logo-image"
       />
