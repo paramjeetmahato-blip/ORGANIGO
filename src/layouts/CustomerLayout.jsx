@@ -44,6 +44,7 @@ function CustomerLayout() {
 
   const hideBottomNavigation =
     !showTestNavigation ||
+    location.pathname === "/addresses" ||
     isCartPage ||
     isAccountPage ||
     location.pathname === "/signup" ||

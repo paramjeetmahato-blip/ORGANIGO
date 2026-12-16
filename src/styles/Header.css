@@ -2934,31 +2934,46 @@ body.organigo-location-modal-open .header-cart {
   border-radius: 13px;
 }
 .shop-pin svg { width: 22px; height: 22px; }
-.shop-address { display: grid; min-width: 0; gap: 2px; }
-.shop-address:has(.shop-status) .shop-location-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
+.shop-header .shop-location:hover .shop-pin,
+.shop-header .shop-location[aria-expanded="true"] .shop-pin {
+  background: #087443;
+  color: white;
+}
+.shop-header .shop-location:focus-visible {
+  outline: 2px solid #087443;
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+.shop-address {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  min-width: 0;
+  gap: 3px;
+}
+.shop-address strong, .shop-location-label {
+  white-space: nowrap;
   overflow: hidden;
-  clip-path: inset(50%);
+  text-overflow: ellipsis;
 }
 .shop-address strong {
   font-size: 16px;
-  line-height: 1.22;
+  line-height: 1.25;
   font-weight: 750;
   letter-spacing: -.025em;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  white-space: normal;
-  overflow-wrap: anywhere;
 }
-.shop-location-label { color: #426552; font-size: 12px; font-weight: 550; line-height: 1.2; }
-.shop-status { color: #93520a; white-space: normal; font-size: 11px; font-weight: 650; }
-.shop-status[data-available="true"] { color: #08743e; }
-.shop-status[data-available="false"] { color: #ac3620; }
-.shop-status span { white-space: nowrap; }
+.shop-location-label { color: #496458; font-size: 12px; line-height: 1.3; }
+.shop-header .shop-address { flex: 1; gap: 4px; }
+.shop-header .shop-address strong { display: flex; align-items: center; gap: 7px; color: #063e29; }
+.shop-header .shop-address strong[data-available="false"] { color: #993811; }
+.shop-header .delivery-distance {
+  color: #91410a; background: #ffecd5; padding: 3px 7px; border-radius: 20px;
+  font-size: 11px; line-height: 1.25; font-weight: 700; letter-spacing: 0;
+}
+.shop-header .shop-location-label { color: #394a43; font-weight: 500; }
+.shop-header .shop-chevron { background: #fff; border-radius: 50%; }
+.location-modal .use-current-location-btn[aria-busy="true"] {
+  opacity: 1; color: #075d3a; background: #ecf8ef; cursor: progress;
+}
 .shop-chevron { width: 18px; height: 18px; color: #13683d; flex: none; }
 .shop-location[aria-expanded="true"] .shop-chevron { transform: rotate(180deg); }
 .Organigo-header.shop-header .header-search {
@@ -3019,15 +3034,10 @@ body.organigo-location-modal-open .header-cart {
     flex: 0 0 auto;
     width: max-content;
     min-width: 192px;
-    max-width: clamp(335px, 27vw, 390px);
+    max-width: clamp(260px, 23vw, 350px);
   }
-  .shop-header .shop-address { grid-template-columns: minmax(0,1fr); }
-  .shop-header .shop-address strong {
-    display: block;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  .shop-header .shop-status { white-space: nowrap; font-size: 12px; }
+
+
   .Organigo-header.shop-header .header-cart {
     flex: 0 0 auto;
     width: max-content;
@@ -3050,4 +3060,77 @@ body.organigo-location-modal-open .header-cart {
     padding-inline: 4px;
   }
   .shop-header .header-cart .header-cart-info { flex: none; }
+}
+
+/* Compact storefront identity and delivery controls */
+.Organigo-header .header-account .header-account-button:is(.is-member,.is-guest) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  padding: 0;
+  color: #08633e;
+  background: #eff9f3;
+  border: 1px solid #cfe9d9;
+  border-radius: 50%;
+  box-shadow: none;
+}
+.Organigo-header .header-account .header-account-button.is-guest {
+  width: auto;
+  min-width: 68px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: #08683f;
+  color: white;
+  font-size: 14px;
+  font-weight: 700;
+}
+.Organigo-header .header-account .header-account-button::before,
+.Organigo-header .header-account .header-account-button::after { content: none; }
+.Organigo-header .header-account .is-member .account-icon { background: none; color: inherit; }
+.Organigo-header .header-account .is-member .account-icon svg { width: 24px; height: 24px; }
+.Organigo-header.shop-header .shop-location {
+  border-radius: 14px;
+  gap: 8px;
+}
+.shop-header .shop-pin {
+  background: #e4f6eb;
+  border: 1px solid #cbead7;
+  border-radius: 13px;
+  color: #06673e;
+}
+.shop-header .shop-chevron { width: 16px; height: 16px; }
+@media (min-width:1101px) {
+  .Organigo-header.shop-header .shop-location[aria-expanded] {
+    padding: 5px 10px 5px 6px;
+    background: #f6fbf8;
+    border: 1px solid #deeee4;
+  }
+}
+@media (max-width:650px) {
+  .shop-header .shop-address strong { font-size: clamp(13px,3.8vw,16px); }
+  .shop-header .shop-location-label { font-size: 11px; }
+  .shop-header .shop-pin { width: 34px; height: 34px; background: white; }
+  .Organigo-header.shop-header .shop-location { gap: 6px; min-height: 44px; }
+}
+.Organigo-header .header-account { justify-self: end; width: max-content; }
+@media (max-width: 650px) {
+  .Organigo-header.shop-header .header-container {
+    grid-template-columns: minmax(0,1fr) max-content;
+    column-gap: 7px;
+  }
+  .Organigo-header .header-account .header-account-button.is-guest {
+    padding: 0 12px;
+    min-width: 60px;
+    font-size: 13px;
+  }
+}
+@media (min-width:651px) and (max-width:1100px) {
+  .Organigo-header.shop-header .header-container {
+    grid-template-columns: 100px minmax(140px, .95fr) minmax(135px, 1.35fr) 112px max-content;
+  }
+  .Organigo-header.shop-header .shop-location { min-width: 0; max-width: 100%; }
 }

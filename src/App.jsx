@@ -2,9 +2,10 @@ import { lazy, Suspense } from "react";
 
 import {
   BrowserRouter,
+  Navigate,
+  useLocation,
   Routes,
   Route,
-  Navigate,
   Outlet,
 } from "react-router-dom";
 
@@ -130,6 +131,11 @@ function RiderRoute() {
 // APPLICATION ROUTES
 // ==========================================
 
+function HomeRedirect() {
+  const { search, hash, state } = useLocation();
+  return <Navigate to={{ pathname: "/", search, hash }} replace state={state} />;
+}
+
 function App() {
   return (
     <BrowserRouter>
@@ -137,6 +143,7 @@ function App() {
         <CheckoutProvider>
           <Suspense fallback={<PageLoader />}>
             <Routes>
+              <Route path="/home" element={<HomeRedirect />} />
 
               {/* ADMIN */}
 

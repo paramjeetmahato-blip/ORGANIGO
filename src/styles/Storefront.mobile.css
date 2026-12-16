@@ -1,0 +1,71 @@
+/* The phone storefront puts delivery and search above the service tabs. */
+@media (max-width: 650px) {
+  .Organigo-header.shop-header .header-container {
+    background: linear-gradient(112deg,#e6f8e9 0%,#f8fbef 59%,#fff0dd);
+    padding: 10px 14px 12px;
+    column-gap: 10px;
+    row-gap: 10px;
+  }
+  .Organigo-header.shop-header .shop-location[aria-expanded] {
+    width: 100%; max-width: none; min-width: 0; gap: 5px;
+    container-type: inline-size;
+  }
+  .shop-header .shop-location .shop-pin { display: none; }
+  .shop-header .shop-location .shop-address strong {
+    font-size: clamp(16px,4.65vw,21px); font-weight: 800; letter-spacing: -.035em;
+  }
+  .shop-header .shop-location .shop-location-label {
+    font-size: clamp(13px,3.55vw,16px); line-height: 1.35;
+  }
+  .shop-header .shop-location .shop-chevron { width: 21px; height: 21px; background: transparent; }
+  @container (max-width: 268px) {
+    .shop-header .shop-location .delivery-distance { display: none; }
+  }
+  .Organigo-header.shop-header .header-account .header-account-button.is-guest {
+    border-radius: 14px; min-width: 66px; background: #00673e; font-size: 14px;
+    box-shadow: 0 3px 8px #174c2320;
+  }
+  .Organigo-header.shop-header .header-search {
+    border-radius: 14px; background: #fff; border-color: #dfe8dc;
+    box-shadow: 0 3px 8px #2456240a; padding-left: 12px;
+  }
+  .Organigo-header.shop-header .header-search .header-search-placeholder {font-size: 15px;}
+  .shop-front .home-services.service-promos { gap: 6px; margin: 12px auto 16px; }
+  .shop-front .home-services.service-promos button > span {font-weight: 700; font-size: clamp(10px,2.9vw,13px); line-height: 1.25;}
+  .shop-front .home-services.service-promos button[aria-pressed=true]::after {background:#f58017; height: 4px;}
+  .shop-front .category-group { margin-bottom: 20px; }
+  .shop-front .category-explorer .category-group h2, .shop-front .section-heading h2 {
+    font-size: clamp(18px,4.8vw,22px); letter-spacing: -.035em; font-weight: 800;
+    color: #123829; display: flex; align-items: center; gap: 8px; margin-bottom: 12px;
+  }
+  .shop-front .category-group h2::before, .shop-front .section-heading h2::before {
+    content: ""; width: 5px; height: 18px; background: #fa851e; border-radius: 4px; flex: none;
+  }
+  .shop-front .category-explorer .category-list {grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 7px;}
+  .shop-front .category-explorer .category-list:has(> :nth-child(5):last-child) {
+    display:flex; overflow-x:auto; scroll-snap-type:x proximity; scrollbar-width:thin;
+  }
+  .shop-front .category-explorer .category-list:has(> :nth-child(5):last-child) > button {
+    flex: 0 0 21%; scroll-snap-align:start;
+  }
+  .shop-front .category-explorer .category-item {
+    padding: 0; border: 0; border-radius: 14px; gap: 6px; background: transparent;
+  }
+  .shop-front .category-explorer .category-item.active .category-image {outline: 2px solid #07834c; outline-offset:-2px;}
+  .shop-front .category-explorer .category-item .category-image {border-radius: 14px; background: #faf4e9;}
+  .shop-front .category-explorer .category-item strong {font-size:clamp(10px,2.9vw,13px); line-height:1.25; min-height:2.5em; color:#203e30; font-weight:650;}
+  .shop-front .organigo-products-section .organigo-product-card { border:1px solid #e5ece5; box-shadow:none; border-radius:16px; overflow:hidden; }
+  .shop-front .organigo-product-card .product-image-box {background:linear-gradient(#f3f9ee,#fff); aspect-ratio: 1.12; height:auto;}
+  .shop-front .product-image-box .fresh-tag {background:#fa861e;color:#352007;font-size:10px;border-radius:6px;}
+  .shop-front .product-details .product-add-button {background:#effbf2; border:1px solid #138347; color:#086735; font-weight:800;}
+  .shop-front .product-details .product-add-button:active {background:#d0f1da;}
+  .shop-front .product-details .product-price strong {font-size:17px;}
+  .shop-front .product-details h3 {font-size:15px; font-weight:750;}
+  .shop-front .organigo-shopping-area {padding-bottom: 22px;}
+}
+@media (max-width: 355px) {
+  .Organigo-header.shop-header .header-container {padding-inline: 10px; column-gap:6px;}
+  .shop-header .shop-location .shop-address strong {font-size:15px;}
+  .shop-header .shop-location .shop-location-label {font-size:12px;}
+  .shop-front .category-explorer .category-list {column-gap: 4px;}
+}

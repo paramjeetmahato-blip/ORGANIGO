@@ -1,6 +1,6 @@
 import { fetchPublicProducts } from "../services/productApi";
 
-import React, { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 
 import {
@@ -201,8 +201,11 @@ function Header() {
 
   useEffect(() => {
     if (location.pathname === "/" && location.state?.openAccountDrawer) {
-      setAccountOpen(Boolean(user));
-      navigate("/", { replace: true, state: null });
+      const frame = requestAnimationFrame(() => {
+        setAccountOpen(Boolean(user));
+        navigate("/", { replace: true, state: null });
+      });
+      return () => cancelAnimationFrame(frame);
     }
   }, [location.pathname, location.state, user, navigate]);
 
@@ -241,13 +244,8 @@ const [savedAddresses, setSavedAddresses] = useState([]);
   const [selectingAddressId, setSelectingAddressId] = useState(null);
 
   const [locationLoading, setLocationLoading] = useState(false);
+  const [searchingArea, setSearchingArea] = useState(false);
   const [locationMessage, setLocationMessage] = useState("");
-
-  const [locationPermission, setLocationPermission] =
-    useState("prompt");
-
-  const [initialAddressCheckComplete, setInitialAddressCheckComplete] =
-    useState(() => !getToken());
 
   // =====================================
   // CART COUNT
@@ -262,7 +260,7 @@ const [savedAddresses, setSavedAddresses] = useState([]);
   // CHECK DELIVERY DISTANCE
   // =====================================
 
-  const checkDelivery = (latitude, longitude) => {
+  const checkDelivery = useCallback((latitude, longitude) => {
     const hub = getHubSettings();
 
     const distance = getDistanceKm(
@@ -278,7 +276,7 @@ const [savedAddresses, setSavedAddresses] = useState([]);
         hub.active !== false &&
         distance <= Number(hub.radius || 10),
     };
-  };
+  }, []);
 
   // =====================================
   // REFRESH USER
@@ -299,54 +297,15 @@ const [savedAddresses, setSavedAddresses] = useState([]);
   }, []);
 
   // =====================================
-  // LOCATION PERMISSION
+  // SAVED ADDRESSES
   // =====================================
 
-  useEffect(() => {
-    let permissionStatus = null;
-
-    const checkPermission = async () => {
-      try {
-        if (!navigator.permissions) {
-          setLocationPermission("prompt");
-          return;
-        }
-
-        permissionStatus = await navigator.permissions.query({
-          name: "geolocation",
-        });
-
-        setLocationPermission(permissionStatus.state);
-
-        permissionStatus.onchange = () => {
-          setLocationPermission(permissionStatus.state);
-        };
-      } catch (error) {
-        console.log("Location permission:", error);
-        setLocationPermission("prompt");
-      }
-    };
-
-    checkPermission();
-
-    return () => {
-      if (permissionStatus) {
-        permissionStatus.onchange = null;
-      }
-    };
-  }, []);
-
-  // =====================================
-  // LOAD SAVED ADDRESSES
-  // =====================================
-
-  const loadSavedAddresses = async () => {
+  const loadSavedAddresses = useCallback(async () => {
     const token = getToken();
 
     if (!token) {
       setSavedAddresses([]);
       setSelectedAddressId(null);
-      setInitialAddressCheckComplete(true);
       return;
     }
 
@@ -429,8 +388,6 @@ const [savedAddresses, setSavedAddresses] = useState([]);
 
         setSelectedLocation(finalLocation);
 
-        if (hasCoordinates) {
-        }
 
         window.dispatchEvent(
           new Event("organigoSelectedAddressUpdated")
@@ -443,28 +400,17 @@ const [savedAddresses, setSavedAddresses] = useState([]);
       console.error("Load Saved Addresses Error:", error);
 
       setLocationMessage(
-        "Saved addresses load nahi ho paaye. Please try again."
+        "Could not load saved addresses. Please try again."
       );
     } finally {
       setAddressesLoading(false);
-      setInitialAddressCheckComplete(true);
     }
-  };
-
-  // =====================================
-  // LOAD ADDRESS AFTER LOGIN
-  // =====================================
+  }, [checkDelivery]);
 
   useEffect(() => {
-    if (user && getToken()) {
-      setInitialAddressCheckComplete(false);
-      loadSavedAddresses();
-    } else {
-      setSavedAddresses([]);
-      setSelectedAddressId(null);
-      setInitialAddressCheckComplete(true);
-    }
-  }, [user]);
+    const timer = setTimeout(loadSavedAddresses, 0);
+    return () => clearTimeout(timer);
+  }, [user, loadSavedAddresses]);
   // =====================================
 // REFRESH ADDRESS AFTER ADDRESS CHANGES
 // =====================================
@@ -487,7 +433,7 @@ useEffect(() => {
       handleAddressChange
     );
   };
-}, [user]);
+}, [user, loadSavedAddresses]);
 
   // =====================================
   // CLOSE DROPDOWNS
@@ -854,16 +800,13 @@ useEffect(() => {
   useEffect(() => {
     const query = locationQuery.trim();
 
-    if (!locationOpen || query.length < 2) {
-      setLocationResults([]);
-      return;
-    }
+    if (!locationOpen || query.length < 2) return;
 
     const controller = new AbortController();
 
     const timer = setTimeout(async () => {
       try {
-        setLocationLoading(true);
+        setSearchingArea(true);
         setLocationMessage("");
 
         const referenceLatitude = hasValidCoordinates(selectedLocation)
@@ -981,7 +924,7 @@ useEffect(() => {
 
         if (results.length === 0) {
           setLocationMessage(
-            "India mein matching location nahi mili. Dusre naam se search karein."
+            "No matching address found. Try another area or PIN code."
           );
         }
       } catch (error) {
@@ -996,7 +939,7 @@ useEffect(() => {
         }
       } finally {
         if (!controller.signal.aborted) {
-          setLocationLoading(false);
+          setSearchingArea(false);
         }
       }
     }, 250);
@@ -1040,22 +983,13 @@ useEffect(() => {
   try {
     setLocationLoading(true);
 
-    setLocationMessage(
-      "Detecting your accurate GPS location..."
-    );
+    setLocationMessage("");
 
     const {
       latitude,
       longitude,
       accuracy,
     } = await getAccurateLocation();
-
-    const gpsLocation = {
-      latitude: Number(latitude),
-      longitude: Number(longitude),
-    };
-
-    // Move satellite map to current GPS location
 
     let locationName = "Current GPS Location";
     let fullAddress = "Address could not be identified";
@@ -1166,11 +1100,12 @@ useEffect(() => {
 
   const openLocationModal = () => {
     setLocationOpen(true);
+    setLocationQuery("");
+    setLocationResults([]);
+    setSearchingArea(false);
     setLocationMessage("");
     setAccountOpen(false);
 
-    if (hasValidCoordinates(selectedLocation)) {
-    }
 
     if (user) {
       loadSavedAddresses();
@@ -1243,7 +1178,13 @@ useEffect(() => {
           locationOpen={locationOpen}
           onClose={() => setLocationOpen(false)}
           locationQuery={locationQuery}
-          setLocationQuery={setLocationQuery}
+          setLocationQuery={value => {
+            setLocationMessage("");
+            setLocationResults([]);
+            setSearchingArea(value.trim().length >= 2);
+            setLocationQuery(value);
+          }}
+          searchingArea={searchingArea}
           locationLoading={locationLoading}
           locationMessage={locationMessage}
           locationResults={locationResults}

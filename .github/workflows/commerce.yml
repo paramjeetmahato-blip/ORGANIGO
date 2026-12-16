@@ -1,7 +1,7 @@
 name: Commerce checks
 on:
   push:
-    branches: [development/multi-store]
+    branches: [main, development/multi-store]
 permissions:
   contents: read
 jobs:

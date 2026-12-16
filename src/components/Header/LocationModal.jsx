@@ -1,4 +1,3 @@
-import React from "react";
 import { Link } from "react-router-dom";
 
 function LocationIcon({ className = "" }) {
@@ -24,6 +23,7 @@ function LocationModal({
   onClose,
   locationQuery,
   setLocationQuery,
+  searchingArea,
   locationLoading,
   locationMessage,
   locationResults,
@@ -64,7 +64,7 @@ function LocationModal({
         <div className="location-modal-heading">
           <div>
             <h2 id="location-modal-title">
-              Select your Location
+              Select delivery location
             </h2>
 
             <p>
@@ -89,6 +89,7 @@ function LocationModal({
             id="organigo-location-search"
             name="deliveryLocation"
             placeholder="Search area, city or PIN code"
+            disabled={locationLoading}
             value={locationQuery}
             autoComplete="off"
             onChange={(event) =>
@@ -108,31 +109,14 @@ function LocationModal({
           )}
         </div>
 
-        {locationLoading && (
-          <p className="location-loading">
-            Finding your location...
-          </p>
+        {searchingArea && <p className="location-loading" role="status">Searching addresses…</p>}
+        {!locationLoading && !searchingArea && locationMessage && (
+          <div className="location-error" role="alert">
+            <div className="location-error-content">
+              <p>{locationMessage}</p>
+            </div>
+          </div>
         )}
-
-       {locationMessage && (
-  <div className="location-error">
-    <div className="location-error-content">
-      <strong>Location unavailable</strong>
-      <p>{locationMessage}</p>
-    </div>
-
-    <div className="location-error-actions">
-      <button
-        type="button"
-        onClick={() => onUseCurrentLocation(false)}
-        disabled={locationLoading}
-      >
-        Try Again
-      </button>
-
-    </div>
-  </div>
-)}
 
         {/* SEARCH RESULTS */}
 
@@ -160,22 +144,15 @@ function LocationModal({
           </div>
         )}
 
-        {locationQuery.trim().length >= 3 &&
-          !locationLoading &&
-          locationResults.length === 0 &&
-          !locationMessage && (
-            <p className="location-no-results">
-              No matching address found. Try another area or PIN code.
-            </p>
-          )}
-
         {/* GPS LOCATION */}
 
         <button
           type="button"
           className="use-current-location-btn"
           onClick={() => onUseCurrentLocation(false)}
-          disabled={locationLoading}
+          disabled={locationLoading || searchingArea}
+          aria-busy={locationLoading}
+          aria-live="polite"
         >
           <LocationIcon />
 
