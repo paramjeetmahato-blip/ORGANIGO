@@ -3715,31 +3715,63 @@ body.organigo-location-modal-open .header-cart {
   border-radius: 13px;
 }
 .shop-pin svg { width: 22px; height: 22px; }
-.shop-address { display: grid; min-width: 0; gap: 2px; }
-.shop-address:has(.shop-status) .shop-location-label {
-  position: absolute;
-  width: 1px;
-  height: 1px;
+.shop-header .shop-location:hover .shop-pin,
+.shop-header .shop-location[aria-expanded="true"] .shop-pin {
+  background: #087443;
+  color: white;
+}
+.shop-header .shop-location:focus-visible {
+  outline: 2px solid #087443;
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+.shop-address {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  min-width: 0;
+  gap: 3px;
+}
+.shop-address strong, .shop-location-label, .shop-status > span:first-child {
+  white-space: nowrap;
   overflow: hidden;
-  clip-path: inset(50%);
+  text-overflow: ellipsis;
 }
 .shop-address strong {
   font-size: 16px;
-  line-height: 1.22;
+  line-height: 1.25;
   font-weight: 750;
   letter-spacing: -.025em;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  white-space: normal;
-  overflow-wrap: anywhere;
 }
-.shop-location-label { color: #426552; font-size: 12px; font-weight: 550; line-height: 1.2; }
-.shop-status { color: #93520a; white-space: normal; font-size: 11px; font-weight: 650; }
+.shop-location-label { color: #496458; font-size: 12px; line-height: 1.3; }
+.shop-status {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: #93520a;
+  font-size: 11px;
+  line-height: 1.35;
+  font-weight: 600;
+}
+.shop-status::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: none;
+  background: currentColor;
+  border-radius: 50%;
+}
 .shop-status[data-available="true"] { color: #08743e; }
 .shop-status[data-available="false"] { color: #ac3620; }
-.shop-status span { white-space: nowrap; }
+.shop-distance {
+  flex: none;
+  white-space: nowrap;
+  color: #52675c;
+  border-left: 1px solid #c9dbcf;
+  padding-left: 6px;
+}
+@media (max-width: 380px) {
+  .shop-distance { display: none; }
+}
 .shop-chevron { width: 18px; height: 18px; color: #13683d; flex: none; }
 .shop-location[aria-expanded="true"] .shop-chevron { transform: rotate(180deg); }
 .Organigo-header.shop-header .header-search {
@@ -3801,14 +3833,9 @@ body.organigo-location-modal-open .header-cart {
     flex: 0 0 auto;
     width: max-content;
     min-width: 192px;
-    max-width: clamp(335px, 27vw, 390px);
+    max-width: clamp(260px, 23vw, 350px);
   }
-  .shop-header .shop-address { grid-template-columns: minmax(0,1fr); }
-  .shop-header .shop-address strong {
-    display: block;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
+
   .shop-header .shop-status { white-space: nowrap; font-size: 12px; }
   .Organigo-header.shop-header .header-cart {
     flex: 0 0 auto;

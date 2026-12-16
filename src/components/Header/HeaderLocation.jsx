@@ -35,14 +35,16 @@ function HeaderLocation({
         title={selectedLocation?.fullAddress || address || "Choose delivery location"}>
         <span className="shop-pin"><LocationIcon /></span>
         <span className="shop-address">
-          <span className="shop-location-label">
-            {selectedLocation ? "Deliver to" : "Delivery location"}
-          </span>
-          <strong>{address || "Select location"}</strong>
-          {selectedLocation && (
+          <strong>{address || "Select delivery location"}</strong>
+          {selectedLocation ? (
             <span className="shop-status" data-available={selectedLocation.available}>
-              {deliveryText}{selectedLocation.distance != null && <span> · {displayDistance}</span>}
+              <span>{selectedLocation.available === false ? "Delivery unavailable" : deliveryText}</span>
+              {selectedLocation.distance != null && (
+                <span className="shop-distance">{displayDistance.replace(/ away$/, "")}</span>
+              )}
             </span>
+          ) : (
+            <span className="shop-location-label">Use GPS or enter address</span>
           )}
         </span>
         <svg className="shop-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
