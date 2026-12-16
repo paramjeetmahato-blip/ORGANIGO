@@ -7,6 +7,8 @@ import { getToken } from "../utils/auth";
 import MapPicker from "../components/Header/MapPicker";
 
 import "../styles/Addresses.css";
+import "../styles/Addresses.mobile.css";
+import "../styles/Addresses.desktop.css";
 
 const API_URL = `${API_BASE_URL}/api/addresses`;
 
@@ -68,7 +70,7 @@ function Addresses() {
   // API REQUEST
   // =====================================
 
-  const request = async (url, options = {}) => {
+  const request = useCallback(async (url, options = {}) => {
     const token = getToken();
 
     if (!token) {
@@ -94,7 +96,7 @@ function Addresses() {
     }
 
     return data;
-  };
+  }, [navigate]);
 
   // =====================================
   // ADDRESS CHANGE EVENT
@@ -122,10 +124,11 @@ function Addresses() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [request]);
 
   useEffect(() => {
-    loadAddresses();
+    const timer=setTimeout(loadAddresses,0);
+    return ()=>clearTimeout(timer);
   }, [loadAddresses]);
 
   // =====================================
@@ -181,7 +184,8 @@ function Addresses() {
         latitude,
         longitude,
       }));
-    } catch (error) {
+    } catch {
+      if(currentRequest!==requestId.current) return;
       setMessage(
         "Location detected. Please enter your address details manually."
       );
@@ -271,10 +275,8 @@ function Addresses() {
   // =====================================
 
   useEffect(() => {
-    if (searchQuery.trim().length < 3) {
-      setSearchResults([]);
-      return;
-    }
+    if (searchQuery.trim().length < 3) return;
+    const controller=new AbortController();
 
     const timer = setTimeout(async () => {
       setSearchLoading(true);
@@ -283,20 +285,20 @@ function Addresses() {
         const response = await fetch(
           `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&q=${encodeURIComponent(
             searchQuery
-          )}`
+          )}`,{signal:controller.signal}
         );
 
         const data = await response.json();
 
         setSearchResults(data || []);
-      } catch (error) {
-        setSearchResults([]);
+      } catch {
+        if(!controller.signal.aborted) setSearchResults([]);
       } finally {
-        setSearchLoading(false);
+        if(!controller.signal.aborted) setSearchLoading(false);
       }
     }, 700);
 
-    return () => clearTimeout(timer);
+    return () => {clearTimeout(timer);controller.abort();};
   }, [searchQuery]);
 
   // =====================================
@@ -310,7 +312,7 @@ function Addresses() {
     };
 
     setMapLocation(location);
-    setSearchQuery(place.display_name);
+    setSearchQuery("");
     setSearchResults([]);
 
     setForm((previous) => ({
@@ -436,6 +438,7 @@ function Addresses() {
     }
 
     if (
+      form.latitude == null || form.longitude == null ||
       !Number.isFinite(Number(form.latitude)) ||
       !Number.isFinite(Number(form.longitude))
     ) {
@@ -450,6 +453,19 @@ function Addresses() {
     const wasEditing = Boolean(editingId);
 
     try {
+      const check=await fetch(API_BASE_URL+"/api/delivery-settings");
+      if(!check.ok) throw new Error("Unable to check delivery. Please retry.");
+      const {settings}=await check.json();
+      const rad=Math.PI/180;
+      const a=Math.sin((form.latitude-settings.hubLatitude)*rad/2)**2+
+        Math.cos(form.latitude*rad)*Math.cos(settings.hubLatitude*rad)*
+        Math.sin((form.longitude-settings.hubLongitude)*rad/2)**2;
+      const km=12742*Math.asin(Math.min(1,Math.sqrt(a)));
+      if(!Number.isFinite(km)) throw new Error("Please check the pin.");
+      const available=settings.isDeliveryActive && km<=settings.deliveryRadiusKm;
+      const note=available?"Delivery available":"Outside current service area. Save for later";
+      if(!window.confirm([form.houseNo,form.area,form.city,form.pincode].filter(Boolean).join(", ")+
+        "\n"+note+" · "+km.toFixed(2)+" km from store.\nConfirm this delivery pin?")) return;
       const url = editingId
         ? `${API_URL}/${editingId}`
         : API_URL;
@@ -580,6 +596,7 @@ function Addresses() {
   // =====================================
 
   const closeForm = () => {
+    requestId.current++;
     setShowForm(false);
     setEditingId(null);
     setMessage("");
@@ -675,7 +692,7 @@ function Addresses() {
               type="search"
               value={searchQuery}
               onChange={(event) =>
-                setSearchQuery(event.target.value)
+                {setSearchResults([]); setSearchLoading(false); setSearchQuery(event.target.value);}
               }
               placeholder="Search for area, street name..."
               autoComplete="off"
@@ -709,6 +726,7 @@ function Addresses() {
 
         <div className="organigo-address-map-area">
 
+          <span className="pin-help">Drag the pin to your entrance</span>
           <MapPicker
             latitude={mapLocation.latitude}
             longitude={mapLocation.longitude}

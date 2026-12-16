@@ -29,6 +29,7 @@ import AdminLayout from "../admin/components/AdminLayout";
 import Dashboard from "../admin/pages/Dashboard";
 import ProductInventory from "../admin/pages/ProductInventory";
 import CustomerOrders from "../admin/pages/CustomerOrders";
+import StoreCommerce from "../admin/pages/StoreCommerce";
 import DeliverySettings from "../admin/pages/DeliverySettings";
 import AboutOrganigo from "../admin/pages/AboutOrganigo";
 import CategoryManagement from "../admin/pages/CategoryManagement";
@@ -587,7 +588,7 @@ function Admin() {
           PRODUCT INVENTORY
       ===================================== */}
 
-      {activeTab === "payments" && <Payments orders={orders} loading={ordersLoading} error={ordersError} gateway={gateway} refresh={fetchOrders}/>}
+      {activeTab === "payments" && <Payments owner={currentUser.role==="superadmin"} orders={orders} loading={ordersLoading} error={ordersError} gateway={gateway} refresh={fetchOrders}/>}
       {["inventory","add"].includes(activeTab) && (
         <ProductInventory startAdd={activeTab==="add"} service={service} onChangeTab={changeTab}/>
       )}
@@ -615,6 +616,7 @@ function Admin() {
       ===================================== */}
 
       {activeTab === "delivery" && (
+        <>
         <DeliverySettings
           disabled={!delivery || settingsBusy}
           deliverySettings={deliverySettings}
@@ -623,6 +625,8 @@ function Admin() {
           settingsMessage={settingsBusy?"Saving...":settingsMessage}
           openHubMap={openHubMap}
         />
+        {currentUser?.role==="superadmin" && <StoreCommerce/>}
+        </>
       )}
 
       {/* =====================================

@@ -150,6 +150,8 @@ supplierSchema.index({
 // EXPORT MODEL
 // =====================================
 
+const {expose}=require("../utils/businessId");
+expose(supplierSchema,"supplier");
 module.exports =
   mongoose.models.Supplier ||
   mongoose.model("Supplier", supplierSchema);

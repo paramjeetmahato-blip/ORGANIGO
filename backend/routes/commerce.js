@@ -1,0 +1,124 @@
+const router=require("express").Router();
+const mongoose=require("mongoose");
+const {protect,authorize}=require("../middleware/auth");
+const {Cart,History,Fees,policy,normalize,store,lines,quote,check}=require("../config/commerce");
+const Branch=require("../models/Branch");
+const Product=require("../models/Product");
+const Price=require("../models/StorePrice");
+const Inventory=require("../models/Inventory");
+const {businessId}=require("../utils/businessId");
+
+const run=fn=>async(req,res)=>{
+  res.set("Cache-Control","no-store");
+  try { res.json(await fn(req)); }
+  catch(e) {
+    const conflict=e.name==="VersionError"||e.code===11000;
+    res.status(conflict?409:e.customerMessage?400:500).json({message:conflict?"Data changed. Refresh and retry.":e.customerMessage||"Store temporarily unavailable."});
+  }
+};
+router.use(protect);
+const customer=authorize("customer");
+async function current(req){
+  const shop=await store();
+  const filter={scope:shop.scope,userId:req.user.userId};
+  const cart=await Cart.findOne(filter) || await Cart.findOneAndUpdate(filter,
+    {$setOnInsert:{...filter,__v:0}},{new:true,upsert:true});
+  return {cart,shop};
+}
+async function view(cart,shop){
+  return {cartId:businessId("cart",cart._id),scope:shop.scope,version:cart.__v,
+    items:await lines(cart.items,shop,null,false)};
+}
+router.get("/cart",customer,run(async req=>{
+  const {cart,shop}=await current(req);
+  return view(cart,shop);
+}));
+router.put("/cart",customer,run(async req=>{
+  const {cart,shop}=await current(req);
+  const {items,version,scope,mergeId}=req.body;
+  check(Array.isArray(items),"Invalid cart.");
+  if(mergeId && cart.imports.includes(mergeId)) return view(cart,shop);
+  check(scope===shop.scope && version===cart.__v,"Your cart changed on another device. Refresh and retry.");
+  if(mergeId){
+    check(typeof mergeId==="string" && /^[a-f0-9-]{36}$/.test(mergeId),"Invalid import.");
+    cart.imports.push(mergeId);
+  }
+  const next=normalize(mergeId?[...cart.items,...items]:items);
+  const rows=await lines(next,shop,null,false);
+  for(const row of rows){
+    const previous=cart.items.find(i=>String(i.productId)===row.id);
+    check(mergeId || row.available || previous?.quantity>=row.quantity,"Not enough stock for "+row.name);
+  }
+  cart.items=next;
+  await cart.save();
+  return view(cart,shop);
+}));
+router.post("/quote",customer,run(async req=>{
+  const {cart,shop}=await current(req);
+  check(cart.__v===req.body.version && shop.scope===req.body.scope,"Cart changed. Refresh before ordering.");
+  return quote(cart.items,shop,req.body.location,req.body.extras);
+}));
+
+router.use(authorize("superadmin"));
+router.get("/stores",run(async()=>{
+  const branches=await Branch.find({isActive:true}).select("branchName branchCode");
+  return {active:(await store()).scope,stores:[{id:"default",name:"Chaibasa · master",scope:"CHAIBASA_MAIN"},
+    ...branches.map(b=>({id:b.id,name:b.branchName+" · "+b.branchCode,scope:businessId("store",b.id)}))]};
+}));
+const selected=(req,s)=>store(s,req.params.id==="default"?"":req.params.id);
+router.get("/:id/settings",run(async req=>{
+  const shop=await selected(req);
+  const fees=await Fees.findById(shop.scope);
+  const changes=await History.find({scope:shop.scope}).sort({createdAt:-1}).limit(20);
+  return {rules:policy(fees?.rules),changes};
+}));
+router.put("/:id/settings",run(async req=>{
+  const rules=policy(req.body);
+  await mongoose.connection.transaction(async session=>{
+    const {scope}=await selected(req,session);
+    const old=await Fees.findByIdAndUpdate(scope,{rules},{session,upsert:true});
+    await History.create([{scope,actor:req.user.userId,before:old?.rules,after:rules}],{session});
+  });
+  return {rules};
+}));
+
+async function stockRecords(req,session=null){
+  const shop=await selected(req,session);
+  check(shop.filter && mongoose.isObjectIdOrHexString(req.params.product),"Select a branch and product.");
+  const product=await Product.findOne({_id:req.params.product,isActive:true}).session(session);
+  check(product,"Unknown product.");
+  const filter={...shop.filter,productId:product._id};
+  const price=await Price.findOne(filter).select("+purchasePaise").session(session);
+  const stock=await Inventory.findOne(filter).session(session);
+  check(!stock || stock.stockUnit==="PIECE","Weight inventory requires an explicit pack conversion.");
+  return {shop,filter,price,stock};
+}
+function snapshot(price,stock){
+  return {purchasePaise:price?.purchasePaise??0,mrpPaise:price?.mrpPaise??0,sellingPaise:price?.sellingPaise??0,
+    quantity:stock?.quantityOnHand??0,revision:[price?.updatedAt?.getTime(),stock?.updatedAt?.getTime(),stock?.quantityOnHand].join("/")};
+}
+router.get("/:id/rates/:product",run(async req=>{
+  const {price,stock}=await stockRecords(req);
+  return snapshot(price,stock);
+}));
+router.put("/:id/rates/:product",run(async req=>{
+  const {purchasePaise,mrpPaise,sellingPaise,quantity,revision}=req.body;
+  check([purchasePaise,mrpPaise,sellingPaise,quantity].every(x=>Number.isSafeInteger(x)&&x>=0&&x<=1e9) &&
+    sellingPaise>0 && sellingPaise<=mrpPaise,"Check sale price, MRP and stock.");
+  return mongoose.connection.transaction(async session=>{
+    const {shop,filter,price,stock}=await stockRecords(req,session);
+    const before=snapshot(price,stock);
+    check(revision===before.revision,"Stock or price changed. Reload before saving.");
+    const actor=req.user.userId;
+    const rate=price||new Price(filter);
+    rate.set({purchasePaise,mrpPaise,sellingPaise,updatedBy:actor,isActive:true});
+    await rate.save({session});
+    const inventory=stock||new Inventory({...filter,stockUnit:"PIECE"});
+    inventory.set({quantityOnHand:quantity,isActive:true});
+    await inventory.save({session});
+    const after=snapshot(rate,inventory);
+    await History.create([{scope:shop.scope,productId:filter.productId,actor,before,after}],{session});
+    return after;
+  });
+}));
+module.exports=router;

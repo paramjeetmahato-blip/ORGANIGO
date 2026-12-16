@@ -113,6 +113,9 @@ const productSchema = new mongoose.Schema(
       default: "",
     },
 
+    sku:{type:String,trim:true,uppercase:true,maxlength:80},
+    barcode:{type:String,trim:true,maxlength:80},
+    hsn:{type:String,trim:true,maxlength:12},
     supplierName: { type: String, trim: true, default: "", maxlength: 150 },
     licenceType: { type: String, trim: true, default: "", maxlength: 80 },
     licenceNumber: { type: String, trim: true, default: "", maxlength: 100 },
@@ -251,4 +254,10 @@ const productSchema = new mongoose.Schema(
 // EXPORT MODEL
 // =====================================
 
+for(const field of ["sku","barcode"]) {
+  productSchema.index({[field]:1},{unique:true,partialFilterExpression:{[field]:{$type:"string",$gt:""}}});
+}
+const {expose}=require("../utils/businessId");
+expose(productSchema,"product");
+expose(variantSchema,"variant");
 module.exports = mongoose.model("Product", productSchema);

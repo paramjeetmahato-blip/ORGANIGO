@@ -108,6 +108,8 @@ inventorySchema.index({
 // EXPORT MODEL
 // =====================================
 
+const {expose}=require("../utils/businessId");
+expose(inventorySchema,"inventory");
 module.exports =
   mongoose.models.Inventory ||
   mongoose.model("Inventory", inventorySchema);

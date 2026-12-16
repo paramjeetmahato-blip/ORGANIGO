@@ -92,6 +92,7 @@ app.use(
 );
 
 // ORDERS
+app.use("/api/commerce", require("./routes/commerce"));
 app.use("/api/orders", require("./routes/Order"));
 
 // PRODUCTS

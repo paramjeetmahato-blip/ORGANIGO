@@ -261,6 +261,7 @@ const data = {};
 const allowedFields = [
 "name",
 "description",
+"sku","barcode","hsn",
 "supplierName",
 "licenceType",
 "licenceNumber",
@@ -458,7 +459,7 @@ if (data.description !== undefined) {
 data.description = String(data.description).trim();
 }
 
-for (const field of ["supplierName", "licenceType", "licenceNumber"]) {
+for (const field of ["sku","barcode","hsn","supplierName", "licenceType", "licenceNumber"]) {
   if (data[field] !== undefined) data[field] = String(data[field] ?? "").trim();
 }
 
@@ -480,11 +481,13 @@ return data;
 
 router.get("/", async (req, res) => {
 try {
-const products = await Product.find({
+const commerce=require("../config/commerce");
+const master = await Product.find({
 isActive: true,
 })
 .select("-purchasePrice -variants.purchasePrice -sellerId -supplierName -licenceType -licenceNumber")
 .sort({ createdAt: -1 });
+const products=await commerce.catalog(master,await commerce.store());
 
 res.status(200).json({
   success: true,

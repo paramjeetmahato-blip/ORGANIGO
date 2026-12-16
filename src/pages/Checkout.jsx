@@ -1,9 +1,5 @@
-function Checkout() {
-  return (
-    <div className="checkout-page">
-      <h2>Checkout</h2>
-    </div>
-  );
-}
+import { Navigate } from "react-router-dom";
 
-export default Checkout;
+export default function Checkout() {
+  return <Navigate to="/cart" replace />;
+}

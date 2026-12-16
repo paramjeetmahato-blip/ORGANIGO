@@ -1,0 +1,8 @@
+@media(max-width:900px){
+ .cart-page .cart-shell {width:100%;padding-bottom:calc(142px + env(safe-area-inset-bottom))}
+ .cart-page .cart-sticky-checkout {width:100% !important}
+ .cart-page .cart-layout {gap:12px;padding:12px}
+ .cart-page .cart-item {min-width:0}
+ .cart-page .cart-product-details {overflow-wrap:anywhere}
+ .cart-page .cart-delivery-card img {width:68px}
+}

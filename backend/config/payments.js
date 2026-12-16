@@ -50,6 +50,7 @@ function cashFilter(orderId) {
 function install(router,{Order,Product,protect,authorize}) {
   const admin = authorize("admin","superadmin");
   const available = () => enabled(Order.db.name);
+  require("./refunds").install(router,{Order,protect,authorize,available,gateway,verifiedStatus,online});
   router.get("/payment-options", (_req,res)=>res.json({sandbox:available()}));
   router.post("/:orderId/collect",protect,admin,async(req,res)=>{
     try {
@@ -89,7 +90,8 @@ function install(router,{Order,Product,protect,authorize}) {
           $set:{status:"Cancelled",paymentStatus:"Expired",cancelledAt:new Date(),cancellationReason:"Payment expired"},
           $push:{statusHistory:{status:"Cancelled",message:"Payment expired. Stock released."}}
         },{session});
-        if (result.modifiedCount) {
+        if (result.modifiedCount && order.store?.branchId) await require("./commerce").moveStock(order,1,session);
+        else if (result.modifiedCount) {
           for (const item of order.items) {
             const stock=await Product.updateOne({_id:item.productId},{$inc:{stock:item.quantity}},{session});
             if (!stock.matchedCount) throw new Error("Stock release failed");

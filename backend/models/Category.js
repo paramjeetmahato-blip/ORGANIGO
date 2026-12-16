@@ -50,4 +50,6 @@ const categorySchema = new mongoose.Schema(
   }
 );
 
+const {expose}=require("../utils/businessId");
+expose(categorySchema,"category");
 module.exports = mongoose.model("Category", categorySchema);

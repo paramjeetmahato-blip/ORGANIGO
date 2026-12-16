@@ -208,4 +208,7 @@ const userSchema = new mongoose.Schema(
 // EXPORT USER MODEL
 // =====================================
 
+const {expose}=require("../utils/businessId");
+expose(userSchema,u=>u.role==="customer"?"customer":u.role==="rider"?"rider":"employee");
+expose(addressSchema,"address");
 module.exports = mongoose.model("User", userSchema);

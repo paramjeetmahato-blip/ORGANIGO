@@ -1,9 +1,13 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { getToken } from "../utils/auth";
+import { getToken, getUser } from "../utils/auth";
 import API_BASE_URL from "../services/api";
 import { useCart } from "../context/CartContext";
 import "../styles/Cart.css";
+import "../styles/Cart.mobile.css";
+import "../styles/Cart.desktop.css";
+import "../styles/Checkout.mobile.css";
+import "../styles/Checkout.desktop.css";
 
 const DEFAULT_HUB = {
   latitude: 22.5504,
@@ -186,7 +190,7 @@ function Cart() {
     increaseQuantity,
     decreaseQuantity,
     removeFromCart,
-    clearCart,
+    sync, afterOrder, refreshCart,
     cartTotal,
   } = useCart();
 
@@ -211,13 +215,16 @@ function Cart() {
 
   const [checkoutMessage, setCheckoutMessage] = useState("");
 
-  const [donationSelected, setDonationSelected] = useState(false);
+  const [savedExtras]=useState(()=>{
+    try{return JSON.parse(sessionStorage.getItem("organigoCartExtras"))||{};}catch{return {};}
+  });
+  const [donationSelected, setDonationSelected] = useState(savedExtras.donation===1);
 
-  const [selectedTip, setSelectedTip] = useState(0);
+  const [selectedTip, setSelectedTip] = useState([20,30,50].includes(savedExtras.deliveryTip)?savedExtras.deliveryTip:0);
 
-  const [customTip, setCustomTip] = useState("");
+  const [customTip, setCustomTip] = useState(savedExtras.customTip||"");
 
-  const [showCustomTip, setShowCustomTip] = useState(false);
+  const [showCustomTip, setShowCustomTip] = useState(Boolean(savedExtras.customTip));
 
   /* =========================================
      ADDRESS STATES
@@ -389,8 +396,42 @@ function Cart() {
     ? validCustomTip
     : selectedTip;
 
-  // Backend currently charges only product subtotal.
-  const payableTotal = subtotal;
+  const [coupon,setCoupon]=useState(savedExtras.coupon||"");
+  const [preview,setPreview]=useState(null);
+  const [checkNumber,recheck]=useState(0);
+  const extras={tip:Math.round(tipAmount*100),donation:donationAmount*100,coupon};
+  const quoteBody=selectedAddress && cartItems.length && sync.scope && !sync.busy && !sync.error
+    ? JSON.stringify({checkNumber,location:getAddressLocation(selectedAddress),extras,scope:sync.scope,version:sync.version})
+    : "";
+  useEffect(()=>{
+    if(!quoteBody) return;
+    const controller=new AbortController();
+    const timer=setTimeout(async()=>{
+      try{
+        const response=await fetch(API_BASE_URL+"/api/commerce/quote",{method:"POST",
+          headers:{Authorization:"Bearer "+getToken(),"Content-Type":"application/json"},
+          body:quoteBody,signal:controller.signal});
+        const result=await response.json();
+        if(!response.ok) throw new Error(result.message);
+        if(!controller.signal.aborted) setPreview({key:quoteBody,...result});
+      } catch(error){
+        if(!controller.signal.aborted) setPreview({key:quoteBody,error:error.message});
+      }
+    },200);
+    return ()=>{clearTimeout(timer);controller.abort();};
+  },[quoteBody]);
+  const quote=quoteBody && preview?.key===quoteBody ? preview : null;
+  const charges=quote?.charges;
+  const payableTotal=charges ? charges.total/100 : subtotal;
+  const billRows=<>
+    {charges ? Object.entries({delivery:"Delivery",packing:"Packing",handling:"Handling",platform:"Platform fee",
+      discount:"Coupon savings",gst:"GST on service charges",tip:"Delivery tip",donation:"Donation"}).map(([key,label])=>
+        (charges[key]>0 || key==="delivery") && <div key={key} className="cart-bill-row">
+          <span>{label}</span><strong>{key==="discount"?"−":""}{charges[key]?formatPrice(charges[key]/100):"Free"}</strong>
+        </div>) :
+      <p className="cart-bill-note" role="status">{quote?.error || (quoteBody?"Checking your bill…":"Choose a delivery address to see final charges.")}</p>}
+    {quote?.error && <button className="cart-share-button" onClick={()=>{recheck(n=>n+1);refreshCart();}}>Refresh cart</button>}
+  </>;
 
   /* =========================================
      SHARE CART
@@ -441,7 +482,7 @@ function Cart() {
       "organigoCartExtras",
       JSON.stringify({
         donation: donationAmount,
-        deliveryTip: tipAmount,
+        deliveryTip: tipAmount, coupon, customTip:showCustomTip?customTip:"",
       })
     );
   };
@@ -577,8 +618,8 @@ function Cart() {
 
     setDelivery(latestDelivery);
 
-    if (!latestDelivery.available) {
-      setAddressError(latestDelivery.message);
+    if (!charges) {
+      setAddressError(quote?.error || sync.error || "Please wait for the updated bill.");
       return;
     }
 
@@ -591,6 +632,7 @@ function Cart() {
   ========================================= */
 
   const handleAddNewAddress = () => {
+    saveCartExtras();
     sessionStorage.setItem(
       "organigoCheckoutReturnStep",
       "address"
@@ -609,7 +651,7 @@ function Cart() {
   ========================================= */
 
   const handlePlaceOrder = async () => {
-    if (paymentLoading) return;
+    if (paymentLoading || !charges || !Number.isFinite(tipAmount)) return;
 
     const online = selectedPaymentMethod==="sandbox" && sandbox;
     if (!online && selectedPaymentMethod !== "cod") {
@@ -630,11 +672,6 @@ function Cart() {
 
     setDelivery(latestDelivery);
 
-    if (!latestDelivery.available) {
-      setCheckoutStep("address");
-      setCheckoutMessage(latestDelivery.message);
-      return;
-    }
 
     const token = getToken();
 
@@ -656,7 +693,7 @@ function Cart() {
       return;
     }
 
-    const customerPhone = selectedAddress.phone;
+    const customerPhone = getUser()?.phone || selectedAddress.phone;
 
     if (!customerPhone) {
       setCheckoutStep("address");
@@ -699,7 +736,7 @@ function Cart() {
         longitude: addressLocation.longitude,
       },
 
-      items: orderItems,
+      items: orderItems, extras, scope:sync.scope, version:sync.version,
 
       selectedAddressId: selectedAddress._id,
 
@@ -733,7 +770,7 @@ function Cart() {
       sessionStorage.removeItem("organigoCartExtras");
       sessionStorage.removeItem("organigoCheckoutReturnStep");
 
-      clearCart();
+      afterOrder();
 
 
       navigate("/my-orders", {
@@ -744,7 +781,8 @@ function Cart() {
         },
       });
     } catch (error) {
-      console.error("Order Placement Error:", error);
+      recheck(n=>n+1);
+      refreshCart();
 
       setCheckoutMessage(
         error.message || "Something went wrong. Please try again."
@@ -798,7 +836,7 @@ function Cart() {
           <section className="cart-empty-state">
             <div className="cart-empty-icon">🛒</div>
 
-            <h1>Your cart is empty</h1>
+            <h1>{sync.busy?"Loading cart…":sync.error?"Cart unavailable":"Your cart is empty"}</h1>
 
             <p>
               Fresh fruits, vegetables and daily essentials
@@ -868,10 +906,10 @@ function Cart() {
             <section className="cart-main-column">
 
               <div className="cart-delivery-card">
-                <div className="cart-delivery-icon">🚚</div>
+                <img src="/organigo-final.png" alt="ORGANIGO" width="88"/>
 
                 <div className="cart-delivery-copy">
-                  <strong>Delivery estimate at checkout</strong>
+                  <strong>{quote?.store?.name || "Your delivery"}</strong>
 
                   <span>
                     Shipment of {itemCount}{" "}
@@ -880,14 +918,14 @@ function Cart() {
                 </div>
 
                 <span className="cart-delivery-tag">
-                  ORGANIGO
+                  {charges ? quote.distance.toFixed(1)+" km" : "ORGANIGO"}
                 </span>
               </div>
 
               {/* PRODUCTS */}
 
               <section className="cart-products-card">
-                {cartItems.map((item) => (
+                {(quote?.rows || cartItems).map((item) => (
                   <article
                     className="cart-item"
                     key={item.id}
@@ -907,7 +945,7 @@ function Cart() {
                       <h2>{item.name}</h2>
 
                       <p className="cart-product-weight">
-                        {item.weight || "Available"}
+                        {item.available===false?"Insufficient stock":item.unit || item.weight || "Available"}
                       </p>
 
                       <strong className="cart-product-price">
@@ -944,6 +982,7 @@ function Cart() {
 
                       <button
                         type="button"
+                        disabled={item.stock!=null && item.quantity>=item.stock}
                         onClick={() => increaseQuantity(item.id)}
                         aria-label="Increase quantity"
                       >
@@ -954,34 +993,25 @@ function Cart() {
                 ))}
               </section>
 
-              {/* BILL DETAILS */}
+              </section>
+            <section className="cart-side-column">
+              <label className="cart-coupon">Coupon code
+                <input maxLength={24} placeholder="Enter code" value={coupon} onChange={e=>setCoupon(e.target.value.trim().toUpperCase())}/>
+              </label>
 
               <section className="cart-bill-card">
                 <h2>Bill details</h2>
 
                 <div className="cart-bill-row">
                   <span>Items total</span>
-                  <strong>{formatPrice(subtotal)}</strong>
+                  <strong>{formatPrice(charges?charges.subtotal/100:subtotal)}</strong>
                 </div>
 
-                <div className="cart-bill-row">
-                  <span>Delivery charge</span>
-                  <span className="cart-calculated-label">
-                    Calculated at checkout
-                  </span>
-                </div>
-
-                <div className="cart-bill-row">
-                  <span>Handling charge</span>
-                  <span className="cart-calculated-label">
-                    If applicable
-                  </span>
-                </div>
-
+                {billRows}
                 <div className="cart-bill-divider" />
 
                 <div className="cart-grand-total">
-                  <strong>Payable total</strong>
+                  <strong>{charges?"Payable total":"Estimated subtotal"}</strong>
                   <strong>{formatPrice(payableTotal)}</strong>
                 </div>
 
@@ -1104,6 +1134,7 @@ function Cart() {
               </p>
             </div>
 
+            {quote?.error && <p role="alert">{quote.error} <button onClick={()=>{recheck(n=>n+1);refreshCart();}}>Refresh cart</button></p>}
             {addressLoading ? (
               <div className="cart-address-loading">
                 Loading your saved addresses...
@@ -1277,15 +1308,17 @@ function Cart() {
             </div>
 
             <div className="cart-payment-summary">
+              {quote?.rows?.map(item=><div key={item.id} className="cart-bill-row"><span>{item.quantity} × {item.name}</span><strong>{formatPrice(item.quantity*item.price)}</strong></div>)}
+              {billRows}
               <div className="cart-bill-row">
                 <span>Items ({itemCount})</span>
-                <strong>{formatPrice(subtotal)}</strong>
+                <strong>{formatPrice(charges?charges.subtotal/100:subtotal)}</strong>
               </div>
 
               <div className="cart-bill-divider" />
 
               <div className="cart-grand-total">
-                <strong>Payable total</strong>
+                <strong>{charges?"Payable total":"Estimated subtotal"}</strong>
                 <strong>{formatPrice(payableTotal)}</strong>
               </div>
             </div>
@@ -1315,7 +1348,7 @@ function Cart() {
         <div className="cart-sticky-total">
           <strong>{formatPrice(payableTotal)}</strong>
           <span>
-            {checkoutStep === "cart"
+            {!charges ? "SUBTOTAL" : checkoutStep === "cart"
               ? "TOTAL"
               : checkoutStep === "address"
               ? "ORDER TOTAL"
@@ -1341,7 +1374,7 @@ function Cart() {
             disabled={
               !selectedAddress ||
               addressLoading ||
-              addressSelecting
+              addressSelecting || !charges
             }
           >
             Proceed to Pay <span>›</span>
@@ -1353,7 +1386,7 @@ function Cart() {
             type="button"
             className="cart-proceed-button"
             onClick={handlePlaceOrder}
-            disabled={paymentLoading}
+            disabled={paymentLoading || !charges || !Number.isFinite(tipAmount)}
           >
             {paymentLoading
               ? "Placing Order..."

@@ -2,6 +2,10 @@
    ORGANIGO CART & CHECKOUT
 ========================================= */
 
+.cart-coupon {display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px;background:white;border:1px solid #e2ebe6;border-radius:16px;font-size:14px;font-weight:600}
+.cart-coupon input {width:55%;padding:10px;border:1px solid #c5dace;border-radius:10px;font:inherit}
+.cart-topbar h1 {font-size:20px;margin:0;color:#103e2e}
+.cart-bill-card h2 {font-size:18px;margin:0 0 16px}
 .cart-page,
 .cart-page * {
   box-sizing: border-box;

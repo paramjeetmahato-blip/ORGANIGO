@@ -6,7 +6,7 @@ import {
   Route,
 } from "react-router-dom";
 
-import { CartProvider } from "./context/CartContext";
+import { CartProvider } from "./context/CartProvider";
 import { CheckoutProvider } from "./context/CheckoutContext";
 
 import CustomerLayout from "./layouts/CustomerLayout";

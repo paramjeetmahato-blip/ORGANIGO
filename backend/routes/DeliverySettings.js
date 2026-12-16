@@ -27,6 +27,11 @@ async function getSettings(req,res) {
       });
     }
 
+    if (!req.user && process.env.COMMERCE_BRANCH_ID) {
+      const commerce=require("../config/commerce");
+      const shop=await commerce.store();
+      settings={...await commerce.delivery(shop),storeCode:shop.scope};
+    }
     const {storeCode,storeName,hubLatitude,hubLongitude,deliveryRadiusKm,isDeliveryActive} = settings;
     res.status(200).json({
       success: true,

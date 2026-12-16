@@ -1,0 +1,5 @@
+@media(max-width:900px){
+ .cart-page .cart-checkout-stage {width:100%;padding:12px}
+ .cart-payment-summary .cart-bill-row {gap:12px;overflow-wrap:anywhere}
+ .cart-payment-summary strong {white-space:nowrap}
+}

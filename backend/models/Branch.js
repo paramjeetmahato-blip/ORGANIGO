@@ -126,6 +126,8 @@ isActive: 1,
 // EXPORT MODEL
 // =====================================
 
+const {expose}=require("../utils/businessId");
+expose(branchSchema,"store");
 module.exports =
 mongoose.models.Branch ||
 mongoose.model("Branch", branchSchema);

@@ -1,0 +1,261 @@
+import { useEffect, useState, useRef } from "react";
+import API from "../services/api";
+import { getToken, getUser } from "../utils/auth";
+
+import { CartContext } from "./CartContext";
+
+// =====================================
+// GET CURRENT CUSTOMER CART KEY
+// =====================================
+
+const getCartKey = () => {
+  try {
+    const user = getUser();
+
+    if (!user) {
+      return "organigoCart_guest";
+    }
+
+    const userId = user._id || user.id || user.phone;
+
+    if (!userId) {
+      return "organigoCart_guest";
+    }
+
+    return `organigoCart_${String(userId)}`;
+  } catch {
+    return "organigoCart_guest";
+  }
+};
+
+// =====================================
+// LOAD CUSTOMER CART
+// =====================================
+
+const loadCart = (key) => {
+  try {
+    return JSON.parse(localStorage.getItem(key) || "[]");
+  } catch {
+    return [];
+  }
+};
+
+export function CartProvider({ children }) {
+  const [cartItems, display] = useState([]);
+  const [sync,setSync]=useState({busy:true});
+  const queue=useRef(Promise.resolve());
+  const active=useRef(null);
+
+  useEffect(()=>{
+    function connect(){
+      const key=getCartKey();
+      const token=getUser()?.role==="customer"?getToken():null;
+      const state={key,token,items:token?[]:loadCart(key),pending:0};
+      active.current=state;
+      display(state.items);
+      const valid=()=>active.current===state && key===getCartKey();
+      const request=async body=>{
+        const response=await fetch(API+"/api/commerce/cart",{
+          method:body?"PUT":"GET",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
+          body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(18000)
+        });
+        const result=await response.json();
+        if(!response.ok) throw new Error(result.message||"Cart sync failed.");
+        return result;
+      };
+      const update=data=>{
+        state.items=data.items;
+        state.version=data.version;
+        state.scope=data.scope;
+        if(valid()) display(state.items);
+      };
+      function publish(){
+        if(valid()) setSync({busy:state.pending>0,error:state.error,version:state.version,scope:state.scope});
+      }
+      state.run=(change,afterOrder=false)=>{
+        state.pending++;
+        publish();
+        queue.current=queue.current.then(async()=>{
+          if(!valid()) return;
+          state.error="";
+          if(!token){
+            const next=change?change(state.items):loadCart(key);
+            if(change) localStorage.setItem(key,JSON.stringify(next));
+            update({items:next});
+            return;
+          }
+          if(!change || state.version===undefined){
+            update(await request());
+            if(!valid() || afterOrder) return;
+            for(const source of [key,"organigoCart_guest"]){
+              const imports=loadCart(source);
+              if(!imports.length) continue;
+              const marker=source+"_mergeId";
+              const mergeId=localStorage.getItem(marker)||crypto.randomUUID();
+              localStorage.setItem(marker,mergeId);
+              update(await request({mergeId,version:state.version,scope:state.scope,
+                items:imports.map(i=>({productId:i.productId||i.id||i._id,quantity:i.quantity}))}));
+              if(!valid()) return;
+              if(JSON.stringify(loadCart(source))===JSON.stringify(imports)) localStorage.removeItem(source);
+              localStorage.removeItem(marker);
+            }
+          }
+          if(change && valid()){
+            const items=change(state.items).map(i=>({productId:i.productId||i.id,quantity:i.quantity}));
+            update(await request({version:state.version,scope:state.scope,items}));
+          }
+        }).catch(async error=>{
+          state.error=error.message;
+          if(token && valid()) await request().then(update).catch(()=>{state.version=undefined;});
+        }).finally(()=>{state.pending--;publish();});
+      };
+      state.run();
+    }
+    const refresh=()=>{if(!active.current?.pending) active.current?.run();};
+    const storage=e=>{if(e.key===getCartKey()&&!active.current?.token) refresh();};
+    connect();
+    window.addEventListener("organigoAuthChanged",connect);
+    window.addEventListener("storage",storage);
+    window.addEventListener("focus",refresh);
+    return ()=>{
+      active.current=null;
+      window.removeEventListener("organigoAuthChanged",connect);
+      window.removeEventListener("storage",storage);
+      window.removeEventListener("focus",refresh);
+    };
+  },[]);
+  const setCartItems=change=>active.current?.run(change);
+
+  // =====================================
+  // ADD PRODUCT
+  // =====================================
+
+  const addToCart = (product) => {
+    const productId = String(
+      product._id || product.id || product.name
+    );
+
+    setCartItems((previousItems) => {
+      const existing = previousItems.find(
+        (item) => String(item.id) === productId
+      );
+
+      if (existing) {
+        return previousItems.map((item) =>
+          String(item.id) === productId
+            ? {
+                ...item,
+                quantity: Number(item.quantity || 0) + 1,
+              }
+            : item
+        );
+      }
+
+      return [
+        ...previousItems,
+        {
+          ...product,
+          id: productId,
+          quantity: 1,
+        },
+      ];
+    });
+  };
+
+  // =====================================
+  // INCREASE QUANTITY
+  // =====================================
+
+  const increaseQuantity = (id) => {
+    setCartItems((items) =>
+      items.map((item) =>
+        String(item.id) === String(id)
+          ? {
+              ...item,
+              quantity: Number(item.quantity || 0) + 1,
+            }
+          : item
+      )
+    );
+  };
+
+  // =====================================
+  // DECREASE QUANTITY
+  // =====================================
+
+  const decreaseQuantity = (id) => {
+    setCartItems((items) =>
+      items
+        .map((item) =>
+          String(item.id) === String(id)
+            ? {
+                ...item,
+                quantity: Number(item.quantity || 0) - 1,
+              }
+            : item
+        )
+        .filter((item) => item.quantity > 0)
+    );
+  };
+
+  // =====================================
+  // REMOVE PRODUCT
+  // =====================================
+
+  const removeFromCart = (id) => {
+    setCartItems((items) =>
+      items.filter(
+        (item) => String(item.id) !== String(id)
+      )
+    );
+  };
+
+  // =====================================
+  // CLEAR CART
+  // =====================================
+
+  const clearCart = () => {
+    setCartItems(()=>[]);
+  };
+
+  // =====================================
+  // TOTAL ITEMS
+  // =====================================
+
+  const cartCount = cartItems.reduce(
+    (total, item) =>
+      total + Number(item.quantity || 0),
+    0
+  );
+
+  // =====================================
+  // TOTAL PRICE
+  // =====================================
+
+  const cartTotal = cartItems.reduce(
+    (total, item) =>
+      total +
+      Number(item.price || 0) *
+        Number(item.quantity || 0),
+    0
+  );
+
+  return (
+    <CartContext.Provider
+      value={{
+        sync, refreshCart:()=>active.current?.run(), afterOrder:()=>active.current?.run(null,true),
+        cartItems,
+        addToCart,
+        increaseQuantity,
+        decreaseQuantity,
+        removeFromCart,
+        clearCart,
+        cartCount,
+        cartTotal,
+      }}
+    >
+      {sync.error && <button role="alert" style={{position:"fixed",top:8,left:"5%",maxWidth:"90%",zIndex:12000,background:"#fff3e5",padding:12,borderRadius:12}} onClick={()=>active.current?.run()}>{sync.error} · Retry</button>}
+      {children}
+    </CartContext.Provider>
+  );
+}

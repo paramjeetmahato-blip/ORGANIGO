@@ -5,6 +5,8 @@ const mongoose = require("mongoose");
 // =====================================
 
 const orderItemSchema = new mongoose.Schema({
+  sku:String, hsn:String,
+  originalPrice: Number,
   productId: {
     type: String,
     default: "",
@@ -145,11 +147,19 @@ const orderSchema = new mongoose.Schema(
       required: true,
     },
 
+    store: {code:String,name:String,address:String,branchId:mongoose.Schema.Types.ObjectId,organizationId:mongoose.Schema.Types.ObjectId},
+    charges: mongoose.Schema.Types.Mixed,
+    invoiceId: {type:String,unique:true,sparse:true},
     total: {
       type: Number,
       required: true,
     },
 
+    refundId: {type:String,unique:true,sparse:true},
+    refundKey: {type:String,select:false},
+    refundBy: {type:mongoose.Schema.Types.ObjectId,ref:"User",select:false},
+    refundStatus:String,
+    refundedAt:Date,
     paymentReference: String,
     paidAt: Date,
     collectedBy: { type: mongoose.Schema.Types.ObjectId, ref: "User", select: false },
@@ -238,4 +248,7 @@ const orderSchema = new mongoose.Schema(
   }
 );
 
+orderSchema.set("optimisticConcurrency",true);
+const {expose}=require("../utils/businessId");
+expose(orderSchema,"order");
 module.exports = mongoose.model("Order", orderSchema);

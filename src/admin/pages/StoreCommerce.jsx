@@ -1,0 +1,98 @@
+import { useEffect, useState } from "react";
+import API from "../../services/api";
+import { getToken } from "../../utils/auth";
+import "../../styles/StoreCommerce.css";
+
+async function request(path, body, signal){
+  const res=await fetch(API+"/api/"+path,{method:body?"PUT":"GET",signal,
+    headers:{"Content-Type":"application/json",Authorization:"Bearer "+getToken()},
+    body:body?JSON.stringify(body):undefined});
+  const data=await res.json();
+  if(!res.ok) throw new Error(data.message||"Unable to load store.");
+  return data;
+}
+const fees={delivery:"Base delivery ₹",perKm:"Per kilometre ₹",freeAbove:"Free delivery from ₹",packing:"Packing ₹",
+  handling:"Handling ₹",platform:"Platform fee ₹",gstBps:"GST on fees %",coupon:"Coupon code",discount:"Coupon discount ₹"};
+const prices={purchasePaise:"Cost ₹",mrpPaise:"MRP ₹",sellingPaise:"Selling price ₹",quantity:"Packs available"};
+
+function Editor({path,labels,title}){
+  const [data,setData]=useState();
+  const [message,setMessage]=useState("");
+  const [saving,setSaving]=useState(false);
+  useEffect(()=>{
+    const controller=new AbortController();
+    request(path,null,controller.signal).then(setData).catch(e=>{if(!controller.signal.aborted)setMessage(e.message)});
+    return ()=>controller.abort();
+  },[path]);
+  const values=data?.rules||data;
+  async function save(e){
+    e.preventDefault();
+    const fields=new FormData(e.target);
+    const body={revision:values.revision};
+    for(const key of Object.keys(labels)){
+      const v=fields.get(key);
+      body[key]=key==="coupon"?v:key==="quantity"?Number(v):Math.round(Number(v)*100);
+    }
+    setSaving(true);
+    try{
+      const result=await request(path,body);
+      setData(result);
+      setMessage("Saved successfully.");
+      if(result.rules) setData(await request(path));
+    }catch(err){setMessage(err.message)}
+    finally{setSaving(false)}
+  }
+  return <form onSubmit={save}>
+    <h3>{title}</h3>
+    {values && <><div className="store-fields">{Object.entries(labels).map(([key,label])=>
+      <label key={key}>{label}
+        <input disabled={saving} name={key} type={key==="coupon"?"text":"number"} min="0" step={key==="quantity"?1:0.01}
+          required={key!=="coupon"} maxLength={24} defaultValue={["coupon","quantity"].includes(key)?values[key]:values[key]/100}
+          onChange={()=>setMessage("")}/>
+      </label>)}</div>
+      <button className="st-btn" disabled={saving}>{saving?"Saving…":"Save "+title.toLowerCase()}</button></>}
+    <p role="status">{message}</p>
+    {data?.changes?.length>0 && <details><summary>Recent changes</summary>
+      {data.changes.map(c=><p key={c._id}>{new Date(c.createdAt).toLocaleString("en-IN")} · {c.productId?
+        "PRD-"+c.productId.toUpperCase()+" · ₹"+(c.before.sellingPaise/100)+" → ₹"+(c.after.sellingPaise/100)+" · "+c.after.quantity+" packs":"Service charges updated"}</p>)}
+    </details>}
+  </form>;
+}
+
+export default function StoreCommerce(){
+  const [stores,setStores]=useState([]);
+  const [products,setProducts]=useState([]);
+  const [selected,select]=useState("");
+  const [product,choose]=useState("");
+  const [error,setError]=useState("");
+  useEffect(()=>{
+    const controller=new AbortController();
+    Promise.all(["commerce/stores","products/admin/all"].map(path=>request(path,null,controller.signal)))
+      .then(([list,catalog])=>{
+        setStores(list.stores);
+        select(list.stores.find(s=>s.scope===list.active)?.id||"default");
+        setProducts(catalog.products);
+      }).catch(e=>{if(!controller.signal.aborted)setError(e.message)});
+    return ()=>controller.abort();
+  },[]);
+  return <section className="st-panel store-commerce">
+    <h2>Store pricing & charges</h2>
+    {error && <p role="alert">{error}</p>}
+    {selected && <>
+      <label>Manage store<select value={selected} onChange={e=>{select(e.target.value);choose("")}}>
+        {stores.map(s=><option value={s.id} key={s.id}>{s.name}</option>)}
+      </select></label>
+      <small>{stores.find(s=>s.id===selected)?.scope} · This selection only changes the settings you edit.</small>
+      <p>Use 0 to turn a fee or free delivery threshold off. Product prices include tax. GST here applies to service fees only.</p>
+      <Editor key={selected} path={"commerce/"+selected+"/settings"} labels={fees} title="Service charges"/>
+      {selected!=="default" && <>
+        <label>Product<select value={product} onChange={e=>choose(e.target.value)}>
+          <option value="">Choose a product</option>
+          {products.map(p=><option key={p._id} value={p._id}>{p.name} · {p.unit}</option>)}
+        </select></label>
+        {product && <><small>PRD-{product.toUpperCase()}</small>
+          <Editor key={selected+product} path={"commerce/"+selected+"/rates/"+product} labels={prices} title="Price and stock"/></>}
+      </>}
+    </>}
+  </section>;
+}

@@ -6,9 +6,8 @@ const mongoose = require("mongoose");
 const Product = require("../models/Product");
 const Order = require("../models/Order");
 const User = require("../models/User");
-const DeliverySettings = require("../models/DeliverySettings");
-
-const { calculateDistance } = require("../config/delivery");
+const commerce = require("../config/commerce");
+const {businessId} = require("../utils/businessId");
 
 const { protect, authorize } = require("../middleware/auth");
 
@@ -65,11 +64,12 @@ router.post("/", protect, authorize("customer"), async (req, res) => {
     }
 
     // VALIDATE PRODUCT QUANTITIES
+    commerce.check(items.length<=100,"Too many cart lines.");
     const quantities = new Map();
 
     for (const item of items) {
-      const productId = String(item.productId || "");
-      const quantity = Number(item.quantity);
+      const productId = String(item?.productId || "").toLowerCase();
+      const quantity = item?.quantity;
 
       if (
         !/^[0-9a-fA-F]{24}$/.test(productId) ||
@@ -144,7 +144,7 @@ router.post("/", protect, authorize("customer"), async (req, res) => {
         }
 
         orderAddress = [
-          selectedAddress.houseNo,
+          selectedAddress.houseNo, selectedAddress.floor,
           selectedAddress.area,
           selectedAddress.landmark,
         ]
@@ -163,6 +163,7 @@ router.post("/", protect, authorize("customer"), async (req, res) => {
         const lng = Number(selectedAddress.longitude);
 
         if (
+          selectedAddress.latitude==null || selectedAddress.longitude==null ||
           !Number.isFinite(lat) ||
           !Number.isFinite(lng) ||
           lat < -90 ||
@@ -251,84 +252,20 @@ router.post("/", protect, authorize("customer"), async (req, res) => {
       // DYNAMIC DELIVERY SETTINGS FROM MONGODB
       // =================================
 
-      const deliverySettings = await DeliverySettings.findOne({
-        storeCode: "CHAIBASA_MAIN",
-      }).session(session);
-
-      if (!deliverySettings) {
-        throw new Error("Delivery settings not found!");
-      }
-
-      if (!deliverySettings.isDeliveryActive) {
-        throw new Error("Sorry! Delivery is currently unavailable.");
-      }
-
-      // =================================
-      // SERVER-SIDE DELIVERY RADIUS CHECK
-      // =================================
-
-      const deliveryDistance = calculateDistance(
-        deliverySettings.hubLatitude,
-        deliverySettings.hubLongitude,
-        orderLocation.latitude,
-        orderLocation.longitude
-      );
-
-      if (deliveryDistance > deliverySettings.deliveryRadiusKm) {
-        throw new Error(
-          `Sorry! Delivery is available only within ${deliverySettings.deliveryRadiusKm} KM of our store. Your location is ${deliveryDistance.toFixed(2)} KM away.`
-        );
-      }
-
-      // =================================
-      // CHECK STOCK AND DATABASE PRICES
-      // =================================
-
-      const orderItems = [];
-      let calculatedTotal = 0;
-
-      for (const [productId, quantity] of quantities) {
-
-        const product = await Product.findOneAndUpdate(
-          {
-            _id: productId,
-            isActive: true,
-            stock: { $gte: quantity },
-          },
-          {
-            $inc: { stock: -quantity },
-          },
-          {
-            new: true,
-            session,
-          }
-        );
-
-        if (!product) {
-          throw new Error(
-            "A product is unavailable or has insufficient stock. Please update your cart."
-          );
-        }
-
-        calculatedTotal += product.price * quantity;
-
-        orderItems.push({
-          productId: String(product._id),
-          name: product.name,
-          image: product.image,
-          price: product.price,
-          quantity,
-          unit: product.unit,
-        });
-      }
-
-      // =================================
-      // CREATE NEW ORDER
-      // =================================
-
-      if (online && (calculatedTotal < 1 || Number(calculatedTotal.toFixed(2)) !== req.body.expectedTotal)) {
-        throw new Error("Check updated prices before paying. Minimum online amount is INR 1.");
-      }
+      const shop=await commerce.store(session);
+      const lookup={userId:user._id,scope:shop.scope,__v:req.body.version};
+      commerce.check(req.body.scope===shop.scope && Number.isInteger(req.body.version),"Refresh your cart before checkout.");
+      const cart=await commerce.Cart.findOne(lookup).session(session);
+      commerce.check(cart && cart.items.length && cart.items.length===quantities.size &&
+        cart.items.every(i=>quantities.get(String(i.productId))===i.quantity),"Your cart changed. Review your items.");
+      const {rows:orderItems,charges,store,distance:deliveryDistance}=
+        await commerce.quote(cart.items,shop,orderLocation,req.body.extras,session);
+      const calculatedTotal=charges.total/100;
+      commerce.check(calculatedTotal===req.body.expectedTotal && (!online || calculatedTotal>=1),
+        "Total changed. Review your bill before ordering.");
+      await commerce.moveStock({store,items:orderItems},-1,session);
+      cart.items=[];
+      await cart.save({session});
       const initialStatus = online ? payments.waiting : "Order Placed";
       const newOrder = new Order({
 
@@ -351,7 +288,7 @@ router.post("/", protect, authorize("customer"), async (req, res) => {
 
         location: orderLocation,
 
-        items: orderItems,
+        items: orderItems, store, charges,
 
         total: Number(calculatedTotal.toFixed(2)),
 
@@ -377,6 +314,7 @@ router.post("/", protect, authorize("customer"), async (req, res) => {
         orderDate: new Date(),
       });
 
+      newOrder.invoiceId=businessId("invoice",newOrder._id);
       const createdOrders = await Order.create(
         [newOrder],
         { session }
@@ -397,7 +335,7 @@ router.post("/", protect, authorize("customer"), async (req, res) => {
 
     return res.status(400).json({
       success: false,
-      message: error.message || "Unable to place your order.",
+      message: error.customerMessage || (error.name==="Error" ? error.message : "Unable to place your order. Refresh and retry."),
     });
 
   } finally {
@@ -525,7 +463,7 @@ router.patch(
         updatedAt: new Date(),
       });
 
-      await order.save();
+      await cancelWithStock(order, cancellableStatuses);
 
       res.status(200).json({
         success: true,
@@ -949,7 +887,8 @@ router.patch(
         updatedAt: new Date(),
       });
 
-      await updatedOrder.save();
+      if(status==="Cancelled") await cancelWithStock(updatedOrder);
+      else await updatedOrder.save();
 
       res.status(200).json({
         success: true,
@@ -971,6 +910,17 @@ router.patch(
 // =================================
 // EXPORT ROUTER
 // =================================
+
+async function cancelWithStock(order, allowed=["Order Placed","Confirmed","Packed","Out for Delivery"]) {
+  await mongoose.connection.transaction(async session=>{
+    const result=await Order.updateOne({_id:order._id,status:{$in:allowed},
+        paidAt:null,paymentMethod:{$ne:payments.online}},
+      {$inc:{__v:1},$set:{status:"Cancelled",cancelledAt:order.cancelledAt,cancellationReason:order.cancellationReason},
+       $push:{statusHistory:order.statusHistory.at(-1)}},{session});
+    commerce.check(result.modifiedCount,"Order has changed.");
+    await commerce.moveStock(order,1,session);
+  });
+}
 
 payments.install(router,{Order,Product,protect,authorize});
 module.exports = router;
