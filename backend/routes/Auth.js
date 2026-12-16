@@ -7,6 +7,7 @@ const { rateLimit } = require("express-rate-limit");
 
 const User = require("../models/User");
 const SignupOTP = require("../models/SignupOTP");
+const testerSessionValid = require("../middleware/testerSessionValid");
 
 const router = express.Router();
 
@@ -496,9 +497,27 @@ router.post("/shared-test/:step", sharedLimiter, async (req, res) => {
     return denyTester(res);
   }
   const id = digestCode("browser:" + phone + ":" + device);
+  return sandboxOtp(res, req.params.step, phone, id, otp);
+});
+
+// A returning tester must prove possession of the browser used for enrollment.
+// Only the private shared-link route may enroll a new sandbox account.
+async function returningTesterOtp(req, res, user, step) {
+  res.set("Cache-Control", "no-store");
+  const { phone, device, otp } = req.body;
+  if (!testerEnabled() || typeof device !== "string" || !/^[a-f0-9]{64}$/.test(device) ||
+      user.role !== "customer" || !user.isActive ||
+      user.testerInvite !== digestCode("browser:" + phone + ":" + device) ||
+      !(await testerSessionValid(user))) {
+    return res.status(403).json({ message: "Use your original test browser and invitation link." });
+  }
+  return sandboxOtp(res, step, phone, user.testerInvite, otp);
+}
+
+async function sandboxOtp(res, step, phone, id, otp) {
   const filter = { phone: "sandbox:" + id, purpose: "login" };
   try {
-    if (req.params.step === "request") {
+    if (step === "request") {
       const user = await User.findOne({ phone }).select("+testerInvite");
       if (user && (user.role !== "customer" || !user.isActive || user.testerInvite !== id)) {
         return res.status(403).json({ message: "Use the original browser for this number or choose a different test number." });
@@ -510,7 +529,7 @@ router.post("/shared-test/:step", sharedLimiter, async (req, res) => {
       } }, { upsert: true, runValidators: true });
       return res.json({ success: true, devOtp: code, message: "Use the test OTP below." });
     }
-    if (req.params.step !== "verify" || !validOTP(otp)) return denyTester(res);
+    if (step !== "verify" || !validOTP(otp)) return denyTester(res);
     const pending = await SignupOTP.findOneAndDelete({
       ...filter, otpHash: hashOTP(otp), otpExpiresAt: { $gt: new Date() }
     });
@@ -519,7 +538,7 @@ router.post("/shared-test/:step", sharedLimiter, async (req, res) => {
   } catch {
     return res.status(503).json({ message: "Test service unavailable. Please try again." });
   }
-});
+}
 
 // Synthetic number is invalid for real Indian mobile subscribers.
 const TEST_PHONE = "0000000000";
@@ -556,7 +575,10 @@ const { phone } = req.body;
     }
   }
 
-  const existingUser = await User.findOne({ phone });
+  const existingUser = await User.findOne({ phone }).select("+testerInvite");
+  if (existingUser?.testerInvite) {
+    return await returningTesterOtp(req, res, existingUser, "request");
+  }
 
   if (existingUser && existingUser.role !== "customer") {
     return res.status(403).json({
@@ -647,6 +669,11 @@ const { phone, otp } = req.body;
       success: false,
       message: "Invalid phone number or OTP.",
     });
+  }
+
+  if (req.body.device) {
+    const tester = await User.findOne({ phone }).select("+testerInvite");
+    if (tester?.testerInvite) return await returningTesterOtp(req, res, tester, "verify");
   }
 
   const pending = await SignupOTP.findOne({

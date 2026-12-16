@@ -21,6 +21,16 @@ function browserKey() {
   return device;
 }
 
+function testerDetails(share) {
+  if (share) return { share, device: browserKey() };
+  try {
+    const device = localStorage.getItem("organigoSandboxBrowser");
+    return device && /^[a-f0-9]{64}$/.test(device) ? { device } : {};
+  } catch {
+    return {};
+  }
+}
+
 function Login() {
   const navigate = useNavigate();
   const location = useLocation();
@@ -114,7 +124,7 @@ function Login() {
           },
           body: JSON.stringify({
             phone: cleanPhone,
-            ...(share ? { share, device: browserKey() } : {}),
+            ...testerDetails(share),
             ...(cleanPhone === "0000000000" ? {
               testKey: window.prompt("Private test access key") || "",
             } : {}),
@@ -172,7 +182,7 @@ function Login() {
           },
           body: JSON.stringify({
             phone: cleanPhone,
-            ...(share ? { share, device: browserKey() } : {}),
+            ...testerDetails(share),
             otp,
           }),
         }
@@ -278,7 +288,7 @@ function Login() {
           },
           body: JSON.stringify({
             phone: cleanPhone,
-            ...(share ? { share, device: browserKey() } : {}),
+            ...testerDetails(share),
             ...(cleanPhone === "0000000000" ? {
               testKey: window.prompt("Private test access key") || "",
             } : {}),
@@ -296,7 +306,7 @@ function Login() {
       setOtp("");
       setResendTimer(60);
 
-      setMessage(share ? "Use the new test OTP below." : "A new OTP has been sent.");
+      setMessage(data.devOtp ? "Use the new test OTP below." : "A new OTP has been sent.");
 
       if (data.devOtp) {
         setDevOtp(data.devOtp);
@@ -457,7 +467,7 @@ function Login() {
                 <h2>Verify Mobile Number</h2>
 
                 <p className="auth-subtitle">
-                  {share ? "Enter the test OTP shown below for" : "Enter the 6-digit OTP sent to"}
+                  {devOtp ? "Enter the test OTP shown below for" : "Enter the 6-digit OTP sent to"}
                 </p>
 
                 <div className="auth-phone-display">
@@ -490,8 +500,8 @@ function Login() {
                   />
 
                   {devOtp && (
-                    <p className="dev-otp">
-                      {share ? "Test OTP" : "Development OTP"}: <strong>{devOtp}</strong>
+                    <p className="dev-otp" role="status">
+                      Developer OTP: <strong>{devOtp}</strong>
                     </p>
                   )}
 
