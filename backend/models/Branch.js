@@ -73,6 +73,8 @@ location: {
   },
 },
 
+marketplaceEnabled: { type: Boolean, default: false },
+
 // Delivery Configuration
 deliveryRadiusKm: {
   type: Number,

@@ -71,7 +71,7 @@ router.get("/options", run(async () => {
   const stores = await Branch.find({
     organizationId: { $in: organizations.map(x => x._id) },
     isActive: true
-  }).select("branchName branchCode organizationId branchType address.city");
+  }).select("branchName branchCode organizationId branchType address.city marketplaceEnabled location deliveryRadiusKm");
 
   const admins = await User.find({
     role: "admin",
@@ -101,7 +101,7 @@ router.post("/partner", run(async req => {
       !text(addressLine, 180) || !text(state, 60) || !text(pincode, 6) || !/^[1-9][0-9]{5}$/.test(pincode))
     fail("Check the partner name, code, mobile and address.");
   const code = branchCode.toUpperCase();
-  const branchType = req.body.branchType === "OWN" ? "OWN" : "PARTNER";
+  const branchType = ["OWN","FRANCHISE"].includes(req.body.branchType) ? req.body.branchType : "PARTNER";
   const address = { addressLine: addressLine.trim(), city: city.trim(), state: state.trim(), pincode };
   return mongoose.connection.transaction(async session => {
     let organization;
@@ -123,6 +123,30 @@ router.post("/partner", run(async req => {
       branchType, phone, address, isDefault: false
     }], { session });
     return { branchId: branch._id, message: "Store added. Choose an administrator below." };
+  });
+}));
+
+router.patch("/:id/delivery", run(async req => {
+  const {enabled,latitude,longitude,radius} = req.body || {};
+  if (typeof enabled !== "boolean") fail("Choose a listing status.");
+  if (enabled && (!Number.isFinite(latitude) || Math.abs(latitude)>90 ||
+      !Number.isFinite(longitude) || Math.abs(longitude)>180 ||
+      !Number.isFinite(radius) || radius<=0 || radius>100)) fail("Check the store pin and delivery radius.");
+  return mongoose.connection.transaction(async session => {
+    const branch = await activeStore(req.params.id, session);
+    if (enabled) {
+      const managers = await Member.find({organizationId:branch.organizationId,role:"STORE_MANAGER",
+        status:"ACTIVE",branchIds:branch._id}).select("userId").session(session);
+      if (!await User.exists({_id:{$in:managers.map(m=>m.userId)},role:"admin",isActive:true,
+        adminTotp:{$type:"string",$ne:""}}).session(session)) fail("Assign an active store admin with Authenticator first.");
+      if (!branch.address?.city) fail("Set a store city before publishing.");
+      branch.location = {latitude,longitude};
+      branch.deliveryRadiusKm = radius;
+      await Organization.updateOne({_id:branch.organizationId},{$set:{onlineStoreEnabled:true}},{session});
+    }
+    branch.marketplaceEnabled = enabled;
+    await branch.save({session});
+    return {message:enabled ? "Delivery zone enabled. Only priced items with stock can appear." : "Store removed from marketplace delivery."};
   });
 }));
 

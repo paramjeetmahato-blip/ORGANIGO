@@ -1,3 +1,4 @@
+import { coverage } from "../utils/deliveryZones";
 import { fetchPublicProducts } from "../services/productApi";
 
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -164,18 +165,20 @@ function Header() {
     const handleProductUpdate = () => loadSearchProducts();
 
     const handleStorage = event => {
-      if (event.key === "organigoCatalogChanged") {
+      if (event.key === "organigoCatalogChanged" || event.key === "organigoSelectedLocation") {
         loadSearchProducts();
       }
     };
 
     window.addEventListener("storage", handleStorage);
     window.addEventListener("organigoProductsUpdated", handleProductUpdate);
+      window.addEventListener("organigoSelectedAddressUpdated", handleProductUpdate);
 
     return () => {
       active = false;
       window.removeEventListener("storage", handleStorage);
       window.removeEventListener("organigoProductsUpdated", handleProductUpdate);
+      window.removeEventListener("organigoSelectedAddressUpdated", handleProductUpdate);
     };
   }, []);
 
@@ -263,19 +266,7 @@ const [savedAddresses, setSavedAddresses] = useState([]);
   const checkDelivery = useCallback((latitude, longitude) => {
     const hub = getHubSettings();
 
-    const distance = getDistanceKm(
-      Number(hub.latitude),
-      Number(hub.longitude),
-      Number(latitude),
-      Number(longitude)
-    );
-
-    return {
-      distance: Number(distance.toFixed(2)),
-      available:
-        hub.active !== false &&
-        distance <= Number(hub.radius || 10),
-    };
+    return coverage(hub,Number(latitude),Number(longitude));
   }, []);
 
   // =====================================
@@ -597,20 +588,7 @@ useEffect(() => {
       const saved = getSavedLocation();
 
       if (hasValidCoordinates(saved)) {
-        const distance = getDistanceKm(
-          Number(newSettings.latitude),
-          Number(newSettings.longitude),
-          Number(saved.latitude),
-          Number(saved.longitude)
-        );
-
-        const updated = {
-          ...saved,
-          distance: Number(distance.toFixed(2)),
-          available:
-            newSettings.active !== false &&
-            distance <= Number(newSettings.radius || 10),
-        };
+        const updated = {...saved,...coverage(newSettings,Number(saved.latitude),Number(saved.longitude))};
 
         localStorage.setItem(
           "organigoSelectedLocation",

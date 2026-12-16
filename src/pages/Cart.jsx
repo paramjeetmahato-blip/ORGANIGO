@@ -1,3 +1,4 @@
+import { coverage } from "../utils/deliveryZones";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { getToken, getUser } from "../utils/auth";
@@ -18,26 +19,6 @@ const DEFAULT_HUB = {
 
 const ADDRESS_API = `${API_BASE_URL}/api/addresses`;
 const ORDER_API = `${API_BASE_URL}/api/orders`;
-
-function getDistanceKm(lat1, lon1, lat2, lon2) {
-  const toRad = (value) => (value * Math.PI) / 180;
-  const earthRadius = 6371;
-
-  const dLat = toRad(lat2 - lat1);
-  const dLon = toRad(lon2 - lon1);
-
-  const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toRad(lat1)) *
-      Math.cos(toRad(lat2)) *
-      Math.sin(dLon / 2) ** 2;
-
-  return (
-    earthRadius *
-    2 *
-    Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
-  );
-}
 
 function getDeliverySettings() {
   try {
@@ -109,14 +90,8 @@ function checkDeliveryAvailability(address = null) {
     };
   }
 
-  const distance = getDistanceKm(
-    hubLat,
-    hubLon,
-    customerLat,
-    customerLon
-  );
-
-  if (distance <= radius) {
+  const {distance,available}=coverage(settings,customerLat,customerLon);
+  if (available) {
     return {
       available: true,
       distance: distance.toFixed(2),
@@ -127,7 +102,7 @@ function checkDeliveryAvailability(address = null) {
   return {
     available: false,
     distance: distance.toFixed(2),
-    message: `Your location is ${distance.toFixed(2)} km away. Delivery radius is ${radius} km.`,
+    message: `Your location is ${distance.toFixed(2)} km away. Outside the current delivery zones.`,
   };
 }
 
@@ -422,6 +397,16 @@ function Cart() {
   },[quoteBody]);
   const quote=quoteBody && preview?.key===quoteBody ? preview : null;
   const charges=quote?.charges;
+  const split=quote?.groups?.length>1;
+  const deliveryGroups=split && <section className="cart-deliveries" aria-label="Deliveries by store">
+    <strong>{quote.groups.length} deliveries · Pay each rider separately</strong>
+    <p>Delivery fees apply per store. Any tip is split across deliveries.</p>
+    {quote.groups.map((group,index)=><article key={group.store.code}>
+      <div><strong>{index+1}. {group.store.name}</strong><b>{formatPrice(group.charges.total/100)}</b></div>
+      <small>{group.distance.toFixed(1)} km · Delivery {formatPrice(group.charges.delivery/100)}</small>
+      {group.rows.map(row=><div key={row.id}><span>{row.quantity} × {row.name}</span><span>{formatPrice(row.quantity*row.price)}</span></div>)}
+    </article>)}
+  </section>;
   const payableTotal=charges ? charges.total/100 : subtotal;
   const billRows=<>
     {charges ? Object.entries({delivery:"Delivery",packing:"Packing",handling:"Handling",platform:"Platform fee",
@@ -624,6 +609,7 @@ function Cart() {
     }
 
     setAddressError("");
+    if (split) setSelectedPaymentMethod("cod");
     setCheckoutStep("payment");
   };
 
@@ -653,7 +639,7 @@ function Cart() {
   const handlePlaceOrder = async () => {
     if (paymentLoading || !charges || !Number.isFinite(tipAmount)) return;
 
-    const online = selectedPaymentMethod==="sandbox" && sandbox;
+    const online = selectedPaymentMethod==="sandbox" && sandbox && !split;
     if (!online && selectedPaymentMethod !== "cod") {
       setCheckoutMessage(
         "This payment method is coming soon. Please select Cash on Delivery."
@@ -736,7 +722,7 @@ function Cart() {
         longitude: addressLocation.longitude,
       },
 
-      items: orderItems, extras, scope:sync.scope, version:sync.version,
+      planId:quote.planId, items: orderItems, extras, scope:sync.scope, version:sync.version,
 
       selectedAddressId: selectedAddress._id,
 
@@ -922,6 +908,7 @@ function Cart() {
                 </span>
               </div>
 
+              {deliveryGroups}
               {/* PRODUCTS */}
 
               <section className="cart-products-card">
@@ -1220,18 +1207,18 @@ function Cart() {
 
             <div
               className={`cart-delivery-status ${
-                delivery.available
+                (charges || delivery.available)
                   ? "is-available"
                   : "is-unavailable"
               }`}
             >
               <strong>
-                {delivery.available
+                {charges || delivery.available
                   ? "✓ Delivery Available"
                   : "Delivery Status"}
               </strong>
 
-              <p>{delivery.message}</p>
+              <p>{quote?.error || (charges ? "This address is covered." : delivery.message)}</p>
 
               {delivery.distance && (
                 <span>
@@ -1286,7 +1273,7 @@ function Cart() {
             </div>
 
             <div className="cart-payment-methods">
-              {sandbox && <button type="button" className={"cart-payment-option "+(selectedPaymentMethod==="sandbox"?"selected":"")}
+              {sandbox && !split && <button type="button" className={"cart-payment-option "+(selectedPaymentMethod==="sandbox"?"selected":"")}
                 onClick={()=>{setSelectedPaymentMethod("sandbox");setCheckoutMessage("");}}>
                 <span>Pay online &middot; Cashfree test</span>
                 <small>UPI, cards &amp; more. Test only. No real money. Pay within 30 minutes.</small>
@@ -1308,7 +1295,8 @@ function Cart() {
             </div>
 
             <div className="cart-payment-summary">
-              {quote?.rows?.map(item=><div key={item.id} className="cart-bill-row"><span>{item.quantity} × {item.name}</span><strong>{formatPrice(item.quantity*item.price)}</strong></div>)}
+              {deliveryGroups}
+              {!split && quote?.rows?.map(item=><div key={item.id} className="cart-bill-row"><span>{item.quantity} × {item.name}</span><strong>{formatPrice(item.quantity*item.price)}</strong></div>)}
               {billRows}
               <div className="cart-bill-row">
                 <span>Items ({itemCount})</span>
@@ -1386,7 +1374,7 @@ function Cart() {
             type="button"
             className="cart-proceed-button"
             onClick={handlePlaceOrder}
-            disabled={paymentLoading || !charges || !Number.isFinite(tipAmount)}
+            disabled={paymentLoading || !charges || (split && selectedPaymentMethod!=="cod") || !Number.isFinite(tipAmount)}
           >
             {paymentLoading
               ? "Placing Order..."

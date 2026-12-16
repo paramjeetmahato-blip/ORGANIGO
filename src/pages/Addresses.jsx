@@ -1,3 +1,4 @@
+import { coverage } from "../utils/deliveryZones";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -457,13 +458,9 @@ function Addresses() {
       const check=await fetch(API_BASE_URL+"/api/delivery-settings");
       if(!check.ok) throw new Error("Unable to check delivery. Please retry.");
       const {settings}=await check.json();
-      const rad=Math.PI/180;
-      const a=Math.sin((form.latitude-settings.hubLatitude)*rad/2)**2+
-        Math.cos(form.latitude*rad)*Math.cos(settings.hubLatitude*rad)*
-        Math.sin((form.longitude-settings.hubLongitude)*rad/2)**2;
-      const km=12742*Math.asin(Math.min(1,Math.sqrt(a)));
+      const {distance:km,available}=coverage({latitude:settings.hubLatitude,longitude:settings.hubLongitude,
+        radius:settings.deliveryRadiusKm,active:settings.isDeliveryActive,zones:settings.zones},form.latitude,form.longitude);
       if(!Number.isFinite(km)) throw new Error("Please check the pin.");
-      const available=settings.isDeliveryActive && km<=settings.deliveryRadiusKm;
       const note=available?"Delivery available":"Outside current service area. Save for later";
       if(!window.confirm([form.houseNo,form.area,form.city,form.pincode].filter(Boolean).join(", ")+
         "\n"+note+" · "+km.toFixed(2)+" km from store.\nConfirm this delivery pin?")) return;

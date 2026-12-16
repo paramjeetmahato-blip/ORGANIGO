@@ -1,0 +1,148 @@
+const {createHash} = require("node:crypto");
+const commerce = require("./commerce");
+const Branch = require("../models/Branch");
+const Organization = require("../models/Organization");
+const Price = require("../models/StorePrice");
+const Inventory = require("../models/Inventory");
+const Product = require("../models/Product");
+const {calculateDistance} = require("./delivery");
+const {businessId} = require("../utils/businessId");
+const {check} = commerce;
+
+function validLocation(point) {
+  return Number.isFinite(point?.latitude) && Number.isFinite(point?.longitude) &&
+    Math.abs(point.latitude)<=90 && Math.abs(point.longitude)<=180;
+}
+
+async function published(session=null) {
+  const branches = await Branch.find({isActive:true,marketplaceEnabled:true})
+    .select("organizationId branchName branchCode location deliveryRadiusKm address branchType commissionBps")
+    .session(session).lean();
+  if (!branches.length) return [];
+  const approved = await Organization.find({_id:{$in:branches.map(b=>b.organizationId)},
+    approvalStatus:"APPROVED",isActive:true,onlineStoreEnabled:true}).select("_id").session(session).lean();
+  const ids = new Set(approved.map(o=>String(o._id)));
+  return branches.filter(b=>ids.has(String(b.organizationId)) && validLocation(b.location) && b.deliveryRadiusKm>0);
+}
+
+function locationFromHeaders(req) {
+  const lat=req.get("X-Delivery-Lat"), lng=req.get("X-Delivery-Lng");
+  if (!lat || !lng) return null;
+  const point={latitude:Number(lat),longitude:Number(lng)};
+  return validLocation(point) ? point : null;
+}
+
+function choose(options, quantity) {
+  // One seller per line. Prefer the nearest in-stock source, with deterministic ties.
+  return options.filter(o=>o.stock>=quantity).sort((a,b)=>
+    a.distance-b.distance || a.price-b.price || a.scope.localeCompare(b.scope))[0];
+}
+
+async function resolve(products,shop,point,quantities,session=null) {
+  if (!validLocation(point)) return null;
+  const branches=(await published(session)).filter(b=>String(b._id)!==String(shop.branch?._id));
+  if (!branches.length) return null;
+  const settings=await commerce.delivery(shop,session);
+  const distance=(lat,lng)=>calculateDistance(lat,lng,point.latitude,point.longitude);
+  const mainKm=distance(settings.hubLatitude,settings.hubLongitude);
+  const choices=new Map(products.map(p=>[String(p._id),[]]));
+  if (!settings.isDeliveryActive) return [];
+  if (mainKm<=settings.deliveryRadiusKm) {
+    for (const p of await commerce.catalog(products,shop,session))
+      choices.get(String(p._id)).push({scope:shop.scope,branch:shop.branch,price:p.price,stock:p.stock,distance:mainKm,product:p});
+  }
+  const nearby=branches.map(b=>({...b,km:distance(b.location.latitude,b.location.longitude)}))
+    .filter(b=>b.km<=b.deliveryRadiusKm);
+  if (nearby.length) {
+    const filter={isActive:true,variantId:null,productId:{$in:products.map(p=>p._id)},
+      branchId:{$in:nearby.map(b=>b._id)}};
+    const key=o=>[o.organizationId,o.branchId,o.productId].join("/");
+    const stocks=new Map((await Inventory.find({...filter,stockUnit:"PIECE",quantityOnHand:{$gt:0}})
+      .session(session).lean()).map(s=>[key(s),s.quantityOnHand]));
+    const byBranch=new Map(nearby.map(b=>[String(b._id),b]));
+    for (const rate of await Price.find(filter).session(session).lean()) {
+      const branch=byBranch.get(String(rate.branchId)),stock=stocks.get(key(rate));
+      if (!stock || String(branch.organizationId)!==String(rate.organizationId)) continue;
+      choices.get(String(rate.productId)).push({scope:businessId("store",branch._id),branch,
+        price:rate.sellingPaise/100,originalPrice:rate.mrpPaise/100,stock,distance:branch.km});
+    }
+  }
+  return products.flatMap(p=>{
+    const id=String(p._id);
+    const best=choose(choices.get(id),quantities.get(id)||1);
+    if (!best) return [];
+    const row=best.product || {...(p.toObject?p.toObject():p),price:best.price,originalPrice:best.originalPrice,
+      stock:best.stock,variants:[],bulkPriceTiers:[],pricingMode:"single",businessId:businessId("product",id)};
+    return [{...row,storeId:best.scope,storeName:best.branch?.branchName||shop.name,sourceBranch:best.branch?._id}];
+  });
+}
+
+async function catalog(products,shop,point) {
+  if (!point) return commerce.catalog(products,shop);
+  return (await resolve(products,shop,point,new Map())) ?? commerce.catalog(products,shop);
+}
+
+async function selected(items,shop,point,session) {
+  const entries=commerce.normalize(items);
+  if (!entries.length || !validLocation(point)) return null;
+  const quantities=new Map(entries.map(i=>[i.productId,i.quantity]));
+  const products=await Product.find({_id:{$in:[...quantities.keys()]},isActive:true})
+    .select("name image price originalPrice stock unit sku hsn").session(session);
+  const result=await resolve(products,shop,point,quantities,session);
+  if (!result) return null;
+  const lookup=new Map(result.map(p=>[String(p._id),p]));
+  return entries.map(({productId,quantity})=>{
+    const product=lookup.get(productId);
+    return {productId,id:productId,quantity,available:!!product,stock:product?.stock||0,
+      name:product?.name||"Unavailable at this address",unit:product?.unit,image:product?.image,
+      price:product?.price||0,originalPrice:product?.originalPrice||0,
+      storeId:product?.storeId,storeName:product?.storeName,sourceBranch:product?.sourceBranch};
+  });
+}
+async function cartLines(items,shop,point) {
+  return (await selected(items,shop,point,null)) ?? commerce.lines(items,shop,null,false);
+}
+
+function groupLines(rows) {
+  const groups=new Map();
+  for (const row of rows) {
+    check(row.available && row.storeId,"An item is unavailable at this address. Change the address or update your cart.");
+    if (!groups.has(row.storeId)) groups.set(row.storeId,[]);
+    groups.get(row.storeId).push(row);
+  }
+  check(groups.size<=8,"Use at most 8 deliveries per checkout.");
+  return [...groups.values()].sort((a,b)=>a[0].storeId.localeCompare(b[0].storeId));
+}
+
+function combine(groups) {
+  check(groups.length>0,"Your cart is empty.");
+  const charges={};
+  for (const field of ["subtotal","delivery","handling","packing","platform","discount","gst","tip","donation","total"]) {
+    charges[field]=groups.reduce((sum,g)=>sum+g.charges[field],0);
+    check(Number.isSafeInteger(charges[field]),"Invalid checkout amount.");
+  }
+  const planId=createHash("sha256").update(JSON.stringify(groups.map(g=>[g.store.code,
+    g.rows.map(r=>[r.id,r.quantity,r.price]),g.charges]))).digest("hex");
+  return {groups,charges,planId,rows:groups.flatMap(g=>g.rows),distance:Math.max(...groups.map(g=>g.distance)),
+    store:groups.length===1?groups[0].store:{name:groups.length+" separate deliveries"}};
+}
+
+async function quote(items,shop,point,extras={},session=null) {
+  check(validLocation(point),"Choose a valid delivery location.");
+  const rows=await selected(items,shop,point,session);
+  if (!rows) return combine([await commerce.quote(items,shop,point,extras,session)]);
+  const batches=groupLines(rows);
+  check(batches.length===1 || !extras?.coupon,"Coupons apply to single-store orders only.");
+  const groups=[];
+  for (const batch of batches) {
+    const source=batch[0].storeId===shop.scope ? shop : await commerce.store(session,batch[0].sourceBranch);
+    const index=groups.length;
+    const tip=extras?.tip??0;
+    check(Number.isSafeInteger(tip)&&tip>=0&&tip<=100000,"Invalid delivery tip.");
+    const share=Math.floor(tip/batches.length)+(index<tip%batches.length?1:0);
+    const group=await commerce.quote(batch,source,point,{...extras,tip:share,donation:index?0:extras?.donation},session);
+    groups.push(group);
+  }
+  return combine(groups);
+}
+module.exports={published,locationFromHeaders,catalog,cartLines,quote,combine,choose,groupLines};

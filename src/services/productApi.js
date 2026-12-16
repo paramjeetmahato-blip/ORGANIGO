@@ -1,7 +1,9 @@
+import { deliveryHeaders } from "../utils/deliveryZones";
 import API_BASE_URL from "./api";
 import { catalogEvent, catalogKey } from "../utils/storeCatalog";
 
 let pendingRequest = null;
+let pendingLocation;
 
 export function invalidatePublicProducts() {
   pendingRequest = null;
@@ -21,10 +23,13 @@ if (typeof window !== "undefined") {
 }
 
 export function fetchPublicProducts() {
-  if (pendingRequest) return pendingRequest;
+  const headers=deliveryHeaders();
+  const key=JSON.stringify(headers);
+  if (pendingRequest && pendingLocation===key) return pendingRequest;
+  pendingLocation=key;
 
   const request = fetch(
-    `${API_BASE_URL}/api/products`
+    `${API_BASE_URL}/api/products`, {headers}
   )
     .then(async response => {
       if (!response.ok) {

@@ -487,7 +487,9 @@ isActive: true,
 })
 .select("-purchasePrice -variants.purchasePrice -sellerId -supplierName -licenceType -licenceNumber")
 .sort({ createdAt: -1 });
-const products=await commerce.catalog(master,await commerce.store());
+const market=require("../config/marketplace");
+res.set("Cache-Control","private, no-store");
+const products=await market.catalog(master,await commerce.store(),market.locationFromHeaders(req));
 
 res.status(200).json({
   success: true,

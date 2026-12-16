@@ -204,6 +204,7 @@ return (
                   <div className="order-top">
                     <div>
                       <div className="order-id">
+                        {order.deliveryCount>1 && <div>Delivery {order.deliveryIndex} of {order.deliveryCount} · {order.store?.name}</div>}
                         Order ID: {order.orderId}
                       </div>
 

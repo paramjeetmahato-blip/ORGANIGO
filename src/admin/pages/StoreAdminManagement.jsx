@@ -78,7 +78,8 @@ export default function StoreAdminManagement() {
     return () => clearTimeout(timer);
   }, [load]);
 
-  const addingStore = mode === "partner" || mode === "own";
+  const addingStore = ["partner","own","franchise"].includes(mode);
+  const zoneStore = stores.find(store => store._id === form.branchId);
   function openForm(nextMode, branchId) {
     const secret = nextMode === "create" ? Array.from(crypto.getRandomValues(new Uint8Array(32)),
       byte => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"[byte & 31]).join("") : "";
@@ -105,6 +106,14 @@ export default function StoreAdminManagement() {
     setMessage("");
 
     try {
+      if (mode === "zone") {
+        const fields = new FormData(event.currentTarget);
+        const data = await request("/"+form.branchId+"/delivery","PATCH",{
+          enabled:fields.has("enabled"),latitude:Number(fields.get("latitude")),
+          longitude:Number(fields.get("longitude")),radius:Number(fields.get("radius"))
+        });
+        setMode(""); setMessage(data.message); await load(); return;
+      }
       if (addingStore) {
         const data = await request("/partner", "POST", Object.fromEntries(new FormData(event.currentTarget)));
         await load();
@@ -183,6 +192,7 @@ export default function StoreAdminManagement() {
 
         <div className="sam-actions">
           <button disabled={busy || loading} onClick={() => openForm("own")}>+ Own Store</button>
+          <button disabled={busy || loading} onClick={() => openForm("franchise")}>+ Franchise</button>
           <button disabled={busy || loading} onClick={() => openForm("partner")}>+ Partner Store</button>
           <button disabled={busy || loading || !admins.length || !stores.length}
             onClick={() => openForm("assign")}>
@@ -225,8 +235,8 @@ export default function StoreAdminManagement() {
       )}
       {addingStore && (
         <form className="sam-form" onSubmit={submit}>
-          <h2>{mode === "own" ? "Add your own store" : "Add a partner store"}</h2>
-          <input type="hidden" name="branchType" value={mode === "own" ? "OWN" : "PARTNER"} />
+          <h2>{mode === "own" ? "Add your own store" : mode === "franchise" ? "Add a franchise" : "Add a partner store"}</h2>
+          <input type="hidden" name="branchType" value={mode.toUpperCase()} />
           <p className="sam-note">Choose an approved business or approve a new one. This does not publish a customer catalogue.</p>
           <div className="sam-fields">
             <label>Business
@@ -256,12 +266,27 @@ export default function StoreAdminManagement() {
           <strong>{store.branchName}</strong>
           <span>{store.address?.city} · {members.filter(m => m.status === "ACTIVE" && m.branchIds.some(b => b._id === store._id)).length} active memberships</span>
           <div className="sam-actions">
+            <button disabled={busy} onClick={() => openForm("zone",store._id)}>{store.marketplaceEnabled ? "Delivery on · Edit" : "Set delivery zone"}</button>
             <button disabled={busy} onClick={() => openForm("create",store._id)}>New admin</button>
             {!!admins.length && <button disabled={busy} onClick={() => openForm("assign",store._id)}>Assign existing</button>}
           </div>
         </article>)}
       </section>}
-      {mode && !addingStore && (
+      {mode === "zone" && zoneStore && (
+        <form className="sam-form" onSubmit={submit}>
+          <h2>{zoneStore.branchName} · {zoneStore.address?.city}</h2>
+          <p className="sam-note">Enter the pickup pin. Enabling delivery activates online selling for this business and lists stocked items within this radius. Existing orders are unaffected.</p>
+          <div className="sam-fields">
+            <label>Latitude<input type="number" name="latitude" step="any" min="-90" max="90" defaultValue={zoneStore.location?.latitude} required /></label>
+            <label>Longitude<input type="number" name="longitude" step="any" min="-180" max="180" defaultValue={zoneStore.location?.longitude} required /></label>
+            <label>Radius (km)<input type="number" name="radius" min="0.1" max="100" step="0.1" defaultValue={zoneStore.deliveryRadiusKm} required /></label>
+          </div>
+          <label><input type="checkbox" name="enabled" defaultChecked={zoneStore.marketplaceEnabled} style={{width:"auto"}} /> Enable marketplace delivery</label>
+          <div className="sam-actions"><button type="button" disabled={busy} onClick={()=>setMode("")}>Cancel</button>
+            <button className="sam-primary" disabled={busy}>Save delivery zone</button></div>
+        </form>
+      )}
+      {(mode === "create" || mode === "assign") && (
         <form className="sam-form" onSubmit={submit}>
           <h2>{mode === "create"
             ? "Register Store Admin"

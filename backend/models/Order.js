@@ -129,6 +129,9 @@ const orderSchema = new mongoose.Schema(
       default: null,
     },
 
+    checkoutGroup: {type:String,index:true},
+    deliveryIndex: Number,
+    deliveryCount: Number,
     orderId: {
       type: String,
       required: true,

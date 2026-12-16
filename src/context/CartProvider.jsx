@@ -1,3 +1,4 @@
+import { deliveryHeaders } from "../utils/deliveryZones";
 import { useEffect, useState, useRef } from "react";
 import API from "../services/api";
 import { getToken, getUser } from "../utils/auth";
@@ -56,7 +57,7 @@ export function CartProvider({ children }) {
       const valid=()=>active.current===state && key===getCartKey();
       const request=async body=>{
         const response=await fetch(API+"/api/commerce/cart",{
-          method:body?"PUT":"GET",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
+          method:body?"PUT":"GET",headers:{...deliveryHeaders(),Authorization:"Bearer "+token,"Content-Type":"application/json"},
           body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(18000)
         });
         const result=await response.json();
@@ -117,11 +118,13 @@ export function CartProvider({ children }) {
     window.addEventListener("organigoAuthChanged",connect);
     window.addEventListener("storage",storage);
     window.addEventListener("focus",refresh);
+    window.addEventListener("organigoSelectedAddressUpdated",refresh);
     return ()=>{
       active.current=null;
       window.removeEventListener("organigoAuthChanged",connect);
       window.removeEventListener("storage",storage);
       window.removeEventListener("focus",refresh);
+      window.removeEventListener("organigoSelectedAddressUpdated",refresh);
     };
   },[]);
   const setCartItems=change=>active.current?.run(change);

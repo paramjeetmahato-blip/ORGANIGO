@@ -392,7 +392,7 @@ function Home() {
   useEffect(() => {
     const handleProductUpdate = () => loadProducts();
     const handleStorage = event => {
-      if (event.key === catalogKey) loadProducts();
+      if (event.key === catalogKey || event.key === "organigoSelectedLocation") loadProducts();
     };
     const refreshOnReturn = () => {
       if (document.visibilityState === "visible") loadProducts();
@@ -400,6 +400,7 @@ function Home() {
     if (storefront) {
       window.addEventListener("storage", handleStorage);
       document.addEventListener("visibilitychange", refreshOnReturn);
+      window.addEventListener("organigoSelectedAddressUpdated", handleProductUpdate);
     }
 
     const handleSearch = (event) => {
@@ -430,6 +431,7 @@ function Home() {
     return () => {
       window.removeEventListener("storage", handleStorage);
       document.removeEventListener("visibilitychange", refreshOnReturn);
+      window.removeEventListener("organigoSelectedAddressUpdated", handleProductUpdate);
       window.removeEventListener(
         catalogEvent,
         handleProductUpdate
@@ -712,6 +714,7 @@ function Home() {
 
           <p className="product-unit">
             {product.quantity}
+            {product.storeName && <small className="seller-label">{product.storeName}</small>}
           </p>
 
           <div className="product-bottom">

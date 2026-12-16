@@ -1,7 +1,8 @@
+const market=require("../config/marketplace");
 const router=require("express").Router();
 const mongoose=require("mongoose");
 const {protect,authorize}=require("../middleware/auth");
-const {Cart,History,Fees,policy,normalize,store,lines,quote,check}=require("../config/commerce");
+const {Cart,History,Fees,policy,normalize,store,check}=require("../config/commerce");
 const Branch=require("../models/Branch");
 const Product=require("../models/Product");
 const Price=require("../models/StorePrice");
@@ -25,38 +26,38 @@ async function current(req){
     {$setOnInsert:{...filter,__v:0}},{new:true,upsert:true});
   return {cart,shop};
 }
-async function view(cart,shop){
+async function view(cart,shop,req,rows){
   return {cartId:businessId("cart",cart._id),scope:shop.scope,version:cart.__v,
-    items:await lines(cart.items,shop,null,false)};
+    items:rows ?? await market.cartLines(cart.items,shop,market.locationFromHeaders(req))};
 }
 router.get("/cart",customer,run(async req=>{
   const {cart,shop}=await current(req);
-  return view(cart,shop);
+  return view(cart,shop,req);
 }));
 router.put("/cart",customer,run(async req=>{
   const {cart,shop}=await current(req);
   const {items,version,scope,mergeId}=req.body;
   check(Array.isArray(items),"Invalid cart.");
-  if(mergeId && cart.imports.includes(mergeId)) return view(cart,shop);
+  if(mergeId && cart.imports.includes(mergeId)) return view(cart,shop,req);
   check(scope===shop.scope && version===cart.__v,"Your cart changed on another device. Refresh and retry.");
   if(mergeId){
     check(typeof mergeId==="string" && /^[a-f0-9-]{36}$/.test(mergeId),"Invalid import.");
     cart.imports.push(mergeId);
   }
   const next=normalize(mergeId?[...cart.items,...items]:items);
-  const rows=await lines(next,shop,null,false);
+  const rows=await market.cartLines(next,shop,market.locationFromHeaders(req));
   for(const row of rows){
     const previous=cart.items.find(i=>String(i.productId)===row.id);
     check(mergeId || row.available || previous?.quantity>=row.quantity,"Not enough stock for "+row.name);
   }
   cart.items=next;
   await cart.save();
-  return view(cart,shop);
+  return view(cart,shop,req,rows);
 }));
 router.post("/quote",customer,run(async req=>{
   const {cart,shop}=await current(req);
   check(cart.__v===req.body.version && shop.scope===req.body.scope,"Cart changed. Refresh before ordering.");
-  return quote(cart.items,shop,req.body.location,req.body.extras);
+  return market.quote(cart.items,shop,req.body.location,req.body.extras);
 }));
 
 router.use(authorize("superadmin"));

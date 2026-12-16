@@ -103,7 +103,7 @@ router.post("/", protect, authorize("customer"), async (req, res) => {
       quantities.set(productId, totalQuantity);
     }
 
-    let savedOrder;
+    let savedOrder, savedOrders;
 
     await session.withTransaction(async () => {
 
@@ -266,74 +266,83 @@ router.post("/", protect, authorize("customer"), async (req, res) => {
       const cart=await commerce.Cart.findOne(lookup).session(session);
       commerce.check(cart && cart.items.length && cart.items.length===quantities.size &&
         cart.items.every(i=>quantities.get(String(i.productId))===i.quantity),"Your cart changed. Review your items.");
-      const {rows:orderItems,charges,store,distance:deliveryDistance}=
-        await commerce.quote(cart.items,shop,orderLocation,req.body.extras,session);
-      const calculatedTotal=charges.total/100;
-      commerce.check(calculatedTotal===req.body.expectedTotal && (!online || calculatedTotal>=1),
+      const plan=await require("../config/marketplace").quote(cart.items,shop,orderLocation,req.body.extras,session);
+      const split=plan.groups.length>1;
+      commerce.check(!online || !split,"Select cash on delivery for multiple stores.");
+      commerce.check(req.body.planId===plan.planId ||
+        (!req.body.planId && !split && plan.store.code===shop.scope),"Delivery plan changed. Review your cart again.");
+      commerce.check(plan.charges.total/100===req.body.expectedTotal && (!online || plan.charges.total>=100),
         "Total changed. Review your bill before ordering.");
-      await commerce.moveStock({store,items:orderItems},-1,session);
+      const checkoutGroup="ORG-"+new mongoose.Types.ObjectId().toString().toUpperCase();
+      savedOrders=[];
+      for (const [index,group] of plan.groups.entries()) {
+        const {rows:orderItems,charges,store,distance:deliveryDistance}=group;
+        const calculatedTotal=charges.total/100;
+        await commerce.moveStock({store,items:orderItems},-1,session);
+        const initialStatus = online ? payments.waiting : "Order Placed";
+        const newOrder = new Order({
+
+          userId: user._id,
+
+          selectedAddressId: verifiedAddressId,
+
+          orderId: split ? checkoutGroup+"-"+(index+1) : checkoutGroup,
+          checkoutGroup, deliveryIndex:index+1, deliveryCount:plan.groups.length,
+
+          customer: {
+            name: user.name.trim(),
+            phone: user.phone,
+            address: orderAddress,
+            city: orderCity,
+            state: orderState,
+            pincode: orderPincode,
+          },
+
+          location: orderLocation,
+
+          items: orderItems, store, charges,
+
+          total: Number(calculatedTotal.toFixed(2)),
+
+          deliveryDistance: Number(deliveryDistance.toFixed(2)),
+
+          paymentMethod: online ? payments.online : "Cash on Delivery",
+          ...(online && {checkoutKey:require("node:crypto").randomUUID(),paymentExpiresAt:new Date(Date.now()+payments.duration)}),
+
+          paymentStatus: online ? payments.pending : "Pending - Cash on Delivery",
+
+          status: initialStatus,
+
+          statusHistory: [
+            {
+              status: initialStatus,
+              message: online ? "Waiting for test payment." : "Your order has been placed successfully.",
+              updatedAt: new Date(),
+            },
+          ],
+
+          mapLink: typeof mapLink === "string" ? mapLink : "",
+
+          orderDate: new Date(),
+        });
+
+        newOrder.invoiceId=businessId("invoice",newOrder._id);
+        const createdOrders = await Order.create(
+          [newOrder],
+          { session }
+        );
+
+        savedOrders.push(createdOrders[0]);
+      }
       cart.items=[];
       await cart.save({session});
-      const initialStatus = online ? payments.waiting : "Order Placed";
-      const newOrder = new Order({
-
-        userId: user._id,
-
-        selectedAddressId: verifiedAddressId,
-
-        orderId: `ORG-${Date.now()}-${Math.floor(
-          1000 + Math.random() * 9000
-        )}`,
-
-        customer: {
-          name: user.name.trim(),
-          phone: user.phone,
-          address: orderAddress,
-          city: orderCity,
-          state: orderState,
-          pincode: orderPincode,
-        },
-
-        location: orderLocation,
-
-        items: orderItems, store, charges,
-
-        total: Number(calculatedTotal.toFixed(2)),
-
-        deliveryDistance: Number(deliveryDistance.toFixed(2)),
-
-        paymentMethod: online ? payments.online : "Cash on Delivery",
-        ...(online && {checkoutKey:require("node:crypto").randomUUID(),paymentExpiresAt:new Date(Date.now()+payments.duration)}),
-
-        paymentStatus: online ? payments.pending : "Pending - Cash on Delivery",
-
-        status: initialStatus,
-
-        statusHistory: [
-          {
-            status: initialStatus,
-            message: online ? "Waiting for test payment." : "Your order has been placed successfully.",
-            updatedAt: new Date(),
-          },
-        ],
-
-        mapLink: typeof mapLink === "string" ? mapLink : "",
-
-        orderDate: new Date(),
-      });
-
-      newOrder.invoiceId=businessId("invoice",newOrder._id);
-      const createdOrders = await Order.create(
-        [newOrder],
-        { session }
-      );
-
-      savedOrder = createdOrders[0];
+      savedOrder = savedOrders[0];
     });
 
     return res.status(201).json({
       success: true,
       message: "Order placed successfully!",
+      ...(savedOrders.length>1 && {checkoutGroup:savedOrder.checkoutGroup,orders:savedOrders,total:req.body.expectedTotal}),
       order: online ? {orderId:savedOrder.orderId, status:savedOrder.status, total:savedOrder.total} : savedOrder,
     });
 

@@ -1,3 +1,4 @@
+import { deliveryHeaders } from "../utils/deliveryZones";
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 
@@ -128,7 +129,7 @@ function ProductDetails() {
         const response = await fetch(API_URL, {
           method: "GET",
           headers: {
-            "Content-Type": "application/json",
+            ...deliveryHeaders(),
           },
           signal: controller.signal,
         });

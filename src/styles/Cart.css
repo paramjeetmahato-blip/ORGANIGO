@@ -1418,3 +1418,9 @@
     font-size: 14px;
   }
 }
+
+.cart-deliveries{display:grid;gap:10px;background:#f1faf4;border:1px solid #d7eade;border-radius:16px;padding:14px;font-size:14px;color:#123e2b;overflow-wrap:anywhere;margin-bottom:12px}
+.cart-deliveries p,.cart-deliveries small{font-size:12px;color:#526556;margin:0}
+.cart-deliveries article{background:white;padding:12px;border-radius:12px;display:grid;gap:6px}
+.cart-deliveries article div{display:flex;justify-content:space-between;gap:10px}
+.cart-deliveries article b{color:#006439}

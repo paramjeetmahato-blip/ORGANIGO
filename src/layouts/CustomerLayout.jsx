@@ -27,7 +27,7 @@ function CustomerLayout() {
         const {settings:s} = await res.json();
         if (!s || controller.signal.aborted) return;
         localStorage.setItem("organigoDeliverySettings",JSON.stringify({
-          latitude:s.hubLatitude,longitude:s.hubLongitude,radius:s.deliveryRadiusKm,active:s.isDeliveryActive
+          zones:s.zones||[],latitude:s.hubLatitude,longitude:s.hubLongitude,radius:s.deliveryRadiusKm,active:s.isDeliveryActive
         }));
         window.dispatchEvent(new Event("organigoDeliverySettingsUpdated"));
       } catch { /* Keep the last settings offline. The server verifies each delivery. */ }

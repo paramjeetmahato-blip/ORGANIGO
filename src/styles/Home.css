@@ -2133,3 +2133,6 @@ body:has(.location-modal-backdrop) .organigo-floating-cart {
  .shop-front .category-browser .organigo-product-grid {grid-template-columns:repeat(4,minmax(0,1fr));}
  .shop-front .category-explorer .category-list {grid-template-columns:repeat(8,minmax(0,1fr));}
 }
+
+.organigo-home .product-unit:has(.seller-label){height:auto;overflow:visible}
+.organigo-home .seller-label{display:block;max-width:100%;font-size:11px;color:#08633d;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

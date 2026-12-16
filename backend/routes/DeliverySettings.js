@@ -32,10 +32,13 @@ async function getSettings(req,res) {
       const shop=await commerce.store();
       settings={...await commerce.delivery(shop),storeCode:shop.scope};
     }
+    const zones = req.user ? [] : (await require("../config/marketplace").published()).map(b=>({
+      latitude:b.location.latitude,longitude:b.location.longitude,radius:b.deliveryRadiusKm
+    }));
     const {storeCode,storeName,hubLatitude,hubLongitude,deliveryRadiusKm,isDeliveryActive} = settings;
     res.status(200).json({
       success: true,
-      settings:req.user ? settings : {storeCode,storeName,hubLatitude,hubLongitude,deliveryRadiusKm,isDeliveryActive},
+      settings:req.user ? settings : {zones,storeCode,storeName,hubLatitude,hubLongitude,deliveryRadiusKm,isDeliveryActive},
     });
   } catch (error) {
     console.error("Get Delivery Settings Error:", error);
