@@ -834,10 +834,11 @@ function Home() {
         {storefront && isBrowsing && service === "Grocery" && (
           <section className="market-hero">
             <div>
+              <span className="market-local">ORGANIGO · CHAIBASA</span>
               <h1>Fresh picks for every day</h1>
-              <p>Shop fruits, vegetables and kitchen essentials in Chaibasa.</p>
+              <p>Fruit, vegetables and pantry staples for your next meal.</p>
               <button type="button" onClick={() => selectCategory("All")}>
-                Shop now <Icon name="arrow" size={18} />
+                Browse categories <Icon name="arrow" size={18} />
               </button>
             </div>
           </section>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   getToken,
@@ -88,12 +88,12 @@ function AccountIcon({ name, className = "" }) {
 
 function Account() {
   const navigate = useNavigate();
-  const goToLogin = () => {
+  const goToLogin = useCallback(() => {
   navigate("/login", {
     state: { from: "/account" },
     replace: true,
   });
-};
+}, [navigate]);
 
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -107,7 +107,7 @@ function Account() {
   });
 
   // LOAD CUSTOMER PROFILE
-  const loadProfile = async () => {
+  const loadProfile = useCallback(async () => {
     try {
       const token = getToken();
 
@@ -149,11 +149,12 @@ function Account() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [goToLogin]);
 
   useEffect(() => {
-    loadProfile();
-  }, []);
+    const timer = setTimeout(loadProfile, 0);
+    return () => clearTimeout(timer);
+  }, [loadProfile]);
 
   // UPDATE PROFILE
   const handleSave = async (e) => {
@@ -236,7 +237,6 @@ function Account() {
   }
 
   const customerName = user.name?.trim() || "Customer";
-  const firstName = customerName.split(" ")[0];
   const initials = customerName
     .split(/\s+/)
     .filter(Boolean)
@@ -341,6 +341,14 @@ function Account() {
         </section>
 
         {/* PERSONAL INFORMATION */}
+        <nav className="customer-shortcuts" aria-label="Account shortcuts">
+          {menuItems.slice(0,3).map(item => (
+            <Link key={item.link} to={item.link}>
+              <AccountIcon name={item.icon} />
+              <span><strong>{item.title}</strong><small>{item.description}</small></span>
+            </Link>
+          ))}
+        </nav>
         <section className="account-edit-section">
 
           <div className="account-edit-heading">

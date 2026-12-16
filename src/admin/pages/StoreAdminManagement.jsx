@@ -10,7 +10,7 @@ const initialForm = {
   phone: "",
   password: "",
   branchId: "",
-  userId: ""
+  userId: "", secret: "", otp: ""
 };
 
 async function request(path = "", method = "GET", body) {
@@ -33,6 +33,7 @@ async function request(path = "", method = "GET", body) {
 }
 
 export default function StoreAdminManagement() {
+  const [organizations, setOrganizations] = useState([]);
   const [members, setMembers] = useState([]);
   const [stores, setStores] = useState([]);
   const [admins, setAdmins] = useState([]);
@@ -54,6 +55,7 @@ export default function StoreAdminManagement() {
         request("/options")
       ]);
 
+      setOrganizations(options.organizations || []);
       setMembers(list.memberships || []);
       setStores(options.stores || []);
       setAdmins(options.admins || []);
@@ -72,13 +74,16 @@ export default function StoreAdminManagement() {
   }, []);
 
   useEffect(() => {
-    load();
+    const timer = setTimeout(load, 0);
+    return () => clearTimeout(timer);
   }, [load]);
 
-  function openForm(nextMode) {
+  function openForm(nextMode, branchId) {
+    const secret = nextMode === "create" ? Array.from(crypto.getRandomValues(new Uint8Array(32)),
+      byte => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"[byte & 31]).join("") : "";
     setForm({
       ...initialForm,
-      branchId: stores.length === 1 ? stores[0]._id : ""
+      secret, branchId: branchId || (stores.length === 1 ? stores[0]._id : "")
     });
     setError("");
     setMessage("");
@@ -99,6 +104,13 @@ export default function StoreAdminManagement() {
     setMessage("");
 
     try {
+      if (mode === "partner") {
+        const data = await request("/partner", "POST", Object.fromEntries(new FormData(event.currentTarget)));
+        await load();
+        openForm(admins.length ? "assign" : "create", data.branchId);
+        setMessage(data.message);
+        return;
+      }
       const data = mode === "assign"
         ? await request("/assign", "POST", {
             userId: form.userId,
@@ -107,7 +119,7 @@ export default function StoreAdminManagement() {
         : await request("", "POST", {
             name: form.name.trim(),
             phone: form.phone,
-            password: form.password,
+            password: form.password, secret: form.secret, otp: form.otp,
             branchId: form.branchId
           });
 
@@ -164,12 +176,13 @@ export default function StoreAdminManagement() {
     <section className="sam-page">
       <div className="sam-heading">
         <div>
-          <h1>Store Admin Management</h1>
-          <p>Manage store administrators and store access.</p>
+          <h1>Stores & Admins</h1>
+          <p>Add partner locations and manage who runs each store.</p>
         </div>
 
         <div className="sam-actions">
-          <button disabled={busy || loading}
+          <button disabled={busy || loading} onClick={() => openForm("partner")}>+ Partner Store</button>
+          <button disabled={busy || loading || !admins.length || !stores.length}
             onClick={() => openForm("assign")}>
             Assign Existing Admin
           </button>
@@ -199,7 +212,44 @@ export default function StoreAdminManagement() {
       {error && <div role="alert" className="sam-error">{error}</div>}
       {message && <div role="status" className="sam-success">{message}</div>}
 
-      {mode && (
+      {mode === "partner" && (
+        <form className="sam-form" onSubmit={submit}>
+          <h2>Add a partner store</h2>
+          <p className="sam-note">Choose an approved business or approve a new partner. This does not publish a customer catalogue.</p>
+          <div className="sam-fields">
+            <label>Business
+              <select name="organizationId" required defaultValue="">
+                <option value="">Select business</option>
+                <option value="new">Approve as a new independent partner</option>
+                {organizations.map(org => <option key={org._id} value={org._id}>{org.businessName} · {org.organizationCode}</option>)}
+              </select>
+            </label>
+            <label>Store name<input name="branchName" minLength={2} maxLength={90} required /></label>
+            <label>Unique store code<input name="branchCode" placeholder="CHAIBASA_02" pattern="[a-zA-Z0-9_\-]{2,30}" required /></label>
+            <label>Store mobile<input name="phone" inputMode="numeric" pattern="[6-9][0-9]{9}" required /></label>
+            <label>Street address<input name="addressLine" minLength={2} maxLength={180} required /></label>
+            <label>City<input name="city" minLength={2} maxLength={80} required /></label>
+            <label>State<input name="state" minLength={2} maxLength={60} required /></label>
+            <label>PIN code<input name="pincode" inputMode="numeric" pattern="[1-9][0-9]{5}" required /></label>
+          </div>
+          <div className="sam-actions">
+            <button type="button" disabled={busy} onClick={() => setMode("")}>Cancel</button>
+            <button className="sam-primary" disabled={busy}>{busy ? "Saving…" : "Save partner store"}</button>
+          </div>
+        </form>
+      )}
+      {!mode && !!stores.length && <section className="sam-stores" aria-label="Active stores">
+        {stores.map(store => <article key={store._id}>
+          <small>{store.branchType} · {store.branchCode}</small>
+          <strong>{store.branchName}</strong>
+          <span>{store.address?.city} · {members.filter(m => m.status === "ACTIVE" && m.branchIds.some(b => b._id === store._id)).length} active memberships</span>
+          <div className="sam-actions">
+            <button disabled={busy} onClick={() => openForm("create",store._id)}>New admin</button>
+            {!!admins.length && <button disabled={busy} onClick={() => openForm("assign",store._id)}>Assign existing</button>}
+          </div>
+        </article>)}
+      </section>}
+      {mode && mode !== "partner" && (
         <form className="sam-form" onSubmit={submit}>
           <h2>{mode === "create"
             ? "Register Store Admin"
@@ -259,6 +309,14 @@ export default function StoreAdminManagement() {
             </label>
           </div>
 
+          {mode === "create" && <fieldset className="sam-enroll">
+            <legend>Google Authenticator</legend>
+            <p>Have the new admin enter this time-based key privately on their phone. Save only after confirming the code.</p>
+            <details><summary>Show setup key</summary><code>{form.secret}</code></details>
+            <label>Current six-digit code
+              <input required name="otp" value={form.otp} onChange={change} pattern="[0-9]{6}" inputMode="numeric" maxLength={6} autoComplete="off" />
+            </label>
+          </fieldset>}
           <p className="sam-note">
             Access is limited to the assigned store for
             supported store-scoped operations.

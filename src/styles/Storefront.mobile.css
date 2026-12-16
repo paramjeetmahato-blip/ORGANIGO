@@ -69,3 +69,10 @@
   .shop-header .shop-location .shop-location-label {font-size:12px;}
   .shop-front .category-explorer .category-list {column-gap: 4px;}
 }
+
+@media(max-width:650px){
+  .shop-front .category-explorer .category-group + .category-group{padding-top:16px;border-top:1px solid #ecf0ec}
+  .shop-front .home-services.service-promos button[aria-pressed=true]{color:#076c42}
+  .shop-front .category-explorer .category-item .category-image{box-shadow:inset 0 0 0 1px #172d1910}
+  .shop-front .organigo-products-section .organigo-product-card{box-shadow:0 3px 10px #15422c08}
+}

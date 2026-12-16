@@ -73,3 +73,28 @@
   .shop-header .shop-location .shop-address strong {font-size:13px;letter-spacing:-.04em;}
   .shop-header .shop-location .shop-location-label {font-size:11px;}
 }
+
+@media(min-width:951px){
+  .Organigo-header.shop-header .header-container{max-width:1444px;margin-inline:auto;padding-inline:32px;box-sizing:border-box;gap:clamp(12px,1.45vw,24px)}
+  .Organigo-header.shop-header .shop-location[aria-expanded]{background:white;border-color:transparent;border-radius:12px;padding-inline:6px}
+  .Organigo-header.shop-header .shop-location:hover{background:#f3faf4;border-color:#d9ebdf}
+  .shop-header .shop-location .shop-pin{background:#fff2e1;color:#b44b00;border:none}
+  .shop-header .shop-location .shop-address strong{font-size:15px;letter-spacing:-.02em}
+  .Organigo-header.shop-header .header-search{background:#f6f8f6;border:1px solid #dee7df;border-radius:14px;min-width:0}
+  .Organigo-header.shop-header .header-search:focus-within{background:white;border-color:#168555;box-shadow:0 0 0 3px #10844a15}
+  .Organigo-header.shop-header .header-cart{border-radius:14px;background:#086340;box-shadow:0 3px 8px #08543318}
+  .shop-front .market-hero{border-radius:24px;min-height:clamp(248px,20vw,300px);background-color:#074931}
+  .shop-front .market-local{display:inline-flex;align-items:center;gap:9px;font:700 11px/1.4 system-ui;letter-spacing:.14em;color:#fff4da;margin-bottom:12px}
+  .shop-front .market-local::before{content:"";width:22px;height:3px;background:#ffa637;border-radius:2px}
+  .shop-front .market-hero h1{font-size:clamp(32px,3.2vw,50px);max-width:18em}
+  .shop-front .market-hero p{font-size:17px;max-width:24em;color:#edf9ee}
+  .shop-front .market-hero button{background:#ffad3d;color:#173326;border:0;border-radius:12px;cursor:pointer}
+  .shop-front .market-hero button:hover{background:#ffc263}
+  .shop-front .service-promos button{transition:box-shadow .18s ease;border-radius:20px}
+  .shop-front .service-promos button:hover{box-shadow:0 6px 18px #17452c18}
+  .shop-front .category-explorer .category-item:hover .category-image{box-shadow:0 0 0 2px #159352}
+}
+@media(min-width:1200px){
+  .Organigo-header.shop-header .header-account .header-account-button.is-member{width:auto;gap:4px;padding-inline:10px;border-radius:12px}
+  .Organigo-header.shop-header .header-account .header-account-button.is-member::after{display:inline;content:"Account";font-size:14px}
+}

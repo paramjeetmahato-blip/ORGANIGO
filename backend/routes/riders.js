@@ -223,9 +223,6 @@ router.post("/", async (req, res) => {
   let session;
 
   try {
-    if (req.user.role !== "admin") {
-      reject("Only authorized store staff can register riders.", 403);
-    }
     const {
       name,
       phone,
@@ -333,7 +330,7 @@ router.post("/", async (req, res) => {
         req.user,
         branchId,
         "MANAGE_DELIVERY",
-        { session }
+        { session, allowSuperAdmin: true }
       );
 
       const existingUser = await User.exists({
@@ -422,7 +419,7 @@ router.patch("/:id/status", async (req, res) => {
         "MANAGE_DELIVERY",
         {
           session,
-          allowSuperAdmin: accountStatus === "SUSPENDED",
+          allowSuperAdmin: true,
         }
       );
 
@@ -431,13 +428,6 @@ router.patch("/:id/status", async (req, res) => {
         String(profile.organizationId)
       ) {
         reject("Rider store mapping is invalid.", 403);
-      }
-
-      if (
-        accountStatus === "ACTIVE" &&
-        req.user.role !== "admin"
-      ) {
-        reject("Only authorized store staff can approve riders.", 403);
       }
 
       if (accountStatus === "SUSPENDED") {

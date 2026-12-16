@@ -1,3 +1,4 @@
+const totp = require("../config/adminTotp");
 const router = require("express").Router();
 const mongoose = require("mongoose");
 const bcrypt = require("bcryptjs");
@@ -32,7 +33,7 @@ const run = handler => async (req, res) => {
     res.status(status).json({
       success: false,
       message: error.code === 11000
-        ? "Account or membership already exists."
+        ? "That account, membership or store code already exists."
         : error.status
           ? error.message
           : "Unable to complete request."
@@ -70,7 +71,7 @@ router.get("/options", run(async () => {
   const stores = await Branch.find({
     organizationId: { $in: organizations.map(x => x._id) },
     isActive: true
-  }).select("branchName branchCode organizationId");
+  }).select("branchName branchCode organizationId branchType address.city");
 
   const admins = await User.find({
     role: "admin",
@@ -90,6 +91,38 @@ router.get("/", run(async () => {
     .sort({ createdAt: -1 });
 
   return { memberships };
+}));
+
+router.post("/partner", run(async req => {
+  const { organizationId, branchName, branchCode, phone, city, addressLine, pincode, state } = req.body || {};
+  const text = (value, max) => typeof value === "string" && value.trim().length >= 2 && value.length <= max;
+  if (!text(branchName, 90) || !text(branchCode, 30) || !/^[A-Z0-9_-]+$/i.test(branchCode) ||
+      !text(phone, 10) || !/^[6-9][0-9]{9}$/.test(phone) || !text(city, 80) ||
+      !text(addressLine, 180) || !text(state, 60) || !text(pincode, 6) || !/^[1-9][0-9]{5}$/.test(pincode))
+    fail("Check the partner name, code, mobile and address.");
+  const code = branchCode.toUpperCase();
+  const address = { addressLine: addressLine.trim(), city: city.trim(), state: state.trim(), pincode };
+  return mongoose.connection.transaction(async session => {
+    let organization;
+    if (organizationId === "new") {
+      const [created] = await Organization.create([{
+        organizationCode: "PARTNER-" + code, businessName: branchName.trim(),
+        approvalStatus: "APPROVED", phone, address, onlineStoreEnabled: false
+      }], { session });
+      organization = created;
+    } else {
+      if (!validId(organizationId)) fail("Select an organization.");
+      organization = await Organization.findOne({
+        _id: organizationId, isActive: true, approvalStatus: "APPROVED"
+      }).session(session);
+      if (!organization) fail("Choose an active approved organization.");
+    }
+    const [branch] = await Branch.create([{
+      organizationId: organization._id, branchName: branchName.trim(), branchCode: code,
+      branchType: "PARTNER", phone, address, isDefault: false
+    }], { session });
+    return { branchId: branch._id, message: "Partner store added. Choose an administrator below." };
+  });
 }));
 
 router.post("/", run(async req => {
@@ -112,6 +145,11 @@ router.post("/", run(async req => {
     fail("Password must contain at least 12 characters and at most 72 bytes.");
   }
 
+  const { secret, otp } = req.body;
+  if (typeof secret !== "string" || !/^[A-Z2-7]{32}$/.test(secret) ||
+      typeof otp !== "string" || !/^[0-9]{6}$/.test(otp)) fail("Complete Google Authenticator setup.");
+  const counter = totp.verify(secret, otp);
+  if (counter < 0) fail("Enter the current Google Authenticator code.");
   const hash = await bcrypt.hash(password, 12);
 
   return mongoose.connection.transaction(async session => {
@@ -125,6 +163,7 @@ router.post("/", run(async req => {
       name: name.trim(),
       phone,
       password: hash,
+      adminTotp: totp.seal(secret, phone), adminTotpCounter: counter,
       role: "admin",
       isActive: true
     }], { session });
@@ -170,7 +209,14 @@ router.post("/assign", run(async req => {
     }).session(session);
 
     if (existing) {
-      fail("Admin already has an organization membership. Review it before reassignment.", 409);
+      if (existing.role !== "STORE_MANAGER" || existing.status !== "ACTIVE" ||
+          existing.accessScope !== "SELECTED_BRANCHES")
+        fail("Review the existing organization membership before assigning this store.", 409);
+      if (existing.branchIds.some(id => String(id) === branchId))
+        fail("This admin already manages the selected store.", 409);
+      await Member.updateOne({ _id: existing._id },
+        { $addToSet: { branchIds: branch._id } }, { session });
+      return { message: "Store added to this admin’s existing access.", membershipId: existing._id };
     }
 
     const [membership] = await Member.create([{

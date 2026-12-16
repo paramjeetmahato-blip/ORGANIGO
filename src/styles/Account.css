@@ -942,3 +942,23 @@
   }
 }
 
+
+.account-page .account-profile-card {
+  background:linear-gradient(108deg,#f0faf1,#fff9eb);
+  border-color:#dae9db; box-shadow:none; margin-bottom:14px;
+}
+.account-page .account-avatar {background:#09583b;color:white;box-shadow:0 0 0 5px #ffffffa6}
+.customer-shortcuts {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:24px}
+.customer-shortcuts a {display:flex;align-items:center;gap:12px;padding:17px 14px;color:#143e30;background:white;
+  border:1px solid #e0eae2;border-radius:16px;text-decoration:none;transition:background .15s,border-color .15s}
+.customer-shortcuts a:is(:hover,:focus-visible){border-color:#79b594;background:#f4fbf5}
+.customer-shortcuts svg {box-sizing:border-box;flex:none;width:40px;height:40px;padding:9px;border-radius:13px;background:#eaf8ee;color:#076e43}
+.customer-shortcuts a:nth-child(2) svg{background:#fff1da;color:#a34d00}
+.customer-shortcuts strong{font-size:15px}
+.customer-shortcuts small{display:block;margin-top:4px;color:#586c62;line-height:1.4;font-size:12px}
+@media(max-width:1100px){
+  .customer-shortcuts a{flex-direction:column;text-align:center;padding:12px 4px;gap:7px}
+  .customer-shortcuts small{display:none}
+  .customer-shortcuts strong{font-size:clamp(11px,3vw,14px)}
+  .customer-shortcuts{gap:7px}
+}

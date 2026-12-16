@@ -513,7 +513,7 @@ function Admin() {
     { id: "dashboard", label: "Dashboard", group: "Workspace" },
 
     ...(isSuperAdmin ? [
-      { id: "store-admins", label: "Store Admins", group: "Business Management" }
+      { id: "store-admins", label: "Stores & Admins", group: "Business Management" }
     ] : []),
 
     { id: "orders", label: "Orders", group: "Operations" },
@@ -623,7 +623,6 @@ function Admin() {
       {activeTab === "riders" && (
           <RiderManagement
             onChanged={fetchRiders}
-            monitoring={currentUser.role === "superadmin"}
           />
         )}
 

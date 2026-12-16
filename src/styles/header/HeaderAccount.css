@@ -565,3 +565,11 @@
     padding-left: 10px;
   }
 }
+
+.organigo-account-drawer .organigo-account-profile{background:linear-gradient(110deg,#eaf8ee,#fff7e9);border:1px solid #dcecdf;border-radius:18px;color:#11472d}
+.organigo-account-drawer .organigo-account-profile-info strong{color:#103c28}
+.organigo-account-drawer .organigo-account-profile-info small{color:#446858}
+.organigo-account-drawer .organigo-account-menu a:hover{background:#f1faf3;color:#086340}
+.organigo-account-drawer .organigo-account-menu a:nth-child(2) .account-menu-icon{background:#fff0db;color:#a94e00}
+
+.organigo-account-drawer .organigo-account-profile-info > span{color:#305744}

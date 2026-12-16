@@ -222,3 +222,13 @@
     flex: 1;
   }
 }
+
+.sam-stores{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.sam-stores article,.sam-enroll{background:#f5faf6;border:1px solid #dce9df;padding:18px;border-radius:16px;display:grid;gap:9px;min-width:0;overflow-wrap:anywhere}
+.sam-stores small,.sam-enroll summary{font-weight:700;color:#16734a}
+.sam-stores strong{font-size:20px;letter-spacing:-.03em}
+.sam-stores span,.sam-enroll p{font-size:14px;color:#52695e}
+.sam-stores .sam-actions{justify-content:start}
+.sam-enroll{margin:18px 0}
+.sam-enroll summary{cursor:pointer}
+.sam-enroll code{display:block;padding:12px;background:white;user-select:all;word-break:break-all}
