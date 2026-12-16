@@ -1,0 +1,5 @@
+@media (min-width:768px) {
+.rider-dashboard { padding:32px max(32px,calc((100% - 1280px)/2)) !important; }
+.rider-dashboard .rider-order-grid { grid-template-columns:repeat(auto-fit,minmax(320px,1fr)) !important; }
+.rider-dashboard .rider-header { border-bottom:1px solid #d6e4da; padding-bottom:20px; }
+}
