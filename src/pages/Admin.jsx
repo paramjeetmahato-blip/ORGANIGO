@@ -1,3 +1,4 @@
+import RiderManagement from "../admin/pages/RiderManagement";
 // =============================================
 // ORGANIGO - ADMIN PANEL
 // =============================================
@@ -543,6 +544,9 @@ function Admin() {
   // ===========================================
 
   const menuItems = [
+      ...(currentUser?.role === "superadmin"
+        ? [{ id: "riders", label: "Rider Management" }]
+        : []),
     {id:"dashboard",label:"Dashboard"}, {id:"orders",label:"Orders"}, {id:"payments",label:"Payments"},
     {id:"inventory",label:"Products"}, {id:"categories",label:"Categories"},
     {id:"delivery",label:"Delivery settings"}, {id:"about",label:"About ORGANIGO"}
@@ -632,6 +636,11 @@ function Admin() {
       {/* =====================================
           CATEGORY MANAGEMENT
       ===================================== */}
+
+      {activeTab === "riders" &&
+        currentUser?.role === "superadmin" && (
+          <RiderManagement onChanged={fetchRiders} />
+        )}
 
       {activeTab === "categories" && (
         <CategoryManagement />

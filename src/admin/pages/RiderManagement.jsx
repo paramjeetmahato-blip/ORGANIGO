@@ -1,0 +1,391 @@
+import { useCallback, useEffect, useState } from "react";
+import API_BASE_URL from "../../services/api";
+import { getToken } from "../../utils/auth";
+
+import "../../styles/RiderManagement.css";
+import "../../styles/RiderManagement.mobile.css";
+import "../../styles/RiderManagement.desktop.css";
+
+const API = `${API_BASE_URL}/api/riders`;
+
+const EMPTY_FORM = {
+  name: "",
+  phone: "",
+  password: "",
+  branchId: "",
+  vehicleType: "BIKE",
+  vehicleNumber: "",
+};
+
+async function request(path = "", options = {}) {
+  const response = await fetch(`${API}${path}`, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${getToken()}`,
+      ...options.headers,
+    },
+  });
+
+  const data = await response.json();
+
+  if (!response.ok || !data.success) {
+    throw new Error(data.message || "Request failed.");
+  }
+
+  return data;
+}
+
+export default function RiderManagement({ onChanged }) {
+  const [riders, setRiders] = useState([]);
+  const [stores, setStores] = useState([]);
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [showForm, setShowForm] = useState(false);
+  const [filter, setFilter] = useState("ALL");
+  const [search, setSearch] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const [riderData, storeData] = await Promise.all([
+        request(),
+        request("/stores"),
+      ]);
+
+      setRiders(riderData.riders);
+      setStores(storeData.stores);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    load();
+  }, [load]);
+
+  const update = (event) => {
+    const { name, value } = event.target;
+
+    setForm((previous) => ({
+      ...previous,
+      [name]: value,
+    }));
+  };
+
+  const register = async (event) => {
+    event.preventDefault();
+
+    if (busy) return;
+
+    setBusy(true);
+    setError("");
+    setMessage("");
+
+    try {
+      const data = await request("", {
+        method: "POST",
+        body: JSON.stringify(form),
+      });
+
+      setMessage(data.message);
+      setForm(EMPTY_FORM);
+      setShowForm(false);
+
+      await load();
+      await onChanged?.();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const changeStatus = async (id, status) => {
+    if (busy) return;
+
+    if (!window.confirm(`Set rider account to ${status}?`)) {
+      return;
+    }
+
+    setBusy(true);
+    setError("");
+    setMessage("");
+
+    try {
+      const data = await request(`/${id}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          accountStatus: status,
+        }),
+      });
+
+      setMessage(data.message);
+
+      await load();
+      await onChanged?.();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const counts = {
+    ALL: riders.length,
+    PENDING: riders.filter(
+      (r) => r.accountStatus === "PENDING"
+    ).length,
+    ACTIVE: riders.filter(
+      (r) => r.accountStatus === "ACTIVE"
+    ).length,
+    ONLINE: riders.filter(
+      (r) =>
+        r.accountStatus === "ACTIVE" &&
+        r.dutyStatus === "ONLINE"
+    ).length,
+    SUSPENDED: riders.filter(
+      (r) => r.accountStatus === "SUSPENDED"
+    ).length,
+  };
+
+  const labels = {
+    ALL: "Total Riders",
+    PENDING: "Pending Approval",
+    ACTIVE: "Active Riders",
+    ONLINE: "On Duty",
+    SUSPENDED: "Suspended",
+  };
+
+  const visibleRiders = riders.filter((rider) => {
+    const matchesFilter =
+      filter === "ALL" ||
+      (filter === "ONLINE"
+        ? rider.accountStatus === "ACTIVE" &&
+          rider.dutyStatus === "ONLINE"
+        : rider.accountStatus === filter);
+
+    const text = [
+      rider.userId?.name,
+      rider.userId?.phone,
+      rider.riderId,
+      rider.branchId?.branchName,
+    ].join(" ").toLowerCase();
+
+    return matchesFilter &&
+      text.includes(search.toLowerCase());
+  });
+
+  return (
+    <section className="rm-page">
+      <header className="rm-header">
+        <div>
+          <span className="rm-eyebrow">
+            DELIVERY OPERATIONS
+          </span>
+          <h1>Rider Management</h1>
+          <p>Manage delivery partners across your stores.</p>
+        </div>
+
+        <button
+          className="rm-primary"
+          onClick={() => setShowForm(!showForm)}
+          disabled={busy}
+        >
+          {showForm ? "Close Form" : "+ Add New Rider"}
+        </button>
+      </header>
+
+      {error && (
+        <div className="rm-error" role="alert">{error}</div>
+      )}
+
+      {message && (
+        <div className="rm-success" role="status">{message}</div>
+      )}
+
+      <div className="rm-stats">
+        {Object.keys(counts).map((key) => (
+          <button
+            key={key}
+            className={`rm-stat ${filter === key ? "selected" : ""}`}
+            onClick={() => setFilter(key)}
+          >
+            <span>{labels[key]}</span>
+            <strong>{loading ? "—" : counts[key]}</strong>
+          </button>
+        ))}
+      </div>
+
+      {showForm && (
+        <form className="rm-card" onSubmit={register}>
+          <h2>Register Delivery Partner</h2>
+
+          {stores.length === 0 && (
+            <p className="rm-error">
+              No active stores available. Create a store first.
+            </p>
+          )}
+
+          <div className="rm-form-grid">
+            <label>
+              Full Name
+              <input name="name" value={form.name}
+                onChange={update} required minLength={3}
+                maxLength={100} />
+            </label>
+
+            <label>
+              Mobile Number
+              <input name="phone" type="tel"
+                value={form.phone} onChange={update}
+                pattern="[6-9][0-9]{9}" maxLength={10}
+                required />
+            </label>
+
+            <label>
+              Login Password
+              <input name="password" type="password"
+                value={form.password} onChange={update}
+                autoComplete="new-password"
+                minLength={8} required />
+            </label>
+
+            <label>
+              Assigned Store
+              <select name="branchId" value={form.branchId}
+                onChange={update} required>
+                <option value="">Select Store</option>
+                {stores.map((store) => (
+                  <option key={store._id} value={store._id}>
+                    {store.branchName} ({store.branchCode})
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label>
+              Vehicle Type
+              <select name="vehicleType"
+                value={form.vehicleType} onChange={update}>
+                <option value="BIKE">Motorcycle</option>
+                <option value="SCOOTER">Scooter</option>
+                <option value="CYCLE">Bicycle</option>
+                <option value="OTHER">Other</option>
+              </select>
+            </label>
+
+            <label>
+              Vehicle Registration Number
+              <input name="vehicleNumber"
+                value={form.vehicleNumber} onChange={update}
+                maxLength={20}
+                required={["BIKE", "SCOOTER"].includes(form.vehicleType)}
+                placeholder="As applicable" />
+            </label>
+          </div>
+
+          <button className="rm-primary"
+            disabled={busy || stores.length === 0}>
+            {busy ? "Registering..." : "Register Rider"}
+          </button>
+        </form>
+      )}
+
+      <div className="rm-card">
+        <div className="rm-toolbar">
+          <h2>{labels[filter]}</h2>
+
+          <input type="search"
+            aria-label="Search riders"
+            placeholder="Search name, mobile or Rider ID"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)} />
+
+          <button className="rm-secondary"
+            disabled={loading || busy} onClick={load}>
+            Refresh
+          </button>
+        </div>
+
+        {loading ? (
+          <p>Loading riders...</p>
+        ) : visibleRiders.length === 0 ? (
+          <div className="rm-empty">No riders found.</div>
+        ) : (
+          <div className="rm-table-wrap">
+            <table className="rm-table">
+              <thead>
+                <tr>
+                  <th>Delivery Partner</th>
+                  <th>Store</th>
+                  <th>Vehicle</th>
+                  <th>Account</th>
+                  <th>Duty</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                {visibleRiders.map((rider) => (
+                  <tr key={rider._id}>
+                    <td>
+                      <strong>{rider.userId?.name || "Unavailable"}</strong>
+                      <small>{rider.userId?.phone}</small>
+                      <small>{rider.riderId}</small>
+                    </td>
+
+                    <td>{rider.branchId?.branchName || "Unavailable"}</td>
+
+                    <td>
+                      {rider.vehicleType}
+                      <small>{rider.vehicleNumber}</small>
+                    </td>
+
+                    <td>
+                      <span className={`rm-badge ${rider.accountStatus.toLowerCase()}`}>
+                        {rider.accountStatus}
+                      </span>
+                    </td>
+
+                    <td>{rider.dutyStatus}</td>
+
+                    <td>
+                      <button
+                        disabled={busy}
+                        className={
+                          rider.accountStatus === "ACTIVE"
+                            ? "rm-danger"
+                            : "rm-primary"
+                        }
+                        onClick={() => changeStatus(
+                          rider._id,
+                          rider.accountStatus === "ACTIVE"
+                            ? "SUSPENDED"
+                            : "ACTIVE"
+                        )}
+                      >
+                        {rider.accountStatus === "ACTIVE"
+                          ? "Suspend"
+                          : rider.accountStatus === "PENDING"
+                            ? "Approve"
+                            : "Reactivate"}
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}

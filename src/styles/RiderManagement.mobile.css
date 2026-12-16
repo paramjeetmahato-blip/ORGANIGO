@@ -1,0 +1,45 @@
+@media (max-width: 767px) {
+  .rm-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .rm-header h1 {
+    font-size: 25px;
+  }
+
+  .rm-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .rm-stat {
+    padding: 15px;
+  }
+
+  .rm-stat strong {
+    font-size: 25px;
+  }
+
+  .rm-card {
+    padding: 15px;
+    border-radius: 10px;
+  }
+
+  .rm-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rm-toolbar {
+    flex-wrap: wrap;
+  }
+
+  .rm-toolbar h2 {
+    width: 100%;
+  }
+
+  .rm-toolbar input {
+    flex: 1;
+    max-width: none;
+  }
+}
