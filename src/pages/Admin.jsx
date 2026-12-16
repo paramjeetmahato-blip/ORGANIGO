@@ -1,3 +1,4 @@
+import { summarizeOrders } from "../admin/orderSummary.mjs";
 import RiderManagement from "../admin/pages/RiderManagement";
 // =============================================
 // ORGANIGO - ADMIN PANEL
@@ -14,6 +15,7 @@ import {
 } from "../utils/auth";
 
 import "../styles/Admin.css";
+import "../styles/Admin.responsive.css";
 import Payments from "../admin/pages/Payments";
 import "../styles/StoreAdmin.css";
 
@@ -79,28 +81,7 @@ function getSavedDeliverySettings() {
 // IST DATE HELPER
 // =============================================
 
-function getISTDate(dateValue) {
-  if (!dateValue) return "";
 
-  const date = new Date(dateValue);
-
-  if (Number.isNaN(date.getTime())) return "";
-
-  const parts = new Intl.DateTimeFormat("en-CA", {
-    timeZone: "Asia/Kolkata",
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(date);
-
-  const values = {};
-
-  parts.forEach((part) => {
-    values[part.type] = part.value;
-  });
-
-  return `${values.year}-${values.month}-${values.day}`;
-}
 
 // =============================================
 // ADMIN COMPONENT
@@ -308,7 +289,7 @@ function Admin() {
 
       const data = await response.json();
 
-      if (response.status === 401 || response.status === 403) {
+      if (response.status === 401) {
         logoutAdmin(
           data.message || "Your session has expired. Please log in again."
         );
@@ -356,7 +337,7 @@ function Admin() {
 
       const data = await response.json();
 
-      if (response.status === 401 || response.status === 403) {
+      if (response.status === 401) {
         logoutAdmin(
           data.message || "Your session has expired. Please log in again."
         );
@@ -400,7 +381,7 @@ function Admin() {
 
       const data = await response.json();
 
-      if (response.status === 401 || response.status === 403) {
+      if (response.status === 401) {
         logoutAdmin(
           data.message || "Your session has expired. Please log in again."
         );
@@ -466,7 +447,7 @@ function Admin() {
 
       const data = await response.json();
 
-      if (response.status === 401 || response.status === 403) {
+      if (response.status === 401) {
         logoutAdmin(
           data.message || "Your session has expired. Please log in again."
         );
@@ -501,52 +482,20 @@ function Admin() {
   // DASHBOARD CALCULATIONS
   // ===========================================
 
-  const pendingOrders = orders.filter(
-    (order) => !["Delivered", "Cancelled"].includes(order.status)
-  ).length;
-
-  const deliveredOrders = orders.filter(
-    (order) => order.status === "Delivered"
-  ).length;
-
-  const totalRevenue = orders
-    .filter((order) => order.status === "Delivered" && order.paymentMethod!=="Cashfree Sandbox")
-    .reduce((total, order) => total + Number(order.total || 0), 0);
-
-  // ===========================================
-  // TODAY'S DASHBOARD CALCULATIONS
-  // ===========================================
-
-  const todayDate = getISTDate(new Date());
-
-  const todayOrders = orders.filter(
-    (order) =>
-      getISTDate(order.orderDate || order.createdAt) === todayDate
-  ).length;
-
-  const todaySales = orders
-    .filter((order) => {
-      if (order.status !== "Delivered" || order.paymentMethod==="Cashfree Sandbox") return false;
-
-      const deliveredHistory = [...(order.statusHistory || [])]
-        .reverse()
-        .find((history) => history.status === "Delivered");
-
-      return (
-        deliveredHistory &&
-        getISTDate(deliveredHistory.updatedAt) === todayDate
-      );
-    })
-    .reduce((total, order) => total + Number(order.total || 0), 0);
+  const {
+    pendingOrders,
+    deliveredOrders,
+    totalRevenue,
+    todayOrders,
+    todaySales
+  } = summarizeOrders(orders);
 
   // ===========================================
   // SIDEBAR MENU
   // ===========================================
 
   const menuItems = [
-      ...(currentUser?.role === "superadmin"
-        ? [{ id: "riders", label: "Rider Management" }]
-        : []),
+      { id: "riders", label: "Rider Management" },
     {id:"dashboard",label:"Dashboard"}, {id:"orders",label:"Orders"}, {id:"payments",label:"Payments"},
     {id:"inventory",label:"Products"}, {id:"categories",label:"Categories"},
     {id:"delivery",label:"Delivery settings"}, {id:"about",label:"About ORGANIGO"}
@@ -608,6 +557,7 @@ function Admin() {
           ordersError={ordersError}
           fetchOrders={fetchOrders}
           riders={riders}
+          canAssignRider={currentUser.role === "admin"}
           ridersLoading={ridersLoading}
           assigningOrder={assigningOrder}
           assignRider={assignRider}
@@ -637,9 +587,11 @@ function Admin() {
           CATEGORY MANAGEMENT
       ===================================== */}
 
-      {activeTab === "riders" &&
-        currentUser?.role === "superadmin" && (
-          <RiderManagement onChanged={fetchRiders} />
+      {activeTab === "riders" && (
+          <RiderManagement
+            onChanged={fetchRiders}
+            monitoring={currentUser.role === "superadmin"}
+          />
         )}
 
       {activeTab === "categories" && (

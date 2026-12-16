@@ -9,6 +9,14 @@ const RiderProfile = require("../models/RiderProfile");
 const { protect, authorize } = require("../middleware/auth");
 const { businessId } = require("../utils/businessId");
 
+const {
+  getAuthorizedStores,
+  assertStoreAccess,
+} = require("../middleware/storeAccess");
+
+const Organization = require("../models/Organization");
+const Order = require("../models/Order");
+
 const router = express.Router();
 
 const validId = (id) =>
@@ -24,9 +32,9 @@ const fail = (res, error) => {
 
   console.error("Rider Management:", error.message);
 
-  return res.status(error.statusCode || 500).json({
+  return res.status(error.statusCode || error.status || 500).json({
     success: false,
-    message: error.statusCode
+    message: (error.statusCode || error.status)
       ? error.message
       : "Unable to complete rider operation.",
   });
@@ -104,6 +112,16 @@ router.patch(
         if (!branch) {
           reject("Assigned store is inactive.", 403);
         }
+
+        const organization = await Organization.exists({
+          _id: profile.organizationId,
+          isActive: true,
+          approvalStatus: "APPROVED",
+        });
+
+        if (!organization) {
+          reject("Assigned organization is unavailable.", 403);
+        }
       }
 
       const updated = await RiderProfile.findOneAndUpdate(
@@ -133,17 +151,21 @@ router.patch(
 // SUPER ADMIN MANAGEMENT
 // =====================================
 
-router.use(protect, authorize("superadmin"));
+router.use(protect, authorize("admin", "superadmin"));
 
 // GET ACTIVE STORES
 
 router.get("/stores", async (req, res) => {
   try {
-    const stores = await Branch.find({
-      isActive: true,
-    })
-      .select("branchName branchCode organizationId address")
-      .sort({ branchName: 1 });
+    const stores = await getAuthorizedStores(
+      req.user,
+      "MANAGE_DELIVERY",
+      { allowSuperAdmin: true }
+    );
+
+    stores.sort((a, b) =>
+      a.branchName.localeCompare(b.branchName)
+    );
 
     return res.json({
       success: true,
@@ -158,7 +180,25 @@ router.get("/stores", async (req, res) => {
 
 router.get("/", async (req, res) => {
   try {
-    const riders = await RiderProfile.find()
+    const stores = await getAuthorizedStores(
+      req.user,
+      "MANAGE_DELIVERY",
+      { allowSuperAdmin: true }
+    );
+
+    if (!stores.length) {
+      return res.json({
+        success: true,
+        riders: [],
+      });
+    }
+
+    const riders = await RiderProfile.find({
+      $or: stores.map(store => ({
+        organizationId: store.organizationId,
+        branchId: store._id,
+      })),
+    })
       .populate("userId", "name phone role isActive")
       .populate("branchId", "branchName branchCode")
       .sort({ createdAt: -1 });
@@ -183,6 +223,9 @@ router.post("/", async (req, res) => {
   let session;
 
   try {
+    if (req.user.role !== "admin") {
+      reject("Only authorized store staff can register riders.", 403);
+    }
     const {
       name,
       phone,
@@ -247,14 +290,12 @@ router.post("/", async (req, res) => {
     let createdProfile;
 
     await session.withTransaction(async () => {
-      const branch = await Branch.findOne({
-        _id: branchId,
-        isActive: true,
-      }).session(session);
-
-      if (!branch) {
-        reject("Selected store is unavailable.", 404);
-      }
+      const branch = await assertStoreAccess(
+        req.user,
+        branchId,
+        "MANAGE_DELIVERY",
+        { session }
+      );
 
       const existingUser = await User.exists({
         phone,
@@ -329,6 +370,46 @@ router.patch("/:id/status", async (req, res) => {
 
       if (!profile) {
         reject("Rider not found.", 404);
+      }
+
+      const authorizedStore = await assertStoreAccess(
+        req.user,
+        profile.branchId,
+        "MANAGE_DELIVERY",
+        {
+          session,
+          allowSuperAdmin: accountStatus === "SUSPENDED",
+        }
+      );
+
+      if (
+        String(authorizedStore.organizationId) !==
+        String(profile.organizationId)
+      ) {
+        reject("Rider store mapping is invalid.", 403);
+      }
+
+      if (
+        accountStatus === "ACTIVE" &&
+        req.user.role !== "admin"
+      ) {
+        reject("Only authorized store staff can approve riders.", 403);
+      }
+
+      if (accountStatus === "SUSPENDED") {
+        const activeOrder = await Order.exists({
+          riderId: profile.userId,
+          status: {
+            $nin: ["Delivered", "Cancelled"],
+          },
+        }).session(session);
+
+        if (activeOrder) {
+          reject(
+            "Reassign active deliveries before suspending this rider.",
+            409
+          );
+        }
       }
 
       if (accountStatus === "ACTIVE") {

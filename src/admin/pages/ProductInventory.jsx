@@ -98,7 +98,12 @@ function ProductInventory({startAdd,service,onChangeTab}) {
       .sort((a, b) => a.name.localeCompare(b.name));
   }, [categories]);
 
-  const choices = mainCategories.filter(c=>!group || serviceFor(c.name)===group);
+  const choices = useMemo(
+    () => mainCategories.filter(
+      category => !group || serviceFor(category.name) === group
+    ),
+    [mainCategories, group]
+  );
   const selectedMain = mainCategories.find(item => String(item._id) === form.categoryId);
   const storefrontService = selectedMain && serviceFor(selectedMain.name);
   const previewPrice = form.pricingMode === "variants"
@@ -555,10 +560,12 @@ function ProductInventory({startAdd,service,onChangeTab}) {
   // =====================================
 
   const filteredProducts = useMemo(() => {
+    const normalizedSearch = search.toLowerCase();
+
     return products.filter((product) => {
       const matchesSearch = product.name
         .toLowerCase()
-        .includes(search.toLowerCase());
+        .includes(normalizedSearch);
 
       const matchesType =
         filterType === "all" ||
@@ -572,16 +579,28 @@ function ProductInventory({startAdd,service,onChangeTab}) {
   // SUMMARY
   // =====================================
 
-  const totalProducts = products.length;
+  const {
+    totalProducts,
+    lowStockProducts,
+    totalVariants
+  } = useMemo(() => {
+    let lowStockProducts = 0;
+    let totalVariants = 0;
 
-  const lowStockProducts = products.filter(
-    (product) => Number(product.stock || 0) <= 5
-  ).length;
+    for (const product of products) {
+      if (Number(product.stock || 0) <= 5) {
+        lowStockProducts++;
+      }
 
-  const totalVariants = products.reduce(
-    (total, product) => total + (product.variants?.length || 0),
-    0
-  );
+      totalVariants += product.variants?.length || 0;
+    }
+
+    return {
+      totalProducts: products.length,
+      lowStockProducts,
+      totalVariants
+    };
+  }, [products]);
 
   // =====================================
   // RENDER

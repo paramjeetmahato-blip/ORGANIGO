@@ -1,0 +1,228 @@
+
+
+@media (max-width: 1100px) {
+
+  .co-stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .co-orders-list {
+    grid-template-columns: 1fr;
+  }
+
+  .co-filter-panel {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .co-search-box {
+    grid-column: 1 / -1;
+  }
+}
+
+/* =========================================
+   MOBILE RESPONSIVE
+========================================= */
+
+@media (max-width: 768px) {
+
+  /* SIDEBAR */
+
+  /* TOPBAR */
+
+  /* DASHBOARD */
+
+  /* FORMS */
+
+  .delivery-settings-container {
+    padding: 17px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+
+  .full-width {
+    grid-column: auto;
+  }
+
+  /* DELIVERY */
+
+  .delivery-settings-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .delivery-map-preview {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .view-hub-map-btn {
+    width: 100%;
+    text-align: center;
+  }
+
+  /* INVENTORY */
+
+  .product-system-features {
+    grid-template-columns: 1fr;
+  }
+
+  /* ORDERS */
+
+  /* ABOUT */
+
+  .about-organigo-page {
+    gap: 17px;
+  }
+
+  .about-organigo-header {
+    padding: 35px 20px;
+    border-radius: 17px;
+  }
+
+  .about-organigo-header h1 {
+    font-size: 29px;
+  }
+
+  .about-organigo-card {
+    padding: 21px;
+  }
+
+  /* CUSTOMER ORDERS */
+
+  .co-page-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .co-page-header h2 {
+    font-size: 22px;
+  }
+
+  .co-refresh-btn {
+    width: 100%;
+  }
+
+  .co-order-card {
+    padding: 15px;
+  }
+
+  .co-order-top {
+    flex-direction: column;
+  }
+
+  .co-order-footer {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .co-order-footer button {
+    width: 100%;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE
+========================================= */
+
+@media (max-width: 480px) {
+
+  .product-system-features {
+    grid-template-columns: 1fr;
+  }
+
+  .about-organigo-header {
+    padding: 30px 15px;
+  }
+
+  .about-organigo-logo {
+    width: 62px;
+    height: 62px;
+    font-size: 31px;
+  }
+
+  .about-organigo-header h1 {
+    font-size: 25px;
+    letter-spacing: 3px;
+  }
+
+  .about-organigo-header > p {
+    font-size: 12px;
+  }
+
+  .about-organigo-card {
+    padding: 17px;
+    border-radius: 13px;
+  }
+
+  .about-organigo-card h2 {
+    font-size: 17px;
+  }
+
+  .about-info-row {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .about-info-row strong {
+    text-align: left;
+  }
+
+  .about-link-row {
+    padding: 14px 11px;
+  }
+
+  .about-link-row strong {
+    font-size: 13px;
+  }
+
+  .about-link-row p {
+    font-size: 11px;
+  }
+
+  .co-stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+
+  .co-stat-card {
+    padding: 14px;
+  }
+
+  .co-stat-card h3 {
+    font-size: 23px;
+  }
+
+  .co-filter-panel {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+
+  .co-search-box {
+    grid-column: auto;
+  }
+
+  .co-order-info-grid {
+    gap: 13px;
+    padding: 12px;
+  }
+
+  .co-modal {
+    padding: 17px;
+  }
+
+  .co-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .co-full-width {
+    grid-column: auto;
+  }
+
+  .co-modal-overlay {
+    padding: 10px;
+  }
+}

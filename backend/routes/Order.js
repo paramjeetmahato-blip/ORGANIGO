@@ -11,6 +11,14 @@ const {businessId} = require("../utils/businessId");
 
 const { protect, authorize } = require("../middleware/auth");
 
+const RiderProfile = require("../models/RiderProfile");
+
+const {
+  getAuthorizedStores,
+  assertStoreAccess,
+  sameStore,
+} = require("../middleware/storeAccess");
+
 // =================================
 // PLACE NEW ORDER - CUSTOMER ONLY
 // SECURE ADDRESS, PRICE, STOCK & DELIVERY
@@ -492,7 +500,30 @@ router.get(
   authorize("admin", "superadmin"),
   async (req, res) => {
     try {
+      const stores = await getAuthorizedStores(
+        req.user,
+        "MANAGE_ORDERS",
+        { allowSuperAdmin: true }
+      );
+
+      if (!stores.length) {
+        return res.json({
+          success: true,
+          totalRiders: 0,
+          riders: [],
+        });
+      }
+
+      const profiles = await RiderProfile.find({
+        accountStatus: "ACTIVE",
+        $or: stores.map(store => ({
+          organizationId: store.organizationId,
+          branchId: store._id,
+        })),
+      }).select("userId branchId organizationId");
+
       const riders = await User.find({
+        _id: { $in: profiles.map(profile => profile.userId) },
         role: "rider",
         isActive: true,
       })
@@ -502,7 +533,16 @@ router.get(
       res.status(200).json({
         success: true,
         totalRiders: riders.length,
-        riders,
+        riders:riders.map(rider=>{
+          const profile=profiles.find(p=>
+            String(p.userId)===String(rider._id)
+          );
+          return {
+            ...rider.toJSON(),
+            branchId:profile.branchId,
+            organizationId:profile.organizationId,
+          };
+        }),
       });
 
     } catch (error) {
@@ -523,7 +563,7 @@ router.get(
 router.patch(
   "/:orderId/assign-rider",
   protect,
-  authorize("admin", "superadmin"),
+  authorize("admin"),
   async (req, res) => {
     try {
       const { riderId } = req.body;
@@ -573,6 +613,44 @@ router.patch(
         });
       }
 
+      if (
+        !order.store?.branchId ||
+        !order.store?.organizationId
+      ) {
+        return res.status(409).json({
+          success: false,
+          message: "Order store mapping must be verified before assignment.",
+        });
+      }
+
+      const authorizedStore = await assertStoreAccess(
+        req.user,
+        order.store.branchId,
+        "MANAGE_ORDERS"
+      );
+
+      if (
+        String(authorizedStore.organizationId) !==
+        String(order.store.organizationId)
+      ) {
+        return res.status(403).json({
+          success: false,
+          message: "Invalid order store mapping.",
+        });
+      }
+
+      const riderProfile = await RiderProfile.findOne({
+        userId: rider._id,
+        accountStatus: "ACTIVE",
+      });
+
+      if (!sameStore(order, riderProfile)) {
+        return res.status(403).json({
+          success: false,
+          message: "Rider must belong to the same store as the order.",
+        });
+      }
+
       order.riderId = rider._id;
       order.riderName = rider.name;
       order.riderPhone = rider.phone;
@@ -593,6 +671,13 @@ router.patch(
       });
 
     } catch (error) {
+      if (error.status === 403 || error.status === 400) {
+        return res.status(error.status).json({
+          success: false,
+          message: error.message,
+        });
+      }
+
       console.error("Assign Rider Error:", error);
 
       res.status(500).json({
@@ -804,7 +889,21 @@ router.get(
   authorize("admin", "superadmin"),
   async (req, res) => {
     try {
-      const orders = await Order.find().sort({ createdAt: -1 });
+      const stores = await getAuthorizedStores(
+        req.user, "VIEW_ORDERS", {allowSuperAdmin:true}
+      );
+
+      const filter = req.user.role === "superadmin"
+        ? {}
+        : {$or: stores.length
+            ? stores.map(store => ({
+                "store.branchId":store._id,
+                "store.organizationId":store.organizationId,
+              }))
+            : [{_id:null}]};
+
+      const orders = await Order.find(filter)
+        .sort({createdAt:-1});
 
       res.status(200).json({
         success: true,
@@ -874,6 +973,22 @@ router.patch(
         });
       }
 
+      if (req.user.role !== "superadmin") {
+        const store = await assertStoreAccess(
+          req.user,
+          updatedOrder.store?.branchId,
+          "MANAGE_ORDERS"
+        );
+
+        if (String(store.organizationId) !==
+            String(updatedOrder.store?.organizationId)) {
+          return res.status(403).json({
+            success:false,
+            message:"Order belongs to another store.",
+          });
+        }
+      }
+
       updatedOrder.status = status;
 
       if (status === "Cancelled") {
@@ -897,6 +1012,12 @@ router.patch(
       });
 
     } catch (error) {
+      if ([400,403].includes(error.status)) {
+        return res.status(error.status).json({
+          success:false,message:error.message,
+        });
+      }
+
       console.error("Update Order Error:", error);
 
       res.status(500).json({

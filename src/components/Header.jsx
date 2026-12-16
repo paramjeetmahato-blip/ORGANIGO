@@ -1,3 +1,4 @@
+import { fetchPublicProducts } from "../services/productApi";
 
 import React, { useEffect, useRef, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
@@ -145,18 +146,14 @@ function Header() {
   // LOAD PRODUCT NAMES FOR SEARCH SUGGESTIONS
   useEffect(() => {
     let active = true;
+    let requestVersion = 0;
 
     const loadSearchProducts = async () => {
+      const version = ++requestVersion;
       try {
-        const response = await fetch(`${API_BASE_URL}/api/products`);
-        if (!response.ok) return;
+        const list = await fetchPublicProducts();
 
-        const data = await response.json();
-        const list = Array.isArray(data)
-          ? data
-          : data.products || data.data || [];
-
-        if (active) setSearchProducts(list);
+        if (active && version === requestVersion) setSearchProducts(list);
       } catch (error) {
         console.error("Search Suggestions Error:", error);
       }
@@ -165,10 +162,19 @@ function Header() {
     loadSearchProducts();
 
     const handleProductUpdate = () => loadSearchProducts();
+
+    const handleStorage = event => {
+      if (event.key === "organigoCatalogChanged") {
+        loadSearchProducts();
+      }
+    };
+
+    window.addEventListener("storage", handleStorage);
     window.addEventListener("organigoProductsUpdated", handleProductUpdate);
 
     return () => {
       active = false;
+      window.removeEventListener("storage", handleStorage);
       window.removeEventListener("organigoProductsUpdated", handleProductUpdate);
     };
   }, []);

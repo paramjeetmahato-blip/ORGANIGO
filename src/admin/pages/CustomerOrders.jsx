@@ -255,6 +255,7 @@ function CustomerOrders({
   ordersError,
   fetchOrders,
   riders = [],
+  canAssignRider = false,
   ridersLoading,
   assigningOrder,
   assignRider,
@@ -509,6 +510,13 @@ function CustomerOrders({
               location.latitude != null &&
               location.longitude != null;
 
+            const storeRiders = riders.filter(rider =>
+              order.store?.branchId &&
+              order.store?.organizationId &&
+              String(rider.branchId) === String(order.store.branchId) &&
+              String(rider.organizationId) === String(order.store.organizationId)
+            );
+
             const isFinalStatus = ["delivered", "cancelled", "awaiting payment"].includes(
               normalizeStatus(order.status)
             );
@@ -595,6 +603,7 @@ function CustomerOrders({
                     id={`rider-${order.orderId}`}
                     value={order.riderId || ""}
                     disabled={
+                      !canAssignRider ||
                       ridersLoading ||
                       assigningOrder === order.orderId ||
                       isFinalStatus
@@ -606,12 +615,12 @@ function CustomerOrders({
                     <option value="">
                       {ridersLoading
                         ? "Loading riders..."
-                        : riders.length
+                        : storeRiders.length
                           ? "Select delivery rider"
                           : "No active riders available"}
                     </option>
 
-                    {riders.map((rider) => (
+                    {storeRiders.map((rider) => (
                       <option key={rider._id} value={rider._id}>
                         {rider.name} - {rider.phone}
                       </option>
@@ -622,9 +631,9 @@ function CustomerOrders({
                     <small>Assigning rider...</small>
                   )}
 
-                  {!ridersLoading && riders.length === 0 && (
+                  {canAssignRider && !ridersLoading && storeRiders.length === 0 && (
                     <small>
-                      Create an active user account with the rider role.
+                      No approved rider is available in this order's store.
                     </small>
                   )}
                 </div>

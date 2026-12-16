@@ -1,0 +1,54 @@
+import API_BASE_URL from "./api";
+import { catalogEvent, catalogKey } from "../utils/storeCatalog";
+
+let pendingRequest = null;
+
+export function invalidatePublicProducts() {
+  pendingRequest = null;
+}
+
+if (typeof window !== "undefined") {
+  window.addEventListener(
+    catalogEvent,
+    invalidatePublicProducts
+  );
+
+  window.addEventListener("storage", event => {
+    if (event.key === catalogKey) {
+      invalidatePublicProducts();
+    }
+  });
+}
+
+export function fetchPublicProducts() {
+  if (pendingRequest) return pendingRequest;
+
+  const request = fetch(
+    `${API_BASE_URL}/api/products`
+  )
+    .then(async response => {
+      if (!response.ok) {
+        throw new Error("Unable to load products.");
+      }
+
+      const data = await response.json();
+
+      const products = Array.isArray(data)
+        ? data
+        : data?.products ?? data?.data;
+
+      if (!Array.isArray(products)) {
+        throw new Error("Invalid product response.");
+      }
+
+      return products;
+    })
+    .finally(() => {
+      if (pendingRequest === request) {
+        pendingRequest = null;
+      }
+    });
+
+  pendingRequest = request;
+  return request;
+}

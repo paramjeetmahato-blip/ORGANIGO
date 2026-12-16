@@ -5,7 +5,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import Header from "../components/Header";
 import BottomNavigation from "../components/BottomNavigation";
 import Home from "../pages/Home";
-import Cart from "../pages/Cart";
+
 
 // Mobile web previews only. Public domains omit the app navigation by default.
 const navigationOverride = import.meta.env.VITE_SHOW_TEST_BOTTOM_NAV;
@@ -35,7 +35,7 @@ function CustomerLayout() {
     sync();
     window.addEventListener("focus",sync);
     return ()=>{ controller.abort();window.removeEventListener("focus",sync); };
-  },[isCartPage]);
+  }, []);
 
   const isAccountPage = location.pathname.startsWith("/account");
 
@@ -64,7 +64,7 @@ function CustomerLayout() {
           <Home />
         </div>
 
-        <Cart />
+        <Outlet />
       </div>
     );
   }

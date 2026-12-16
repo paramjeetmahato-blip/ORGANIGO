@@ -122,31 +122,34 @@ function CategoryManagement() {
       (category) => getParentId(category)
     );
 
-    const tree = mainCategories.map((mainCategory) => ({
-      ...mainCategory,
+    const parentIds = new Set(
+      mainCategories.map(item => item._id)
+    );
 
-      children: subCategories
-        .filter(
-          (subCategory) =>
-            getParentId(subCategory) === mainCategory._id
-        )
-        .sort(
-          (a, b) => (a.sortOrder || 0) - (b.sortOrder || 0)
-        ),
-    }));
+    const childrenByParent = new Map();
+    const unassignedCategories = [];
+
+    for (const item of subCategories) {
+      const parentId = getParentId(item);
+
+      if (!parentIds.has(parentId)) {
+        unassignedCategories.push(item);
+        continue;
+      }
+
+      if (!childrenByParent.has(parentId)) {
+        childrenByParent.set(parentId, []);
+      }
+
+      childrenByParent.get(parentId).push(item);
+    }
 
     return {
-      mainCategories: tree,
-
-      // Categories whose parent is missing
-      // are displayed separately instead of disappearing.
-      unassignedCategories: subCategories.filter(
-        (subCategory) =>
-          !mainCategories.some(
-            (mainCategory) =>
-              mainCategory._id === getParentId(subCategory)
-          )
-      ),
+      mainCategories: mainCategories.map(item => ({
+        ...item,
+        children: childrenByParent.get(item._id) || []
+      })),
+      unassignedCategories
     };
   }, [categories]);
 

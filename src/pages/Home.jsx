@@ -1,3 +1,4 @@
+import { fetchPublicProducts } from "../services/productApi";
 import { useEffect, useState, useCallback, useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
@@ -319,21 +320,7 @@ function Home() {
         .catch(() => {}); // Keep the product-based category fallback when offline.
     }
     async function fetchProducts() {
-      const response = await fetch(`${API_URL}/products`, { signal: controller.signal });
-
-      if (!response.ok) {
-        throw new Error("Unable to load products.");
-      }
-
-      const data = await response.json();
-
-      const productList = Array.isArray(data)
-        ? data
-        : data.products || data.data || [];
-
-      if (!Array.isArray(productList)) {
-        throw new Error("Invalid product response.");
-      }
+      const productList = await fetchPublicProducts();
 
       const formattedProducts = productList.map((product) => ({
         ...product,
@@ -499,6 +486,22 @@ function Home() {
     return [...ordered, ...remaining].sort((a,b) => (priority.get(a) ?? Infinity) - (priority.get(b) ?? Infinity));
   }, [availableProducts, categoryInfo, service]);
 
+  const productsByCategory = useMemo(() => {
+    const groups = new Map();
+
+    for (const product of availableProducts) {
+      const category = product.category;
+
+      if (!groups.has(category)) {
+        groups.set(category, []);
+      }
+
+      groups.get(category).push(product);
+    }
+
+    return groups;
+  }, [availableProducts]);
+
   const categoryPictures = useMemo(() => {
     const photos = new Map();
     for (const product of availableProducts) {
@@ -564,6 +567,8 @@ function Home() {
   ========================================= */
 
   const latestProducts = useMemo(() => {
+    if (storefront) return [];
+
     return [...availableProducts]
       .sort(
         (a, b) =>
@@ -571,13 +576,15 @@ function Home() {
           new Date(a.createdAt || 0).getTime()
       )
       .slice(0, 5);
-  }, [availableProducts]);
+  }, [availableProducts, storefront]);
 
   /* =========================================
      HERO SLIDES
   ========================================= */
 
   const heroSlides = useMemo(() => {
+    if (storefront) return [];
+
     const slides = offerProducts.map((product) => ({
       product,
       type: "offer",
@@ -597,7 +604,7 @@ function Home() {
     });
 
     return slides.slice(0, 6);
-  }, [offerProducts, latestProducts]);
+  }, [offerProducts, latestProducts, storefront]);
 
   useEffect(() => {
     if (storefront || paused || heroSlides.length <= 1) return;
@@ -1138,10 +1145,7 @@ function Home() {
                     ? "Fresh Vegetables"
                     : category,
 
-                  availableProducts.filter(
-                    (product) =>
-                      product.category === category
-                  ),
+                  productsByCategory.get(category) || [],
 
                   category
                 )

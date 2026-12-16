@@ -36,7 +36,7 @@ async function request(path = "", options = {}) {
   return data;
 }
 
-export default function RiderManagement({ onChanged }) {
+export default function RiderManagement({ onChanged, monitoring = false }) {
   const [riders, setRiders] = useState([]);
   const [stores, setStores] = useState([]);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -60,6 +60,13 @@ export default function RiderManagement({ onChanged }) {
 
       setRiders(riderData.riders);
       setStores(storeData.stores);
+      setForm(previous => ({
+        ...previous,
+        branchId: storeData.stores.length === 1
+          ? storeData.stores[0]._id
+          : storeData.stores.some(store => store._id === previous.branchId)
+            ? previous.branchId : "",
+      }));
     } catch (err) {
       setError(err.message);
     } finally {
@@ -83,7 +90,7 @@ export default function RiderManagement({ onChanged }) {
   const register = async (event) => {
     event.preventDefault();
 
-    if (busy) return;
+    if (busy || monitoring) return;
 
     setBusy(true);
     setError("");
@@ -96,7 +103,10 @@ export default function RiderManagement({ onChanged }) {
       });
 
       setMessage(data.message);
-      setForm(EMPTY_FORM);
+      setForm({
+        ...EMPTY_FORM,
+        branchId: stores.length === 1 ? stores[0]._id : "",
+      });
       setShowForm(false);
 
       await load();
@@ -109,7 +119,7 @@ export default function RiderManagement({ onChanged }) {
   };
 
   const changeStatus = async (id, status) => {
-    if (busy) return;
+    if (busy || (monitoring && status !== "SUSPENDED")) return;
 
     if (!window.confirm(`Set rider account to ${status}?`)) {
       return;
@@ -191,16 +201,20 @@ export default function RiderManagement({ onChanged }) {
             DELIVERY OPERATIONS
           </span>
           <h1>Rider Management</h1>
-          <p>Manage delivery partners across your stores.</p>
+          <p>{monitoring
+      ? "Monitor delivery partners across active stores."
+      : "Manage delivery partners in your authorized stores."}</p>
         </div>
 
-        <button
-          className="rm-primary"
-          onClick={() => setShowForm(!showForm)}
-          disabled={busy}
-        >
-          {showForm ? "Close Form" : "+ Add New Rider"}
-        </button>
+        {!monitoring && (
+          <button
+            className="rm-primary"
+            onClick={() => setShowForm(!showForm)}
+            disabled={busy || loading || !stores.length}
+          >
+            {showForm ? "Close Form" : "+ Add New Rider"}
+          </button>
+        )}
       </header>
 
       {error && (
@@ -224,7 +238,7 @@ export default function RiderManagement({ onChanged }) {
         ))}
       </div>
 
-      {showForm && (
+      {showForm && !monitoring && (
         <form className="rm-card" onSubmit={register}>
           <h2>Register Delivery Partner</h2>
 
@@ -359,7 +373,9 @@ export default function RiderManagement({ onChanged }) {
 
                     <td>
                       <button
-                        disabled={busy}
+                        disabled={busy || (
+                          monitoring && rider.accountStatus !== "ACTIVE"
+                        )}
                         className={
                           rider.accountStatus === "ACTIVE"
                             ? "rm-danger"

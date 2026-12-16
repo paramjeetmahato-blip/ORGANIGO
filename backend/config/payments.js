@@ -1,4 +1,16 @@
 const { randomUUID } = require("node:crypto");
+const {getAuthorizedStores}=require("../middleware/storeAccess");
+
+async function staffScope(user,permission) {
+  if(user.role==="superadmin") return {};
+  const stores=await getAuthorizedStores(user,permission);
+  return {$or:stores.length
+    ? stores.map(store=>({
+        "store.branchId":store._id,
+        "store.organizationId":store.organizationId,
+      }))
+    : [{_id:null}]};
+}
 
 const online = "Cashfree Sandbox";
 const waiting = "Awaiting Payment";
@@ -54,7 +66,10 @@ function install(router,{Order,Product,protect,authorize}) {
   router.get("/payment-options", (_req,res)=>res.json({sandbox:available()}));
   router.post("/:orderId/collect",protect,admin,async(req,res)=>{
     try {
-      const updated = await Order.findOneAndUpdate(cashFilter(req.params.orderId),{
+      const updated = await Order.findOneAndUpdate({
+        ...cashFilter(req.params.orderId),
+        ...await staffScope(req.user,"MANAGE_ACCOUNTS"),
+      },{
         $set:{paymentStatus:"Paid", paidAt:new Date(), collectedBy:req.user.userId,
           paymentReference:"COD-"+randomUUID()}
       }, {new:true}).select("orderId paymentReference");
@@ -112,7 +127,9 @@ function install(router,{Order,Product,protect,authorize}) {
       return res.status(403).json({message:"Test checkout is unavailable."});
     }
     try {
-      const order=await Order.findOne({orderId,paymentMethod:online,...(customer?{userId:req.user.userId}:{})}).select("+checkoutKey");
+      const order=await Order.findOne({orderId,paymentMethod:online,...(customer
+        ? {userId:req.user.userId}
+        : await staffScope(req.user,"VIEW_ACCOUNTS"))}).select("+checkoutKey");
       if (!order) return res.status(404).json({message:"Order not found."});
       if (order.status!==waiting) return res.json({message:"Payment status: "+order.paymentStatus});
       return res.json(await sync(order,operation==="start"));
@@ -128,7 +145,7 @@ function install(router,{Order,Product,protect,authorize}) {
     checking=true;
     try {
       const queue=Order.find({paymentMethod:online,status:waiting,paymentStatus:pending})
-        .select("orderId total paymentExpiresAt paymentStartedAt items.productId items.quantity").cursor();
+        .select("orderId total paymentExpiresAt paymentStartedAt items.productId items.quantity store").cursor();
       for await (const order of queue) {
         try { await sync(order); } catch { console.warn("Payment check deferred",order.orderId); }
       }
