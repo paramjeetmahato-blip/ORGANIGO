@@ -5,3 +5,53 @@
 .rider-summary > div { padding:10px 4px !important; font-size:12px; }
 .rider-tabs button { flex:1; padding:10px 6px; font-size:13px; }
 }
+
+
+@media (max-width: 767px) {
+  .rd-sidebar {
+    display: none;
+  }
+
+  .rider-dashboard {
+    padding: 16px 16px 105px !important;
+  }
+
+  .rd-mobile-nav {
+    display: grid;
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-top: 1px solid #dce5de;
+    padding: 8px 5px calc(8px + env(safe-area-inset-bottom));
+    z-index: 100;
+  }
+
+  .rd-mobile-nav button {
+    font-size: 11px;
+    padding: 14px 4px;
+  }
+
+  .rd-welcome {
+    padding: 20px;
+    flex-direction: column;
+  }
+
+  .rd-profile-card {
+    padding: 18px;
+  }
+
+  .rd-profile-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rd-header-actions {
+    width: 100%;
+  }
+
+  .rd-duty {
+    flex: 1;
+  }
+}

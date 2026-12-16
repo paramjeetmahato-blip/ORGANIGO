@@ -8,6 +8,20 @@ import "../../styles/RiderManagement.desktop.css";
 
 const API = `${API_BASE_URL}/api/riders`;
 
+const VEHICLES = [
+  ["BIKE", "Motorcycle"],
+  ["SCOOTER", "Scooter"],
+  ["ELECTRIC_BIKE", "Electric Bike"],
+  ["ELECTRIC_SCOOTER", "Electric Scooter"],
+  ["CYCLE", "Bicycle"],
+  ["E_CYCLE", "E-Cycle"],
+  ["OTHER", "Other Vehicle"],
+];
+
+const ELECTRIC = [
+  "ELECTRIC_BIKE", "ELECTRIC_SCOOTER", "E_CYCLE"
+];
+
 const EMPTY_FORM = {
   name: "",
   phone: "",
@@ -15,6 +29,9 @@ const EMPTY_FORM = {
   branchId: "",
   vehicleType: "BIKE",
   vehicleNumber: "",
+  registrationCategory: "REGISTERED",
+  drivingLicenceNumber: "",
+  drivingLicenceExpiry: "",
 };
 
 async function request(path = "", options = {}) {
@@ -146,6 +163,24 @@ export default function RiderManagement({ onChanged, monitoring = false }) {
     } finally {
       setBusy(false);
     }
+  };
+
+  const isElectric = ELECTRIC.includes(form.vehicleType);
+
+  const requiresLicence = form.vehicleType !== "CYCLE" &&
+    (!isElectric || form.registrationCategory === "REGISTERED");
+
+  const selectVehicle = (vehicleType) => {
+    setForm(previous => ({
+      ...previous,
+      vehicleType,
+      registrationCategory: vehicleType === "CYCLE"
+        ? "EXEMPT"
+        : ELECTRIC.includes(vehicleType) ? "" : "REGISTERED",
+      vehicleNumber: "",
+      drivingLicenceNumber: "",
+      drivingLicenceExpiry: "",
+    }));
   };
 
   const counts = {
@@ -285,25 +320,69 @@ export default function RiderManagement({ onChanged, monitoring = false }) {
               </select>
             </label>
 
-            <label>
-              Vehicle Type
-              <select name="vehicleType"
-                value={form.vehicleType} onChange={update}>
-                <option value="BIKE">Motorcycle</option>
-                <option value="SCOOTER">Scooter</option>
-                <option value="CYCLE">Bicycle</option>
-                <option value="OTHER">Other</option>
-              </select>
-            </label>
+          </div>
 
-            <label>
-              Vehicle Registration Number
-              <input name="vehicleNumber"
-                value={form.vehicleNumber} onChange={update}
-                maxLength={20}
-                required={["BIKE", "SCOOTER"].includes(form.vehicleType)}
-                placeholder="As applicable" />
-            </label>
+          <div className="rm-vehicle-section">
+            <h3>Select Vehicle Type</h3>
+
+            <div className="rm-vehicle-grid">
+              {VEHICLES.map(([value, label]) => (
+                <button type="button" key={value}
+                  aria-pressed={form.vehicleType === value}
+                  className={"rm-vehicle-option " +
+                    (form.vehicleType === value ? "selected" : "")}
+                  onClick={() => selectVehicle(value)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <div className="rm-form-grid">
+              {isElectric && (
+                <label>
+                  Registration Category
+                  <select name="registrationCategory"
+                    value={form.registrationCategory}
+                    onChange={update} required>
+                    <option value="">Select Category</option>
+                    <option value="REGISTERED">
+                      Registration Required
+                    </option>
+                    <option value="EXEMPT">
+                      Legally Registration Exempt
+                    </option>
+                  </select>
+                </label>
+              )}
+
+              {requiresLicence && (
+                <>
+                  <label>
+                    Vehicle Registration Number (RC)
+                    <input name="vehicleNumber"
+                      value={form.vehicleNumber}
+                      onChange={update}
+                      maxLength={20} required />
+                  </label>
+
+                  <label>
+                    Driving Licence Number
+                    <input name="drivingLicenceNumber"
+                      value={form.drivingLicenceNumber}
+                      onChange={update}
+                      maxLength={30} required />
+                  </label>
+
+                  <label>
+                    Driving Licence Expiry
+                    <input type="date"
+                      name="drivingLicenceExpiry"
+                      value={form.drivingLicenceExpiry}
+                      onChange={update} required />
+                  </label>
+                </>
+              )}
+            </div>
           </div>
 
           <button className="rm-primary"
@@ -359,7 +438,9 @@ export default function RiderManagement({ onChanged, monitoring = false }) {
                     <td>{rider.branchId?.branchName || "Unavailable"}</td>
 
                     <td>
-                      {rider.vehicleType}
+                      {VEHICLES.find(
+                        ([value]) => value === rider.vehicleType
+                      )?.[1] || rider.vehicleType}
                       <small>{rider.vehicleNumber}</small>
                     </td>
 

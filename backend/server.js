@@ -107,6 +107,7 @@ app.use("/api/categories", require("./routes/categories"));
 app.use( "/api/organizations", require("./routes/organizations") );
 app.use("/api/organizations", require("./routes/branches"));
 app.use("/api/super-admin/organizations", require("./routes/superAdminOrganizations"));
+app.use("/api/store-admins", require("./routes/storeAdmins"));
 
 // =================================
 // 404 - ROUTE NOT FOUND

@@ -3,3 +3,28 @@
 .rider-dashboard .rider-order-grid { grid-template-columns:repeat(auto-fit,minmax(320px,1fr)) !important; }
 .rider-dashboard .rider-header { border-bottom:1px solid #d6e4da; padding-bottom:20px; }
 }
+
+
+@media (min-width: 768px) {
+  .rider-dashboard {
+    padding: 0 !important;
+    display: grid;
+    grid-template-columns: 235px minmax(0, 1fr);
+    min-height: 100vh;
+    align-items: start;
+  }
+
+  .rd-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .rd-content {
+    padding: 32px;
+    width: 100%;
+    max-width: 1500px;
+    margin: auto;
+  }
+}

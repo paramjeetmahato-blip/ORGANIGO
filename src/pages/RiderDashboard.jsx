@@ -1,4 +1,5 @@
-import { getToken } from "../utils/auth";
+import { getToken, clearSession } from "../utils/auth";
+import { useNavigate } from "react-router-dom";
 import API_BASE_URL from "../services/api";
 import React, { useCallback, useEffect, useState } from "react";
 
@@ -9,6 +10,13 @@ import "../styles/RiderDashboard.desktop.css";
 const API_URL = `${API_BASE_URL}/api`;
 
 function RiderDashboard() {
+  const navigate = useNavigate();
+  const [section, setSection] = useState("dashboard");
+  const [profile, setProfile] = useState(null);
+  const [riderId, setRiderId] = useState("");
+  const [profileLoading, setProfileLoading] = useState(true);
+  const [profileError, setProfileError] = useState("");
+  const [dutyBusy, setDutyBusy] = useState(false);
   const [filter, setFilter] = useState("active");
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -16,6 +24,112 @@ function RiderDashboard() {
   const [error, setError] = useState("");
 
   const token = getToken();
+
+  const logout = useCallback(() => {
+    clearSession();
+    navigate("/rider-login", { replace: true });
+  }, [navigate]);
+
+  const loadProfile = useCallback(async () => {
+    setProfileLoading(true);
+    setProfileError("");
+
+    try {
+      const response = await fetch(
+        API_URL + "/riders/me",
+        {
+          headers: {
+            Authorization: "Bearer " + token,
+          },
+          cache: "no-store",
+        }
+      );
+
+      if (response.status === 401) {
+        logout();
+        return;
+      }
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Unable to load profile.");
+      }
+
+      setProfile(data.profile);
+      setRiderId(data.riderId);
+    } catch (err) {
+      setProfile(null);
+      setProfileError(err.message);
+    } finally {
+      setProfileLoading(false);
+    }
+  }, [token, logout]);
+
+  useEffect(() => {
+    loadProfile();
+  }, [loadProfile]);
+
+  const changeDuty = async () => {
+    if (!profile || dutyBusy || profileLoading) return;
+
+    const dutyStatus =
+      profile.dutyStatus === "ONLINE" ? "OFFLINE" : "ONLINE";
+
+    setDutyBusy(true);
+    setProfileError("");
+
+    try {
+      const response = await fetch(
+        API_URL + "/riders/me/duty",
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: "Bearer " + token,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ dutyStatus }),
+        }
+      );
+
+      if (response.status === 401) {
+        logout();
+        return;
+      }
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Duty update failed.");
+      }
+
+      setProfile(previous => previous ? ({
+        ...previous,
+        dutyStatus: data.dutyStatus,
+      }) : previous);
+    } catch (err) {
+      setProfileError(err.message);
+    } finally {
+      setDutyBusy(false);
+    }
+  };
+
+  const openSection = (next) => {
+    setSection(next);
+
+    if (next === "history") {
+      setFilter("completed");
+    } else {
+      setFilter("active");
+    }
+  };
+
+  const navigation = [
+    ["dashboard", "Dashboard"],
+    ["orders", "My Orders"],
+    ["history", "History"],
+    ["profile", "My Profile"],
+  ];
 
   const fetchOrders = useCallback(async () => {
     if (!token) {
@@ -141,17 +255,141 @@ function RiderDashboard() {
 
   return (
     <div style={styles.page} className="rider-dashboard">
+      <aside className="rd-sidebar">
+        <img src="/organigo-final.png" alt="ORGANIGO" />
+
+        <div className="rd-sidebar-label">
+          DELIVERY PARTNER
+        </div>
+
+        <nav aria-label="Rider navigation">
+          {navigation.map(([key, label]) => (
+            <button
+              type="button"
+              key={key}
+              aria-current={section === key ? "page" : undefined}
+              className={section === key ? "selected" : ""}
+              onClick={() => openSection(key)}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+
+        <div className="rd-sidebar-footer">
+          <strong>{profile?.userId?.name || "Delivery Partner"}</strong>
+          <small>{profile?.branchId?.branchName || "Store unavailable"}</small>
+
+          <button type="button" onClick={logout}>
+            Log out
+          </button>
+        </div>
+      </aside>
+
+      <main className="rd-content">
+
       <header style={styles.header} className="rider-header">
         <div>
-          <img src="/organigo-final.png" alt="ORGANIGO" style={{ width: 180, maxWidth: "100%", height: "auto", background: "#fff", borderRadius: 6 }} />
-          <h1 style={styles.heading}>Rider Dashboard</h1>
+          <span className="rd-eyebrow">
+            ORGANIGO DELIVERY NETWORK
+          </span>
+          <h1 style={styles.heading}>
+            {navigation.find(([key]) => key === section)?.[1]}
+          </h1>
           <p style={styles.subtitle}>Delivery Partner Dashboard</p>
         </div>
 
-        <button style={styles.refreshButton} onClick={fetchOrders}>
-          Refresh
-        </button>
+        <div className="rd-header-actions">
+          <button
+            className={"rd-duty " +
+              (profile?.dutyStatus === "ONLINE" ? "online" : "offline")}
+            disabled={
+              dutyBusy || profileLoading || !profile ||
+              profile.accountStatus !== "ACTIVE"
+            }
+            onClick={changeDuty}
+          >
+            {dutyBusy ? "Updating..." :
+              profileLoading ? "Loading duty..." :
+              !profile ? "Duty unavailable" :
+              profile.dutyStatus === "ONLINE" ?
+                "Online - Go Offline" : "Offline - Go Online"}
+          </button>
+
+          <button
+            style={styles.refreshButton}
+            disabled={dutyBusy || profileLoading}
+            onClick={() => {
+              loadProfile();
+              fetchOrders();
+            }}
+          >
+            Refresh
+          </button>
+        </div>
       </header>
+
+      {profileError && (
+        <div style={styles.error} role="alert">
+          {profileError}
+        </div>
+      )}
+
+      {section === "profile" ? (
+        <section className="rd-profile-card">
+          <div className="rd-avatar">
+            {profile?.userId?.name?.charAt(0)?.toUpperCase() || "R"}
+          </div>
+
+          <h2>{profile?.userId?.name || "Delivery Partner"}</h2>
+          <p>{riderId || "Rider ID unavailable"}</p>
+
+          {profileLoading ? (
+            <p>Loading profile...</p>
+          ) : profile && (
+            <div className="rd-profile-grid">
+              {[
+                ["Mobile Number", profile.userId?.phone],
+                ["Assigned Store", profile.branchId?.branchName],
+                ["Store Code", profile.branchId?.branchCode],
+                ["Vehicle Type", profile.vehicleType],
+                ["Vehicle Number", profile.vehicleNumber],
+                ["Account Status", profile.accountStatus],
+                ["Duty Status", profile.dutyStatus],
+                ["Verification", profile.verificationStatus],
+                ["Joining Date", profile.joinedAt ?
+                  formatDate(profile.joinedAt) : null],
+              ].map(([label, value]) => (
+                <div key={label}>
+                  <small>{label}</small>
+                  <strong>{value || "Not available"}</strong>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <button className="rd-logout" onClick={logout}>
+            Log out
+          </button>
+        </section>
+      ) : (
+      <>
+
+      {section === "dashboard" && profile && (
+        <section className="rd-welcome">
+          <div>
+            <small>WELCOME BACK</small>
+            <h2>{profile.userId?.name || "Delivery Partner"}</h2>
+            <p>{riderId}</p>
+          </div>
+
+          <div>
+            <small>ASSIGNED STORE</small>
+            <h3>{profile.branchId?.branchName || "Unavailable"}</h3>
+            <p>{profile.branchId?.branchCode}</p>
+          </div>
+        </section>
+      )}
 
       {error && <div style={styles.error}>{error}</div>}
 
@@ -183,9 +421,15 @@ function RiderDashboard() {
       </nav>
       <h2 style={styles.sectionTitle}>My Assigned Orders</h2>
 
-      {!error && orders.length === 0 && (
+      {!error && !orders.some(order =>
+        filter === "all" ||
+        (filter === "completed"
+          ? ["Delivered", "Cancelled"].includes(order.status)
+          : !["Delivered", "Cancelled"].includes(order.status))
+      ) && (
         <div style={styles.empty}>
-          <h3>No Orders Assigned</h3>
+          <h3>{filter === "completed" ?
+            "No Delivery History" : "No Orders Found"}</h3>
           <p>New delivery orders will appear here.</p>
         </div>
       )}
@@ -307,6 +551,24 @@ function RiderDashboard() {
           );
         })}
       </div>
+      </>
+      )}
+
+      </main>
+
+      <nav className="rd-mobile-nav" aria-label="Mobile rider navigation">
+        {navigation.map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            aria-current={section === key ? "page" : undefined}
+            className={section === key ? "selected" : ""}
+            onClick={() => openSection(key)}
+          >
+            {label}
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }

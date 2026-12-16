@@ -233,6 +233,9 @@ router.post("/", async (req, res) => {
       branchId,
       vehicleType,
       vehicleNumber = "",
+      registrationCategory,
+      drivingLicenceNumber = "",
+      drivingLicenceExpiry = "",
     } = req.body;
 
     if (
@@ -263,23 +266,59 @@ router.post("/", async (req, res) => {
     }
 
     if (
-      !["BIKE", "SCOOTER", "CYCLE", "OTHER"].includes(vehicleType)
+      !["BIKE", "SCOOTER", "ELECTRIC_BIKE", "ELECTRIC_SCOOTER", "CYCLE", "E_CYCLE", "OTHER"].includes(vehicleType)
     ) {
       reject("Select a valid vehicle type.");
     }
 
-    if (
-      typeof vehicleNumber !== "string" ||
-      vehicleNumber.length > 20
-    ) {
-      reject("Invalid vehicle number.");
+    const electric = [
+      "ELECTRIC_BIKE", "ELECTRIC_SCOOTER", "E_CYCLE"
+    ].includes(vehicleType);
+
+    const category = vehicleType === "CYCLE"
+      ? "EXEMPT"
+      : electric ? registrationCategory : "REGISTERED";
+
+    if (!["REGISTERED", "EXEMPT"].includes(category)) {
+      reject("Select vehicle registration category.");
     }
 
-    if (
-      ["BIKE", "SCOOTER"].includes(vehicleType) &&
-      !vehicleNumber.trim()
-    ) {
-      reject("Vehicle registration number is required.");
+    const registered = category === "REGISTERED";
+    let licenceExpiry = null;
+
+    if (registered) {
+      if (
+        typeof vehicleNumber !== "string" ||
+        !/^[A-Z0-9 -]{4,20}$/i.test(vehicleNumber.trim())
+      ) {
+        reject("Valid vehicle registration number is required.");
+      }
+
+      if (
+        typeof drivingLicenceNumber !== "string" ||
+        !/^[A-Z0-9 -]{8,30}$/i.test(drivingLicenceNumber.trim())
+      ) {
+        reject("Valid driving licence number is required.");
+      }
+
+      if (
+        typeof drivingLicenceExpiry !== "string" ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(drivingLicenceExpiry)
+      ) {
+        reject("Enter driving licence expiry date.");
+      }
+
+      licenceExpiry = new Date(drivingLicenceExpiry + "T00:00:00Z");
+      const today = new Date();
+      today.setUTCHours(0, 0, 0, 0);
+
+      if (
+        !Number.isFinite(licenceExpiry.getTime()) ||
+        licenceExpiry.toISOString().slice(0, 10) !== drivingLicenceExpiry ||
+        licenceExpiry < today
+      ) {
+        reject("Driving licence expiry is invalid or expired.");
+      }
     }
 
     const passwordHash = await bcrypt.hash(password, 12);
@@ -322,7 +361,12 @@ router.post("/", async (req, res) => {
           organizationId: branch.organizationId,
           branchId: branch._id,
           vehicleType,
-          vehicleNumber: vehicleNumber.trim().toUpperCase(),
+          vehicleNumber: registered
+            ? vehicleNumber.trim().toUpperCase() : "",
+          registrationCategory: category,
+          drivingLicenceNumber: registered
+            ? drivingLicenceNumber.trim().toUpperCase() : "",
+          drivingLicenceExpiry: licenceExpiry,
           accountStatus: "PENDING",
           verificationStatus: "PENDING",
           dutyStatus: "OFFLINE",

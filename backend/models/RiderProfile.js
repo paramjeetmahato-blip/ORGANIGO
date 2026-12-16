@@ -30,7 +30,7 @@ const riderProfileSchema = new mongoose.Schema(
 
     vehicleType: {
       type: String,
-      enum: ["BIKE", "SCOOTER", "CYCLE", "OTHER"],
+      enum: ["BIKE", "SCOOTER", "ELECTRIC_BIKE", "ELECTRIC_SCOOTER", "CYCLE", "E_CYCLE", "OTHER"],
       required: true,
     },
 
@@ -39,6 +39,27 @@ const riderProfileSchema = new mongoose.Schema(
       trim: true,
       uppercase: true,
       default: "",
+    },
+
+    registrationCategory: {
+      type: String,
+      enum: ["REGISTERED", "EXEMPT", "UNCLASSIFIED"],
+      default: "UNCLASSIFIED",
+    },
+
+    drivingLicenceNumber: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      maxlength: 30,
+      default: "",
+      select: false,
+    },
+
+    drivingLicenceExpiry: {
+      type: Date,
+      default: null,
+      select: false,
     },
 
     verificationStatus: {

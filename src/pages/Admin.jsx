@@ -1,5 +1,6 @@
 import { summarizeOrders } from "../admin/orderSummary.mjs";
 import RiderManagement from "../admin/pages/RiderManagement";
+import StoreAdminManagement from "../admin/pages/StoreAdminManagement";
 // =============================================
 // ORGANIGO - ADMIN PANEL
 // =============================================
@@ -494,11 +495,26 @@ function Admin() {
   // SIDEBAR MENU
   // ===========================================
 
+  const isSuperAdmin = currentUser.role === "superadmin";
+
   const menuItems = [
-      { id: "riders", label: "Rider Management" },
-    {id:"dashboard",label:"Dashboard"}, {id:"orders",label:"Orders"}, {id:"payments",label:"Payments"},
-    {id:"inventory",label:"Products"}, {id:"categories",label:"Categories"},
-    {id:"delivery",label:"Delivery settings"}, {id:"about",label:"About ORGANIGO"}
+    { id: "dashboard", label: "Dashboard", group: "Workspace" },
+
+    ...(isSuperAdmin ? [
+      { id: "store-admins", label: "Store Admins", group: "Business Management" }
+    ] : []),
+
+    { id: "orders", label: "Orders", group: "Operations" },
+    { id: "riders", label: "Rider Management" },
+    { id: "payments", label: "Payments" },
+
+    ...(isSuperAdmin ? [
+      { id: "inventory", label: "Products", group: "Catalogue" },
+      { id: "categories", label: "Categories" },
+      { id: "delivery", label: "Delivery Settings", group: "Settings" }
+    ] : []),
+
+    { id: "about", label: "About ORGANIGO" }
   ];
 
   return (
@@ -586,6 +602,10 @@ function Admin() {
       {/* =====================================
           CATEGORY MANAGEMENT
       ===================================== */}
+
+      {activeTab === "store-admins" && isSuperAdmin && (
+        <StoreAdminManagement />
+      )}
 
       {activeTab === "riders" && (
           <RiderManagement

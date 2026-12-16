@@ -15,23 +15,23 @@ export default function AdminLayout({ menuItems, activeTab, sidebarOpen, current
     <aside className={"st-rail" + (sidebarOpen ? " open" : "")} id="admin-nav">
       <button className="st-logo" onClick={()=>onChangeTab("dashboard")}><img src="/organigo-final.png" alt="ORGANIGO"/></button>
       <nav aria-label="Store management">
-        {menuItems.map(({id,label},i)=><div key={id}>
-          {[0,3,5].includes(i) && <small>{i===0?"Workspace":i===3?"Catalogue":"Store"}</small>}
+        {menuItems.map(({id,label,group})=><div key={id}>
+          {group && <small>{group}</small>}
           <button aria-current={activeTab===id || (id==="inventory" && activeTab==="add")?"page":undefined} onClick={()=>onChangeTab(id)}><Icon name={id}/>{label}</button>
         </div>)}
       </nav>
       <div className="st-account">
-        <div><b>{currentUser.name?.[0]?.toUpperCase() || "A"}</b><div><strong>{currentUser.name}</strong><span>{currentUser.role==="superadmin"?"Super Admin":"Admin"}</span></div></div>
+        <div><b>{currentUser.name?.[0]?.toUpperCase() || "A"}</b><div><strong>{currentUser.name}</strong><span>{currentUser.role==="superadmin"?"Super Admin":"Store Admin"}</span></div></div>
         <button onClick={onLogout}><Icon name="logout"/>Log out</button>
       </div>
     </aside>
     <div className="st-body" inert={sidebarOpen || undefined}>
       <header className="st-bar">
         <button className="st-toggle" onClick={onOpenSidebar} aria-label="Open menu" aria-controls="admin-nav"><Icon name="menu"/></button>
-        <div className="st-crumb"><Icon name="store"/>Store admin <span>/</span></div>
+        <div className="st-crumb"><Icon name="store"/>{currentUser.role==="superadmin"?"Super Admin":"Store Admin"} <span>/</span></div>
         <strong>{menuItems.find(x=>x.id===activeTab)?.label || "Add product"}</strong>
         <Link aria-label="View store" to="/" target="_blank" rel="noopener">View store <Icon name="external"/></Link>
-        {activeTab!=="add" && activeTab!=="inventory" && <button className="st-primary" onClick={()=>onChangeTab("add")}><Icon name="plus"/>Add product</button>}
+        {currentUser.role==="superadmin" && activeTab!=="add" && activeTab!=="inventory" && <button className="st-primary" onClick={()=>onChangeTab("add")}><Icon name="plus"/>Add product</button>}
       </header>
       <main key={activeTab} className="st-page">{children}</main>
       <footer className="st-footer"><span>© {new Date().getFullYear()} ORGANIGO</span>

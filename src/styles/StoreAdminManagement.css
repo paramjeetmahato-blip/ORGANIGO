@@ -1,0 +1,224 @@
+.sam-page {
+  display: grid;
+  gap: 22px;
+  color: #17251d;
+}
+
+.sam-page * {
+  box-sizing: border-box;
+}
+
+.sam-heading,
+.sam-actions,
+.sam-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.sam-heading h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  font-weight: 750;
+}
+
+.sam-heading p,
+.sam-note {
+  margin: 0;
+  color: #64746a;
+  font-size: 14px;
+}
+
+.sam-page button {
+  padding: 11px 16px;
+  border: 1px solid #dce5df;
+  border-radius: 9px;
+  background: white;
+  color: #26382d;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.sam-page button:hover:not(:disabled) {
+  border-color: #16823b;
+}
+
+.sam-page button.sam-primary {
+  background: #16823b;
+  color: white;
+  border-color: #16823b;
+}
+
+.sam-page button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.sam-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.sam-card,
+.sam-form,
+.sam-table-card {
+  background: white;
+  border: 1px solid #e1e8e3;
+  border-radius: 13px;
+  padding: 20px;
+}
+
+.sam-card span {
+  display: block;
+  font-size: 13px;
+  color: #64746a;
+}
+
+.sam-card strong {
+  display: block;
+  font-size: 30px;
+  margin-top: 10px;
+}
+
+.sam-form h2 {
+  margin: 0 0 20px;
+  font-size: 19px;
+}
+
+.sam-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.sam-fields label {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.sam-page input,
+.sam-page select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #dce5df;
+  border-radius: 8px;
+  background: white;
+  font: inherit;
+}
+
+.sam-page input:focus,
+.sam-page select:focus {
+  outline: 2px solid #16823b;
+  outline-offset: 1px;
+}
+
+.sam-form .sam-note {
+  margin: 20px 0;
+}
+
+.sam-form .sam-actions {
+  justify-content: flex-end;
+}
+
+.sam-toolbar input {
+  max-width: 360px;
+}
+
+.sam-table-scroll {
+  overflow-x: auto;
+  margin-top: 20px;
+}
+
+.sam-page table {
+  width: 100%;
+  min-width: 740px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.sam-page th,
+.sam-page td {
+  text-align: left;
+  padding: 15px 12px;
+  border-bottom: 1px solid #edf1ee;
+}
+
+.sam-page th {
+  background: #f5f8f6;
+  color: #64746a;
+}
+
+.sam-status {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #fff3d8;
+  color: #805800;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sam-status.active {
+  background: #e5f6eb;
+  color: #16823b;
+}
+
+.sam-status.suspended {
+  background: #ffebeb;
+  color: #b42318;
+}
+
+.sam-error,
+.sam-success {
+  padding: 13px 16px;
+  border-radius: 9px;
+  background: #ffebeb;
+  color: #b42318;
+}
+
+.sam-success {
+  background: #e5f6eb;
+  color: #146b32;
+}
+
+.sam-page td.sam-empty {
+  padding: 40px 10px;
+  text-align: center;
+  color: #64746a;
+}
+
+@media (max-width: 768px) {
+  .sam-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sam-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .sam-heading h1 {
+    font-size: 21px;
+  }
+
+  .sam-card,
+  .sam-form,
+  .sam-table-card {
+    padding: 14px;
+  }
+
+  .sam-heading .sam-actions {
+    width: 100%;
+  }
+
+  .sam-heading .sam-actions button {
+    flex: 1;
+  }
+}
