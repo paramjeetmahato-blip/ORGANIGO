@@ -12,7 +12,6 @@ function AdminLogin() {
 }
 
 function AdminSignIn() {
-  const [authenticator,setAuthenticator] = useState(false);
   const navigate = useNavigate();
 
   const [phone, setPhone] = useState("");
@@ -23,7 +22,6 @@ function AdminSignIn() {
 
   const [step, setStep] = useState("phone");
   const [message, setMessage] = useState("");
-  const [devOtp, setDevOtp] = useState("");
   const [loading, setLoading] = useState(false);
 
   const cleanPhone = phone.replace(/\D/g, "");
@@ -57,12 +55,14 @@ function AdminSignIn() {
         return;
       }
 
-      setAuthenticator(Boolean(data.authenticator));
-      setDevOtp(data.devOtp || "");
+      if (data.authenticator !== true) {
+        setMessage("Google Authenticator setup required. Contact your administrator.");
+        return;
+      }
+      setOtp("");
       setStep("otp");
-      setMessage(data.message);
 
-    } catch (error) {
+    } catch {
       setMessage("Server connection failed.");
     } finally {
       setLoading(false);
@@ -75,7 +75,7 @@ function AdminSignIn() {
     setMessage("");
 
     if (!/^\d{6}$/.test(otp)) {
-      setMessage("Enter valid 6-digit OTP.");
+      setMessage("Enter a 6-digit Authenticator code.");
       return;
     }
 
@@ -102,10 +102,11 @@ function AdminSignIn() {
       }
 
       setVerificationToken(data.verificationToken);
+      setOtp("");
       setStep("password");
-      setMessage("OTP verified successfully!");
+      setMessage("Authenticator verified.");
 
-    } catch (error) {
+    } catch {
       setMessage("Server connection failed.");
     } finally {
       setLoading(false);
@@ -155,7 +156,7 @@ function AdminSignIn() {
         navigate("/admin", { replace: true });
       }, 700);
 
-    } catch (error) {
+    } catch {
       setMessage("Server connection failed.");
     } finally {
       setLoading(false);
@@ -242,19 +243,19 @@ function AdminSignIn() {
 
             <h2>
               {step === "phone" && "Welcome back!"}
-              {step === "otp" && "Verify your number"}
+              {step === "otp" && "Google Authenticator"}
               {step === "password" && "Almost there!"}
             </h2>
 
             <p className="login-description">
               {step === "phone" &&
-                "Sign in to access your admin dashboard."}
+                "Use your registered mobile number, Google Authenticator and password."}
 
               {step === "otp" &&
-                (authenticator ? "Enter the current Google Authenticator code." : "Enter the verification code sent to your mobile.")}
+                "Open Google Authenticator and enter the current 6-digit code for this admin account."}
 
               {step === "password" &&
-                "Your number is verified. Enter your password."}
+                "Authenticator verified. Enter your password."}
             </p>
 
             {/* STEP INDICATOR */}
@@ -311,7 +312,7 @@ function AdminSignIn() {
                   className="login-submit-btn"
                   disabled={loading}
                 >
-                  {loading ? "Sending OTP..." : "Continue with OTP"}
+                  {loading ? "Checking account..." : "Continue"}
                   {!loading && <span>→</span>}
                 </button>
 
@@ -324,14 +325,14 @@ function AdminSignIn() {
 
               <form onSubmit={verifyOTP} className="login-form">
 
-                <label>6-Digit Verification Code</label>
+                <label>Authenticator code</label>
 
                 <div className="login-input-wrapper otp-input-wrapper">
                   <input
                     type="text"
                     inputMode="numeric"
                     maxLength={6}
-                    placeholder="Enter 6-digit OTP"
+                    placeholder="Enter 6-digit code"
                     value={otp}
                     onChange={(e) =>
                       setOtp(
@@ -346,18 +347,12 @@ function AdminSignIn() {
                   Verification for +91 {cleanPhone}
                 </p>
 
-                {devOtp && (
-                  <div className="dev-otp-box">
-                    Development OTP: <strong>{devOtp}</strong>
-                  </div>
-                )}
-
                 <button
                   type="submit"
                   className="login-submit-btn"
                   disabled={loading}
                 >
-                  {loading ? "Verifying..." : "Verify OTP"}
+                  {loading ? "Verifying..." : "Verify code"}
                   {!loading && <span>→</span>}
                 </button>
 
@@ -367,7 +362,6 @@ function AdminSignIn() {
                   onClick={() => {
                     setStep("phone");
                     setOtp("");
-                    setDevOtp("");
                     setMessage("");
                   }}
                 >
