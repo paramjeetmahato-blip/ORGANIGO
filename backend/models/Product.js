@@ -94,6 +94,7 @@ const variantSchema = new mongoose.Schema(
 
 const productSchema = new mongoose.Schema(
   {
+    catalogBranch: { type: mongoose.Schema.Types.ObjectId, ref: "Branch", immutable: true, index: true },
     // BASIC INFORMATION
 
     name: {

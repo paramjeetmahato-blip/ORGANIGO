@@ -7,6 +7,8 @@ const jwt = require("jsonwebtoken");
 const User = require("../models/User");
 const stores = require("../routes/storeAdmins");
 const riders = require("../routes/riders");
+const products = require("../routes/products");
+const commerce = require("../routes/commerce");
 const uri = process.env.COMMERCE_TEST_URI;
 
 test("Partner creation requires Super Admin and validates the address", async () => {
@@ -33,13 +35,15 @@ test("Partner, manager and rider permissions on a disposable replica set", {skip
   app.use(express.json());
   app.use("/stores",stores);
   app.use("/riders",riders);
+  app.use("/products",products);
+  app.use("/commerce",commerce);
   const server = app.listen(0,"127.0.0.1");
   await new Promise(resolve=>server.once("listening",resolve));
   t.after(()=>server.close());
-  const call = async (user,path,body,method="POST") => {
+  const call = async (user,path,body,method="POST",headers={}) => {
     const token = jwt.sign({userId:user._id,role:user.role},process.env.JWT_SECRET);
     const response = await fetch("http://127.0.0.1:"+server.address().port+path,{
-      method, headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
+      method, headers:{...headers,Authorization:"Bearer "+token,"Content-Type":"application/json"},
       body:JSON.stringify(body)
     });
     return {status:response.status,...await response.json()};
@@ -67,6 +71,24 @@ test("Partner, manager and rider permissions on a disposable replica set", {skip
     branchId:other.branchId,secret:"B".repeat(32),otp:"123456"});
   assert.equal(second.status,200,second.message);
   const otherManager = await User.findById(second.userId);
+  const item = {name:"Store apple",category:"Fruit",price:80,stock:6,unit:"1 kg"};
+  const here = {"X-Store-Id":first.branchId};
+  const there = {"X-Store-Id":other.branchId};
+  assert.equal((await call(owner,"/products",item,"POST",here)).status,403);
+  assert.equal((await call(manager,"/products",item,"POST",there)).status,403);
+  const created = await call(manager,"/products",item,"POST",here);
+  assert.equal(created.status,201,created.message);
+  const productPath="/products/"+created.product._id;
+  const localList=await call(manager,"/products/admin/all",undefined,"GET",here);
+  assert.equal(localList.products[0].stock,6);
+  assert.equal((await call(otherManager,"/products/admin/all",undefined,"GET",there)).count,0);
+  assert.equal((await call(otherManager,productPath,item,"PUT",there)).status,404);
+  assert.equal((await call(otherManager,productPath,undefined,"DELETE",there)).status,404);
+  assert.equal((await call(otherManager,"/commerce/"+first.branchId+"/rates",undefined,"GET")).status,403);
+  const revision={...here,"X-Previous-Stock":"6","X-Stock-Version":String(localList.products[0].stockVersion)};
+  const updated=await call(manager,productPath,{...item,stock:3},"PUT",revision);
+  assert.equal(updated.status,200,updated.message);
+  assert.equal((await call(manager,productPath,item,"PUT",revision)).status,400);
   const registered = await call(otherManager,"/riders",rider);
   assert.equal(registered.status,201,registered.message);
   const path = "/riders/"+registered.profileId+"/status";

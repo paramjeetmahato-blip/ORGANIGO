@@ -506,20 +506,68 @@ sendError(res, error, "Unable to fetch products.");
 // GET ACTIVE PRODUCTS - ADMIN
 // =====================================================
 
+const {assertStoreAccess}=require("../middleware/storeAccess");
+const Inventory=require("../models/Inventory");
+const Price=require("../models/StorePrice");
+
+async function catalogAccess(req,res,next) {
+  try {
+    const id=req.get("X-Store-Id");
+    req.branch=await assertStoreAccess(req.user,id,"MANAGE_PRODUCTS");
+    await assertStoreAccess(req.user,id,"MANAGE_INVENTORY");
+    next();
+  } catch(error) {
+    res.status(error.status || 500).json({message:"Store catalogue unavailable."});
+  }
+}
+
+const scope=req=>({branchId:req.branch._id,organizationId:req.branch.organizationId,variantId:null});
+async function saveListing(req,data,id) {
+  if (data.pricingMode!=="single" || !Number.isSafeInteger(data.stock) || data.price<=0)
+    throwValidationError("Use a single pack with a positive price and whole pack count.");
+  return mongoose.connection.transaction(async session=>{
+    const product=id
+      ? await Product.findOneAndUpdate({_id:id,catalogBranch:req.branch._id,isActive:true},
+          {$set:data},{session,new:true,runValidators:true})
+      : (await Product.create([{...data,catalogBranch:req.branch._id}],{session}))[0];
+    if (!product) throwValidationError("Product unavailable.");
+    const filter={...scope(req),productId:product._id};
+    const inventory=id ? await Inventory.findOne(filter).session(session)
+      : new Inventory({...filter,stockUnit:"PIECE"});
+    if (!inventory || (id && (String(inventory.updatedAt.getTime())!==req.get("X-Stock-Version") ||
+        String(inventory.quantityOnHand)!==req.get("X-Previous-Stock"))))
+      throwValidationError("Stock changed. Refresh the page before editing.");
+    inventory.set({quantityOnHand:data.stock,isActive:true,updatedBy:req.user.userId,updatedAt:new Date()});
+    await inventory.save({session});
+    const rate=(await Price.findOne(filter).session(session)) || new Price(filter);
+    rate.set({purchasePaise:Math.round((data.purchasePrice||0)*100),
+      sellingPaise:Math.round(data.price*100),mrpPaise:Math.round((data.originalPrice||data.price)*100),
+      updatedBy:req.user.userId,isActive:true});
+    await rate.save({session});
+    return product;
+  });
+}
+
 router.get(
 "/admin/all",
 protect,
-authorize("superadmin"),
+authorize("admin"), catalogAccess,
 async (req, res) => {
 try {
 const products = await Product.find({
+catalogBranch:req.branch._id,
 isActive: true,
 }).sort({ createdAt: -1 });
 
+  const stock=await Inventory.find({...scope(req),productId:{$in:products.map(p=>p._id)}}).lean();
+  const byId=new Map(stock.map(row=>[String(row.productId),row]));
   res.status(200).json({
     success: true,
     count: products.length,
-    products,
+    products:products.map(p=>{
+      const row=byId.get(String(p._id));
+      return {...p.toObject(),stock:row?.quantityOnHand??0,stockVersion:row?.updatedAt?.getTime()};
+    }),
   });
 } catch (error) {
   sendError(res, error, "Unable to fetch products.");
@@ -535,10 +583,11 @@ isActive: true,
 router.get(
 "/admin/deleted",
 protect,
-authorize("superadmin"),
+authorize("admin"), catalogAccess,
 async (req, res) => {
 try {
 const products = await Product.find({
+catalogBranch:req.branch._id,
 isActive: false,
 }).sort({ createdAt: -1 });
 
@@ -561,7 +610,7 @@ isActive: false,
 router.get(
 "/admin/:id",
 protect,
-authorize("superadmin"),
+authorize("admin"), catalogAccess,
 async (req, res) => {
 try {
 if (!isValidId(req.params.id)) {
@@ -571,7 +620,7 @@ message: "Invalid product ID.",
 });
 }
 
-  const product = await Product.findById(req.params.id);
+  const product = await Product.findOne({_id:req.params.id,catalogBranch:req.branch._id});
 
   if (!product) {
     return res.status(404).json({
@@ -598,7 +647,7 @@ message: "Invalid product ID.",
 router.patch(
 "/:id/restore",
 protect,
-authorize("superadmin"),
+authorize("admin"), catalogAccess,
 async (req, res) => {
 try {
 if (!isValidId(req.params.id)) {
@@ -608,8 +657,8 @@ message: "Invalid product ID.",
 });
 }
 
-  const product = await Product.findByIdAndUpdate(
-    req.params.id,
+  const product = await Product.findOneAndUpdate(
+    {_id:req.params.id,catalogBranch:req.branch._id},
     { isActive: true },
     { new: true, runValidators: true }
   );
@@ -640,12 +689,12 @@ message: "Invalid product ID.",
 router.post(
 "/",
 protect,
-authorize("superadmin"),
+authorize("admin"), catalogAccess,
 async (req, res) => {
 try {
 const productData = await buildProductData(req.body);
 
-  const product = await Product.create(productData);
+  const product = await saveListing(req,productData);
 
   res.status(201).json({
     success: true,
@@ -666,7 +715,7 @@ const productData = await buildProductData(req.body);
 router.put(
 "/:id",
 protect,
-authorize("superadmin"),
+authorize("admin"), catalogAccess,
 async (req, res) => {
 try {
 if (!isValidId(req.params.id)) {
@@ -676,9 +725,7 @@ message: "Invalid product ID.",
 });
 }
 
-  const existingProduct = await Product.findById(
-    req.params.id
-  );
+  const existingProduct = await Product.findOne({_id:req.params.id,catalogBranch:req.branch._id});
 
   if (!existingProduct) {
     return res.status(404).json({
@@ -692,14 +739,7 @@ message: "Invalid product ID.",
     existingProduct
   );
 
-  const product = await Product.findByIdAndUpdate(
-    req.params.id,
-    { $set: updateData },
-    {
-      new: true,
-      runValidators: true,
-    }
-  );
+  const product = await saveListing(req,updateData,req.params.id);
 
   res.status(200).json({
     success: true,
@@ -720,7 +760,7 @@ message: "Invalid product ID.",
 router.delete(
 "/:id",
 protect,
-authorize("superadmin"),
+authorize("admin"), catalogAccess,
 async (req, res) => {
 try {
 if (!isValidId(req.params.id)) {
@@ -730,8 +770,8 @@ message: "Invalid product ID.",
 });
 }
 
-  const product = await Product.findByIdAndUpdate(
-    req.params.id,
+  const product = await Product.findOneAndUpdate(
+    {_id:req.params.id,catalogBranch:req.branch._id},
     { isActive: false },
     { new: true }
   );

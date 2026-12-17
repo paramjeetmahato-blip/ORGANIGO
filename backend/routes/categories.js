@@ -55,7 +55,7 @@ router.get("/", async (req, res) => {
 router.get(
   "/admin/all",
   protect,
-  authorize("superadmin"),
+  authorize("superadmin", "admin"),
   async (req, res) => {
     try {
       const categories = await Category.find()

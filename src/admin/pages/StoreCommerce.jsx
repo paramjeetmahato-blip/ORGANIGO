@@ -59,40 +59,52 @@ function Editor({path,labels,title}){
   </form>;
 }
 
+export function SharedStock({branchId}){
+  const [products,setProducts]=useState([]);
+  const [product,choose]=useState("");
+  const [error,setError]=useState("");
+  const path="commerce/"+branchId+"/rates";
+  useEffect(()=>{
+    const controller=new AbortController();
+    request(path,null,controller.signal).then(data=>setProducts(data.products))
+      .catch(e=>{if(!controller.signal.aborted)setError(e.message)});
+    return ()=>controller.abort();
+  },[path]);
+  return <details className="st-panel store-commerce">
+    <summary>Set price and stock for an existing shared product</summary>
+    {error && <p role="alert">{error}</p>}
+    <label>Shared product<select value={product} onChange={e=>choose(e.target.value)}>
+      <option value="">Choose a product</option>
+      {products.map(p=><option key={p._id} value={p._id}>{p.name} - {p.unit}</option>)}
+    </select></label>
+    {product && <Editor key={product} path={path+"/"+product} labels={prices} title="Price and stock"/>}
+  </details>;
+}
+
 export default function StoreCommerce(){
   const [stores,setStores]=useState([]);
-  const [products,setProducts]=useState([]);
   const [selected,select]=useState("");
-  const [product,choose]=useState("");
   const [error,setError]=useState("");
   useEffect(()=>{
     const controller=new AbortController();
-    Promise.all(["commerce/stores","products/admin/all"].map(path=>request(path,null,controller.signal)))
-      .then(([list,catalog])=>{
+    request("commerce/stores",null,controller.signal)
+      .then(list=>{
         setStores(list.stores);
         select(list.stores.find(s=>s.scope===list.active)?.id||"default");
-        setProducts(catalog.products);
+
       }).catch(e=>{if(!controller.signal.aborted)setError(e.message)});
     return ()=>controller.abort();
   },[]);
   return <section className="st-panel store-commerce">
-    <h2>Store pricing & charges</h2>
+    <h2>Store service charges</h2>
     {error && <p role="alert">{error}</p>}
     {selected && <>
-      <label>Manage store<select value={selected} onChange={e=>{select(e.target.value);choose("")}}>
+      <label>Manage store<select value={selected} onChange={e=>{select(e.target.value)}}>
         {stores.map(s=><option value={s.id} key={s.id}>{s.name}</option>)}
       </select></label>
       <small>{stores.find(s=>s.id===selected)?.scope} · This selection only changes the settings you edit.</small>
       <p>Use 0 to turn a fee or free delivery threshold off. Product prices include tax. GST here applies to service fees only.</p>
       <Editor key={selected} path={"commerce/"+selected+"/settings"} labels={fees} title="Service charges"/>
-      {selected!=="default" && <>
-        <label>Product<select value={product} onChange={e=>choose(e.target.value)}>
-          <option value="">Choose a product</option>
-          {products.map(p=><option key={p._id} value={p._id}>{p.name} · {p.unit}</option>)}
-        </select></label>
-        {product && <><small>PRD-{product.toUpperCase()}</small>
-          <Editor key={selected+product} path={"commerce/"+selected+"/rates/"+product} labels={prices} title="Price and stock"/></>}
-      </>}
     </>}
   </section>;
 }

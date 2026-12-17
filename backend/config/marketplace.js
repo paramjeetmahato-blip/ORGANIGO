@@ -87,7 +87,7 @@ async function selected(items,shop,point,session) {
   if (!entries.length || !validLocation(point)) return null;
   const quantities=new Map(entries.map(i=>[i.productId,i.quantity]));
   const products=await Product.find({_id:{$in:[...quantities.keys()]},isActive:true})
-    .select("name image price originalPrice stock unit sku hsn").session(session);
+    .select("name image price originalPrice stock unit sku hsn catalogBranch").session(session);
   const result=await resolve(products,shop,point,quantities,session);
   if (!result) return null;
   const lookup=new Map(result.map(p=>[String(p._id),p]));

@@ -31,7 +31,7 @@ export default function AdminLayout({ menuItems, activeTab, sidebarOpen, current
         <div className="st-crumb"><Icon name="store"/>{currentUser.panelLabel} <span>/</span></div>
         <strong>{menuItems.find(x=>x.id===activeTab)?.label || "Add product"}</strong>
         <Link aria-label="View store" to="/" target="_blank" rel="noopener">View store <Icon name="external"/></Link>
-        {currentUser.role==="superadmin" && activeTab!=="add" && activeTab!=="inventory" && <button className="st-primary" onClick={()=>onChangeTab("add")}><Icon name="plus"/>Add product</button>}
+        {currentUser.role==="admin" && activeTab!=="add" && activeTab!=="inventory" && <button className="st-primary" onClick={()=>onChangeTab("add")}><Icon name="plus"/>Add product</button>}
       </header>
       <main key={activeTab} className="st-page">{children}</main>
       <footer className="st-footer"><span>© {new Date().getFullYear()} ORGANIGO</span>

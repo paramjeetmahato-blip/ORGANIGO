@@ -526,13 +526,13 @@ function Panel({panelLabel,stores,partner,alternate}) {
       { id: "store-admins", label: "Stores & Admins", group: "Business Management" }
     ] : []),
 
+    ...(!isSuperAdmin ? [{id:"inventory",label:"Products & stock",group:"Catalogue"}] : []),
     { id: "orders", label: "Orders", group: "Operations" },
     { id: "riders", label: "Rider Management" },
     { id: "payments", label: "Payments" },
 
     ...(isSuperAdmin ? [
-      { id: "inventory", label: "Products", group: "Catalogue" },
-      { id: "categories", label: "Categories" },
+      { id: "categories", label: "Website categories", group: "Platform settings" },
       { id: "delivery", label: "Delivery Settings", group: "Settings" }
     ] : []),
 
@@ -572,7 +572,7 @@ function Panel({panelLabel,stores,partner,alternate}) {
           deliveredOrders={deliveredOrders}
           totalRevenue={totalRevenue}
           delivery={delivery}
-          onAdd={name=>changeTab("add",name)}
+          riders={riders}
           onRefreshOrders={refreshDashboard}
           onChangeTab={changeTab}
           todayOrders={todayOrders}
@@ -586,7 +586,7 @@ function Panel({panelLabel,stores,partner,alternate}) {
 
       {activeTab === "payments" && <Payments owner={currentUser.role==="superadmin"} orders={orders} loading={ordersLoading} error={ordersError} gateway={gateway} refresh={fetchOrders}/>}
       {["inventory","add"].includes(activeTab) && (
-        <ProductInventory startAdd={activeTab==="add"} service={service} onChangeTab={changeTab}/>
+        <ProductInventory stores={stores} startAdd={activeTab==="add"} service={service} onChangeTab={changeTab}/>
       )}
 
       {/* =====================================

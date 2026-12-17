@@ -1,3 +1,4 @@
+import { SharedStock } from "./StoreCommerce";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { notifyCatalogChange, serviceFor } from "../../utils/storeCatalog";
@@ -62,7 +63,22 @@ const calculateProfit = (purchase, selling) => {
 // COMPONENT
 // =====================================
 
-function ProductInventory({startAdd,service,onChangeTab}) {
+function ProductInventory({stores, ...props}) {
+  const [selected, select] = useState("");
+  const branchId = stores?.find(store=>store._id===selected)?._id || stores?.[0]?._id;
+  if (!branchId) return <p>No store assigned.</p>;
+  return <div className="st-stack">
+    <label className="st-panel store-commerce">Store
+      <select value={branchId} onChange={event=>select(event.target.value)}>
+        {stores.map(store=><option value={store._id} key={store._id}>{store.branchName} - {store.branchCode}</option>)}
+      </select>
+    </label>
+    {!props.startAdd && <SharedStock key={branchId} branchId={branchId}/>}
+    <BranchProducts key={branchId} branchId={branchId} {...props}/>
+  </div>;
+}
+
+function BranchProducts({branchId,startAdd,service,onChangeTab}) {
   const [showForm,setShowForm] = useState(startAdd);
   const [advanced,setAdvanced] = useState(false);
   const [group,setGroup] = useState(service);
@@ -128,7 +144,7 @@ function ProductInventory({startAdd,service,onChangeTab}) {
     try {
       const response = await fetch(`${API_URL}/products/admin/all`, {
         headers: {
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token}`, "X-Store-Id": branchId,
         },
       });
 
@@ -143,7 +159,7 @@ function ProductInventory({startAdd,service,onChangeTab}) {
       console.error("Product Fetch Error:", err);
       setError(err.message);
     }
-  }, [token]);
+  }, [token, branchId]);
 
   // =====================================
   // FETCH CATEGORIES
@@ -153,7 +169,7 @@ function ProductInventory({startAdd,service,onChangeTab}) {
     try {
       const response = await fetch(`${API_URL}/categories/admin/all`, {
         headers: {
-          Authorization: `Bearer ${token}`,
+          Authorization: `Bearer ${token}`, "X-Store-Id": branchId,
         },
       });
 
@@ -170,7 +186,7 @@ function ProductInventory({startAdd,service,onChangeTab}) {
       console.error("Category Fetch Error:", err);
       setError(err.message);
     }
-  }, [token]);
+  }, [token, branchId]);
 
   useEffect(() => {
     const loadData = async () => {
@@ -439,8 +455,12 @@ function ProductInventory({startAdd,service,onChangeTab}) {
           method: editingId ? "PUT" : "POST",
 
           headers: {
+            ...(editingId ? {
+              "X-Stock-Version": products.find(p=>p._id===editingId)?.stockVersion,
+              "X-Previous-Stock": products.find(p=>p._id===editingId)?.stock,
+            } : {}),
             "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${token}`, "X-Store-Id": branchId,
           },
 
           body: JSON.stringify(payload),
@@ -535,7 +555,7 @@ function ProductInventory({startAdd,service,onChangeTab}) {
         {
           method: "DELETE",
           headers: {
-            Authorization: `Bearer ${token}`,
+            Authorization: `Bearer ${token}`, "X-Store-Id": branchId,
           },
         }
       );
@@ -802,8 +822,7 @@ function ProductInventory({startAdd,service,onChangeTab}) {
               onChange={handleChange}
             >
               <option value="single">Single Pricing</option>
-              <option value="tiered">Bulk / Tiered Pricing</option>
-              <option value="variants">Multiple Pack Sizes / Variants</option>
+
             </select>
           </div>
 

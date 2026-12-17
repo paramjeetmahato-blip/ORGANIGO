@@ -60,7 +60,8 @@ router.post("/quote",customer,run(async req=>{
   return market.quote(cart.items,shop,req.body.location,req.body.extras);
 }));
 
-router.use(authorize("superadmin"));
+router.use("/stores",authorize("superadmin"));
+router.use("/:id/settings",authorize("superadmin"));
 router.get("/stores",run(async()=>{
   const branches=await Branch.find({isActive:true}).select("branchName branchCode");
   return {active:(await store()).scope,stores:[{id:"default",name:"Chaibasa · master",scope:"CHAIBASA_MAIN"},
@@ -83,10 +84,21 @@ router.put("/:id/settings",run(async req=>{
   return {rules};
 }));
 
+const {assertStoreAccess}=require("../middleware/storeAccess");
+router.use("/:id/rates",authorize("admin"),async (req,res,next)=>{
+  try {
+    await assertStoreAccess(req.user,req.params.id,"MANAGE_INVENTORY");
+    next();
+  } catch(error) { res.status(error.status || 500).json({message:"Store inventory unavailable."}); }
+});
+router.get("/:id/rates",run(async()=>({
+  products:await Product.find({catalogBranch:null,isActive:true}).select("name unit").sort({name:1})
+})));
+
 async function stockRecords(req,session=null){
   const shop=await selected(req,session);
   check(shop.filter && mongoose.isObjectIdOrHexString(req.params.product),"Select a branch and product.");
-  const product=await Product.findOne({_id:req.params.product,isActive:true}).session(session);
+  const product=await Product.findOne({_id:req.params.product,isActive:true,catalogBranch:null}).session(session);
   check(product,"Unknown product.");
   const filter={...shop.filter,productId:product._id};
   const price=await Price.findOne(filter).select("+purchasePaise").session(session);

@@ -70,6 +70,7 @@ async function catalog(products,shop,session=null) {
     stocks=new Map((await Inventory.find(query).session(session)).map(p=>[String(p.productId),p]));
   }
   return rows.flatMap(p=>{
+    if (p.catalogBranch && String(p.catalogBranch)!==String(shop.filter?.branchId)) return [];
     const id=String(p._id);
     if(shop.filter){
       const rate=prices.get(id), inv=stocks.get(id);
@@ -85,7 +86,7 @@ async function catalog(products,shop,session=null) {
 async function lines(items,shop,session=null,strict=true) {
   const entries=normalize(items);
   const products=await Product.find({_id:{$in:entries.map(i=>i.productId)},isActive:true})
-    .select("name image price originalPrice stock unit sku hsn").session(session);
+    .select("name image price originalPrice stock unit sku hsn catalogBranch").session(session);
   const lookup=new Map((await catalog(products,shop,session)).map(p=>[String(p._id),p]));
   return entries.map(({productId,quantity})=>{
     const p=lookup.get(productId);
