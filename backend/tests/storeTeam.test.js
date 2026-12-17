@@ -21,7 +21,7 @@ test("Partner creation requires Super Admin and validates the address", async ()
   assert.equal(status,400);
 });
 
-test("Partner, manager and rider permissions on a disposable replica set", {skip: !uri}, async t => {
+test("Own, franchise and partner stores, delivery activation, manager and rider permissions on a disposable replica set", {skip: !uri}, async t => {
   assert.match(uri,/^mongodb:\/\/127\.0\.0\.1:\d+\/?(?:\?replicaSet=[a-zA-Z0-9_-]+)?$/);
   process.env.JWT_SECRET = crypto.randomBytes(32).toString("hex");
   const dbName = "team_test_" + new mongoose.Types.ObjectId();
@@ -56,6 +56,17 @@ test("Partner, manager and rider permissions on a disposable replica set", {skip
   assert.equal(first.status,200,first.message);
   const other = await call(owner,"/stores/partner",{...partner,branchCode:"STORE02"});
   assert.equal(other.status,200,other.message);
+  for (const branchType of ["OWN","FRANCHISE"]) {
+    const result=await call(owner,"/stores/partner",{...partner,branchType,
+      branchCode:branchType+"_01",branchName:"Test "+branchType});
+    assert.equal(result.status,200,result.message);
+  }
+  const options=await call(owner,"/stores/options",undefined,"GET");
+  assert.deepEqual(options.stores.map(s=>s.branchType).sort(),["FRANCHISE","OWN","PARTNER","PARTNER"]);
+  assert.equal(options.admins.length,0);
+  const zone={enabled:true,latitude:22.55,longitude:85.8,radius:5};
+  const delivery="/stores/"+first.branchId+"/delivery";
+  assert.equal((await call(owner,delivery,zone,"PATCH")).status,400);
   const totp = require("../config/adminTotp");
   t.mock.method(totp,"verify",()=>123);
   const added = await call(owner,"/stores",{name:"Test manager",phone:"9000000002",password,
@@ -63,6 +74,12 @@ test("Partner, manager and rider permissions on a disposable replica set", {skip
   assert.equal(added.status,200,added.message);
   const manager = await User.findById(added.userId).select("+adminTotp");
   assert.ok(manager.adminTotp);
+  assert.equal((await call(manager,delivery,zone,"PATCH")).status,403);
+  const enabled=await call(owner,delivery,zone,"PATCH");
+  assert.equal(enabled.status,200,enabled.message);
+  const after=await call(owner,"/stores/options",undefined,"GET");
+  assert.equal(after.admins.length,1);
+  assert.deepEqual(after.stores.filter(s=>s.marketplaceEnabled).map(s=>s._id),[first.branchId]);
   assert.equal((await call(manager,"/stores/partner",partner)).status,403);
   const rider = {name:"Test rider",phone:"9000000003",password,vehicleType:"CYCLE",branchId:other.branchId};
   assert.equal((await call(manager,"/riders",rider)).status,403);
