@@ -649,7 +649,7 @@ function Panel({panelLabel,stores,partner,alternate}) {
       ===================================== */}
 
       {activeTab === "about" && (
-        <AboutOrganigo />
+        <AboutOrganigo owner={isSuperAdmin} />
       )}
 
     </AdminLayout>

@@ -1,3 +1,4 @@
+import Licenses from "../components/Licenses";
 import AboutNav from "./AboutNav";
 import { useNavigate, useParams } from "react-router-dom";
 import "../styles/About.css";
@@ -275,24 +276,7 @@ const aboutContent = {
   // LICENSES AND REGISTRATIONS
   licenses: {
     title: "Licenses and Registrations",
-    sections: [
-      {
-        heading: "Business Information",
-        text: "Official business identity and registration details will be published here after verification.",
-      },
-      {
-        heading: "GST Registration",
-        text: "GST registration details: To be added if applicable and obtained.",
-      },
-      {
-        heading: "FSSAI Registration",
-        text: "Applicable food business registration details: To be added after verification, if required.",
-      },
-      {
-        heading: "Other Licenses",
-        text: "Other applicable business licenses and registrations will be listed here once obtained and verified.",
-      },
-    ],
+    sections: [],
   },
 
   // CONTACT US
@@ -390,7 +374,7 @@ function AboutDetails() {
           <p>Freshness Delivered to Your Doorstep.</p>
         </div>
 
-        {/* INFORMATION SECTIONS */}
+        {section === "licenses" && <Licenses />}
         {content.sections.map((item, index) => (
           <section className="about-section" key={index}>
             <h3>{item.heading}</h3>

@@ -1,4 +1,5 @@
-function AboutOrganigo() {
+import Licenses from "../../components/Licenses";
+function AboutOrganigo({ owner }) {
   return (
     <section className="about-organigo-page">
 
@@ -56,6 +57,8 @@ function AboutOrganigo() {
         </div>
       </div>
 
+      {owner && <Licenses editable />}
+
       {/* LEGAL */}
       <div className="about-organigo-card">
         <h2>Legal & Information</h2>
@@ -76,13 +79,7 @@ function AboutOrganigo() {
           <span>›</span>
         </div>
 
-        <div className="about-link-row">
-          <div>
-            <strong>Licenses & Registrations</strong>
-            <p>Business and platform registration information.</p>
-          </div>
-          <span>›</span>
-        </div>
+        <a className="about-link-row" href="/about/licenses">View public licences &amp; registrations</a>
 
         <div className="about-link-row">
           <div>
