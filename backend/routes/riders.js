@@ -219,7 +219,7 @@ router.get("/", async (req, res) => {
 
 // REGISTER NEW RIDER
 
-router.post("/", async (req, res) => {
+router.post("/", authorize("admin"), async (req, res) => {
   let session;
 
   try {
@@ -330,7 +330,7 @@ router.post("/", async (req, res) => {
         req.user,
         branchId,
         "MANAGE_DELIVERY",
-        { session, allowSuperAdmin: true }
+        { session, allowSuperAdmin: false }
       );
 
       const existingUser = await User.exists({

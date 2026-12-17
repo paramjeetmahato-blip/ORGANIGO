@@ -636,6 +636,7 @@ function Panel({panelLabel,stores,partner,alternate}) {
 
       {activeTab === "riders" && (
           <RiderManagement
+            canRegister={currentUser.role === "admin"}
             allowedStores={stores} onChanged={fetchRiders}
           />
         )}

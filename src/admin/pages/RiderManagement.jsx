@@ -53,7 +53,7 @@ async function request(path = "", options = {}) {
   return data;
 }
 
-export default function RiderManagement({ onChanged, allowedStores, monitoring = false }) {
+export default function RiderManagement({ onChanged, allowedStores, canRegister = false, monitoring = false }) {
   const [riders, setRiders] = useState([]);
   const [stores, setStores] = useState([]);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -113,7 +113,7 @@ export default function RiderManagement({ onChanged, allowedStores, monitoring =
   const register = async (event) => {
     event.preventDefault();
 
-    if (busy || monitoring) return;
+    if (busy || monitoring || !canRegister) return;
 
     setBusy(true);
     setError("");
@@ -242,12 +242,12 @@ export default function RiderManagement({ onChanged, allowedStores, monitoring =
             DELIVERY OPERATIONS
           </span>
           <h1>Rider Management</h1>
-          <p>{monitoring
-      ? "Monitor delivery partners across active stores."
+          <p>{!canRegister || monitoring
+      ? "Store admins register riders for their assigned stores."
       : "Manage delivery partners in your authorized stores."}</p>
         </div>
 
-        {!monitoring && (
+        {canRegister && !monitoring && (
           <button
             className="rm-primary"
             onClick={() => setShowForm(!showForm)}
@@ -279,7 +279,7 @@ export default function RiderManagement({ onChanged, allowedStores, monitoring =
         ))}
       </div>
 
-      {showForm && !monitoring && (
+      {canRegister && showForm && !monitoring && (
         <form className="rm-card" onSubmit={register}>
           <h2>Register Delivery Partner</h2>
 
