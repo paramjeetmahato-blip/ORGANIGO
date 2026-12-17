@@ -13,6 +13,7 @@ export default function Operations({orders,stores,partner,onChangeTab,loading,er
       <p>{stores.map(s=>s.branchName).join(" · ")||"Ask your Super Admin to assign an active store."}</p>
       <button onClick={()=>onChangeTab("orders")}>Manage orders →</button>
       <button onClick={()=>onChangeTab(partner?"payments":"riders")}>{partner?"Transactions":"Manage riders"} →</button>
+      <button disabled={!stores.length} onClick={()=>onChangeTab("inventory")}>Products &amp; stock &rarr;</button>
     </header>
     {error || loading ? <p role="status">{error||"Loading orders…"}</p>:<>
     <div className="ops-stats">{stats.map(([label,value])=><article key={label}>{label}<strong>{value}</strong></article>)}</div>

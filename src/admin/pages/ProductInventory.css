@@ -709,3 +709,26 @@
 .pi-store-preview img { width:78px; height:78px; object-fit:contain; border-radius:12px; background:white; }
 .pi-store-preview div { display:grid; gap:4px; flex:1 1 180px; overflow-wrap:anywhere; }
 .pi-store-preview small, .pi-store-preview b { color:#14633b; font-size:13px; }
+
+.product-inventory .pi-inventory-counts {grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pi-inventory-counts button {cursor:pointer;text-align:left;transition:background .15s}
+.pi-inventory-counts button[aria-pressed=true] {background:#eef9f2;border-color:#198b54;box-shadow:inset 0 -3px #198b54}
+.pi-inventory-counts button:nth-child(3) strong {color:#b54513}
+.pi-photo {grid-column:1/-1;display:flex;align-items:center;gap:20px;padding:16px;border:1px solid #d4e8db;border-radius:18px;background:linear-gradient(110deg,#f0faf4,#fff)}
+.pi-photo-frame {width:124px;aspect-ratio:1;flex:none;display:grid;place-items:center;border-radius:14px;background:white;border:1px solid #dce9df;overflow:hidden}
+.pi-photo-frame img {width:100%;height:100%;object-fit:contain}
+.pi-photo-frame svg {width:42%;color:#518465}
+.pi-photo strong {color:#154431;font-size:17px}
+.pi-photo p {margin:5px 0 10px;font-size:14px;color:#395b49}
+.pi-photo small {font-size:12px;color:#51665b}
+.pi-photo-buttons {display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.pi-photo-buttons button {padding:10px 14px;min-height:40px;border-radius:10px;border:1px solid #cde1d4;background:white;color:#105a38;font-weight:650;cursor:pointer}
+.pi-photo-buttons button:first-child {background:#08683f;color:white;border-color:#08683f}
+.pi-photo-buttons button:hover {box-shadow:0 0 0 2px #ffb762}
+@media(max-width:760px){
+  .product-inventory .pi-inventory-counts {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .pi-photo {padding:12px;gap:12px;align-items:flex-start;flex-wrap:wrap}
+  .pi-photo-frame {width:90px}
+  .pi-photo>div:last-child {flex:1 1 165px}
+  .pi-photo-buttons button {min-height:44px;padding:8px 10px}
+}

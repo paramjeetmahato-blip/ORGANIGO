@@ -274,6 +274,7 @@ function Panel({panelLabel,stores,partner,alternate}) {
   // RIDER MANAGEMENT STATE
   // ===========================================
 
+  const [catalogStore, setCatalogStore] = useState("");
   const [riders, setRiders] = useState([]);
   const [ridersLoading, setRidersLoading] = useState(false);
   const [assigningOrder, setAssigningOrder] = useState("");
@@ -586,7 +587,7 @@ function Panel({panelLabel,stores,partner,alternate}) {
 
       {activeTab === "payments" && <Payments owner={currentUser.role==="superadmin"} orders={orders} loading={ordersLoading} error={ordersError} gateway={gateway} refresh={fetchOrders}/>}
       {["inventory","add"].includes(activeTab) && (
-        <ProductInventory stores={stores} startAdd={activeTab==="add"} service={service} onChangeTab={changeTab}/>
+        <ProductInventory selected={catalogStore} select={setCatalogStore} stores={stores} startAdd={activeTab==="add"} service={service} onChangeTab={changeTab}/>
       )}
 
       {/* =====================================

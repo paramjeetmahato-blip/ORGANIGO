@@ -1,5 +1,6 @@
+import { matchPhoto, inventoryMatch } from "../../utils/productPhotos.mjs";
 import { SharedStock } from "./StoreCommerce";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { notifyCatalogChange, serviceFor } from "../../utils/storeCatalog";
 import { getToken } from "../../utils/auth";
@@ -63,8 +64,7 @@ const calculateProfit = (purchase, selling) => {
 // COMPONENT
 // =====================================
 
-function ProductInventory({stores, ...props}) {
-  const [selected, select] = useState("");
+function ProductInventory({stores, selected, select, ...props}) {
   const branchId = stores?.find(store=>store._id===selected)?._id || stores?.[0]?._id;
   if (!branchId) return <p>No store assigned.</p>;
   return <div className="st-stack">
@@ -82,7 +82,7 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
   const [showForm,setShowForm] = useState(startAdd);
   const [advanced,setAdvanced] = useState(false);
   const [group,setGroup] = useState(service);
-  const [stockFilter,setStockFilter] = useState(false);
+  const [stockFilter,setStockFilter] = useState("");
   const [imageBusy,setImageBusy] = useState(false);
   const token = getToken();
 
@@ -99,7 +99,14 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
   const [manualCategory, setManualCategory] = useState(false);
 
   const [editingId, setEditingId] = useState(null);
-  const [imagePreview, setImagePreview] = useState("");
+  const [photoMode, setPhotoMode] = useState("auto");
+  const [failedPhoto, setFailedPhoto] = useState("");
+  const [readyPhoto, setReadyPhoto] = useState("");
+  const upload = useRef(null);
+  const suggestion = useMemo(() => matchPhoto(form.name, products.filter(p=>p._id!==editingId)), [form.name,products,editingId]);
+  const candidate = photoMode==="auto" ? suggestion?.src : form.image;
+  const imagePreview = candidate && candidate!==failedPhoto ? candidate : "";
+  const pendingPhoto = !!imagePreview && readyPhoto!==imagePreview;
 
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState("all");
@@ -231,33 +238,29 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
 
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      alert("Please select a valid image.");
-      e.target.value = "";
+    e.target.value = "";
+    setError("");
+    if (!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 2*1024*1024) {
+      setError("Choose a JPG, PNG or WebP photo up to 2 MB.");
       return;
     }
-
-    if (file.size > 2 * 1024 * 1024) {
-      alert("Image size must be less than 2 MB.");
-      e.target.value = "";
-      return;
-    }
-
     setImageBusy(true);
     const reader = new FileReader();
-
     reader.onloadend = () => {
       setImageBusy(false);
-      if (!reader.result) return setError("Image could not be read.");
-      setForm((previous) => ({
-        ...previous,
-        image: reader.result,
-      }));
-
-      setImagePreview(reader.result);
+      if (!reader.result) return setError("Could not read this photo.");
+      setFailedPhoto("");
+      setForm(previous=>({...previous,image:reader.result}));
+      setPhotoMode("upload");
     };
-
     reader.readAsDataURL(file);
+  };
+
+  const changePhoto = mode => {
+    setPhotoMode(mode);
+    setFailedPhoto("");
+    setError("");
+    setForm(previous=>({...previous,image:""}));
   };
 
   // =====================================
@@ -269,7 +272,8 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
     setForm(initialForm);
     setAdvanced(false);
     setEditingId(null);
-    setImagePreview("");
+    setPhotoMode("auto");
+    setFailedPhoto("");
   };
 
   // =====================================
@@ -398,10 +402,14 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
     }
 
     if (saving || imageBusy) return;
-    const formElement = e.currentTarget;
+    if (pendingPhoto || (candidate && !imagePreview)) {
+      setError("Wait for the photo, upload another one or select No photo.");
+      return;
+    }
     const again = e.nativeEvent.submitter?.value === "again";
     const payload = {
       ...form,
+      image: imagePreview,
 
       purchasePrice: Number(form.purchasePrice || 0),
       price:
@@ -483,8 +491,8 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
       resetForm();
       if (again) {
         setForm({...initialForm,categoryId:form.categoryId,subCategoryId:form.subCategoryId,unit:form.unit});
-        formElement.querySelector('input[type="file"]').value="";
-      } else { setShowForm(false);if(startAdd) onChangeTab("inventory"); setGroup(""); setSearch(""); setStockFilter(false); setFilterType("all"); }
+
+      } else { setShowForm(false);if(startAdd) onChangeTab("inventory"); setGroup(""); setSearch(""); setStockFilter(""); setFilterType("all"); }
       window.scrollTo(0,0);
       await fetchProducts();
     } catch (err) {
@@ -522,7 +530,8 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
       variants: product.variants || [],
     });
 
-    setImagePreview(product.image || "");
+    setPhotoMode("saved");
+    setFailedPhoto("");
 
     setError("");
     setSuccess("");
@@ -580,51 +589,20 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
   // =====================================
 
   const filteredProducts = useMemo(() => {
-    const normalizedSearch = search.toLowerCase();
-
-    return products.filter((product) => {
-      const matchesSearch = product.name
-        .toLowerCase()
-        .includes(normalizedSearch);
-
-      const matchesType =
-        filterType === "all" ||
-        product.productType === filterType;
-
-      return matchesSearch && matchesType && (!stockFilter || Number(product.stock || 0)<=5);
-    });
+    return products.filter(product => inventoryMatch(product, search, stockFilter)
+      && (filterType === "all" || product.productType === filterType));
   }, [products, search, filterType, stockFilter]);
 
   // =====================================
   // SUMMARY
   // =====================================
 
-  const {
-    totalProducts,
-    lowStockProducts,
-    totalVariants
-  } = useMemo(() => {
-    let lowStockProducts = 0;
-    let totalVariants = 0;
-
-    for (const product of products) {
-      if (Number(product.stock || 0) <= 5) {
-        lowStockProducts++;
-      }
-
-      totalVariants += product.variants?.length || 0;
-    }
-
-    return {
-      totalProducts: products.length,
-      lowStockProducts,
-      totalVariants
-    };
-  }, [products]);
-
-  // =====================================
-  // RENDER
-  // =====================================
+  const counters = [
+    ["", "All products", products.length],
+    ["low", "Low stock (5 or fewer)", products.filter(p=>Number(p.stock||0)<=5).length],
+    ["empty", "Out of stock", products.filter(p=>!Number(p.stock)).length],
+    ["missing", "Missing photo", products.filter(p=>!p.image).length],
+  ];
 
   return (
     <section className="product-inventory">
@@ -648,27 +626,18 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
 
       {/* SUMMARY */}
 
-      {!showForm && <div className="pi-summary-grid">
-        <div className="pi-summary-card">
-          <span>Total Products</span>
-          <strong>{totalProducts}</strong>
-        </div>
-
-        <button className="pi-summary-card" aria-pressed={stockFilter} onClick={()=>setStockFilter(!stockFilter)}>
-          <span>{stockFilter?"Show all products":"Low stock (5 or fewer)"}</span><strong>{lowStockProducts}</strong>
-        </button>
-
-        <div className="pi-summary-card">
-          <span>Total Variants</span>
-          <strong>{totalVariants}</strong>
-        </div>
+      {!showForm && <div className="pi-summary-grid pi-inventory-counts">
+        {counters.map(([key,title,count])=><button key={title} className="pi-summary-card"
+          aria-pressed={stockFilter===key} onClick={()=>{setStockFilter(key);setSearch("");setFilterType("all")}}>
+          <span>{title}</span><strong>{count}</strong>
+        </button>)}
       </div>}
 
       {showForm && <div className="pi-card">
         <form onSubmit={handleSubmit}>
           <div className="st-head"><h2>{group || "Product details"}</h2>
             {group && <button className="st-link" type="button" onClick={()=>setGroup("")}>All services</button>}</div>
-          {!loading && !choices.length && <p role="alert">Create a main category {group && "for "+group} first. <button type="button" className="st-link" onClick={()=>onChangeTab("categories")}>Add category</button></p>}
+          {!loading && !choices.length && <p role="alert">Ask your Super Admin to add an active website category.</p>}
           {/* BASIC DETAILS */}
 
 
@@ -726,23 +695,32 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
               </select>
             </div>
 
-            <div className="pi-field">
-              <label>Product Image</label>
-
-              <input
-                type="file"
-                accept="image/*"
-                onChange={handleImageChange}
-              />
-            </div>
-
+            <section className="pi-photo" aria-label="Product photo">
+              <div className="pi-photo-frame">
+                {imagePreview ? <img key={imagePreview} src={imagePreview} alt={form.name || "Product preview"}
+                  referrerPolicy="no-referrer" onLoad={()=>setReadyPhoto(imagePreview)}
+                  onError={()=>setFailedPhoto(imagePreview)} /> :
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="2"/>
+                    <path d="m4 18 5-4 3 2 4-5 5 6"/>
+                  </svg>}
+              </div>
+              <div>
+                <strong>Product photo</strong>
+                <p aria-live="polite">{imageBusy ? "Reading photo..." : candidate && !imagePreview ? "Photo unavailable. Retry or upload a photo." :
+                  pendingPhoto ? "Loading photo..." : imagePreview ?
+                  (photoMode==="auto" ? suggestion.label+" - check before saving." : photoMode==="saved" ? "Saved photo" : "Your upload") :
+                  photoMode==="auto" ? (form.name.trim() ? "No matching photo yet. Upload your own." : "Try Fresh Apple, Aloo or Tomato.") : "No photo selected."}</p>
+                <input hidden ref={upload} type="file" aria-label="Choose product photo" accept="image/jpeg,image/png,image/webp" onChange={handleImageChange}/>
+                <div className="pi-photo-buttons">
+                  <button type="button" disabled={saving||imageBusy} onClick={()=>upload.current.click()}>{imagePreview?"Change photo":"Upload photo"}</button>
+                  {(photoMode!=="auto" || failedPhoto) && <button type="button" disabled={saving||imageBusy} onClick={()=>changePhoto("auto")}>Auto photo</button>}
+                  {candidate && <button type="button" disabled={saving||imageBusy} onClick={()=>changePhoto("none")}>No photo</button>}
+                </div>
+                <small>JPG, PNG or WebP up to 2 MB</small>
+              </div>
+            </section>
           </div>
-
-          {imagePreview && (
-            <div className="pi-image-preview">
-              <img src={imagePreview} alt="Product preview" />
-            </div>
-          )}
 
           <div className="pi-field">
             <label>Description</label>
@@ -1263,7 +1241,7 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
 
         <div className="pi-section-heading">
           <div>
-            <h2>All Products</h2>
+            <h2>{counters.find(([key])=>key===stockFilter)?.[1]} ({filteredProducts.length})</h2>
             <p>View and manage your product inventory.</p>
           </div>
 
@@ -1282,7 +1260,7 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search products..."
+            aria-label="Search inventory" placeholder="Name, SKU, barcode or category"
           />
 
           <select
