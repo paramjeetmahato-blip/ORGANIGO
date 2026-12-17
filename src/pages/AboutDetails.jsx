@@ -1,3 +1,4 @@
+import AboutNav from "./AboutNav";
 import { useNavigate, useParams } from "react-router-dom";
 import "../styles/About.css";
 
@@ -342,7 +343,7 @@ function AboutDetails() {
             onClick={() => navigate("/account/about")}
             aria-label="Go back"
           >
-            ←
+            &larr;
           </button>
 
           <h1>Page Not Found</h1>
@@ -365,13 +366,14 @@ function AboutDetails() {
           onClick={() => navigate(-1)}
           aria-label="Go back"
         >
-          ←
-        </button>
+          &larr;
+          </button>
 
         <h1>{content.title}</h1>
       </div>
 
       {/* PAGE CONTENT */}
+      <AboutNav />
       <div className="about-detail-content">
 
         {/* ORGANIGO BRAND CARD */}

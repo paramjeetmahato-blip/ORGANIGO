@@ -47,9 +47,7 @@ function HeaderLocation({
           </strong>
           <span className="shop-location-label">{address || "Use GPS or enter your address"}</span>
         </span>
-        <svg className="shop-chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-          <path d="m5 7 5 5 5-5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
+        <span className="orange-arrow" aria-hidden="true" />
       </button>
     );
   }
@@ -81,9 +79,7 @@ function HeaderLocation({
           </strong>
         </div>
 
-        <span className="organigo-location-chevron">
-          ⌄
-        </span>
+        <span className="orange-arrow" aria-hidden="true" />
       </div>
 
       <div className="organigo-delivery-status">

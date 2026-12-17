@@ -1,3 +1,4 @@
+import AboutNav from "./AboutNav";
 import { useNavigate } from "react-router-dom";
 import "../styles/About.css";
 
@@ -10,16 +11,17 @@ function About() {
       <div className="about-header">
 
         <button
-          className="about-back"
+          className="about-back" aria-label="Go back"
           onClick={() => navigate(-1)}
         >
-          ←
+          &larr;
         </button>
 
         <h1>About ORGANIGO</h1>
 
       </div>
 
+      <AboutNav />
       <div className="about-detail-content">
 
         <div className="about-brand-card">

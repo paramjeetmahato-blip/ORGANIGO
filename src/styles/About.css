@@ -444,3 +444,12 @@
   display: block;
 }
 
+
+.about-links {display:flex; flex-wrap:wrap; justify-content:center; gap:5px; padding:14px; background:white; border-bottom:1px solid #dbe9df}
+.about-links a {padding:10px 12px; border-radius:10px; color:#165638; font-size:14px; font-weight:600; text-decoration:none}
+.about-links a:hover {background:#edf8ef}
+.about-links a[aria-current] {background:#08683f; color:white; box-shadow:inset 0 -3px #ff9000}
+@media(max-width:700px){
+ .about-links {flex-wrap:nowrap;overflow-x:auto;justify-content:start;padding:8px}
+ .about-links a {white-space:nowrap}
+}

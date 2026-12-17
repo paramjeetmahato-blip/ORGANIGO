@@ -94,7 +94,3 @@
   .shop-front .service-promos button:hover{box-shadow:0 6px 18px #17452c18}
   .shop-front .category-explorer .category-item:hover .category-image{box-shadow:0 0 0 2px #159352}
 }
-@media(min-width:1200px){
-  .Organigo-header.shop-header .header-account .header-account-button.is-member{width:auto;gap:4px;padding-inline:10px;border-radius:12px}
-  .Organigo-header.shop-header .header-account .header-account-button.is-member::after{display:inline;content:"Account";font-size:14px}
-}

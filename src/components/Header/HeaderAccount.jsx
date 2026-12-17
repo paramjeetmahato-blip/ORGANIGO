@@ -70,7 +70,7 @@ function HeaderAccount({
           type="button"
           className={`header-account-button ${user ? "is-member" : "is-guest"}`}
           onClick={toggleAccount}
-          aria-label={user ? "Open account menu" : "Login"}
+          aria-label={user ? "Open account menu" : undefined}
           aria-expanded={accountOpen}
         >
           {user ? <span className="account-icon" aria-hidden="true">
@@ -79,7 +79,8 @@ function HeaderAccount({
               <circle cx="12" cy="8" r="4" />
               <path d="M5 21a7 7 0 0 1 14 0" />
             </svg>
-          </span> : "Login"}
+          </span> : <span className="mobile-signin">Login</span>}
+          <span className="desktop-account">Account <i className="orange-arrow" aria-hidden="true" /></span>
         </button>
 
         {user && accountOpen && (

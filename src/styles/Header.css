@@ -3134,3 +3134,19 @@ body.organigo-location-modal-open .header-cart {
   }
   .Organigo-header.shop-header .shop-location { min-width: 0; max-width: 100%; }
 }
+
+.Organigo-header .orange-arrow {
+  display:inline-block; flex:none; width:12px; height:7px;
+  background:#ff8500; clip-path:polygon(0 0,100% 0,50% 100%);
+}
+.Organigo-header [aria-expanded=true] .orange-arrow {transform:rotate(180deg)}
+.header-account .desktop-account {display:none}
+@media (min-width:951px) {
+  .Organigo-header .header-account .header-account-button:is(.is-guest,.is-member) {
+    width:auto; padding:0 3px; gap:4px; border-radius:12px;
+    background:white; border-color:transparent; color:#163d2b;
+  }
+  .Organigo-header .header-account .header-account-button:hover {background:#eff9f3}
+  .header-account .mobile-signin {display:none}
+  .header-account .desktop-account {display:inline-flex;align-items:center;gap:8px;font-size:15px;font-weight:700}
+}

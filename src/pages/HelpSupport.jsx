@@ -1,6 +1,61 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import "../styles/HelpSupport.css";
+
+const topics = [
+  [/refund|payment|paisa|paise|upi|charged/i, "Check the refund policy and keep your order ID and payment reference handy.", "/about/refund", "Refund policy"],
+  [/cancel|radd/i, "Open your order and choose Cancel if it is still available. This chat cannot cancel orders.", "/account/orders", "My orders"],
+  [/missing|wrong|damaged|kharab|galat|kam mila/i, "Keep your order ID and a photo of the items. Check contact options to report the issue. This chat does not file a complaint.", "/about/contact", "Contact options"],
+  [/address|location|pata|pin code/i, "Add or edit your address, check the map pin and save it before checkout.", "/account/addresses", "Manage addresses"],
+  [/place order|order kaise|checkout|cart/i, "Add items to your cart, select a delivery address, then review payment and confirm.", "/cart", "View cart"],
+  [/track|status|order|late|kab|kaha|nahi aaya/i, "Open My Orders and select your order to see its latest status.", "/account/orders", "My orders"],
+  [/delivery|deliver|city|area/i, "Select your location at the top of the shop to check delivery availability.", "/", "Check location"],
+  [/login|otp|sign in/i, "Check your mobile number and use Resend when the timer ends. Never share your OTP.", "/login", "Sign in"],
+];
+
+function SupportChat() {
+  const [messages, setMessages] = useState([]);
+  const log = useRef(null);
+  useEffect(() => {
+    log.current.scrollTop = log.current.scrollHeight;
+  }, [messages]);
+
+  function ask(value) {
+    const question = value.trim();
+    if (!question) return;
+    const [, answer, path, label] = topics.find(([pattern]) => pattern.test(question))
+      || [null, "Try tracking, refunds, cancellation or address help. For other questions, check our contact page.", "/about/contact", "Contact options"];
+    setMessages(previous => [...previous, { question, answer, path, label }]);
+  }
+
+  return (
+    <section className="support-chat" aria-label="Automated help">
+      <h2>Chat with ORGANIGO</h2>
+      <small>Automated help in this tab. No live agent. Never enter OTPs or payment details.</small>
+      <div role="log" aria-label="Help conversation" ref={log}>
+        <p>What can I help you with? Ask in English or Hinglish.</p>
+        {messages.map(({question, answer, path, label}, index) => (
+          <div key={index}>
+            <p className="question">{question}</p>
+            <p>{answer} <Link to={path}>{label}</Link></p>
+          </div>
+        ))}
+      </div>
+      <div className="chat-options">
+        {["Track order", "Refund", "Change address", "Cancel order"].map(text =>
+          <button key={text} type="button" onClick={() => ask(text)}>{text}</button>)}
+      </div>
+      <form onSubmit={event => {
+        event.preventDefault();
+        ask(event.currentTarget.elements.question.value);
+        event.currentTarget.reset();
+      }}>
+        <input name="question" aria-label="Your question" autoComplete="off" maxLength={300} required placeholder="Order kab aayega?" />
+        <button type="submit">Send</button>
+      </form>
+    </section>
+  );
+}
 
 const helpCategories = [
   {
@@ -215,6 +270,8 @@ function HelpSupport() {
             </span>
           </div>
         </section>
+
+        <SupportChat />
 
         <section className="help-section">
           <div className="help-section-heading">
