@@ -24,7 +24,10 @@ function verify(secret, otp, now = Date.now()) {
 }
 
 function key() {
-  return crypto.hkdfSync("sha256", Buffer.from(process.env.JWT_SECRET), Buffer.alloc(0), "organigo-admin-totp-v1", 32);
+  return crypto.hkdfSync("sha256", Buffer.from(
+    process.env.ADMIN_TOTP_ENCRYPTION_KEY ||
+    process.env.JWT_SECRET
+  ), Buffer.alloc(0), "organigo-admin-totp-v1", 32);
 }
 function seal(secret, phone) {
   const iv = crypto.randomBytes(12);
