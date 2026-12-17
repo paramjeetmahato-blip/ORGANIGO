@@ -17,13 +17,51 @@ const run=fn=>async(req,res)=>{
     res.status(conflict?409:e.customerMessage?400:500).json({message:conflict?"Data changed. Refresh and retry.":e.customerMessage||"Store temporarily unavailable."});
   }
 };
+
+router.post("/cart/validate",run(async req=>{
+  const {productIds}=req.body||{};
+
+  check(
+    Array.isArray(productIds) &&
+    productIds.length<=100 &&
+    productIds.every(id=>
+      typeof id==="string" &&
+      /^[a-f0-9]{24}$/i.test(id)
+    ),
+    "Invalid product IDs."
+  );
+
+  const products=await Product.find({
+    _id:{$in:productIds}
+  }).select("_id").lean();
+
+  return {
+    existingIds:products.map(p=>String(p._id))
+  };
+}));
+
 router.use(protect);
 const customer=authorize("customer");
+async function existingCartItems(items){
+  const entries=normalize(items);
+  if(!entries.length) return [];
+  const products=await Product.find({
+    _id:{$in:entries.map(i=>i.productId)}
+  }).select("_id").lean();
+  const ids=new Set(products.map(p=>String(p._id)));
+  return entries.filter(i=>ids.has(i.productId));
+}
+
 async function current(req){
   const shop=await store();
   const filter={scope:shop.scope,userId:req.user.userId};
   const cart=await Cart.findOne(filter) || await Cart.findOneAndUpdate(filter,
     {$setOnInsert:{...filter,__v:0}},{new:true,upsert:true});
+  const remaining=await existingCartItems(cart.items);
+  if(remaining.length!==cart.items.length){
+    cart.items=remaining;
+    await cart.save();
+  }
   return {cart,shop};
 }
 async function view(cart,shop,req,rows){
@@ -44,7 +82,7 @@ router.put("/cart",customer,run(async req=>{
     check(typeof mergeId==="string" && /^[a-f0-9-]{36}$/.test(mergeId),"Invalid import.");
     cart.imports.push(mergeId);
   }
-  const next=normalize(mergeId?[...cart.items,...items]:items);
+  const next=await existingCartItems(mergeId?[...cart.items,...items]:items);
   const rows=await market.cartLines(next,shop,market.locationFromHeaders(req));
   for(const row of rows){
     const previous=cart.items.find(i=>String(i.productId)===row.id);

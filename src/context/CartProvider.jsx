@@ -1,6 +1,7 @@
 import { deliveryHeaders } from "../utils/deliveryZones";
 import { useEffect, useState, useRef } from "react";
 import API from "../services/api";
+import { catalogEvent, catalogKey } from "../utils/storeCatalog";
 import { getToken, getUser } from "../utils/auth";
 
 import { CartContext } from "./CartContext";
@@ -40,6 +41,42 @@ const loadCart = (key) => {
     return [];
   }
 };
+
+async function validateCartItems(items) {
+  const idOf = item =>
+    String(item.productId || item.id || item._id || "").toLowerCase();
+
+  const ids = [...new Set(items.map(idOf))]
+    .filter(id => /^[a-f0-9]{24}$/.test(id));
+
+  if (!ids.length) return [];
+
+  const existing = new Set();
+
+  for (let i = 0; i < ids.length; i += 100) {
+    const batch = ids.slice(i, i + 100);
+
+    const response = await fetch(API + "/api/commerce/cart/validate", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({productIds: batch}),
+      signal: AbortSignal.timeout(18000)
+    });
+
+    if (!response.ok) throw new Error("Cart validation unavailable.");
+
+    const data = await response.json();
+
+    if (!Array.isArray(data.existingIds) ||
+        !data.existingIds.every(id => batch.includes(id))) {
+      throw new Error("Invalid cart validation response.");
+    }
+
+    data.existingIds.forEach(id => existing.add(id));
+  }
+
+  return items.filter(item => existing.has(idOf(item)));
+}
 
 export function CartProvider({ children }) {
   const [cartItems, display] = useState([]);
@@ -83,6 +120,15 @@ export function CartProvider({ children }) {
             const next=change?change(state.items):loadCart(key);
             if(change) localStorage.setItem(key,JSON.stringify(next));
             update({items:next});
+
+            const verified = await validateCartItems(next);
+
+            if(!valid()) return;
+
+            if(JSON.stringify(loadCart(key)) === JSON.stringify(next)){
+              localStorage.setItem(key,JSON.stringify(verified));
+              update({items:verified});
+            }
             return;
           }
           if(!change || state.version===undefined){
@@ -113,17 +159,26 @@ export function CartProvider({ children }) {
       state.run();
     }
     const refresh=()=>{if(!active.current?.pending) active.current?.run();};
-    const storage=e=>{if(e.key===getCartKey()&&!active.current?.token) refresh();};
+    const storage=e=>{
+      if(e.key===catalogKey ||
+         (e.key===getCartKey()&&!active.current?.token)) refresh();
+    };
     connect();
     window.addEventListener("organigoAuthChanged",connect);
     window.addEventListener("storage",storage);
     window.addEventListener("focus",refresh);
+    window.addEventListener(catalogEvent,refresh);
+    const timer=window.setInterval(()=>{
+      if(document.visibilityState==="visible") refresh();
+    },60000);
     window.addEventListener("organigoSelectedAddressUpdated",refresh);
     return ()=>{
       active.current=null;
       window.removeEventListener("organigoAuthChanged",connect);
       window.removeEventListener("storage",storage);
       window.removeEventListener("focus",refresh);
+      window.removeEventListener(catalogEvent,refresh);
+      window.clearInterval(timer);
       window.removeEventListener("organigoSelectedAddressUpdated",refresh);
     };
   },[]);
