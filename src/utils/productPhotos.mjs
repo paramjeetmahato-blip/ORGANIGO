@@ -4,7 +4,7 @@ for (const line of `102104 apple|red apple|apples|seb|सेब
 30638162 banana|bananas|kela|kele|केला
 2294471 mango|mangoes|aam|आम
 708777 grapes|grape|angoor|अंगूर
-46174 strawberry|strawberries
+4185911 strawberry|strawberries
 6757428 orange|oranges|santra|संतरा
 4195510 pineapple|ananas|अनानास
 25482631 watermelon|tarbuj|tarbooj|तरबूज
@@ -14,7 +14,7 @@ for (const line of `102104 apple|red apple|apples|seb|सेब
 5507722 papaya|papita|पपीता
 6316511 kiwi|kiwis
 14454162 pear|pears
-144248 potato|potatoes|aloo|alu|आलू
+35595249 potato|potatoes|aloo|alu|आलू
 7890164 onion|red onion|onions|pyaz|pyaaz|प्याज
 10575007 tomato|tomatoes|tamatar|टमाटर
 6740689 carrot|carrots|gajar|गाजर
