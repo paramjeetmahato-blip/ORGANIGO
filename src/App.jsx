@@ -147,7 +147,8 @@ function App() {
 
               {/* ADMIN */}
 
-              <Route path="/admin" element={<Admin />} />
+              {["/admin","/super-admin","/store-admin","/partner"].map(path =>
+                <Route key={path} path={path} element={<Admin />} />)}
 
               <Route
                 path="/admin-login"

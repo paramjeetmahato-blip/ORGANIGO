@@ -7,6 +7,9 @@
     { "source": "/home", "destination": "/", "permanent": false }
   ],
   "rewrites": [
+    {"source":"/super-admin","destination":"/index.html"},
+    {"source":"/store-admin","destination":"/index.html"},
+    {"source":"/partner","destination":"/index.html"},
     {
       "source": "/admin-login",
       "destination": "/index.html"

@@ -129,7 +129,7 @@ async function getAuthorizedStores(
   }
 
   return Branch.find(branchFilter)
-    .select("_id organizationId branchName branchCode")
+    .select("_id organizationId branchName branchCode branchType")
     .session(session)
     .lean();
 }

@@ -8,6 +8,8 @@ import StoreAdminManagement from "../admin/pages/StoreAdminManagement";
 // =============================================
 
 import { useState, useEffect, useCallback } from "react";
+import Operations from "../admin/Operations";
+import Workspace from "../admin/Workspace";
 import { useNavigate } from "react-router-dom";
 
 import API_BASE_URL from "../services/api";
@@ -91,6 +93,10 @@ function getSavedDeliverySettings() {
 // =============================================
 
 function Admin() {
+  return <Workspace panel={Panel}/>;
+}
+
+function Panel({panelLabel,stores,partner,alternate}) {
   const navigate = useNavigate();
 
   // ===========================================
@@ -98,7 +104,7 @@ function Admin() {
   // ===========================================
 
   const token = getToken();
-  const currentUser = getUser();
+  const currentUser = {...getUser(),panelLabel};
 
   const isAdmin =
     Boolean(token) &&
@@ -257,7 +263,7 @@ function Admin() {
   // ORDERS STATE
   // ===========================================
 
-  const [orders, setOrders] = useState([]);
+  const [allOrders, setOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(true);
   const [ordersError, setOrdersError] = useState("");
 
@@ -490,6 +496,7 @@ function Admin() {
   // ===========================================
 
   if (!isAdmin) return null;
+  const orders = stores ? allOrders.filter(o=>stores.some(s=>s._id===o.store?.branchId)) : allOrders;
 
   // ===========================================
   // DASHBOARD CALCULATIONS
@@ -510,7 +517,7 @@ function Admin() {
   const isSuperAdmin = currentUser.role === "superadmin";
 
   const menuItems = [
-    { id: "dashboard", label: "Dashboard", group: "Workspace" },
+    { id: "dashboard", label: isSuperAdmin ? "Business overview" : partner ? "Partner overview" : "Dispatch desk", group: "Workspace" },
 
     ...(isSuperAdmin ? [
       { id: "store-admins", label: "Stores & Admins", group: "Business Management" }
@@ -548,7 +555,11 @@ function Admin() {
           DASHBOARD
       ===================================== */}
 
-      {activeTab === "dashboard" && (
+      {alternate && <a className="st-btn" href={alternate}>Switch to {partner?"store":"partner"} dashboard</a>}
+      {activeTab === "dashboard" && !isSuperAdmin && (
+        <Operations orders={orders} stores={stores} partner={partner} onChangeTab={changeTab} loading={ordersLoading} error={ordersError}/>
+      )}
+      {activeTab === "dashboard" && isSuperAdmin && (
         <Dashboard
           currentUser={currentUser}
           orders={orders}
@@ -622,7 +633,7 @@ function Admin() {
 
       {activeTab === "riders" && (
           <RiderManagement
-            onChanged={fetchRiders}
+            allowedStores={stores} onChanged={fetchRiders}
           />
         )}
 

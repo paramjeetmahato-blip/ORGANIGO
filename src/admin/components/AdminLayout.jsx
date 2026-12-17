@@ -21,14 +21,14 @@ export default function AdminLayout({ menuItems, activeTab, sidebarOpen, current
         </div>)}
       </nav>
       <div className="st-account">
-        <div><b>{currentUser.name?.[0]?.toUpperCase() || "A"}</b><div><strong>{currentUser.name}</strong><span>{currentUser.role==="superadmin"?"Super Admin":"Store Admin"}</span></div></div>
+        <div><b>{currentUser.name?.[0]?.toUpperCase() || "A"}</b><div><strong>{currentUser.name}</strong><span>{currentUser.panelLabel}</span></div></div>
         <button onClick={onLogout}><Icon name="logout"/>Log out</button>
       </div>
     </aside>
     <div className="st-body" inert={sidebarOpen || undefined}>
       <header className="st-bar">
         <button className="st-toggle" onClick={onOpenSidebar} aria-label="Open menu" aria-controls="admin-nav"><Icon name="menu"/></button>
-        <div className="st-crumb"><Icon name="store"/>{currentUser.role==="superadmin"?"Super Admin":"Store Admin"} <span>/</span></div>
+        <div className="st-crumb"><Icon name="store"/>{currentUser.panelLabel} <span>/</span></div>
         <strong>{menuItems.find(x=>x.id===activeTab)?.label || "Add product"}</strong>
         <Link aria-label="View store" to="/" target="_blank" rel="noopener">View store <Icon name="external"/></Link>
         {currentUser.role==="superadmin" && activeTab!=="add" && activeTab!=="inventory" && <button className="st-primary" onClick={()=>onChangeTab("add")}><Icon name="plus"/>Add product</button>}

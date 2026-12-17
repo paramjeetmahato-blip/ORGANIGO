@@ -53,7 +53,7 @@ async function request(path = "", options = {}) {
   return data;
 }
 
-export default function RiderManagement({ onChanged, monitoring = false }) {
+export default function RiderManagement({ onChanged, allowedStores, monitoring = false }) {
   const [riders, setRiders] = useState([]);
   const [stores, setStores] = useState([]);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -75,6 +75,11 @@ export default function RiderManagement({ onChanged, monitoring = false }) {
         request("/stores"),
       ]);
 
+      if (allowedStores) {
+        const ids=new Set(allowedStores.map(s=>s._id));
+        storeData.stores=storeData.stores.filter(s=>ids.has(s._id));
+        riderData.riders=riderData.riders.filter(r=>ids.has(r.branchId?._id||r.branchId));
+      }
       setRiders(riderData.riders);
       setStores(storeData.stores);
       setForm(previous => ({
@@ -89,10 +94,11 @@ export default function RiderManagement({ onChanged, monitoring = false }) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [allowedStores]);
 
   useEffect(() => {
-    load();
+    const timer=setTimeout(load,0);
+    return ()=>clearTimeout(timer);
   }, [load]);
 
   const update = (event) => {
