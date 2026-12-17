@@ -62,7 +62,12 @@ test("Partner, manager and rider permissions on a disposable replica set", {skip
   assert.equal((await call(manager,"/stores/partner",partner)).status,403);
   const rider = {name:"Test rider",phone:"9000000003",password,vehicleType:"CYCLE",branchId:other.branchId};
   assert.equal((await call(manager,"/riders",rider)).status,403);
-  const registered = await call(owner,"/riders",rider);
+  assert.equal((await call(owner,"/riders",rider)).status,403);
+  const second = await call(owner,"/stores",{name:"Other manager",phone:"9000000005",password,
+    branchId:other.branchId,secret:"B".repeat(32),otp:"123456"});
+  assert.equal(second.status,200,second.message);
+  const otherManager = await User.findById(second.userId);
+  const registered = await call(otherManager,"/riders",rider);
   assert.equal(registered.status,201,registered.message);
   const path = "/riders/"+registered.profileId+"/status";
   assert.equal((await call(manager,path,{accountStatus:"ACTIVE"},"PATCH")).status,403);
