@@ -470,7 +470,7 @@ function RiderDashboard() {
 
       <div style={styles.orderList} className="rider-order-grid">
         {(!error ? orders : []).filter(order => filter === "all" || (filter === "completed" ? ["Delivered", "Cancelled"].includes(order.status) : !["Delivered", "Cancelled"].includes(order.status))).map((order) => {
-          const orderId = order._id || order.id;
+          const orderId = order.orderId;
           const isUpdating = updatingOrder === orderId;
 
           return (
@@ -490,6 +490,7 @@ function RiderDashboard() {
 
               <div style={styles.divider} />
 
+              {order.store?.name && <p><strong>Pickup</strong> · {order.store.name} · {order.store.address}</p>}
               <h4>Customer Details</h4>
 
               <p>
@@ -537,9 +538,7 @@ function RiderDashboard() {
                 {!["Delivered", "Cancelled"].includes(order.status) && Number.isFinite(order.location?.latitude) && Number.isFinite(order.location?.longitude) && (
                   <a className="rider-directions" href={`https://www.google.com/maps/dir/?api=1&destination=${order.location.latitude},${order.location.longitude}`} target="_blank" rel="noopener noreferrer">Get directions</a>
                 )}
-                {order.status !== "Out for Delivery" &&
-                  order.status !== "Delivered" &&
-                  order.status !== "Cancelled" && (
+                {order.status === "Packed" && (
                     <button
                       style={styles.primaryButton}
                       disabled={isUpdating}

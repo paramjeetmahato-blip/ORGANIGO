@@ -304,6 +304,7 @@ function CustomerOrders({
         const customer = order.customer || {};
 
         const matchesSearch =
+          String(order.store?.name || "").toLowerCase().includes(searchText) ||
           String(order.orderId || "").toLowerCase().includes(searchText) ||
           String(customer.name || "").toLowerCase().includes(searchText) ||
           String(customer.phone || "").toLowerCase().includes(searchText);
@@ -430,7 +431,7 @@ function CustomerOrders({
 
           <input
             type="text"
-            placeholder="Search Order ID, customer name or mobile..."
+            placeholder="Search store, order ID, customer or mobile..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -530,6 +531,7 @@ function CustomerOrders({
                   <div>
                     <span className="co-order-label">ORDER ID</span>
                     <h3>#{order.orderId}</h3>
+                    <p>{order.store?.name} {order.deliveryCount > 1 && `· Delivery ${order.deliveryIndex} of ${order.deliveryCount}`}</p>
                     <small>
                       {formatDate(order.orderDate || order.createdAt)}
                     </small>
