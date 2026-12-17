@@ -3,7 +3,8 @@ import { useRef } from "react";
 import RiderEarnings from "../rider/components/RiderEarnings";
 import RiderHelp from "../rider/components/RiderHelp";
 import { getToken, clearSession } from "../utils/auth";
-import { useNavigate } from "react-router-dom";
+import {riderPages} from "../admin/routes.mjs";
+import { useNavigate, useLocation, Navigate } from "react-router-dom";
 import API_BASE_URL from "../services/api";
 import { useCallback, useEffect, useState } from "react";
 
@@ -15,13 +16,15 @@ const API_URL = `${API_BASE_URL}/api`;
 
 function RiderDashboard() {
   const navigate = useNavigate();
-  const [section, setSection] = useState("dashboard");
+  const page=useLocation().pathname.split("/").slice(2).join("/").replace(/\/+$/,"");
+  const section=page.split("/")[0]||"dashboard";
   const [profile, setProfile] = useState(null);
   const [riderId, setRiderId] = useState("");
   const [profileLoading, setProfileLoading] = useState(true);
   const [profileError, setProfileError] = useState("");
   const [dutyBusy, setDutyBusy] = useState(false);
-  const [filter, setFilter] = useState("active");
+  const filter=page==="orders/history"?"completed":page==="orders/all"?"all":"active";
+  const setFilter=tab=>navigate("/rider/orders"+(tab==="active"?"":tab==="completed"?"/history":"/all"));
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
   const [updatingOrder, setUpdatingOrder] = useState("");
@@ -119,15 +122,7 @@ function RiderDashboard() {
     }
   };
 
-  const openSection = (next) => {
-    setSection(next);
-
-    if (next === "history") {
-      setFilter("completed");
-    } else {
-      setFilter("active");
-    }
-  };
+  const openSection=next=>navigate(next==="dashboard"?"/rider":"/rider/"+next);
 
   const navigation = [
     ["dashboard", "Home"],
@@ -270,6 +265,7 @@ function RiderDashboard() {
     return <div style={styles.center}>Loading rider dashboard...</div>;
   }
 
+  if(page && !riderPages.includes(page)) return <Navigate replace to="/rider"/>;
   return (
     <div style={styles.page} className="rider-dashboard">
       <aside className="rd-sidebar">

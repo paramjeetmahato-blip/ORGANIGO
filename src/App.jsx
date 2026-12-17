@@ -120,8 +120,9 @@ function LazyOutlet() {
 // ==========================================
 
 function RiderRoute() {
+  const location=useLocation();
   if (!getToken() || getUser()?.role !== "rider") {
-    return <Navigate to="/rider-login" replace />;
+    return <Navigate to="/rider-login" state={{from:location.pathname}} replace />;
   }
 
   return <RiderDashboard />;
@@ -143,12 +144,13 @@ function App() {
         <CheckoutProvider>
           <Suspense fallback={<PageLoader />}>
             <Routes>
+              {["super-admin","store-admin","partner"].map(role=><Route key={role} path={"/"+role+"/login"} element={<AdminLogin/>}/>)}
               <Route path="/home" element={<HomeRedirect />} />
 
               {/* ADMIN */}
 
               {["/admin","/super-admin","/store-admin","/partner"].map(path =>
-                <Route key={path} path={path} element={<Admin />} />)}
+                <Route key={path} path={path+"/*"} element={<Admin />} />)}
 
               <Route
                 path="/admin-login"
@@ -163,7 +165,7 @@ function App() {
               />
 
               <Route
-                path="/rider"
+                path="/rider/*"
                 element={<RiderRoute />}
               />
 

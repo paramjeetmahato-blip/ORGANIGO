@@ -10,7 +10,8 @@ import StoreAdminManagement from "../admin/pages/StoreAdminManagement";
 import { useState, useEffect, useCallback } from "react";
 import Operations from "../admin/Operations";
 import Workspace from "../admin/Workspace";
-import { useNavigate } from "react-router-dom";
+import {adminPath,adminTab} from "../admin/routes.mjs";
+import { useNavigate, useLocation } from "react-router-dom";
 
 import API_BASE_URL from "../services/api";
 import {
@@ -114,7 +115,9 @@ function Panel({panelLabel,stores,partner,alternate}) {
   // NAVIGATION
   // ===========================================
 
-  const [activeTab, setActiveTab] = useState("dashboard");
+  const {pathname,search}=useLocation();
+  const root="/"+pathname.split("/")[1];
+  const activeTab=adminTab(root,pathname);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
   useEffect(() => {
@@ -123,11 +126,11 @@ function Panel({panelLabel,stores,partner,alternate}) {
     }
   }, [isAdmin, navigate]);
 
-  const [service,setService] = useState("");
+  const service=new URLSearchParams(search).get("service")||"";
   const changeTab = (tab, selected = "") => {
-    setService(selected);
+    navigate(adminPath(root,tab)+(selected?"?service="+encodeURIComponent(selected):""));
     window.scrollTo(0,0);
-    setActiveTab(tab);
+
     setSidebarOpen(false);
   };
 

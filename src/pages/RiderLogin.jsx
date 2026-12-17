@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import API_BASE_URL from "../services/api";
 import { saveSession } from "../utils/auth";
 import "../styles/RiderLogin.css";
 
 function RiderLogin() {
   const navigate = useNavigate();
+  const location=useLocation();
 
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
@@ -56,7 +57,7 @@ function RiderLogin() {
 
       saveSession(data.token, data.user);
 
-      navigate("/rider", { replace: true });
+      navigate(/^\/rider(?:\/|$)/.test(location.state?.from) ? location.state.from : "/rider", { replace: true });
     } catch (err) {
       setError(err.message || "Something went wrong.");
     } finally {

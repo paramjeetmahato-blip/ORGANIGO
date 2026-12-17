@@ -2,7 +2,7 @@ import OwnerSetup from "./OwnerSetup";
 import API_BASE_URL from "../services/api";
 import { useState } from "react";
 import { saveSession } from "../utils/auth";
-import { useNavigate, Link } from "react-router-dom";
+import { useLocation, useNavigate, Link } from "react-router-dom";
 import "../styles/Auth.css";
 
 const API_URL = `${API_BASE_URL}/api/auth`;
@@ -13,6 +13,7 @@ function AdminLogin() {
 
 function AdminSignIn() {
   const navigate = useNavigate();
+  const location=useLocation();
 
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
@@ -153,7 +154,7 @@ function AdminSignIn() {
       setMessage("Admin Login Successful!");
 
       setTimeout(() => {
-        navigate("/admin", { replace: true });
+        navigate(/^\/(admin|store-admin|super-admin|partner)(?:\/|$)/.test(location.state?.from) ? location.state.from : location.pathname.replace(/\/login$/, "") === "/admin-login" ? "/admin" : location.pathname.replace(/\/login$/, ""), { replace: true });
       }, 700);
 
     } catch {
@@ -242,7 +243,7 @@ function AdminSignIn() {
             </div>
 
             <h2>
-              {step === "phone" && "Welcome back!"}
+              {step === "phone" && ({"/partner/login":"Partner login","/store-admin/login":"Store Admin login","/super-admin/login":"Super Admin login"}[location.pathname] || "Welcome back!")}
               {step === "otp" && "Google Authenticator"}
               {step === "password" && "Almost there!"}
             </h2>

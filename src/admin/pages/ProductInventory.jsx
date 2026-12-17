@@ -464,7 +464,7 @@ function ProductInventory({startAdd,service,onChangeTab}) {
       if (again) {
         setForm({...initialForm,categoryId:form.categoryId,subCategoryId:form.subCategoryId,unit:form.unit});
         formElement.querySelector('input[type="file"]').value="";
-      } else { setShowForm(false); setGroup(""); setSearch(""); setStockFilter(false); setFilterType("all"); }
+      } else { setShowForm(false);if(startAdd) onChangeTab("inventory"); setGroup(""); setSearch(""); setStockFilter(false); setFilterType("all"); }
       window.scrollTo(0,0);
       await fetchProducts();
     } catch (err) {
@@ -617,8 +617,8 @@ function ProductInventory({startAdd,service,onChangeTab}) {
           <h1>{showForm ? editingId ? "Edit product" : "Add product" : "Products"}</h1>
           <p>{showForm ? "Choose a category, set the price and enter available stock." : "Manage products, pricing and stock."}</p>
         </div>
-        {showForm ? <button className="st-btn" disabled={saving || imageBusy} onClick={()=>{resetForm();setGroup("");setShowForm(false);setError("");}}>Back to products</button> :
-          <button className="st-primary" onClick={()=>{setSuccess("");setShowForm(true);}}>+ Add product</button>}
+        {showForm ? <button className="st-btn" disabled={saving || imageBusy} onClick={()=>{resetForm();setGroup("");setShowForm(false);if(startAdd) onChangeTab("inventory");setError("");}}>Back to products</button> :
+          <button className="st-primary" onClick={()=>{setSuccess("");onChangeTab("add");}}>+ Add product</button>}
       </div>
 
       {/* MESSAGES */}
@@ -1229,7 +1229,7 @@ function ProductInventory({startAdd,service,onChangeTab}) {
               <button
                 type="button"
                 className="pi-cancel-btn"
-                onClick={()=>{resetForm();setShowForm(false)}}
+                onClick={()=>{resetForm();setShowForm(false);if(startAdd) onChangeTab("inventory")}}
               >
                 Cancel
               </button>
