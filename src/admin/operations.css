@@ -10,3 +10,25 @@
 .ops article{background:white;border:1px solid #dbe7df;border-radius:16px;padding:18px;overflow-wrap:anywhere;min-width:0}
 .ops article strong{display:block;font-size:25px;margin-top:8px}
 @media(max-width:850px){.ops-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ops article{padding:12px}}
+
+.ops-switch{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.ops-switch label{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:650;flex-wrap:wrap;max-width:100%}
+.ops-switch select{max-width:100%;padding:11px 14px;border-radius:12px;border:1px solid #cadfd3;background:white;color:#133f2c;font:inherit}
+.ops.franchise header{background:linear-gradient(115deg,#073c36,#006b57);border-bottom:4px solid #ff952e}
+.ops.partner header{background:linear-gradient(115deg,#154736,#27674c);border-left:6px solid #ff952e}
+.ops header h1{overflow-wrap:anywhere}
+.ops header p{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.ops-zone{padding:6px 10px;background:#ffffff1f;border-radius:10px;font-size:13px}
+.ops-stats button{display:grid;gap:8px;text-align:left;border:1px solid #d6e5db;background:white;padding:17px;border-radius:16px;color:#345547;cursor:pointer;overflow-wrap:anywhere;min-width:0}
+.ops-stats button:hover{border-color:#17804e}
+.ops-stats strong{font-size:clamp(19px,2vw,27px);color:#103d2c}
+.ops-panels{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px}
+.ops-panels h2{margin:0 0 14px;font-size:19px}
+.ops-stages{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.ops-stages button{background:#edf6ee;color:#155137;border:none;padding:10px;border-radius:10px;cursor:pointer}
+.ops-stages button[aria-pressed=true]{background:#116643;color:white}
+.ops-line{display:flex;align-items:center;justify-content:space-between;border-top:1px solid #ecf0ec;gap:10px;padding:14px 0;font-size:14px}
+.ops-line small{display:block;margin-top:5px;color:#527063}
+.ops-line span{color:#9c4109;background:#fff3e5;border-radius:8px;padding:6px;white-space:nowrap}
+.ops-panels .st-link{margin-top:14px}
+@media(max-width:900px){.ops-panels{grid-template-columns:minmax(0,1fr)}.ops header button{margin:8px 6px 0 0;padding:12px}.ops-stats button{padding:12px}}

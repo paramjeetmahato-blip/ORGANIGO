@@ -102,9 +102,18 @@ test("Own, franchise and partner stores, delivery activation, manager and rider 
   assert.equal((await call(otherManager,productPath,item,"PUT",there)).status,404);
   assert.equal((await call(otherManager,productPath,undefined,"DELETE",there)).status,404);
   assert.equal((await call(otherManager,"/commerce/"+first.branchId+"/rates",undefined,"GET")).status,403);
+  const overview="/commerce/"+first.branchId+"/rates/overview";
+  assert.equal((await call(otherManager,overview,undefined,"GET")).status,403);
+  const before=await call(manager,overview,undefined,"GET");
+  assert.equal(before.enabled,true);
+  assert.equal(before.inventory.total,1);
+  assert.equal(before.inventory.low,0);
   const revision={...here,"X-Previous-Stock":"6","X-Stock-Version":String(localList.products[0].stockVersion)};
   const updated=await call(manager,productPath,{...item,stock:3},"PUT",revision);
   assert.equal(updated.status,200,updated.message);
+  const overviewAfter=await call(manager,overview,undefined,"GET");
+  assert.equal(overviewAfter.inventory.low,1);
+  assert.equal(overviewAfter.alerts[0].quantityOnHand,3);
   assert.equal((await call(manager,productPath,item,"PUT",revision)).status,400);
   const registered = await call(otherManager,"/riders",rider);
   assert.equal(registered.status,201,registered.message);

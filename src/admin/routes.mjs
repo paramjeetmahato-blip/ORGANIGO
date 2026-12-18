@@ -10,3 +10,13 @@ export function adminPath(root,tab){
   return Object.hasOwn(routes,tab)&&routes[tab]?root+"/"+routes[tab]:root;
 }
 export const riderPages=["orders","earnings","help","profile","orders/history","orders/all"];
+
+export function assignedPortals(stores) {
+  return [
+    ["/store-admin","Store Admin","OWN"],
+    ["/franchise","Franchise Admin","FRANCHISE"],
+    ["/partner","Partner Admin","PARTNER"]
+  ].map(([path,label,type])=>({
+    path,label,type,stores:stores.filter(store=>(store.branchType ?? "OWN")===type)
+  })).filter(portal=>portal.stores.length);
+}

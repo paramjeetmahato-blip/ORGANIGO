@@ -129,6 +129,28 @@ router.use("/:id/rates",authorize("admin"),async (req,res,next)=>{
     next();
   } catch(error) { res.status(error.status || 500).json({message:"Store inventory unavailable."}); }
 });
+router.get("/:id/rates/overview",run(async req=>{
+  const branch=await Branch.findOne({_id:req.params.id,isActive:true})
+    .select("organizationId address.city address.state marketplaceEnabled deliveryRadiusKm").lean();
+  check(branch,"Store unavailable.");
+  const rows=await Inventory.aggregate([
+    {$match:{branchId:branch._id,organizationId:branch.organizationId,isActive:true,variantId:null}},
+    {$lookup:{from:Product.collection.name,localField:"productId",foreignField:"_id",as:"product"}},
+    {$unwind:"$product"},
+    {$match:{"product.isActive":true}},
+    {$project:{name:"$product.name",unit:"$product.unit",quantityOnHand:1,stockUnit:1}},
+    {$sort:{quantityOnHand:1,name:1}},
+    {$facet:{
+      counts:[{$group:{_id:null,total:{$sum:1},
+        empty:{$sum:{$cond:[{$lte:["$quantityOnHand",0]},1,0]}},
+        low:{$sum:{$cond:[{$and:[{$gt:["$quantityOnHand",0]},{$lte:["$quantityOnHand",5]},{$eq:["$stockUnit","PIECE"]}]},1,0]}}
+      }}],
+      alerts:[{$match:{quantityOnHand:{$lte:5},stockUnit:"PIECE"}},{$limit:6}]
+    }}
+  ]);
+  return {address:branch.address,enabled:!!branch.marketplaceEnabled,radius:branch.deliveryRadiusKm,
+    inventory:rows[0]?.counts[0]||{total:0,empty:0,low:0},alerts:rows[0]?.alerts||[]};
+}));
 router.get("/:id/rates",run(async()=>({
   products:await Product.find({catalogBranch:null,isActive:true}).select("name unit").sort({name:1})
 })));

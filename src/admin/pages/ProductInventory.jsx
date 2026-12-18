@@ -72,11 +72,11 @@ function ProductInventory({stores, selected, select, ...props}) {
   const branchId = stores?.find(store=>store._id===selected)?._id || stores?.[0]?._id;
   if (!branchId) return <p>No store assigned.</p>;
   return <div className="st-stack">
-    <label className="st-panel store-commerce">Store
+    {stores.length>1 && <label className="st-panel store-commerce">Store
       <select value={branchId} onChange={event=>select(event.target.value)}>
         {stores.map(store=><option value={store._id} key={store._id}>{store.branchName} - {store.branchCode}</option>)}
       </select>
-    </label>
+    </label>}
     {!props.startAdd && <SharedStock key={branchId} branchId={branchId}/>}
     <BranchProducts key={branchId} branchId={branchId} {...props}/>
   </div>;

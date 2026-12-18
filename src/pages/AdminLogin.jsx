@@ -154,7 +154,7 @@ function AdminSignIn() {
       setMessage("Admin Login Successful!");
 
       setTimeout(() => {
-        navigate(/^\/(admin|store-admin|super-admin|partner)(?:\/|$)/.test(location.state?.from) ? location.state.from : location.pathname.replace(/\/login$/, "") === "/admin-login" ? "/admin" : location.pathname.replace(/\/login$/, ""), { replace: true });
+        navigate(/^\/(admin|store-admin|super-admin|franchise|partner)(?:\/|$)/.test(location.state?.from) ? location.state.from : location.pathname.replace(/\/login$/, "") === "/admin-login" ? "/admin" : location.pathname.replace(/\/login$/, ""), { replace: true });
       }, 700);
 
     } catch {
@@ -243,7 +243,7 @@ function AdminSignIn() {
             </div>
 
             <h2>
-              {step === "phone" && ({"/partner/login":"Partner login","/store-admin/login":"Store Admin login","/super-admin/login":"Super Admin login"}[location.pathname] || "Welcome back!")}
+              {step === "phone" && ({"/franchise/login":"Franchise login","/partner/login":"Partner login","/store-admin/login":"Store Admin login","/super-admin/login":"Super Admin login"}[location.pathname] || "Welcome back!")}
               {step === "otp" && "Google Authenticator"}
               {step === "password" && "Almost there!"}
             </h2>

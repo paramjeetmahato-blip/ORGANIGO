@@ -144,12 +144,12 @@ function App() {
         <CheckoutProvider>
           <Suspense fallback={<PageLoader />}>
             <Routes>
-              {["super-admin","store-admin","partner"].map(role=><Route key={role} path={"/"+role+"/login"} element={<AdminLogin/>}/>)}
+              {["super-admin","store-admin","franchise","partner"].map(role=><Route key={role} path={"/"+role+"/login"} element={<AdminLogin/>}/>)}
               <Route path="/home" element={<HomeRedirect />} />
 
               {/* ADMIN */}
 
-              {["/admin","/super-admin","/store-admin","/partner"].map(path =>
+              {["/admin","/super-admin","/store-admin","/franchise","/partner"].map(path =>
                 <Route key={path} path={path+"/*"} element={<Admin />} />)}
 
               <Route

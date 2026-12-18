@@ -98,7 +98,7 @@ function Admin() {
   return <Workspace panel={Panel}/>;
 }
 
-function Panel({panelLabel,stores,partner,alternate}) {
+function Panel({panelLabel,stores,partner,franchise,switcher}) {
   const navigate = useNavigate();
 
   // ===========================================
@@ -143,12 +143,12 @@ function Panel({panelLabel,stores,partner,alternate}) {
     (message) => {
       clearSession();
 
-      navigate("/admin-login", {
+      navigate(root+"/login", {
         replace: true,
         state: { message },
       });
     },
-    [navigate]
+    [navigate,root]
   );
 
   // ===========================================
@@ -522,7 +522,7 @@ function Panel({panelLabel,stores,partner,alternate}) {
   const isSuperAdmin = currentUser.role === "superadmin";
 
   const menuItems = [
-    { id: "dashboard", label: isSuperAdmin ? "Business overview" : partner ? "Partner overview" : "Dispatch desk", group: "Workspace" },
+    { id: "dashboard", label: isSuperAdmin ? "Business overview" : partner ? "Partner overview" : franchise ? "Franchise overview" : "Dispatch desk", group: "Workspace" },
 
     ...(isSuperAdmin ? [
       { id: "store-admins", label: "Stores & Admins", group: "Business Management" }
@@ -561,9 +561,9 @@ function Panel({panelLabel,stores,partner,alternate}) {
           DASHBOARD
       ===================================== */}
 
-      {alternate && <a className="st-btn" href={alternate}>Switch to {partner?"store":"partner"} dashboard</a>}
+      {switcher}
       {activeTab === "dashboard" && !isSuperAdmin && (
-        <Operations orders={orders} stores={stores} partner={partner} onChangeTab={changeTab} loading={ordersLoading} error={ordersError}/>
+        <Operations orders={orders} stores={stores} partner={partner} franchise={franchise} refresh={fetchOrders} onChangeTab={changeTab} loading={ordersLoading} error={ordersError}/>
       )}
       {activeTab === "dashboard" && isSuperAdmin && (
         <Dashboard
@@ -602,7 +602,7 @@ function Panel({panelLabel,stores,partner,alternate}) {
           ordersLoading={ordersLoading}
           ordersError={ordersError}
           fetchOrders={fetchOrders}
-          riders={riders}
+          riders={stores ? riders.filter(r=>stores.some(s=>s._id===r.branchId)) : riders}
           canAssignRider={currentUser.role === "admin"}
           ridersLoading={ridersLoading}
           assigningOrder={assigningOrder}

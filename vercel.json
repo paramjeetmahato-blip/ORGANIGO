@@ -10,6 +10,8 @@
     {"source":"/admin/:path*","destination":"/index.html"},
     {"source":"/super-admin/:path*","destination":"/index.html"},
     {"source":"/store-admin/:path*","destination":"/index.html"},
+    {"source":"/franchise","destination":"/index.html"},
+    {"source":"/franchise/:path*","destination":"/index.html"},
     {"source":"/partner/:path*","destination":"/index.html"},
     {"source":"/rider/:path*","destination":"/index.html"},
     {"source":"/super-admin","destination":"/index.html"},
