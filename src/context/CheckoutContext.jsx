@@ -1,12 +1,10 @@
 
 import {
-  createContext,
-  useContext,
   useEffect,
   useState,
 } from "react";
 
-const CheckoutContext = createContext(null);
+import { CheckoutContext } from "./useCheckout";
 
 const STORAGE_KEY = "organigoCheckoutData";
 
@@ -66,16 +64,4 @@ export function CheckoutProvider({ children }) {
       {children}
     </CheckoutContext.Provider>
   );
-}
-
-export function useCheckout() {
-  const context = useContext(CheckoutContext);
-
-  if (!context) {
-    throw new Error(
-      "useCheckout must be used inside CheckoutProvider"
-    );
-  }
-
-  return context;
 }

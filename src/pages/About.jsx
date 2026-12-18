@@ -1,6 +1,6 @@
 import AboutNav from "./AboutNav";
 import { useNavigate } from "react-router-dom";
-import "../styles/About.css";
+import "../styles/customer/About.css";
 
 function About() {
   const navigate = useNavigate();

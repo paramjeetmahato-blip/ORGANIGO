@@ -1,3 +1,4 @@
+import { openWhatsAppMessage } from "../utils/whatsapp.mjs";
 import {readLocation as getSavedLocation,writeLocation} from "../utils/customerLocation";
 import { coverage } from "../utils/deliveryZones";
 import { fetchPublicProducts } from "../services/productApi";
@@ -24,7 +25,7 @@ import LocationModal from "./Header/LocationModal";
 
 import getAccurateLocation from "./Header/getAccurateLocation";
 
-import "../styles/Header.css";
+import "../styles/header/Header.css";
 
 const API_URL = `${API_BASE_URL}/api/addresses`;
 
@@ -913,15 +914,7 @@ useEffect(() => {
   // =====================================
 
   const requestAddressOnWhatsApp = () => {
-    const message = encodeURIComponent(
-      "Hi! I want to place an order on ORGANIGO. Please share your delivery address or live location with me so I can use it for delivery."
-    );
-
-    window.open(
-      `https://wa.me/?text=${message}`,
-      "_blank",
-      "noopener,noreferrer"
-    );
+    openWhatsAppMessage("Hi! I want to place an order on ORGANIGO. Please share your delivery address or live location with me so I can use it for delivery.");
   };
 
   // =====================================

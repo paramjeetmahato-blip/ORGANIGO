@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import API_BASE_URL from "../services/api";
 import { getToken } from "../utils/auth";
-import "./Licenses.css";
+import "../styles/customer/Licenses.css";
 
 const url = API_BASE_URL + "/api/licenses";
 const fields = [

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import "./TesterAccess.css";
+import "../styles/customer/TesterAccess.css";
 
 export default function TesterAccess({ api, invite, onSuccess, onClose }) {
   const [value, setValue] = useState("");

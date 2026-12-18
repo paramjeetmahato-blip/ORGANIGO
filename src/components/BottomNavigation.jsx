@@ -1,6 +1,6 @@
-import React, { useEffect } from "react";
+import { useEffect } from "react";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
-import "./BottomNavigation.css";
+import "../styles/customer/BottomNavigation.css";
 
 // Professional SVG Icons
 const HomeIcon = ({ active }) => (

@@ -4,7 +4,7 @@ const router = express.Router();
 const mongoose = require("mongoose");
 
 const Category = require("../models/Category");
-const Product = require("../models/Product");
+require("../models/Product");
 
 const { protect, authorize } = require("../middleware/auth");
 

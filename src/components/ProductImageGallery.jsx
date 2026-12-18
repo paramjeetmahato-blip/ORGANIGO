@@ -1,6 +1,6 @@
 import { optimizedImage, retryOriginal } from "../utils/optimizedImage.mjs";
 import { useEffect, useRef, useState } from "react";
-import "../styles/ProductImageGallery.css";
+import "../styles/customer/ProductImageGallery.css";
 
 export default function ProductImageGallery({
   product,

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import API_BASE_URL from "../services/api";
-import { saveSession } from "../utils/auth";
-import "../styles/RiderLogin.css";
+import API_BASE_URL from "../../services/api";
+import { saveSession } from "../../utils/auth";
+import "../../styles/rider/RiderLogin.css";
 
 function RiderLogin() {
   const navigate = useNavigate();

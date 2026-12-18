@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Outlet, useLocation, Link } from "react-router-dom";
 
 import CorporateHeader from "../components/CorporateHeader";
-import "../styles/CorporateLayout.css";
+import "../../styles/corporate/CorporateLayout.css";
 
 function CorporateLayout() {
   const { pathname } = useLocation();

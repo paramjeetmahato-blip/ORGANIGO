@@ -1,7 +1,7 @@
 import API_BASE_URL from "../services/api";
 import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import "../styles/Auth.css";
+import "../styles/common/Auth.css";
 
 const API_URL = `${API_BASE_URL}/api/auth`;
 
@@ -76,7 +76,7 @@ function Signup() {
         setMessage("OTP sent successfully. Please check your mobile.");
       }
 
-    } catch (error) {
+    } catch {
       setMessage("Server connection failed. Please try again.");
     } finally {
       setLoading(false);
@@ -133,7 +133,7 @@ function Signup() {
         });
       }, 1000);
 
-    } catch (error) {
+    } catch {
       setMessage("Server connection failed. Please try again.");
     } finally {
       setLoading(false);

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { NavLink, Outlet, useNavigate, useLocation, Link } from "react-router-dom";
 import { getToken, getUser, clearSession } from "../utils/auth";
 import API_BASE_URL from "../services/api";
-import "../styles/AccountLayout.css";
+import "../styles/customer/AccountLayout.css";
 
 const API_URL = `${API_BASE_URL}/api/customer`;
 

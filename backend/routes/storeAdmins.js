@@ -10,8 +10,16 @@ const Member = require("../models/OrganizationMember");
 
 const { protect, authorize } = require("../middleware/auth");
 const {
-  getDefaultPermissions
+  ROLE_PERMISSIONS,
+  ALL_PERMISSIONS,
+  getDefaultPermissions,
+  getEffectivePermissions
 } = require("../config/organizationPermissions");
+
+const {
+  DEFAULT_MANAGEMENT_MODE,
+  isValidManagementMode
+} = require("../config/storeManagement");
 
 router.use(protect, authorize("superadmin"));
 
@@ -20,6 +28,69 @@ const validId = value =>
 
 function fail(message, status = 400) {
   throw Object.assign(new Error(message), { status });
+}
+
+const EMPLOYEE_ROLES = Object.freeze(
+  Object.keys(ROLE_PERMISSIONS).filter(
+    role => !["OWNER", "DELIVERY_RIDER"].includes(role)
+  )
+);
+
+function employeeAccess(body = {}) {
+  const role = body.role ?? "STORE_MANAGER";
+  const permissionMode =
+    body.permissionMode ?? (role === "CUSTOM" ? "CUSTOM" : "DEFAULT");
+
+  if (!EMPLOYEE_ROLES.includes(role)) {
+    fail("Select a valid employee role.");
+  }
+
+  if (!["DEFAULT", "CUSTOM"].includes(permissionMode)) {
+    fail("Invalid permission mode.");
+  }
+
+  if (role === "CUSTOM" && permissionMode !== "CUSTOM") {
+    fail("Custom role requires custom permissions.");
+  }
+
+  const selected = body.permissions ?? [];
+
+  if (!Array.isArray(selected) ||
+      selected.some(p => !ALL_PERMISSIONS.includes(p))) {
+    fail("Invalid employee permissions.");
+  }
+
+  if (selected.includes("MANAGE_ORGANIZATION")) {
+    fail("Organization owner permission cannot be assigned.");
+  }
+
+  if (
+    role === "PACKING_STAFF" &&
+    selected.some(
+      permission =>
+        !getDefaultPermissions("PACKING_STAFF")
+          .includes(permission)
+    )
+  ) {
+    fail("Packing Staff can only receive packing permissions.");
+  }
+
+  const permissions = [...new Set(selected)];
+
+  if (permissionMode === "CUSTOM" && !permissions.length) {
+    fail("Select at least one permission.");
+  }
+
+  return {
+    role,
+    permissionMode,
+    permissions: permissionMode === "CUSTOM"
+      ? permissions
+      : [...new Set([
+          ...getDefaultPermissions(role),
+          ...permissions
+        ])]
+  };
 }
 
 const run = handler => async (req, res) => {
@@ -71,19 +142,34 @@ router.get("/options", run(async () => {
   const stores = await Branch.find({
     organizationId: { $in: organizations.map(x => x._id) },
     isActive: true
-  }).select("branchName branchCode organizationId branchType address.city marketplaceEnabled location deliveryRadiusKm");
+  }).select("branchName branchCode organizationId branchType address.city marketplaceEnabled location deliveryRadiusKm managementMode");
 
   const admins = await User.find({
     role: "admin",
     isActive: true
   }).select("name phone role");
 
-  return { organizations, stores, admins };
+  return {
+    organizations,
+    stores,
+    admins,
+    employeeRoles: EMPLOYEE_ROLES.map(role => ({
+      value: role,
+      label: role.toLowerCase().split("_").map(
+        word => word.charAt(0).toUpperCase() + word.slice(1)
+      ).join(" "),
+      defaultPermissions: getDefaultPermissions(role)
+    })),
+    availablePermissions: ALL_PERMISSIONS.filter(
+      permission => permission !== "MANAGE_ORGANIZATION"
+    )
+  };
 }));
 
 router.get("/", run(async () => {
   const memberships = await Member.find({
-    role: "STORE_MANAGER"
+    role: { $in: EMPLOYEE_ROLES },
+    accessScope: "SELECTED_BRANCHES"
   })
     .populate("userId", "name phone email role isActive")
     .populate("organizationId", "businessName")
@@ -94,6 +180,13 @@ router.get("/", run(async () => {
 }));
 
 router.post("/partner", run(async req => {
+  const managementMode =
+    req.body?.managementMode ?? DEFAULT_MANAGEMENT_MODE;
+
+  if (!isValidManagementMode(managementMode)) {
+    fail("Select a valid store management mode.");
+  }
+
   const { organizationId, branchName, branchCode, phone, city, addressLine, pincode, state } = req.body || {};
   const text = (value, max) => typeof value === "string" && value.trim().length >= 2 && value.length <= max;
   if (!text(branchName, 90) || !text(branchCode, 30) || !/^[A-Z0-9_-]+$/i.test(branchCode) ||
@@ -120,10 +213,38 @@ router.post("/partner", run(async req => {
     }
     const [branch] = await Branch.create([{
       organizationId: organization._id, branchName: branchName.trim(), branchCode: code,
-      branchType, phone, address, isDefault: false
+      branchType, phone, address, managementMode, isDefault: false
     }], { session });
     return { branchId: branch._id, message: "Store added. Choose an administrator below." };
   });
+}));
+
+router.patch("/:id/management-mode", run(async req => {
+  const { managementMode } = req.body || {};
+
+  if (!isValidManagementMode(managementMode)) {
+    fail("Select a valid store management mode.");
+  }
+
+  if (!/^[a-f0-9]{24}$/i.test(req.params.id)) {
+    fail("Invalid store ID.");
+  }
+
+  const store = await Branch.findOneAndUpdate(
+    { _id: req.params.id, isActive: true },
+    { $set: { managementMode } },
+    { new: true, runValidators: true }
+  ).select("_id managementMode");
+
+  if (!store) {
+    fail("Active store not found.");
+  }
+
+  return {
+    success: true,
+    message: "Store management mode updated.",
+    managementMode: store.managementMode
+  };
 }));
 
 router.patch("/:id/delivery", run(async req => {
@@ -152,6 +273,7 @@ router.patch("/:id/delivery", run(async req => {
 
 router.post("/", run(async req => {
   const { name, phone, password, branchId } = req.body;
+  const access = employeeAccess(req.body);
 
   if (typeof name !== "string" ||
       name.trim().length < 3 ||
@@ -196,10 +318,11 @@ router.post("/", run(async req => {
     const [membership] = await Member.create([{
       userId: user._id,
       organizationId: branch.organizationId,
-      role: "STORE_MANAGER",
+      role: access.role,
+      permissionMode: access.permissionMode,
       accessScope: "SELECTED_BRANCHES",
       branchIds: [branch._id],
-      permissions: getDefaultPermissions("STORE_MANAGER"),
+      permissions: access.permissions,
       status: "ACTIVE",
       invitedBy: req.user.userId
     }], { session });
@@ -214,6 +337,7 @@ router.post("/", run(async req => {
 
 router.post("/assign", run(async req => {
   const { userId, branchId } = req.body;
+  const access = employeeAccess(req.body);
 
   if (!validId(userId)) fail("Invalid admin.");
 
@@ -234,7 +358,16 @@ router.post("/assign", run(async req => {
     }).session(session);
 
     if (existing) {
-      if (existing.role !== "STORE_MANAGER" || existing.status !== "ACTIVE" ||
+      const requestedRoleChange =
+        req.body.role !== undefined ||
+        req.body.permissionMode !== undefined ||
+        req.body.permissions !== undefined;
+
+      if (requestedRoleChange) {
+        fail("This admin already has an organization membership. Edit its permissions separately.", 409);
+      }
+
+      if (!EMPLOYEE_ROLES.includes(existing.role) || existing.status !== "ACTIVE" ||
           existing.accessScope !== "SELECTED_BRANCHES")
         fail("Review the existing organization membership before assigning this store.", 409);
       if (existing.branchIds.some(id => String(id) === branchId))
@@ -247,10 +380,11 @@ router.post("/assign", run(async req => {
     const [membership] = await Member.create([{
       userId,
       organizationId: branch.organizationId,
-      role: "STORE_MANAGER",
+      role: access.role,
+      permissionMode: access.permissionMode,
       accessScope: "SELECTED_BRANCHES",
       branchIds: [branch._id],
-      permissions: getDefaultPermissions("STORE_MANAGER"),
+      permissions: access.permissions,
       status: "ACTIVE",
       invitedBy: req.user.userId
     }], { session });
@@ -273,7 +407,8 @@ router.patch("/:id/status", run(async req => {
   return mongoose.connection.transaction(async session => {
     const membership = await Member.findOne({
       _id: req.params.id,
-      role: "STORE_MANAGER"
+      role: { $in: EMPLOYEE_ROLES },
+      accessScope: "SELECTED_BRANCHES"
     }).session(session);
 
     if (!membership) fail("Membership not found.", 404);
@@ -303,6 +438,65 @@ router.patch("/:id/status", run(async req => {
     await membership.save({ session });
 
     return { message: "Membership status updated." };
+  });
+}));
+
+
+// =====================================
+// UPDATE EMPLOYEE ROLE AND PERMISSIONS
+// =====================================
+
+router.patch("/:id/permissions", run(async req => {
+  if (!validId(req.params.id)) {
+    fail("Invalid employee membership.");
+  }
+
+  const body = req.body || {};
+
+  if (
+    typeof body.role !== "string" ||
+    typeof body.permissionMode !== "string" ||
+    !Array.isArray(body.permissions)
+  ) {
+    fail("Provide role, permission mode and permissions.");
+  }
+
+  const access = employeeAccess(body);
+
+  return mongoose.connection.transaction(async session => {
+    const membership = await Member.findOne({
+      _id: req.params.id,
+      role: { $in: EMPLOYEE_ROLES },
+      accessScope: "SELECTED_BRANCHES"
+    }).session(session);
+
+    if (!membership) {
+      fail("Employee membership not found.", 404);
+    }
+
+    const user = await User.exists({
+      _id: membership.userId,
+      role: "admin"
+    }).session(session);
+
+    if (!user) {
+      fail("Employee account not found.", 404);
+    }
+
+    membership.role = access.role;
+    membership.permissionMode = access.permissionMode;
+    membership.permissions = access.permissions;
+
+    await membership.save({ session });
+
+    return {
+      message: "Employee permissions updated successfully.",
+      membershipId: membership._id,
+      role: membership.role,
+      permissionMode: membership.permissionMode,
+      permissions: membership.permissions,
+      effectivePermissions: getEffectivePermissions(membership)
+    };
   });
 }));
 

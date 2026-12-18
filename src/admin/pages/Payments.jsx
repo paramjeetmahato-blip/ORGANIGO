@@ -1,7 +1,7 @@
 import { useState } from "react";
 import API from "../../services/api";
 import { getToken } from "../../utils/auth";
-import { money, paymentState, isCash } from "../store";
+import { money, paymentState, isCash } from "../utils/store";
 import Icon from "../components/Icon";
 
 function exportRows(rows) {
@@ -18,7 +18,10 @@ function exportRows(rows) {
   setTimeout(()=>URL.revokeObjectURL(link.href),1000);
 }
 
-export default function Payments({owner,orders,loading,error,refresh,gateway}) {
+export default function Payments({
+    owner,orders,loading,error,refresh,gateway,
+    canManageAccounts = false
+  }) {
   const [query,setQuery] = useState("");
   const [status,setStatus] = useState("All");
   const [method,setMethod] = useState("All");
@@ -29,6 +32,7 @@ export default function Payments({owner,orders,loading,error,refresh,gateway}) {
     (method==="All" || isCash(o)===(method==="COD")) &&
     [o.orderId,o.store?.name,o.paymentReference,o.customer?.name].join(" ").toLowerCase().includes(query.trim().toLowerCase()));
   async function record(o, refund=false) {
+    if (!owner && !canManageAccounts) return;
     if(refund && !o.refundId && !window.confirm("Refund the entire "+money(o.total)+" sandbox payment for "+o.orderId+"?")) return;
     const cash = isCash(o);
     if (cash && !window.confirm("Confirm you received "+money(o.total)+" in cash for "+o.orderId+"? This records the receipt and cannot be undone here.")) return;
@@ -65,11 +69,11 @@ export default function Payments({owner,orders,loading,error,refresh,gateway}) {
       <tbody>{rows.map(o=><tr key={o.orderId}><td><strong>{o.orderId}</strong><small>{o.store?.name}</small><small>{o.customer?.name} · {new Date(o.createdAt).toLocaleDateString("en-IN")}</small></td>
         <td>{isCash(o)?"COD":o.paymentMethod}</td><td>{money(o.total)}</td><td><span className="st-tag" data-state={paymentState(o)}>{paymentState(o)}</span></td>
         <td>{paymentState(o)==="Due" || o.status==="Awaiting Payment" ?
-          <button className="st-btn" disabled={!!busy} onClick={()=>record(o)}>{busy===o.orderId?"Checking…":isCash(o)?"Record cash":"Check status"}</button>:
+          <button className="st-btn" disabled={!!busy || (!owner && !canManageAccounts)} onClick={()=>record(o)}>{busy===o.orderId?"Checking…":isCash(o)?"Record cash":"Check status"}</button>:
           <>
           {o.refundStatus && <small>Refund · {o.refundStatus}</small>}
           {gateway && owner && o.paymentMethod==="Cashfree Sandbox" && o.paymentStatus==="Paid" && o.status==="Delivered" &&
-            <button className="st-btn" disabled={!!busy} onClick={()=>record(o,true)}>{o.refundId?"Check refund":"Refund test payment"}</button>}
+            <button className="st-btn" disabled={!!busy || (!owner && !canManageAccounts)} onClick={()=>record(o,true)}>{o.refundId?"Check refund":"Refund test payment"}</button>}
           {o.paymentReference || "—"}{o.paidAt && <small>{new Date(o.paidAt).toLocaleString("en-IN")}</small>}</>}</td></tr>)}</tbody></table></div>}
     </section>
   </div>;

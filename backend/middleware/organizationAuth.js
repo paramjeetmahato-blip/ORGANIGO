@@ -1,7 +1,7 @@
 
 const mongoose = require("mongoose");
 
-const {getDefaultPermissions,} = require("../config/organizationPermissions");
+const {getEffectivePermissions,} = require("../config/organizationPermissions");
 
 const Organization = require("../models/Organization");
 const OrganizationMember = require("../models/OrganizationMember");
@@ -183,16 +183,7 @@ const requirePermission = (...requiredPermissions) => {
       // Check employee permissions
       // Combine role-based default permissions and custom permissions
       
-const defaultPermissions = getDefaultPermissions(membership.role);
-
-const customPermissions = membership.permissions || [];
-
-const userPermissions = [
-  ...new Set([
-    ...defaultPermissions,
-    ...customPermissions,
-  ]),
-];
+const userPermissions = getEffectivePermissions(membership);
 
       const hasPermission = requiredPermissions.some(
         (permission) => userPermissions.includes(permission)

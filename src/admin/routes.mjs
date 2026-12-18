@@ -1,5 +1,5 @@
 const paths={dashboard:"",orders:"orders",payments:"payments",riders:"riders",about:"about"};
-const branch={...paths,inventory:"products",add:"products/new"};
+const branch={...paths,inventory:"products",add:"products/new",sales:"sales",accounts:"accounts",packing:"packing"};
 const owner={...paths,"store-admins":"stores",categories:"categories","product-images":"product-images",delivery:"delivery-settings"};
 export function adminTab(root,pathname){
   const routes=root==="/super-admin"?owner:branch;

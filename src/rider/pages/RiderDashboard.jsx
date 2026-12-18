@@ -1,16 +1,17 @@
-import OrderUpdates, { PaymentLine } from "../components/OrderUpdates";
+import { formatRiderDate as formatDate } from "../../utils/formatters.mjs";
+import OrderUpdates, { PaymentLine } from "../../components/OrderUpdates";
 import { useRef } from "react";
-import RiderEarnings from "../rider/components/RiderEarnings";
-import RiderHelp from "../rider/components/RiderHelp";
-import { getToken, clearSession } from "../utils/auth";
-import {riderPages} from "../admin/routes.mjs";
+import RiderEarnings from "../components/RiderEarnings";
+import RiderHelp from "../components/RiderHelp";
+import { getToken, clearSession } from "../../utils/auth";
+import {riderPages} from "../../admin/routes.mjs";
 import { useNavigate, useLocation, Navigate } from "react-router-dom";
-import API_BASE_URL from "../services/api";
+import API_BASE_URL from "../../services/api";
 import { useCallback, useEffect, useState } from "react";
 
-import "../styles/RiderDashboard.css";
-import "../styles/RiderDashboard.mobile.css";
-import "../styles/RiderDashboard.desktop.css";
+import "../../styles/rider/RiderDashboard.css";
+import "../../styles/rider/RiderDashboard.mobile.css";
+import "../../styles/rider/RiderDashboard.desktop.css";
 
 const API_URL = `${API_BASE_URL}/api`;
 
@@ -255,11 +256,6 @@ function RiderDashboard() {
     );
   };
 
-  const formatDate = (date) => {
-    if (!date) return "N/A";
-
-    return new Date(date).toLocaleString("en-IN");
-  };
 
   if (loading) {
     return <div style={styles.center}>Loading rider dashboard...</div>;

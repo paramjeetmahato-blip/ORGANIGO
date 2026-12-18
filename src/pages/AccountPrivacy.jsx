@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import "../styles/AccountPrivacy.css";
+import "../styles/customer/AccountPrivacy.css";
 
 function AccountPrivacy() {
   const navigate = useNavigate();

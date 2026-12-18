@@ -1,7 +1,7 @@
 import Licenses from "../components/Licenses";
 import AboutNav from "./AboutNav";
 import { useNavigate, useParams } from "react-router-dom";
-import "../styles/About.css";
+import "../styles/customer/About.css";
 
 // ======================================
 // ORGANIGO - ALL INFORMATION PAGES

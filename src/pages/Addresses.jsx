@@ -1,3 +1,4 @@
+import { openWhatsAppMessage } from "../utils/whatsapp.mjs";
 import { coverage } from "../utils/deliveryZones";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -7,9 +8,9 @@ import API_BASE_URL from "../services/api";
 import { getToken } from "../utils/auth";
 import MapPicker from "../components/Header/MapPicker";
 
-import "../styles/Addresses.css";
-import "../styles/Addresses.mobile.css";
-import "../styles/Addresses.desktop.css";
+import "../styles/customer/Addresses.css";
+import "../styles/customer/Addresses.mobile.css";
+import "../styles/customer/Addresses.desktop.css";
 
 const API_URL = `${API_BASE_URL}/api/addresses`;
 
@@ -621,15 +622,7 @@ function Addresses() {
   // =====================================
 
   const requestAddressOnWhatsApp = () => {
-    const text = encodeURIComponent(
-      "Hi! Please share your delivery address or live location for ORGANIGO delivery."
-    );
-
-    window.open(
-      `https://wa.me/?text=${text}`,
-      "_blank",
-      "noopener,noreferrer"
-    );
+    openWhatsAppMessage("Hi! Please share your delivery address or live location for ORGANIGO delivery.");
   };
 
   // =====================================

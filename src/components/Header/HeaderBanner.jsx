@@ -1,4 +1,3 @@
-import React from "react";
 
 function HeaderBanner({ visible, onClose }) {
   if (!visible) return null;

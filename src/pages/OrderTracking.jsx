@@ -1,3 +1,4 @@
+import { formatTrackingDate as formatDate } from "../utils/formatters.mjs";
 import { optimizedImage } from "../utils/optimizedImage.mjs";
 import OrderUpdates, { PaymentLine } from "../components/OrderUpdates";
 import { useRef } from "react";
@@ -97,17 +98,6 @@ function OrderTracking() {
     return () => clearTimeout(timer);
   }, [fetchOrder]);
 
-  const formatDate = (date) => {
-    if (!date) return "";
-
-    return new Date(date).toLocaleString("en-IN", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
 
   const currentStep = trackingSteps.findIndex(
     (step) => step.status === order?.status

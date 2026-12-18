@@ -1,3 +1,5 @@
+import { useRequestIdentity } from "../hooks/useRequestIdentity";
+import { formatFixedPrice as formatPrice } from "../../utils/formatters.mjs";
 import { matchPhoto, inventoryMatch } from "../../utils/productPhotos.mjs";
 import { SharedStock } from "./StoreCommerce";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -7,8 +9,8 @@ import { getToken } from "../../utils/auth";
 import API_BASE_URL from "../../services/api";
 
 import { suggestCategory } from "../../utils/categoryMaster";
-import "./ProductInventory.css";
-import "./ProductGallery.css";
+import "../../styles/admin/ProductInventory.css";
+import "../../styles/admin/ProductGallery.css";
 import { findProductImages } from "../../services/productImageApi";
 import { compressProductImage } from "../../utils/compressProductImage";
 
@@ -56,9 +58,6 @@ const getParentId = (category) => {
   return String(category.parentCategory);
 };
 
-const formatPrice = (value) => {
-  return `₹${Number(value || 0).toFixed(2)}`;
-};
 
 const calculateProfit = (purchase, selling) => {
   return Number(selling || 0) - Number(purchase || 0);
@@ -82,8 +81,11 @@ function ProductInventory({stores, selected, select, ...props}) {
   </div>;
 }
 
-function BranchProducts({branchId,startAdd,service,onChangeTab}) {
-  const [showForm,setShowForm] = useState(startAdd);
+function BranchProducts({
+    branchId,startAdd,service,onChangeTab,
+    canManageProducts = false
+  }) {
+  const [showForm,setShowForm] = useState(startAdd && canManageProducts);
   const [advanced,setAdvanced] = useState(false);
   const [group,setGroup] = useState(service);
   const [stockFilter,setStockFilter] = useState("");
@@ -106,35 +108,32 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
   const [photoMode, setPhotoMode] = useState("auto");
 
   const [libraryResult, setLibraryResult] = useState(null);
-  const [libraryLoading, setLibraryLoading] = useState(false);
-  const [libraryError, setLibraryError] = useState("");
 
   const lookupName = form.name.trim();
 
-  const libraryMatch =
-    libraryResult?.query === lookupName &&
-    libraryResult?.branchId === branchId
-      ? libraryResult.product
+  const lookupEnabled =
+    photoMode === "auto" &&
+    lookupName.length >= 2 &&
+    lookupName.length <= 150 &&
+    !!branchId;
+
+  const lookupKey = useRequestIdentity([
+    lookupName, branchId, photoMode
+  ]);
+
+  const currentLookup =
+    lookupEnabled && libraryResult?.key === lookupKey
+      ? libraryResult
       : null;
 
-  useEffect(() => {
-    setLibraryLoading(false);
-    setLibraryError("");
+  const libraryMatch = currentLookup?.product ?? null;
+  const libraryError = currentLookup?.error ?? "";
+  const libraryLoading = lookupEnabled && !currentLookup;
 
-    if (
-      photoMode !== "auto" ||
-      lookupName.length < 2 ||
-      lookupName.length > 150 ||
-      !branchId
-    ) {
-      setLibraryResult(null);
-      return;
-    }
+  useEffect(() => {
+    if (!lookupEnabled) return;
 
     const controller = new AbortController();
-
-    setLibraryLoading(true);
-    setLibraryResult(null);
 
     const timer = setTimeout(async () => {
       try {
@@ -146,18 +145,18 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
 
         if (!controller.signal.aborted) {
           setLibraryResult({
-            query: lookupName,
-            branchId,
-            product
+            key: lookupKey,
+            product,
+            error: ""
           });
         }
-      } catch (error) {
+      } catch {
         if (!controller.signal.aborted) {
-          setLibraryError("Image library unavailable. You can upload photos manually.");
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setLibraryLoading(false);
+          setLibraryResult({
+            key: lookupKey,
+            product: null,
+            error: "Image library unavailable. You can upload photos manually."
+          });
         }
       }
     }, 400);
@@ -166,12 +165,13 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [lookupName, branchId, photoMode]);
+  }, [lookupName, branchId, lookupEnabled, lookupKey]);
   const [failedPhoto, setFailedPhoto] = useState("");
   const [readyPhoto, setReadyPhoto] = useState("");
   const upload = useRef(null);
   const suggestion = useMemo(() => matchPhoto(form.name, products.filter(p=>p._id!==editingId)), [form.name,products,editingId]);
   const automaticImages =
+    libraryLoading ? [] :
     Array.isArray(libraryMatch?.images) && libraryMatch.images.length
       ? libraryMatch.images.slice(0, 4)
       : suggestion?.label === "From your store" && suggestion?.src
@@ -236,9 +236,8 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
     ),
     [mainCategories, group]
   );
-  useEffect(() => {
-    if (!libraryMatch || editingId || manualCategory) return;
-
+  // Synchronize valid automatic category suggestions.
+  if (libraryMatch && !editingId && !manualCategory) {
     const categoryId = String(
       libraryMatch.categoryId?._id ||
       libraryMatch.categoryId || ""
@@ -248,39 +247,32 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
       item => String(item._id) === categoryId
     );
 
-    if (!parent) return;
+    if (parent) {
+      const childId = String(
+        libraryMatch.subCategoryId?._id ||
+        libraryMatch.subCategoryId || ""
+      );
 
-    const childId = String(
-      libraryMatch.subCategoryId?._id ||
-      libraryMatch.subCategoryId || ""
-    );
+      const child = categories.find(item =>
+        item.isActive &&
+        String(item._id) === childId &&
+        getParentId(item) === categoryId
+      );
 
-    const child = categories.find(item =>
-      item.isActive &&
-      String(item._id) === childId &&
-      getParentId(item) === categoryId
-    );
-
-    const subCategoryId = child ? childId : "";
-
-    setForm(previous => {
-      if (previous.name.trim() !== lookupName) return previous;
+      const subCategoryId = child ? childId : "";
 
       if (
-        previous.categoryId === categoryId &&
-        previous.subCategoryId === subCategoryId
-      ) return previous;
-
-      return {
-        ...previous,
-        categoryId,
-        subCategoryId
-      };
-    });
-  }, [
-    libraryMatch, editingId, manualCategory,
-    choices, categories, lookupName
-  ]);
+        form.categoryId !== categoryId ||
+        form.subCategoryId !== subCategoryId
+      ) {
+        setForm(previous => ({
+          ...previous,
+          categoryId,
+          subCategoryId
+        }));
+      }
+    }
+  }
 
   const selectedMain = mainCategories.find(item => String(item._id) === form.categoryId);
   const storefrontService = selectedMain && serviceFor(selectedMain.name);
@@ -523,6 +515,7 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!canManageProducts) return;
 
     setError("");
     setSuccess("");
@@ -679,6 +672,7 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
   // =====================================
 
   const handleEdit = (product) => {
+    if (!canManageProducts) return;
     setGroup("");
     setShowForm(true);
     setAdvanced(true);
@@ -726,6 +720,7 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
   // =====================================
 
   const handleDelete = async (product) => {
+    if (!canManageProducts) return;
     if (
       !window.confirm(
         `Move "${product.name}" to Deleted Products?`
@@ -795,7 +790,11 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
           <p>{showForm ? "Choose a category, set the price and enter available stock." : "Manage products, pricing and stock."}</p>
         </div>
         {showForm ? <button className="st-btn" disabled={saving || imageBusy} onClick={()=>{resetForm();setGroup("");setShowForm(false);if(startAdd) onChangeTab("inventory");setError("");}}>Back to products</button> :
-          <button className="st-primary" onClick={()=>{setSuccess("");onChangeTab("add");}}>+ Add product</button>}
+          <button className="st-primary"
+    disabled={!canManageProducts}
+    onClick={()=>{setSuccess("");onChangeTab("add");}}>
+    + Add product
+  </button>}
       </div>
 
       {/* MESSAGES */}
@@ -1589,6 +1588,7 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
                         <button
                           type="button"
                           className="pi-edit-btn"
+                          disabled={!canManageProducts}
                           onClick={() => handleEdit(product)}
                         >
                           Edit
@@ -1597,6 +1597,7 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
                         <button
                           type="button"
                           className="pi-delete-btn"
+                          disabled={!canManageProducts}
                           onClick={() => handleDelete(product)}
                         >
                           Delete

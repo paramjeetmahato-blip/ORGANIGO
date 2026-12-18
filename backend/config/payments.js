@@ -1,9 +1,11 @@
 const { randomUUID } = require("node:crypto");
 const {getAuthorizedStores}=require("../middleware/storeAccess");
 
-async function staffScope(user,permission) {
+async function staffScope(
+  user,permission,authorizeStores = getAuthorizedStores
+) {
   if(user.role==="superadmin") return {};
-  const stores=await getAuthorizedStores(user,permission);
+  const stores=await authorizeStores(user,permission);
   return {$or:stores.length
     ? stores.map(store=>({
         "store.branchId":store._id,
@@ -59,20 +61,35 @@ function cashFilter(orderId) {
     paymentStatus:{$in:["Pending","Pending - Cash on Delivery"]}, paidAt:null, paymentReference:null };
 }
 
-function install(router,{Order,Product,protect,authorize}) {
+function install(router,{
+  Order,Product,protect,authorize,
+  authorizeStores = getAuthorizedStores
+}) {
   const admin = authorize("admin","superadmin");
   const available = () => enabled(Order.db.name);
   require("./refunds").install(router,{Order,protect,authorize,available,gateway,verifiedStatus,online});
   router.get("/payment-options", (_req,res)=>res.json({sandbox:available()}));
   router.post("/:orderId/collect",protect,admin,async(req,res)=>{
+    res.set("Cache-Control","no-store");
+
     try {
+      if (
+        typeof req.params.orderId !== "string" ||
+        !req.params.orderId.trim() ||
+        req.params.orderId.length > 150
+      ) {
+        return res.status(400).json({
+          message:"Invalid order ID."
+        });
+      }
       const updated = await Order.findOneAndUpdate({
         ...cashFilter(req.params.orderId),
-        ...await staffScope(req.user,"MANAGE_ACCOUNTS"),
+        ...await staffScope(req.user,"MANAGE_ACCOUNTS",authorizeStores),
       },{
         $set:{paymentStatus:"Paid", paidAt:new Date(), collectedBy:req.user.userId,
-          paymentReference:"COD-"+randomUUID()}
-      }, {new:true}).select("orderId paymentReference");
+          paymentReference:"COD-"+randomUUID()},
+        $inc:{__v:1}
+      }, {new:true,runValidators:true}).select("orderId paymentReference");
       if (!updated) return res.status(409).json({message:"Only delivered, unpaid COD orders can be collected."});
       res.json({success:true,message:"Cash recorded for "+updated.orderId,receipt:updated.paymentReference});
     } catch {res.status(500).json({message:"Could not record cash. Refresh and check the receipt."});}

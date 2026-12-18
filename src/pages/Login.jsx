@@ -2,7 +2,7 @@ import API_BASE_URL from "../services/api";
 import { useEffect, useState } from "react";
 import { saveSession, clearSession } from "../utils/auth";
 import { Link, useNavigate, useLocation } from "react-router-dom";
-import "../styles/CustomerAuth.css";
+import "../styles/customer/CustomerAuth.css";
 
 import TesterAccess from "./TesterAccess";
 import Home from "./Home";

@@ -7,7 +7,7 @@ import {
 } from "../utils/auth";
 
 import API_BASE_URL from "../services/api";
-import "../styles/Account.css";
+import "../styles/customer/Account.css";
 import "../styles/customer/AccountResponsive.css";
 
 const API_URL = `${API_BASE_URL}/api/customer`;

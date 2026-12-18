@@ -31,6 +31,11 @@ const organizationMemberSchema = new mongoose.Schema(
         "STORE_MANAGER",
         "ORDER_MANAGER",
         "INVENTORY_MANAGER",
+        "PRODUCT_MANAGER",
+        "SALES_MANAGER",
+        "PACKING_STAFF",
+        "DELIVERY_MANAGER",
+        "CUSTOM",
         "ACCOUNTANT",
         "CUSTOMER_SUPPORT",
         "DELIVERY_RIDER",
@@ -52,6 +57,13 @@ const organizationMemberSchema = new mongoose.Schema(
       },
     ],
 
+    // PERMISSION MODE
+    permissionMode: {
+      type: String,
+      enum: ["DEFAULT", "CUSTOM"],
+      default: "DEFAULT",
+    },
+
     // CUSTOM PERMISSIONS
     permissions: [
       {
@@ -62,6 +74,8 @@ const organizationMemberSchema = new mongoose.Schema(
           "MANAGE_EMPLOYEES",
           "VIEW_ORDERS",
           "MANAGE_ORDERS",
+          "VIEW_PACKING",
+          "MANAGE_PACKING",
           "VIEW_PRODUCTS",
           "MANAGE_PRODUCTS",
           "VIEW_INVENTORY",

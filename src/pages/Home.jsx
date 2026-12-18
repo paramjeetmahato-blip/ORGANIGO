@@ -10,11 +10,11 @@ import { useCart } from "../context/CartContext";
 import { serviceFor, catalogEvent, catalogKey } from "../utils/storeCatalog";
 import Footer from "../components/Footer";
 
-import "../styles/Home.css";
+import "../styles/customer/Home.css";
 import "../styles/customer/CategoriesDesktop.css";
 import "../styles/customer/CategoriesMobile.css";
-import "../styles/Storefront.mobile.css";
-import "../styles/Storefront.desktop.css";
+import "../styles/customer/Storefront.mobile.css";
+import "../styles/customer/Storefront.desktop.css";
 import "../styles/customer/Catalog.css";
 
 const API_URL = `${API_BASE_URL}/api`;
