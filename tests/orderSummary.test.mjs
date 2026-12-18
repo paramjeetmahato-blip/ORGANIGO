@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { summarizeOrders } from "../src/admin/orderSummary.mjs";
+import { summarizeOrders } from "../src/admin/utils/orderSummary.mjs";
 
 test("Dashboard calculations", () => {
   const now = new Date("2026-12-16T19:00:00Z");
