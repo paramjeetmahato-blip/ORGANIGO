@@ -36,3 +36,5 @@ Day 1 is the audit and foundation sprint. Each later day is a target subject to 
 30 | Go or no-go review | Evidence, owner approval and release checklist |
 
 No launch on unresolved isolation, authentication, data loss or financial correctness risks. No paid purchases, destructive cleanup, main pushes or production deployment without owner direction.
+
+Block 3 | base 691ebbd | Next - Implement branding while keeping the two incident checks open.

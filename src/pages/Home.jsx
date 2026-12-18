@@ -558,6 +558,7 @@ function Home() {
       document.addEventListener("visibilitychange", refreshOnReturn);
       window.addEventListener("focus", refreshOnReturn);
       window.addEventListener("organigoSelectedAddressUpdated", handleProductUpdate);
+      window.addEventListener("organigoLocationUpdated", handleProductUpdate);
     }
 
     const handleSearch = (event) => {
@@ -589,6 +590,7 @@ function Home() {
       document.removeEventListener("visibilitychange", refreshOnReturn);
       window.removeEventListener("focus", refreshOnReturn);
       window.removeEventListener("organigoSelectedAddressUpdated", handleProductUpdate);
+      window.removeEventListener("organigoLocationUpdated", handleProductUpdate);
       window.removeEventListener(
         catalogEvent,
         handleProductUpdate
@@ -1382,7 +1384,7 @@ function Home() {
                   <p>
                     {searchQuery.trim()
                       ? "Try searching for another product."
-                      : "Try another category or check your delivery location."}
+                      : "Nearby stock depends on your delivery address. Check your location or browse another category."}
                   </p>
 
                   <button

@@ -120,12 +120,12 @@ export default function RiderManagement({ onChanged, allowedStores, canRegister 
     setMessage("");
 
     try {
-      const data = await request("", {
+      await request("", {
         method: "POST",
         body: JSON.stringify(form),
       });
 
-      setMessage(data.message);
+      setMessage("Rider registered. Select Pending Approval, then Approve after verification to enable login.");
       setForm({
         ...EMPTY_FORM,
         branchId: stores.length === 1 ? stores[0]._id : "",

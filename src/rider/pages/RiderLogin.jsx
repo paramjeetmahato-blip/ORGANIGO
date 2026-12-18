@@ -1,3 +1,4 @@
+import { riderPhone } from "../../utils/riderPhone.mjs";
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import API_BASE_URL from "../../services/api";
@@ -121,11 +122,11 @@ function RiderLogin() {
               inputMode="numeric"
               autoComplete="username"
               placeholder="Enter mobile number"
-              maxLength={10}
+              maxLength={24}
               value={phone}
               onChange={(e) =>
                 setPhone(
-                  e.target.value.replace(/\D/g, "").slice(0, 10)
+                  riderPhone(e.target.value)
                 )
               }
               required

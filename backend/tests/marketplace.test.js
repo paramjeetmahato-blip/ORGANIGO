@@ -96,3 +96,16 @@ test("One COD checkout, store isolation, transaction rollback and independent ca
   assert.equal((await Product.findById(fruit.id)).stock,3);
   assert.equal(await Order.countDocuments({status:"Order Placed"}),1);
 });
+
+test("A published seller cannot resell a branch-owned product via a mismatched price row",async t=>{
+  const query=rows=>({select(){return this},session(){return this},lean:async()=>rows});
+  const point={latitude:22,longitude:85};
+  const row={organizationId:"org",branchId:"other",productId:"sku"};
+  const mock=(name,rows)=>t.mock.method(require("../models/"+name),"find",()=>query(rows));
+  mock("Branch",[{_id:"other",organizationId:"org",location:point,deliveryRadiusKm:2}]);
+  mock("Organization",[{_id:"org"}]);
+  mock("Inventory",[{...row,quantityOnHand:10}]);
+  mock("StorePrice",[{...row,sellingPaise:100,mrpPaise:200}]);
+  t.mock.method(commerce,"delivery",async()=>({isDeliveryActive:true,hubLatitude:10,hubLongitude:70,deliveryRadiusKm:1}));
+  assert.deepEqual(await market.catalog([{_id:"sku",catalogBranch:"owner"}],{},point),[]);
+});

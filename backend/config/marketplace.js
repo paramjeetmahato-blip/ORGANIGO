@@ -45,6 +45,7 @@ async function resolve(products,shop,point,quantities,session=null) {
   const settings=await commerce.delivery(shop,session);
   const distance=(lat,lng)=>calculateDistance(lat,lng,point.latitude,point.longitude);
   const mainKm=distance(settings.hubLatitude,settings.hubLongitude);
+  const owners = new Map(products.map(p => [String(p._id), p.catalogBranch]));
   const choices=new Map(products.map(p=>[String(p._id),[]]));
   if (!settings.isDeliveryActive) return [];
   if (mainKm<=settings.deliveryRadiusKm) {
@@ -63,6 +64,8 @@ async function resolve(products,shop,point,quantities,session=null) {
     for (const rate of await Price.find(filter).session(session).lean()) {
       const branch=byBranch.get(String(rate.branchId)),stock=stocks.get(key(rate));
       if (!stock || String(branch.organizationId)!==String(rate.organizationId)) continue;
+      const owner = owners.get(String(rate.productId));
+      if (owner && String(owner) !== String(branch._id)) continue;
       choices.get(String(rate.productId)).push({scope:businessId("store",branch._id),branch,
         price:rate.sellingPaise/100,originalPrice:rate.mrpPaise/100,stock,distance:branch.km});
     }
