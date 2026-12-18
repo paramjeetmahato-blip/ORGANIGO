@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 const crypto = require("node:crypto");
 process.env.JWT_SECRET = crypto.randomBytes(32).toString("hex");
 process.env.TEST_LOGIN_KEY = crypto.randomBytes(32).toString("hex");
+process.env.NODE_ENV = "test";
 process.env.OTP_DEV_MODE = "true";
 const User = require("../models/User");
 const OTP = require("../models/SignupOTP");

@@ -9,3 +9,5 @@ Block 3 | base 691ebbd | Next - Implement branding while keeping the two inciden
 Block 4 | base 48ae3ce | Next - Day 1 desktop landing then Day 2 shopping and Day 3 responsive checks. No deploy.
 
 Desktop landing | base 90c2d95 | Next - Check production OTP safety before Day 2 shopping.
+
+OTP isolation and local Vite | base 4cd0762 | Next - Day 2 shopper mode switch with existing service URLs and location-scoped inventory.

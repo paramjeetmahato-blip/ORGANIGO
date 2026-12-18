@@ -1,3 +1,4 @@
+const testingOtp = require("../config/testingOtp");
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
@@ -125,9 +126,8 @@ JWT_SECRET,
 };
 
 const canDisplayLocalOtp = () => (
-process.env.NODE_ENV !== "production" &&
-!process.env.TEST_LOGIN_KEY &&
-process.env.OTP_DEV_MODE === "true"
+testingOtp(User.db.name) &&
+!process.env.TEST_LOGIN_KEY
 );
 
 const sendOTPResponse = (res, otp, message) => {
@@ -400,8 +400,7 @@ const { phone, otp } = req.body;
 // =====================================
 
 // Private invitations are independent of SMS and only available in the sandbox.
-const testerEnabled = () => Boolean(User.db.name === "organigo_testing" &&
-  process.env.OTP_DEV_MODE === "true" && process.env.TEST_LOGIN_KEY?.length >= 32);
+const testerEnabled = () => Boolean(testingOtp(User.db.name) && process.env.TEST_LOGIN_KEY?.length >= 32);
 const testerCodes = () => User.db.collection("tester_invites");
 const digestCode = code => crypto.createHmac("sha256", process.env.TEST_LOGIN_KEY)
   .update("tester-v1:" + code).digest("hex");
@@ -548,10 +547,7 @@ async function sandboxOtp(res, step, phone, id, otp) {
 // Synthetic number is invalid for real Indian mobile subscribers.
 const TEST_PHONE = "0000000000";
 const validCustomerLoginPhone = (phone) => validPhone(phone) || (
-  phone === TEST_PHONE &&
-  process.env.OTP_DEV_MODE === "true" &&
-  process.env.TEST_LOGIN_KEY?.length >= 32 &&
-  User.db.name === "organigo_testing"
+  phone === TEST_PHONE && testerEnabled()
 );
 
 // REQUEST CUSTOMER LOGIN OTP

@@ -1,3 +1,4 @@
+const testingOtp = require("../config/testingOtp");
 const express = require("express");
 
 const User = require("../models/User");
@@ -180,8 +181,7 @@ router.post(
 
       // Production OTP requires a real SMS gateway.
       if (
-        process.env.NODE_ENV === "production" ||
-        process.env.OTP_DEV_MODE !== "true"
+        !testingOtp(User.db.name)
       ) {
         return res.status(503).json({
           success: false,
