@@ -1,12 +1,14 @@
+import {useBrand} from "../../branding/brand";
 import { Link } from "react-router-dom";
 
 function HeaderLogo() {
+  const brand = useBrand();
   return (
     <Link to="/" className="organigo-header-logo">
       <img
-        src="/organigo-final.png"
+        src={brand.logo}
         loading="lazy"
-        alt="ORGANIGO"
+        alt={brand.name}
         className="organigo-header-logo-image"
       />
     </Link>

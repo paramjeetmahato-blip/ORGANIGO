@@ -1,8 +1,10 @@
+import {useBrand} from "../branding/brand";
 import AboutNav from "./AboutNav";
 import { useNavigate } from "react-router-dom";
 import "../styles/customer/About.css";
 
 function About() {
+  const brand = useBrand();
   const navigate = useNavigate();
 
   return (
@@ -17,7 +19,7 @@ function About() {
           &larr;
         </button>
 
-        <h1>About ORGANIGO</h1>
+        <h1>About {brand.name}</h1>
 
       </div>
 
@@ -32,7 +34,7 @@ function About() {
             </svg>
           </div>
 
-          <h2>ORGANIGO</h2>
+          <h2>{brand.name}</h2>
 
           <p>Freshness Delivered to Your Doorstep.</p>
         </div>
@@ -41,7 +43,7 @@ function About() {
           <h3>Who We Are</h3>
 
           <p>
-            ORGANIGO is your everyday grocery shopping
+            {brand.name} is your everyday grocery shopping
             destination for fresh fruits, vegetables,
             dairy products, bakery items and daily essentials.
           </p>
@@ -73,7 +75,7 @@ function About() {
         </section>
 
         <div className="about-detail-footer">
-          © {new Date().getFullYear()} ORGANIGO. All Rights Reserved.
+          © {new Date().getFullYear()} {brand.name}. All Rights Reserved.
         </div>
 
       </div>

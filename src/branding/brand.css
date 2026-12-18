@@ -1,0 +1,9 @@
+.brand-contacts {display:flex;gap:12px 20px;flex-wrap:wrap;padding:16px 0;align-items:center;font-size:14px;overflow-wrap:anywhere}
+.brand-contacts a {color:var(--brand-primary);text-decoration:underline}
+.customer-layout .customer-section-bar .section-cart,
+.customer-layout .Organigo-header.shop-header .header-cart,
+.customer-layout .profile-overview .account-avatar {background:var(--brand-primary)}
+.customer-layout .Organigo-header .orange-arrow {background:var(--brand-secondary)}
+.customer-layout .customer-section-bar nav a[aria-current] {border-bottom-color:var(--brand-secondary)}
+.customer-layout .shop-front .product-add-button {border-color:var(--brand-primary);color:var(--brand-primary)}
+.customer-layout .shop-front .product-add-button:hover {background:var(--brand-primary);color:white}

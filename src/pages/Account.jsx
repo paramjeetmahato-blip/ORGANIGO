@@ -1,3 +1,4 @@
+import {useBrand} from "../branding/brand";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
@@ -89,6 +90,7 @@ function AccountIcon({ name, className = "" }) {
 }
 
 function Account() {
+  const brand = useBrand();
   const navigate = useNavigate();
   const goToLogin = useCallback(() => {
     navigate("/login", { state: { from: "/account" }, replace: true });
@@ -297,7 +299,7 @@ function Account() {
     },
     {
       icon: "about",
-      title: "About ORGANIGO",
+      title: "About "+brand.name,
       description: "Company details and policies",
       link: "/account/about",
     },

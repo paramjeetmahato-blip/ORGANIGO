@@ -1,3 +1,4 @@
+import {useBrand} from "../branding/brand";
 import { openWhatsAppMessage } from "../utils/whatsapp.mjs";
 import {readLocation as getSavedLocation,writeLocation} from "../utils/customerLocation";
 import { coverage } from "../utils/deliveryZones";
@@ -102,6 +103,7 @@ function hasValidCoordinates(location) {
 // =====================================
 
 function Header() {
+  const brand = useBrand();
   const navigate = useNavigate();
   const location = useLocation();
   const isAccountPage = location.pathname.startsWith("/account") ||
@@ -910,7 +912,7 @@ useEffect(() => {
   // =====================================
 
   const requestAddressOnWhatsApp = () => {
-    openWhatsAppMessage("Hi! I want to place an order on ORGANIGO. Please share your delivery address or live location with me so I can use it for delivery.");
+    openWhatsAppMessage("Hi! I want to place an order on "+brand.name+". Please share your delivery address or live location with me so I can use it for delivery.");
   };
 
   // =====================================
@@ -959,7 +961,7 @@ useEffect(() => {
   if (isAccountPage) {
     return <header className="customer-section-bar">
       <div className="section-bar-main">
-        <Link to="/" className="section-logo"><img src="/organigo-final.png" alt="ORGANIGO home"/></Link>
+        <Link to="/" className="section-logo"><img src={brand.logo} alt={brand.name+" home"}/></Link>
         <Link to="/" className="section-shop">Shop</Link>
         <Link to="/cart" className="section-cart">Cart {cartCount>0 && <b>{cartCount}</b>}</Link>
       </div>

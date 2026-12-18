@@ -1,5 +1,7 @@
+import {useBrand} from "../../branding/brand";
 
 function HeaderBanner({ visible, onClose }) {
+  const brand = useBrand();
   if (!visible) return null;
 
   return (
@@ -7,7 +9,7 @@ function HeaderBanner({ visible, onClose }) {
       <div className="app-banner-icon">🥬</div>
 
       <div className="app-banner-text">
-        <strong>ORGANIGO APP</strong>
+        <strong>{brand.name} APP</strong>
         <small>Get a fresher shopping experience!</small>
       </div>
 

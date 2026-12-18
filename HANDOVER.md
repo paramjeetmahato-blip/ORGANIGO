@@ -5,3 +5,5 @@ Next trace products from Store Admin through publication, location and stock to 
 Run npm run build, npm run lint, node --test tests/*.test.mjs and inside backend run node --test tests/*.test.js test/*.test.js. For skipped cases use the disposable replica workflow in .github/workflows. Record every block in all four files.
 
 Block 3 | base 691ebbd | Next - Implement branding while keeping the two incident checks open.
+
+Block 4 | base 48ae3ce | Next - Day 1 desktop landing then Day 2 shopping and Day 3 responsive checks. No deploy.

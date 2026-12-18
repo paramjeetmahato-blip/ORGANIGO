@@ -1,3 +1,4 @@
+import {useBrand} from "../../branding/brand";
 import { useEffect, useRef, useState } from "react";
 
 function HeaderSearch({
@@ -9,6 +10,7 @@ function HeaderSearch({
   onVoiceSearch,
   products = [],
 }) {
+  const brand = useBrand();
   const input = useRef(null);
   const [focused, setFocused] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -97,7 +99,7 @@ function HeaderSearch({
           }}
           value={searchQuery}
           onChange={onSearch}
-          aria-label="Search ORGANIGO products"
+          aria-label={"Search "+brand.name+" products"}
           autoComplete="off"
         />
 

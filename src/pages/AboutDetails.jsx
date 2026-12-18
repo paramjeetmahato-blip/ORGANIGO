@@ -1,3 +1,4 @@
+import {useBrand} from "../branding/brand";
 import Licenses from "../components/Licenses";
 import AboutNav from "./AboutNav";
 import { useNavigate, useParams } from "react-router-dom";
@@ -312,6 +313,7 @@ const aboutContent = {
 // ======================================
 
 function AboutDetails() {
+  const brand = useBrand();
   const navigate = useNavigate();
   const { section } = useParams();
 
@@ -353,7 +355,7 @@ function AboutDetails() {
           &larr;
           </button>
 
-        <h1>{content.title}</h1>
+        <h1>{content.title?.replaceAll("ORGANIGO",()=>brand.name)}</h1>
       </div>
 
       {/* PAGE CONTENT */}
@@ -369,7 +371,7 @@ function AboutDetails() {
             </svg>
           </div>
 
-          <h2>ORGANIGO</h2>
+          <h2>{brand.name}</h2>
 
           <p>Freshness Delivered to Your Doorstep.</p>
         </div>
@@ -377,15 +379,15 @@ function AboutDetails() {
         {section === "licenses" && <Licenses />}
         {content.sections.map((item, index) => (
           <section className="about-section" key={index}>
-            <h3>{item.heading}</h3>
+            <h3>{item.heading?.replaceAll("ORGANIGO",()=>brand.name)}</h3>
 
-            <p>{item.text}</p>
+            <p>{item.text?.replaceAll("ORGANIGO",()=>brand.name)}</p>
           </section>
         ))}
 
         {/* FOOTER */}
         <div className="about-detail-footer">
-          © {new Date().getFullYear()} ORGANIGO. All Rights Reserved.
+          © {new Date().getFullYear()} {brand.name}. All Rights Reserved.
         </div>
 
       </div>

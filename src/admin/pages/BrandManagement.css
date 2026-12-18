@@ -1,0 +1,14 @@
+.brand-studio {max-width:1120px;margin:auto;color:#143c2c}
+.brand-studio form {display:grid;grid-template-columns:2fr minmax(260px,1fr);gap:22px;align-items:start;margin-top:18px}
+.brand-studio fieldset,.brand-studio article {background:white;border:1px solid #dce8de;border-radius:16px;padding:20px;margin:0 0 20px;min-width:0;overflow-wrap:anywhere}
+.brand-studio legend,.brand-studio h2 {font-size:18px;font-weight:750}
+.brand-studio label,.brand-studio small {display:block;margin:12px 0 6px;font-size:13px}
+.brand-studio input,.brand-studio textarea {display:block;width:100%;min-width:0;margin-top:6px;padding:9px;border-radius:9px;border:1px solid #c9dacf;font:inherit;min-height:44px;box-sizing:border-box}
+.brand-studio textarea {min-height:100px}
+.brand-studio button {background:#09643e;border:0;color:white;border-radius:10px;padding:12px 16px;margin-top:12px;cursor:pointer}
+.brand-studio button:disabled {opacity:.55}
+.brand-studio img {width:100%;height:90px;object-fit:contain}
+.brand-studio article>div {padding:14px 0;border-bottom:1px solid #e1eae4}
+.brand-studio form>div {min-width:0}
+.brand-studio [role=status]:not(:empty) {position:sticky;top:8px;background:#fff4db;padding:14px;border-radius:10px;z-index:2}
+@media(max-width:840px){.brand-studio form{grid-template-columns:minmax(0,1fr);gap:0}.brand-studio fieldset{padding:14px}.brand-studio input{font-size:16px}}

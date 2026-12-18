@@ -1,3 +1,4 @@
+import {useBrand} from "../../branding/brand";
 import { Link } from "react-router-dom";
 
 function LocationIcon({ className = "" }) {
@@ -38,6 +39,7 @@ function LocationModal({
   selectingAddressId,
   onRequestAddress,
 }) {
+  const brand = useBrand();
   if (!locationOpen) return null;
 
   return (
@@ -74,8 +76,8 @@ function LocationModal({
 
           <img
             className="location-modal-logo"
-            src="/organigo-final.png"
-            alt="ORGANIGO"
+            src={brand.logo}
+            alt={brand.name}
           />
         </div>
 
@@ -283,7 +285,7 @@ function LocationModal({
 
         <p className="location-modal-footer">
           Delivery availability is checked using your selected
-          location and ORGANIGO delivery radius.
+          location and {brand.name} delivery radius.
         </p>
       </div>
     </div>

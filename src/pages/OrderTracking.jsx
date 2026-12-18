@@ -1,3 +1,4 @@
+import {useBrand} from "../branding/brand";
 import { formatTrackingDate as formatDate } from "../utils/formatters.mjs";
 import { optimizedImage } from "../utils/optimizedImage.mjs";
 import OrderUpdates, { PaymentLine } from "../components/OrderUpdates";
@@ -43,6 +44,7 @@ const trackingSteps = [
 ];
 
 function OrderTracking() {
+  const brand = useBrand();
   const { orderId } = useParams();
 
   const [order, setOrder] = useState(null);
@@ -365,7 +367,7 @@ function OrderTracking() {
 
           <div className="tracking-heading">
             <h1>Track Your Order</h1>
-            <p>Follow your ORGANIGO delivery journey.</p>
+            <p>Follow your {brand.name} delivery journey.</p>
           </div>
 
           {loading && (

@@ -1,3 +1,4 @@
+import {useBrand} from "../branding/brand";
 import API_BASE_URL from "../services/api";
 import { useEffect, useState } from "react";
 import { saveSession, clearSession } from "../utils/auth";
@@ -32,6 +33,7 @@ function testerDetails(share) {
 }
 
 function Login() {
+  const brand = useBrand();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -409,11 +411,11 @@ function Login() {
 
           <div className="login-intro">
             <div className="auth-brand">
-              <img src="/organigo-final.png" alt="ORGANIGO" />
+              <img src={brand.logo} alt={brand.name} />
             </div>
-              <h2>Fresh Food. Everyday Essentials.</h2>
+              <h2>{brand.tagline}</h2>
               <p className="auth-service-line">Freshly Picked. Perfectly Prepped. Made for Every Day.</p>
-              <div className="auth-service-grid" aria-label="ORGANIGO services">
+              <div className="auth-service-grid" aria-label={brand.name+" services"}>
                 <span className="auth-service-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Zm4 0V6a3 3 0 0 1 6 0v2" /></svg>Grocery</span>
                 <span className="auth-service-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 18 18 4l2 2-8 8-4 1-4 3Zm0 3h16" /></svg>Fresh Cut</span>
                 <span className="auth-service-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12h11a5.5 5.5 0 0 1-11 0ZM15 8h6l-1 13h-4L15 8Zm3 0 2-5" /></svg>Salads &amp; Juices</span>
@@ -559,7 +561,7 @@ function Login() {
 
             {step === "profile" && (
               <>
-                <h2>Welcome to ORGANIGO!</h2>
+                <h2>Welcome to {brand.name}!</h2>
 
                 <p className="auth-subtitle">
                   Let's create your account.

@@ -1,3 +1,5 @@
+import {useBrand} from "../branding/brand";
+import BrandContacts from "../branding/BrandContacts";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import "../styles/customer/HelpSupport.css";
@@ -14,6 +16,7 @@ const topics = [
 ];
 
 function SupportChat() {
+  const brand=useBrand();
   const [messages, setMessages] = useState([]);
   const log = useRef(null);
   useEffect(() => {
@@ -30,7 +33,7 @@ function SupportChat() {
 
   return (
     <section className="support-chat" aria-label="Automated help">
-      <h2>Chat with ORGANIGO</h2>
+      <h2>Chat with {brand.name}</h2>
       <small>Automated help in this tab. No live agent. Never enter OTPs or payment details.</small>
       <div role="log" aria-label="Help conversation" ref={log}>
         <p>What can I help you with? Ask in English or Hinglish.</p>
@@ -181,6 +184,7 @@ function HelpIcon({ name, size = 24 }) {
 }
 
 function HelpSupport() {
+  const brand = useBrand();
 
   const [search, setSearch] = useState("");
   const [openFaq, setOpenFaq] = useState(null);
@@ -202,10 +206,11 @@ function HelpSupport() {
       </header>
 
       <main className="help-container">
+        <BrandContacts />
         <section className="help-hero">
           <div className="help-hero-content">
             <span className="help-eyebrow">
-              ORGANIGO CUSTOMER SUPPORT
+              {brand.name} CUSTOMER SUPPORT
             </span>
 
             <h2>
@@ -214,7 +219,7 @@ function HelpSupport() {
 
             <p>
               Find answers, manage your orders and get information about your
-              ORGANIGO shopping experience.
+              {brand.name} shopping experience.
             </p>
 
             <div className="help-search">
@@ -327,7 +332,7 @@ function HelpSupport() {
                       setOpenFaq(openFaq === index ? null : index)
                     }
                   >
-                    <span>{faq.question}</span>
+                    <span>{faq.question.replaceAll("ORGANIGO",()=>brand.name)}</span>
 
                     <span className="help-faq-arrow">
                       <HelpIcon
@@ -339,7 +344,7 @@ function HelpSupport() {
 
                   {openFaq === index && (
                     <div className="help-faq-answer">
-                      {faq.answer}
+                      {faq.answer.replaceAll("ORGANIGO",()=>brand.name)}
                     </div>
                   )}
                 </div>
@@ -397,10 +402,10 @@ function HelpSupport() {
         </section>
 
         <footer className="help-footer">
-          <strong>ORGANIGO</strong>
+          <strong>{brand.name}</strong>
           <p>Freshness <span>•</span> Trust <span>•</span> Convenience</p>
           <small>
-            © {new Date().getFullYear()} ORGANIGO. All Rights Reserved.
+            © {new Date().getFullYear()} {brand.name}. All Rights Reserved.
           </small>
         </footer>
       </main>

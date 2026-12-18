@@ -48,6 +48,7 @@ import CustomerOrders from "./CustomerOrders";
 import StoreCommerce from "./StoreCommerce";
 import DeliverySettings from "./DeliverySettings";
 import AboutOrganigo from "./AboutOrganigo";
+import BrandManagement from "./BrandManagement";
 import CategoryManagement from "./CategoryManagement";
 import ProductImageLibrary from "./ProductImageLibrary";
 
@@ -589,7 +590,8 @@ function Panel({
     ] : []),
 
     ...(isSuperAdmin ? [
-      { id: "categories", label: "Website categories", group: "Platform settings" },
+      { id: "branding", label: "Brand management", group: "Platform settings" },
+      { id: "categories", label: "Website categories" },
       { id: "product-images", label: "Product image library" },
       { id: "delivery", label: "Delivery Settings", group: "Settings" }
     ] : []),
@@ -753,6 +755,7 @@ function Panel({
           />
         )}
 
+      {activeTab === "branding" && isSuperAdmin && <BrandManagement />}
       {activeTab === "product-images" && isSuperAdmin && (
         <ProductImageLibrary />
       )}

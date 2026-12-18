@@ -1,3 +1,4 @@
+import {useBrand} from "../../branding/brand";
 import { Link, useNavigate } from "react-router-dom";
 import "../../styles/header/HeaderAccount.css";
 
@@ -41,6 +42,7 @@ function HeaderAccount({
   accountRef,
   onLogout,
 }) {
+  const brand = useBrand();
   const navigate = useNavigate();
 
   const closeAccount = () => setAccountOpen(false);
@@ -54,7 +56,7 @@ function HeaderAccount({
     setAccountOpen((previous) => !previous);
   };
 
-  const name = user?.name || "ORGANIGO Customer";
+  const name = user?.name || brand.name+" Customer";
   const phone = user?.phone || user?.mobile || user?.phoneNumber || "";
   const initials = name
     .trim()
@@ -149,7 +151,7 @@ function HeaderAccount({
                       </svg>
                     </span>
 
-                    <span>{item.title}</span>
+                    <span>{item.title.replace("ORGANIGO",()=>brand.name)}</span>
                     <b aria-hidden="true">›</b>
                   </Link>
                 ))}
@@ -170,7 +172,7 @@ function HeaderAccount({
               </button>
 
               <div className="organigo-account-footer">
-                ORGANIGO · Freshness • Trust • Convenience
+                {brand.name} · Freshness • Trust • Convenience
               </div>
             </aside>
           </div>

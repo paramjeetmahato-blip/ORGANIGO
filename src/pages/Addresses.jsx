@@ -1,3 +1,4 @@
+import {useBrand} from "../branding/brand";
 import { openWhatsAppMessage } from "../utils/whatsapp.mjs";
 import { coverage } from "../utils/deliveryZones";
 import { createPortal } from "react-dom";
@@ -36,6 +37,7 @@ const EMPTY_FORM = {
 };
 
 function Addresses() {
+  const brand = useBrand();
   const navigate = useNavigate();
   const location = useLocation();
   const requestId = useRef(0);
@@ -620,7 +622,7 @@ function Addresses() {
     try {
       if (navigator.share) {
         await navigator.share({
-          title: "ORGANIGO Delivery Address",
+          title: brand.name+" Delivery Address",
           text,
         });
       } else {
@@ -641,7 +643,7 @@ function Addresses() {
   // =====================================
 
   const requestAddressOnWhatsApp = () => {
-    openWhatsAppMessage("Hi! Please share your delivery address or live location for ORGANIGO delivery.");
+    openWhatsAppMessage("Hi! Please share your delivery address or live location for "+brand.name+" delivery.");
   };
 
   // =====================================

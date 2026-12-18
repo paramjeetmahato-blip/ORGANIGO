@@ -1,3 +1,4 @@
+import {useBrand} from "../branding/brand";
 import CatalogGuide from "../components/CatalogGuide";
 import { imageCandidates } from "../utils/optimizedImage.mjs";
 import "../styles/customer/ImagePerformance.css";
@@ -373,6 +374,7 @@ function getDiscount(product) {
 ========================================= */
 
 function Home() {
+  const brand = useBrand();
   const navigate = useNavigate();
   const location = useLocation();
   const storefront = location.pathname === "/";
@@ -1022,7 +1024,7 @@ function Home() {
         {storefront && isBrowsing && service === "Grocery" && (
           <section className="market-hero">
             <div>
-              <span className="market-local">ORGANIGO · CHAIBASA</span>
+              <span className="market-local">{brand.name} · CHAIBASA</span>
               <h1>Fresh picks for every day</h1>
               <p>Fruit, vegetables and pantry staples for your next meal.</p>
               <button type="button" onClick={() => selectCategory("All")}>

@@ -1,3 +1,4 @@
+import {useBrand} from "../branding/brand";
 import { formatCartPrice as formatPrice } from "../utils/formatters.mjs";
 import {readLocation as getCustomerLocation,writeLocation} from "../utils/customerLocation";
 import { optimizedImage, retryOriginal } from "../utils/optimizedImage.mjs";
@@ -52,7 +53,7 @@ function checkDeliveryAvailability(address = null) {
   if (!settings.active) {
     return {
       available: false,
-      message: "ORGANIGO delivery is currently unavailable.",
+      message: "Delivery is currently unavailable.",
     };
   }
 
@@ -148,6 +149,7 @@ function getFullAddress(address) {
 }
 
 function Cart() {
+  const brand = useBrand();
   const navigate = useNavigate();
 
   const {
@@ -414,8 +416,8 @@ function Cart() {
 
   const handleShare = async () => {
     const shareData = {
-      title: "ORGANIGO Cart",
-      text: `My ORGANIGO cart has ${itemCount} items worth ${formatPrice(subtotal)}.`,
+      title: brand.name+" Cart",
+      text: `My ${brand.name} cart has ${itemCount} items worth ${formatPrice(subtotal)}.`,
       url: window.location.href,
     };
 
@@ -875,7 +877,7 @@ function Cart() {
             <section className="cart-main-column">
 
               <div className="cart-delivery-card">
-                <img src="/organigo-final.png" alt="ORGANIGO" width="88"/>
+                <img src={brand.logo} alt={brand.name} width="88"/>
 
                 <div className="cart-delivery-copy">
                   <strong>{quote?.store?.name || "Your delivery"}</strong>
@@ -887,7 +889,7 @@ function Cart() {
                 </div>
 
                 <span className="cart-delivery-tag">
-                  {charges ? quote.distance.toFixed(1)+" km" : "ORGANIGO"}
+                  {charges ? quote.distance.toFixed(1)+" km" : brand.name}
                 </span>
               </div>
 
@@ -1083,7 +1085,7 @@ function Cart() {
                 <p>
                   Orders may not be cancellable once they
                   are packed for delivery. Refunds, where
-                  applicable, follow ORGANIGO&apos;s policy.
+                  applicable, follow {brand.name}&apos;s policy.
                 </p>
               </section>
 

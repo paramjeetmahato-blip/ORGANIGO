@@ -1,3 +1,4 @@
+import {useBrand} from "../branding/brand";
 import API_BASE_URL from "../services/api";
 import { useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
@@ -6,6 +7,7 @@ import "../styles/common/Auth.css";
 const API_URL = `${API_BASE_URL}/api/auth`;
 
 function Signup() {
+  const brand = useBrand();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -144,7 +146,7 @@ function Signup() {
     <div className="auth-container">
       <div className="auth-card">
 
-        <img src="/organigo-final.png" alt="ORGANIGO" style={{ width: "min(100%, 260px)", height: "auto" }} />
+        <img src={brand.logo} alt={brand.name} style={{ width: "min(100%, 260px)", height: "auto" }} />
         <p>Eat Healthy. Live Fresh.</p>
 
         <h2>Create Account</h2>
@@ -152,7 +154,7 @@ function Signup() {
         <p>
           {otpSent
             ? "Verify your mobile number to create your account."
-            : "Join ORGANIGO and enjoy fresh groceries."}
+            : "Join "+brand.name+" and enjoy fresh groceries."}
         </p>
 
         {!otpSent ? (

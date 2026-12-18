@@ -1,7 +1,9 @@
+import {useBrand} from "../branding/brand";
 import { useState } from "react";
 import "../styles/customer/TesterAccess.css";
 
 export default function TesterAccess({ api, invite, onSuccess, onClose }) {
+  const brand = useBrand();
   const [value, setValue] = useState("");
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState(false);
@@ -50,10 +52,10 @@ export default function TesterAccess({ api, invite, onSuccess, onClose }) {
 
   return (
     <section className="tester-access">
-      <h2>{owner ? "Create tester link" : "Welcome to ORGANIGO"}</h2>
+      <h2>{owner ? "Create tester link" : "Welcome to "+brand.name}</h2>
       <p className="auth-subtitle">{owner
         ? "One private link per friend. Valid for 30 days."
-        : "Enter your mobile number to try ORGANIGO. No OTP needed."}</p>
+        : "Enter your mobile number to try "+brand.name+". No OTP needed."}</p>
       {owner && local ? <p>Open your deployed website to create a shareable link.</p> : link ? (
         <div className="tester-result">
           <code>{link}</code>

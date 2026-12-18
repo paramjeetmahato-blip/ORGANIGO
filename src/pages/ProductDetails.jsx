@@ -1,3 +1,4 @@
+import {useBrand} from "../branding/brand";
 import { formatPriceNumber as formatPrice } from "../utils/formatters.mjs";
 import { optimizedImage } from "../utils/optimizedImage.mjs";
 import { deliveryHeaders } from "../utils/deliveryZones";
@@ -82,6 +83,7 @@ const extractProducts = (data) => {
 // =====================================
 
 function ProductDetails() {
+  const brand = useBrand();
   const { productId } = useParams();
 
   const navigate = useNavigate();
@@ -630,7 +632,7 @@ function ProductDetails() {
 
               <p>
                 {product.description ||
-                  `${product.name} is available at ORGANIGO. Enjoy quality products delivered to your doorstep.`}
+                  `${product.name} is available at ${brand.name}. Enjoy quality products delivered to your doorstep.`}
               </p>
 
             </div>
@@ -642,7 +644,7 @@ function ProductDetails() {
               <span>💚</span>
 
               <p>
-                ORGANIGO - Freshness, Trust & Convenience.
+                {brand.name} - Freshness, Trust & Convenience.
               </p>
 
             </div>
@@ -669,7 +671,7 @@ function ProductDetails() {
                 <h2>You May Also Like</h2>
 
                 <p>
-                  Explore more fresh products from ORGANIGO.
+                  Explore more fresh products from {brand.name}.
                 </p>
               </div>
 

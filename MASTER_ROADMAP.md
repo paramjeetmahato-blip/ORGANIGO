@@ -4,14 +4,14 @@ Day 1 is the audit and foundation sprint. Each later day is a target subject to 
 
 | Day | Deliverable | Acceptance check |
 |---|---|---|
-1 | Baseline, backups, permissions, branding and security review | Compare refs, run suites, record blockers |
-2 | Catalog and rider regression lab | Reproduce with isolated store, approval and GPS fixtures |
-3 | Tenant boundaries, central and department staff permissions | Deny cross-store reads and writes |
-4 | MFA, session lifecycle, OTP and CORS | Deny production test access and replay |
-5 | Brand management and media | Super Admin publish, audit, rollback and fallback |
-6 | Separate desktop landing page | Brand, city and shop entry on wide screens |
-7 | Desktop and mobile shopping home | Real licensed product photos and stable mobile layout |
-8 | Fresh, Food and Market modes | Deep links and correctly scoped search |
+1 | Audit, critical triage, central branding and desktop landing | Separate desktop entry and mobile bypass |
+2 | Desktop and mobile shopping homepage | Fresh, Food and Market using available stock |
+3 | Product cards, categories, search, location and responsive testing | Deep links, real photography, touch and keyboard |
+4 | MFA, session lifecycle, OTP, CORS, dependency fixes | Negative production tests |
+5 | Branding and media acceptance | Verify real Cloudinary uploads, history and rollback in isolated staging |
+6 | Catalog and rider regression lab | Scoped sample stores, location, stock and approval |
+7 | Tenant boundaries, central admin and department permissions | Deny cross-store access |
+8 | Mode integration and performance | Navigation and availability under slow networks |
 9 | Fresh fruit and vegetable cutting | Weight, preparation charge and stock tested |
 10 | Salads and juices | Ingredients, variants and availability |
 11 | Food kitchen and restaurant partners | Separate menus, hours and approval |
@@ -38,3 +38,5 @@ Day 1 is the audit and foundation sprint. Each later day is a target subject to 
 No launch on unresolved isolation, authentication, data loss or financial correctness risks. No paid purchases, destructive cleanup, main pushes or production deployment without owner direction.
 
 Block 3 | base 691ebbd | Next - Implement branding while keeping the two incident checks open.
+
+Block 4 | base 48ae3ce | Next - Day 1 desktop landing then Day 2 shopping and Day 3 responsive checks. No deploy.

@@ -9,6 +9,7 @@ const paths = {
   payments:"M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12a2 2 0 0 0 2 2h15V8M20 12h-5v4h5",
   inventory:"M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5",
   "product-images":"M3 3h18v18H3zM7 8a2 2 0 1 0 4 0 2 2 0 1 0-4 0M3 17l5-5 4 4 4-5 5 6",
+  branding:"M4 20h4L20 8l-4-4L4 16zM13 7l4 4",
   categories:"M3 3h8l10 10-8 8L3 11zM7 7h.3",
   delivery:"M2 17V5h12v12H8m6-9h4l4 5v4h-2m-6 0h2M4 17a2 2 0 1 0 4 0 2 2 0 1 0-4 0m12 0a2 2 0 1 0 4 0 2 2 0 1 0-4 0",
   about:"M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18M12 11v5M12 8v.1",

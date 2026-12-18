@@ -77,6 +77,7 @@ app.get("/", (req, res) => {
 // =================================
 
 // AUTHENTICATION
+app.use("/api/branding", require("./routes/branding"));
 app.use("/api/auth", require("./routes/Auth"));
 
 // CUSTOMER

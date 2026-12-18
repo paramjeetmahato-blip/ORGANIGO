@@ -1,3 +1,4 @@
+import {useBrand} from "../branding/brand";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useNavigate, useLocation, Link } from "react-router-dom";
 import { getToken, getUser, clearSession } from "../utils/auth";
@@ -35,6 +36,7 @@ function SidebarIcon({ name }) {
 }
 
 function AccountLayout() {
+  const brand = useBrand();
   const navigate = useNavigate();
   const { pathname, key } = useLocation();
   const content = useRef(null);
@@ -115,7 +117,7 @@ function AccountLayout() {
     };
   }, [navigate,pathname,overview]);
 
-  const customerName = user?.name?.trim() || "ORGANIGO Customer";
+  const customerName = user?.name?.trim() || brand.name+" Customer";
   const phone = user?.phone || user?.mobile || user?.phoneNumber || "";
   const initials = customerName
     .split(/\s+/)
@@ -163,7 +165,7 @@ function AccountLayout() {
                 }
               >
                 <SidebarIcon name={item.icon} />
-                <span>{item.label}</span>
+                <span>{item.label.replace("ORGANIGO",()=>brand.name)}</span>
                 <span className="organigo-account-nav-arrow">›</span>
               </NavLink>
             ))}

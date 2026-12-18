@@ -1,3 +1,4 @@
+import {useBrand} from "../branding/brand";
 import { formatCustomerOrderDate as formatDate } from "../utils/formatters.mjs";
 import { optimizedImage, retryOriginal } from "../utils/optimizedImage.mjs";
 import OrderUpdates, { PaymentLine } from "../components/OrderUpdates";
@@ -13,6 +14,7 @@ import "../styles/customer/MyOrders.css";
 const API_URL = `${API_BASE_URL}/api`;
 
 function MyOrders() {
+  const brand = useBrand();
   const navigate = useNavigate();
 
   const [orders, setOrders] = useState([]);
@@ -140,7 +142,7 @@ return (
 
           <div className="my-orders-heading">
             <h1>My Orders</h1>
-            <p>View and track all your ORGANIGO orders.</p>
+            <p>View and track all your {brand.name} orders.</p>
           </div>
 
           {/* LOADING */}

@@ -1,7 +1,9 @@
+import {useBrand} from "../branding/brand";
 import { Link } from "react-router-dom";
 import "../styles/customer/AccountPrivacy.css";
 
 function AccountPrivacy() {
+  const brand = useBrand();
 
   return (
     <div className="account-privacy-page">
@@ -36,7 +38,7 @@ function AccountPrivacy() {
           <h2>Delete Your Account</h2>
 
           <p className="account-delete-description">
-            We're sorry to see you go. If you decide to leave ORGANIGO,
+            We're sorry to see you go. If you decide to leave {brand.name},
             you can request the permanent deletion of your customer account.
           </p>
 
@@ -74,14 +76,14 @@ function AccountPrivacy() {
             </Link>
 
             <span className="account-delete-helper">
-              Your request will be directed to ORGANIGO support.
+              Your request will be directed to {brand.name} support.
             </span>
           </div>
 
         </section>
 
         <footer className="account-privacy-footer">
-          <span className="account-footer-brand">ORGANIGO</span>
+          <span className="account-footer-brand">{brand.name}</span>
           <span className="account-footer-dot">•</span>
           Freshness • Trust • Convenience
         </footer>

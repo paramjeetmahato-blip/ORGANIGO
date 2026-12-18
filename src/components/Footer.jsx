@@ -1,3 +1,5 @@
+import BrandContacts from "../branding/BrandContacts";
+import {useBrand} from "../branding/brand";
 import { Link } from "react-router-dom";
 import "../styles/customer/Footer.css";
 
@@ -92,6 +94,7 @@ function FooterIcon({ name }) {
 ========================================= */
 
 function Footer() {
+  const brand = useBrand();
 
   const selectCategory = (category) => {
     window.dispatchEvent(
@@ -134,8 +137,8 @@ function Footer() {
     <div className="og-mobile-brand-divider" />
 
     <img
-      src="/organigo-final.png" loading="lazy"
-      alt="ORGANIGO"
+      src={brand.logo} loading="lazy"
+      alt={brand.name}
       className="og-mobile-brand-logo"
     />
 
@@ -144,11 +147,13 @@ function Footer() {
   <details className="og-mobile-footer-details">
 
     <summary>
-      <span>Freshness delivered — ORGANIGO</span>
+      <span>Freshness delivered — {brand.name}</span>
       <span className="og-mobile-expand-icon" />
     </summary>
 
     <div className="og-mobile-expanded-content">
+      <BrandContacts />
+      {brand.company && <p>{brand.company}</p>}
 
       <h3>Useful Links</h3>
 
@@ -184,8 +189,8 @@ function Footer() {
       </div>
 
       <div className="og-mobile-footer-copyright">
-        © {new Date().getFullYear()} ORGANIGO.
-        All rights reserved.
+        © {new Date().getFullYear()} {brand.name}.
+        {brand.footer}
       </div>
 
     </div>
@@ -269,8 +274,8 @@ function Footer() {
             <Link to="/" onClick={scrollToTop}>
 
               <img
-                src="/organigo-final.png" loading="lazy"
-                alt="ORGANIGO"
+                src={brand.logo} loading="lazy"
+                alt={brand.name}
               />
 
             </Link>
@@ -303,7 +308,7 @@ function Footer() {
 
             <div>
 
-              <strong>ORGANIGO App</strong>
+              <strong>{brand.name} App</strong>
 
               <p>Coming Soon</p>
 
@@ -329,21 +334,19 @@ function Footer() {
           <FooterIcon name="leaf" />
 
           <p>
-            ORGANIGO is your everyday destination for
-            fresh fruits, vegetables, dairy products
-            and grocery essentials. Shop conveniently
-            and enjoy freshness delivered to your doorstep.
+            {brand.company || brand.name + " is your everyday destination for fresh produce and grocery essentials."}
           </p>
 
         </div>
 
         {/* COPYRIGHT */}
 
+        <BrandContacts />
         <div className="og-footer-bottom">
 
           <p>
-            © {new Date().getFullYear()} ORGANIGO.
-            All rights reserved.
+            © {new Date().getFullYear()} {brand.name}.
+            {brand.footer}
           </p>
 
           <span>
