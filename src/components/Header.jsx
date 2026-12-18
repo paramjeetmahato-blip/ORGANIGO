@@ -107,7 +107,7 @@ function Header() {
   const isAccountPage = location.pathname.startsWith("/account") ||
     ["/my-orders","/addresses","/support"].includes(location.pathname);
   const handleAccountBack = () => {
-    navigate("/", { state: { openAccountDrawer: true } });
+    navigate(location.pathname.replace(/\/$/, "") === "/account" ? "/" : "/account");
   };
 
   const accountRef = useRef(null);
@@ -963,7 +963,7 @@ useEffect(() => {
   if (isAccountPage) {
     return <header className="customer-section-bar">
       <div className="section-bar-main">
-        <button type="button" className="section-back" aria-label="Back to account menu"
+        <button type="button" className="section-back" aria-label={location.pathname === "/account" ? "Back to shop" : "Back to account"}
           onClick={handleAccountBack}>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
         </button>

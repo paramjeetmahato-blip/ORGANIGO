@@ -98,7 +98,9 @@ export function CartProvider({ children }) {
           body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(18000)
         });
         const result=await response.json();
-        if(!response.ok) throw new Error(result.message||"Cart sync failed.");
+        if (!response.ok || !Array.isArray(result?.items)) {
+          throw new Error(result?.message || "Cart sync failed.");
+        }
         return result;
       };
       const update=data=>{

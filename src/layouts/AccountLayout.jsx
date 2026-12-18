@@ -37,6 +37,7 @@ function SidebarIcon({ name }) {
 function AccountLayout() {
   const navigate = useNavigate();
   const {pathname}=useLocation();
+  const overview = pathname.replace(/\/$/, "") === "/account";
   const [user, setUser] = useState(() => getUser());
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -51,6 +52,7 @@ function AccountLayout() {
       return;
     }
 
+    if (overview) return;
     const controller = new AbortController();
     const loadUser = async () => {
       try {
@@ -90,7 +92,7 @@ function AccountLayout() {
       controller.abort();
       window.removeEventListener("organigoAuthChanged", syncUser);
     };
-  }, [navigate,pathname]);
+  }, [navigate,pathname,overview]);
 
   const customerName = user?.name?.trim() || "ORGANIGO Customer";
   const phone = user?.phone || user?.mobile || user?.phoneNumber || "";
@@ -107,11 +109,11 @@ function AccountLayout() {
   };
 
   return (
-    <section className="organigo-account-page">
+    <section className={overview ? "organigo-account-page account-overview" : "organigo-account-page"}>
       <div className="organigo-account-layout">
 
 
-        <aside className={`organigo-account-sidebar ${menuOpen ? "is-open" : ""}`}>
+        {!overview && <aside className={`organigo-account-sidebar ${menuOpen ? "is-open" : ""}`}>
           <div className="organigo-account-customer">
             <div className="organigo-account-avatar">{initials || "O"}</div>
 
@@ -159,7 +161,7 @@ function AccountLayout() {
             </button>
             <p>Freshness • Trust • Convenience</p>
           </div>
-        </aside>
+        </aside>}
 
         <main key={pathname} className="organigo-account-content">
           <Outlet />

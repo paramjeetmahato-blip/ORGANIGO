@@ -9,6 +9,7 @@ import {
 import API_BASE_URL from "../services/api";
 import "../styles/customer/Account.css";
 import "../styles/customer/AccountResponsive.css";
+import "../styles/customer/ProfileOverview.css";
 
 const API_URL = `${API_BASE_URL}/api/customer`;
 
@@ -124,6 +125,7 @@ function Account() {
       });
 
       const data = await response.json();
+      if (getToken() !== token) return;
 
       if (!response.ok) {
         throw new Error(data.message || "Unable to load profile.");
@@ -186,6 +188,7 @@ function Account() {
       });
 
       const data = await response.json();
+      if (getToken() !== token) return;
 
       if (!response.ok) {
         throw new Error(data.message || "Profile update failed.");
@@ -261,13 +264,13 @@ function Account() {
     {
       icon: "support",
       title: "Help & Support",
-      description: "We are here to help you",
+      description: "Get help with an order",
       link: "/account/support",
     },
     {
       icon: "offers",
       title: "Offers & Coupons",
-      description: "Discover deals and special offers",
+      description: "Check offer availability",
       link: "/account/offers",
     },
     {
@@ -279,29 +282,16 @@ function Account() {
     {
       icon: "about",
       title: "About ORGANIGO",
-      description: "Know more about ORGANIGO",
+      description: "Company details and policies",
       link: "/account/about",
     },
   ];
 
   return (
-    <main className="account-page">
+    <div className="account-page profile-overview">
       <div className="account-container">
 
-        <div className="account-breadcrumb">
-          <Link to="/">Home</Link>
-          <span>/</span>
-          <span>My Account</span>
-        </div>
-
-        <div className="account-heading">
-          <div>
-            <span className="account-eyebrow">YOUR ORGANIGO</span>
-            <h1>My Account</h1>
-            <p>Manage your profile, orders and preferences.</p>
-          </div>
-        </div>
-
+        <h1>My account</h1>
         {/* CUSTOMER PROFILE */}
         <section className="account-profile-card">
 
@@ -334,33 +324,6 @@ function Account() {
             </div>
           </div>
 
-          <div className="account-member-badge">
-            <span className="account-member-dot" />
-            ORGANIGO CUSTOMER
-          </div>
-
-        </section>
-
-        {/* PERSONAL INFORMATION */}
-        <nav className="customer-shortcuts" aria-label="Account shortcuts">
-          {menuItems.slice(0,3).map(item => (
-            <Link key={item.link} to={item.link}>
-              <AccountIcon name={item.icon} />
-              <span><strong>{item.title}</strong><small>{item.description}</small></span>
-            </Link>
-          ))}
-        </nav>
-        <section className="account-edit-section">
-
-          <div className="account-edit-heading">
-            <div>
-              <span className="account-section-kicker">
-                PROFILE SETTINGS
-              </span>
-              <h2>Personal Information</h2>
-              <p>Keep your account details up to date.</p>
-            </div>
-
             {!editing && (
               <button
                 type="button"
@@ -378,8 +341,9 @@ function Account() {
                 Edit Profile
               </button>
             )}
-          </div>
+        </section>
 
+        {(editing || message) && <section className="account-edit-section">
           {message && (
             <div className="account-message" role="status">
               {message}
@@ -391,7 +355,7 @@ function Account() {
 
               <label htmlFor="account-name">Full Name</label>
               <input
-                id="account-name"
+                id="account-name" autoComplete="name"
                 type="text"
                 value={form.name}
                 onChange={(e) =>
@@ -413,7 +377,7 @@ function Account() {
 
               <label htmlFor="account-email">Email Address</label>
               <input
-                id="account-email"
+                id="account-email" autoComplete="email"
                 type="email"
                 value={form.email}
                 onChange={(e) =>
@@ -445,11 +409,15 @@ function Account() {
             </form>
           )}
 
-        </section>
-
-
-
-
+        </section>}
+        <nav className="customer-shortcuts" aria-label="Account shortcuts">
+          {menuItems.slice(0,3).map(item => (
+            <Link key={item.link} to={item.link}>
+              <AccountIcon name={item.icon} />
+              <span><strong>{item.title}</strong><small>{item.description}</small></span>
+            </Link>
+          ))}
+        </nav>
         <section className="account-options-section">
           <div className="account-section-heading">
             <h2>More for you</h2>
@@ -497,7 +465,7 @@ function Account() {
         </section>
 
       </div>
-    </main>
+    </div>
   );
 }
 

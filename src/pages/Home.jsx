@@ -1030,7 +1030,7 @@ function Home() {
           </section>
         )}
 
-        {storefront && !searchQuery.trim() && (
+        {storefront && !browsingMenu && !searchQuery.trim() && (
           <nav className="home-services service-promos" aria-label="Shop by service">
             {SERVICES.map(({ name, detail, icon }) => (
               <button key={name} type="button"
@@ -1229,19 +1229,31 @@ function Home() {
         {browsingMenu && (
           <section id="shop-categories" className="category-refine category-browser-heading">
             <div className="category-refine-heading">
-              <div><button type="button" aria-label="All categories" onClick={() => changeBrowse("Grocery")}>&larr;</button>
-                <strong>{menuTitle}</strong></div>
+              <div>
+                <button type="button" aria-label="All categories" onClick={() => changeBrowse("Grocery")}>&larr;</button>
+                <select className="catalog-section-select" aria-label="Browse category or service"
+                  value={serviceMenu && selectedCategory === "All" ? "service:"+service : "category:"+selectedCategory}
+                  onChange={event => {
+                    const value = event.target.value;
+                    setSort("");
+                    if (value.startsWith("service:")) changeBrowse(value.slice(8));
+                    else selectCategory(value.slice(9));
+                  }}>
+                  <optgroup label="Services">
+                    {SERVICES.map(({name}) => <option key={name} value={"service:"+name}>{name}</option>)}
+                  </optgroup>
+                  {(!serviceMenu || categories.length > 1 || selectedCategory !== "All") &&
+                    <optgroup label="Categories">
+                      {[...new Set([...categories, selectedCategory])].filter(name => name !== "All").map(name =>
+                        <option key={name} value={"category:"+name}>{name}</option>)}
+                    </optgroup>}
+                </select>
+              </div>
               {filteredProducts.length > 0 && sortControl}
             </div>
-            {categories.length > 1 && <nav className="category-switcher" aria-label="Main categories">
-              {(serviceMenu ? ["All", ...categories] : categories).map(category => (
-                <button key={category} type="button" aria-pressed={selectedCategory === category}
-                  onClick={() => selectCategory(category)}>{category}</button>
-              ))}
-            </nav>}
           </section>
         )}
-        <div className={browsingMenu ? "category-browser" : ""}>
+        <div className={browsingMenu ? "category-browser catalog-shelf" : ""}>
           {browsingMenu && subcategories.length > 0 && <nav key={service + selectedCategory} className="category-sidebar" aria-label="Subcategories">
             {[{_id:"",name:"All",image:""}, ...subcategories].map(item => <button key={item._id} type="button"
               aria-pressed={effectiveSubcategory === String(item._id)}
@@ -1257,6 +1269,7 @@ function Home() {
         {/* PRODUCT AREA */}
 
         <div
+          key={JSON.stringify([service,selectedCategory,effectiveSubcategory,sort])}
           id="shop-products"
           className="organigo-shopping-area"
         >
@@ -1358,14 +1371,18 @@ function Home() {
                 </div>
               ) : (
                 <div className="organigo-empty-state" role="status">
-                  <Icon name="search" size={42} />
-
-                  <h3>{searchQuery.trim() ? "No products found" : "Products coming soon"}</h3>
+                  {browsingMenu ? <div className="empty-selection" aria-hidden="true">
+                    {effectiveSubcategory ? <CategoryPhoto item={subcategories.find(item => String(item._id) === effectiveSubcategory)}
+                      products={availableProducts} produce={selectedCategory === PRODUCE} service={service} /> :
+                      serviceMenu ? <img src={SERVICE_PHOTOS[service]} alt="" /> :
+                      <CatalogPhoto category={selectedCategory} photos={categoryPictures.get(selectedCategory)} />}
+                  </div> : <Icon name="search" size={42} />}
+                  <h3>{searchQuery.trim() ? "No products found" : "No items available"}</h3>
 
                   <p>
                     {searchQuery.trim()
                       ? "Try searching for another product."
-                      : "No items are available for this selection right now."}
+                      : "Try another category or check your delivery location."}
                   </p>
 
                   <button
