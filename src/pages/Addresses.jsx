@@ -470,31 +470,15 @@ function Addresses() {
 
       const data = await request(url, {
         method: editingId ? "PUT" : "POST",
-        body: JSON.stringify({ ...form, selectForDelivery: !editingId && (returnToCart || form.isDefault) }),
+        body: JSON.stringify({ ...form, selectForDelivery: true }),
       });
-
-      if (editingId && form.isDefault) {
-        const savedAddress = data.addresses?.find(item => item._id === editingId);
-
-        if (savedAddress?._id) {
-          await request(
-            `${API_URL}/${savedAddress._id}/default`,
-            { method: "PATCH" }
-          );
-
-          await request(
-            `${API_URL}/${savedAddress._id}/select`,
-            { method: "PATCH" }
-          );
-        }
-      }
+      setAddresses(data.addresses || []);
+      setSelectedAddressId(data.selectedAddressId || null);
 
       setShowForm(false);
       setEditingId(null);
 
       notifyAddressChanged();
-
-      await loadAddresses();
 
       if (returnToCart && !wasEditing) {
         navigate("/cart", {
@@ -528,20 +512,12 @@ function Addresses() {
 
   const handleSetDefault = async (addressId) => {
     try {
-      await request(
+      const data = await request(
         `${API_URL}/${addressId}/default`,
         { method: "PATCH" }
       );
-
-      await request(
-        `${API_URL}/${addressId}/select`,
-        { method: "PATCH" }
-      );
-
-      setSelectedAddressId(addressId);
-
-      await loadAddresses();
-
+      setSelectedAddressId(data.selectedAddressId);
+      setAddresses(data.addresses);
       notifyAddressChanged();
 
       setMessage("Default address updated successfully.");
@@ -1043,8 +1019,8 @@ function Addresses() {
             {largeMap ? "Continue to address details" : saving
               ? "Saving address..."
               : editingId
-              ? "Update address"
-              : returnToCart ? "Save & return to cart" : "Save address"}
+              ? "Update & use address"
+              : returnToCart ? "Save & return to cart" : "Save & use address"}
           </button>
 
         </div>

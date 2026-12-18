@@ -1,4 +1,5 @@
-import { optimizedImage } from "../utils/optimizedImage.mjs";
+import {readLocation as getCustomerLocation,writeLocation} from "../utils/customerLocation";
+import { optimizedImage, retryOriginal } from "../utils/optimizedImage.mjs";
 import { coverage } from "../utils/deliveryZones";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -30,15 +31,6 @@ function getDeliverySettings() {
       : DEFAULT_HUB;
   } catch {
     return DEFAULT_HUB;
-  }
-}
-
-function getCustomerLocation() {
-  try {
-    const saved = localStorage.getItem("organigoSelectedLocation");
-    return saved ? JSON.parse(saved) : null;
-  } catch {
-    return null;
   }
 }
 
@@ -560,14 +552,7 @@ function Cart() {
 
       const addressLocation = getAddressLocation(address);
 
-      if (addressLocation) {
-        localStorage.setItem(
-          "organigoSelectedLocation",
-          JSON.stringify(addressLocation)
-        );
-      } else {
-        localStorage.removeItem("organigoSelectedLocation");
-      }
+      writeLocation(addressLocation && {...addressLocation,addressId:address._id});
 
       window.dispatchEvent(
         new Event("organigoLocationUpdated")
@@ -922,6 +907,7 @@ function Cart() {
                       {item.image ? (
                         <img
                           src={optimizedImage(item.image, "thumbnail")}
+                          onError={event=>retryOriginal(event,item.image)}
                           decoding="async"
                           alt={item.name}
                         />

@@ -62,3 +62,22 @@ export function responsiveImageSet(src) {
     large + " 800w"
   ].join(", ");
 }
+
+export function imageCandidates(source, extras=[], preset="card") {
+  const originals=[source,...(Array.isArray(extras)?extras:[])].filter(v=>typeof v==="string" && v.trim());
+  return [...new Set(originals.flatMap(src=>[optimizedImage(src,preset),src]))];
+}
+
+export function retryOriginal(event,src,onFailure) {
+  const img=event.currentTarget;
+  if(src && img.getAttribute("src")!==src) {
+    img.src=src;
+    return;
+  }
+  if(onFailure) onFailure();
+  else {
+    img.onerror=null;
+    img.hidden=true;
+    img.style.display="none";
+  }
+}

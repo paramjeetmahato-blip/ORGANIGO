@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet, useNavigate, Link } from "react-router-dom";
+import { NavLink, Outlet, useNavigate, useLocation, Link } from "react-router-dom";
 import { getToken, getUser, clearSession } from "../utils/auth";
 import API_BASE_URL from "../services/api";
 import "../styles/AccountLayout.css";
@@ -36,6 +36,7 @@ function SidebarIcon({ name }) {
 
 function AccountLayout() {
   const navigate = useNavigate();
+  const {pathname}=useLocation();
   const [user, setUser] = useState(() => getUser());
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -44,20 +45,23 @@ function AccountLayout() {
 
     if (!token) {
       navigate("/login", {
-        state: { from: "/account" },
+        state: { from: pathname },
         replace: true,
       });
       return;
     }
 
+    const controller = new AbortController();
     const loadUser = async () => {
       try {
         const response = await fetch(`${API_URL}/profile`, {
+          signal:controller.signal,
           headers: { Authorization: `Bearer ${token}` },
         });
 
         const data = await response.json();
 
+        if (controller.signal.aborted || getToken()!==token) return;
         if (!response.ok) {
           throw new Error(data.message || "Unable to load account.");
         }
@@ -70,7 +74,7 @@ function AccountLayout() {
         ) {
           clearSession();
           navigate("/login", {
-            state: { from: "/account" },
+            state: { from: pathname },
             replace: true,
           });
         }
@@ -83,9 +87,10 @@ function AccountLayout() {
     window.addEventListener("organigoAuthChanged", syncUser);
 
     return () => {
+      controller.abort();
       window.removeEventListener("organigoAuthChanged", syncUser);
     };
-  }, [navigate]);
+  }, [navigate,pathname]);
 
   const customerName = user?.name?.trim() || "ORGANIGO Customer";
   const phone = user?.phone || user?.mobile || user?.phoneNumber || "";
@@ -156,7 +161,7 @@ function AccountLayout() {
           </div>
         </aside>
 
-        <main className="organigo-account-content">
+        <main key={pathname} className="organigo-account-content">
           <Outlet />
         </main>
       </div>

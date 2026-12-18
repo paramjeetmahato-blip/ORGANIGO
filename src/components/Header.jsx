@@ -1,8 +1,9 @@
+import {readLocation as getSavedLocation,writeLocation} from "../utils/customerLocation";
 import { coverage } from "../utils/deliveryZones";
 import { fetchPublicProducts } from "../services/productApi";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 
 import {
   getUser,
@@ -81,17 +82,6 @@ function getHubSettings() {
 // SAVED LOCATION
 // =====================================
 
-function getSavedLocation() {
-  try {
-    return JSON.parse(
-      localStorage.getItem("organigoSelectedLocation") || "null"
-    );
-  } catch {
-    return null;
-  }
-}
-
-// =====================================
 // VALID LOCATION CHECK
 // =====================================
 
@@ -113,7 +103,8 @@ function hasValidCoordinates(location) {
 function Header() {
   const navigate = useNavigate();
   const location = useLocation();
-  const isAccountPage = location.pathname.startsWith("/account");
+  const isAccountPage = location.pathname.startsWith("/account") ||
+    ["/my-orders","/addresses","/support"].includes(location.pathname);
   const handleAccountBack = () => {
     navigate("/", { state: { openAccountDrawer: true } });
   };
@@ -217,7 +208,7 @@ function Header() {
   // =====================================
 
   useEffect(() => {
-    if (locationOpen) {
+    if (locationOpen && !isAccountPage) {
       document.body.classList.add("organigo-location-modal-open");
       document.body.style.overflow = "hidden";
     } else {
@@ -229,7 +220,7 @@ function Header() {
       document.body.classList.remove("organigo-location-modal-open");
       document.body.style.overflow = "";
     };
-  }, [locationOpen]);
+  }, [locationOpen,isAccountPage]);
 
   // =====================================
   // LOCATION STATES
@@ -279,11 +270,11 @@ const [savedAddresses, setSavedAddresses] = useState([]);
     };
 
     window.addEventListener("organigoAuthChanged", refreshUser);
-    window.addEventListener("storage", refreshUser);
+
 
     return () => {
       window.removeEventListener("organigoAuthChanged", refreshUser);
-      window.removeEventListener("storage", refreshUser);
+
     };
   }, []);
 
@@ -291,116 +282,62 @@ const [savedAddresses, setSavedAddresses] = useState([]);
   // SAVED ADDRESSES
   // =====================================
 
-  const loadSavedAddresses = useCallback(async () => {
-    const token = getToken();
+  const addressVersion=useRef(0);
+  const showAddress = useCallback(address => {
+    const {area,city,state,houseNo,floor,landmark,pincode}=address;
+    const valid=hasValidCoordinates(address);
+    const location={
+      name:[area,city,state].filter(Boolean).join(", "),
+      fullAddress:[houseNo,floor,area,landmark,city,state,pincode].filter(Boolean).join(", "),
+      source:"saved-address", addressId:address._id,
+      latitude:valid?Number(address.latitude):null,
+      longitude:valid?Number(address.longitude):null,
+      ...(valid?checkDelivery(address.latitude,address.longitude):{available:null,distance:null})
+    };
+    writeLocation(location);
+    setSelectedLocation(location);
+    window.dispatchEvent(new Event("organigoSelectedAddressUpdated"));
+  },[checkDelivery]);
 
-    if (!token) {
+  const loadSavedAddresses = useCallback(async (force=false,signal) => {
+    const token=getToken();
+    const version=++addressVersion.current;
+    if (!token || getUser()?.role!=="customer") {
       setSavedAddresses([]);
       setSelectedAddressId(null);
+      setAddressesLoading(false);
       return;
     }
-
     try {
       setAddressesLoading(true);
-
-      const response = await fetch(API_URL, {
-        method: "GET",
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.message || "Unable to load addresses.");
-      }
-
-      setSavedAddresses(data.addresses || []);
-      setSelectedAddressId(data.selectedAddressId || null);
-
-      if (data.selectedAddress) {
-        const address = data.selectedAddress;
-
-        const hasCoordinates =
-          address.latitude !== null &&
-          address.latitude !== undefined &&
-          address.longitude !== null &&
-          address.longitude !== undefined;
-
-        const finalLocation = {
-          name: [
-            address.area,
-            address.city,
-            address.state,
-          ]
-            .filter(Boolean)
-            .join(", "),
-
-          fullAddress: [
-            address.houseNo,
-            address.area,
-            address.landmark,
-            address.city,
-            address.state,
-            address.pincode,
-          ]
-            .filter(Boolean)
-            .join(", "),
-
-          latitude: hasCoordinates ? Number(address.latitude) : null,
-          longitude: hasCoordinates ? Number(address.longitude) : null,
-
-          source: "saved-address",
-          addressId: address._id,
-        };
-
-        if (hasCoordinates) {
-          const result = checkDelivery(
-            address.latitude,
-            address.longitude
-          );
-
-          finalLocation.distance = result.distance;
-          finalLocation.available = result.available;
-        } else {
-          finalLocation.available = null;
-          finalLocation.distance = null;
-        }
-
-        if (hasCoordinates) {
-          localStorage.setItem(
-            "organigoSelectedLocation",
-            JSON.stringify(finalLocation)
-          );
-        } else {
-          localStorage.removeItem("organigoSelectedLocation");
-        }
-
-        setSelectedLocation(finalLocation);
-
-
-        window.dispatchEvent(
-          new Event("organigoSelectedAddressUpdated")
-        );
-      } else {
+      const response=await fetch(API_URL,{signal,cache:"no-store",headers:{Authorization:"Bearer "+token}});
+      const data=await response.json();
+      if (version!==addressVersion.current || token!==getToken()) return;
+      if (!response.ok) throw new Error(data.message || "Unable to load addresses.");
+      const addresses=data.addresses || [];
+      const selected=data.selectedAddress || addresses.find(a=>a._id===data.selectedAddressId)
+        || addresses.find(a=>a.isDefault) || addresses[0];
+      setSavedAddresses(addresses);
+      setSelectedAddressId(selected?._id || null);
+      const cached=getSavedLocation();
+      if (!force && ["gps","manual"].includes(cached?.source)) return;
+      if (selected) showAddress(selected);
+      else if (cached?.source==="saved-address") {
+        writeLocation(null);
         setSelectedLocation(null);
-        localStorage.removeItem("organigoSelectedLocation");
+        window.dispatchEvent(new Event("organigoSelectedAddressUpdated"));
       }
-    } catch (error) {
-      console.error("Load Saved Addresses Error:", error);
-
-      setLocationMessage(
-        "Could not load saved addresses. Please try again."
-      );
+    } catch {
+      if (!signal?.aborted && version===addressVersion.current) setLocationMessage("Could not load saved addresses. Please try again.");
     } finally {
-      setAddressesLoading(false);
+      if (version===addressVersion.current) setAddressesLoading(false);
     }
-  }, [checkDelivery]);
+  },[showAddress]);
 
   useEffect(() => {
-    const timer = setTimeout(loadSavedAddresses, 0);
-    return () => clearTimeout(timer);
+    const controller=new AbortController();
+    const timer = setTimeout(()=>loadSavedAddresses(false,controller.signal), 0);
+    return () => { clearTimeout(timer); controller.abort(); };
   }, [user, loadSavedAddresses]);
   // =====================================
 // REFRESH ADDRESS AFTER ADDRESS CHANGES
@@ -409,7 +346,7 @@ const [savedAddresses, setSavedAddresses] = useState([]);
 useEffect(() => {
   const handleAddressChange = () => {
     if (user && getToken()) {
-      loadSavedAddresses();
+      loadSavedAddresses(true);
     }
   };
 
@@ -590,10 +527,7 @@ useEffect(() => {
       if (hasValidCoordinates(saved)) {
         const updated = {...saved,...coverage(newSettings,Number(saved.latitude),Number(saved.longitude))};
 
-        localStorage.setItem(
-          "organigoSelectedLocation",
-          JSON.stringify(updated)
-        );
+        writeLocation(updated);
 
         setSelectedLocation(updated);
       }
@@ -604,7 +538,7 @@ useEffect(() => {
       refreshSettings
     );
 
-    window.addEventListener("storage", refreshSettings);
+    window.addEventListener("organigoLocationUpdated", refreshSettings);
 
     return () => {
       window.removeEventListener(
@@ -612,7 +546,7 @@ useEffect(() => {
         refreshSettings
       );
 
-      window.removeEventListener("storage", refreshSettings);
+      window.removeEventListener("organigoLocationUpdated", refreshSettings);
     };
   }, []);
 
@@ -640,10 +574,9 @@ useEffect(() => {
       updatedAt: new Date().toISOString(),
     };
 
-    localStorage.setItem(
-      "organigoSelectedLocation",
-      JSON.stringify(finalLocation)
-    );
+    addressVersion.current++;
+    setAddressesLoading(false);
+    writeLocation(finalLocation);
 
     setSelectedLocation(finalLocation);
 
@@ -694,74 +627,14 @@ useEffect(() => {
         );
       }
 
+      if(token!==getToken()) return;
       setSelectedAddressId(data.selectedAddressId);
-
-      const selected = data.selectedAddress;
-
-      const hasCoordinates =
-        selected.latitude !== null &&
-        selected.latitude !== undefined &&
-        selected.longitude !== null &&
-        selected.longitude !== undefined;
-
-      const finalLocation = {
-        name: [
-          selected.area,
-          selected.city,
-          selected.state,
-        ]
-          .filter(Boolean)
-          .join(", "),
-
-        fullAddress: [
-          selected.houseNo,
-          selected.area,
-          selected.landmark,
-          selected.city,
-          selected.state,
-          selected.pincode,
-        ]
-          .filter(Boolean)
-          .join(", "),
-
-        latitude: hasCoordinates ? Number(selected.latitude) : null,
-        longitude: hasCoordinates ? Number(selected.longitude) : null,
-
-        source: "saved-address",
-        addressId: selected._id,
-      };
-
-      if (hasCoordinates) {
-        const result = checkDelivery(
-          selected.latitude,
-          selected.longitude
-        );
-
-        finalLocation.distance = result.distance;
-        finalLocation.available = result.available;
-      } else {
-        finalLocation.distance = null;
-        finalLocation.available = null;
-      }
-
-      if (hasCoordinates) {
-        localStorage.setItem(
-          "organigoSelectedLocation",
-          JSON.stringify(finalLocation)
-        );
-      } else {
-        localStorage.removeItem("organigoSelectedLocation");
-      }
-
-      setSelectedLocation(finalLocation);
+      addressVersion.current++;
+      setAddressesLoading(false);
+      showAddress(data.selectedAddress);
       setSavedAddresses(data.addresses || savedAddresses);
-
       setLocationOpen(false);
       setLocationMessage("");
-
-      window.dispatchEvent(
-        new Event("organigoSelectedAddressUpdated")
-      );
     } catch (error) {
       console.error("Select Address Error:", error);
       setLocationMessage(error.message);
@@ -1094,6 +967,24 @@ useEffect(() => {
   // HEADER UI
   // =====================================
 
+  if (isAccountPage) {
+    return <header className="customer-section-bar">
+      <div className="section-bar-main">
+        <button type="button" className="section-back" aria-label="Back to account menu"
+          onClick={handleAccountBack}>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+        </button>
+        <Link to="/" className="section-logo"><img src="/organigo-final.png" alt="ORGANIGO home"/></Link>
+        <Link to="/" className="section-shop">Shop</Link>
+        <Link to="/cart" className="section-cart">Cart {cartCount>0 && <b>{cartCount}</b>}</Link>
+      </div>
+      <nav aria-label="Customer pages">
+        {[["/account","Account"],["/account/orders","Orders"],["/account/addresses","Addresses"],["/account/privacy","Privacy"],["/account/support","Help"]].map(([to,title])=>
+          <NavLink key={to} to={to} end>{title}</NavLink>)}
+      </nav>
+    </header>;
+  }
+
   return (
     <header className={location.pathname === "/" ? "Organigo-header shop-header" : "Organigo-header"}>
 
@@ -1105,19 +996,6 @@ useEffect(() => {
       <div className="header-container">
 
         <HeaderLogo />
-
-        {isAccountPage && (
-          <button
-            type="button"
-            className="organigo-account-back-button"
-            onClick={handleAccountBack}
-            aria-label="Back to My Account"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <path d="m15 18-6-6 6-6" />
-            </svg>
-          </button>
-        )}
 
         <HeaderLocation
           storefront={location.pathname === "/"}

@@ -1,4 +1,4 @@
-import { optimizedImage } from "../utils/optimizedImage.mjs";
+import { optimizedImage, retryOriginal } from "../utils/optimizedImage.mjs";
 import { useEffect, useRef, useState } from "react";
 import "../styles/ProductImageGallery.css";
 
@@ -106,7 +106,7 @@ export default function ProductImageGallery({
               fetchPriority="high"
               decoding="async"
               referrerPolicy="no-referrer"
-              onError={() => markFailed(current)} />
+              onError={event=>retryOriginal(event,current,()=>markFailed(current))} />
 
           </button>
         ) : (
@@ -162,7 +162,7 @@ export default function ProductImageGallery({
                 loading="lazy"
                 decoding="async"
                 referrerPolicy="no-referrer"
-                onError={() => markFailed(src)} />
+                onError={event=>retryOriginal(event,src,()=>markFailed(src))} />
             </button>
           ))}
         </div>
@@ -205,7 +205,7 @@ export default function ProductImageGallery({
               alt={product.name}
               className={zoom ? "pig-zoomed" : ""}
               referrerPolicy="no-referrer"
-              onError={() => markFailed(current)} />
+              onError={event=>retryOriginal(event,current,()=>markFailed(current))} />
           )}
         </div>
 

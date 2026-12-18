@@ -1,4 +1,4 @@
-import { optimizedImage } from "../utils/optimizedImage.mjs";
+import { imageCandidates } from "../utils/optimizedImage.mjs";
 import "../styles/customer/ImagePerformance.css";
 import { readCategories, rememberCategories } from "../services/categoryCache";
 import { fetchPublicProducts } from "../services/productApi";
@@ -240,20 +240,22 @@ function CategoryPhoto({ item, products, allImage }) {
 }
 
 function SafeImage(props) {
-  return <ImageWithFallback key={props.src} {...props} />;
+  return <ImageWithFallback key={props.src || props.extras?.[0]} {...props} />;
 }
 
 function ImageWithFallback({
   preset = "card",
+  extras,
   src,
   alt,
   className,
   lazy = true
 }) {
-  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const current=imageCandidates(src,extras,preset)[attempt];
   const [loaded, setLoaded] = useState(false);
 
-  if (!src || failed) {
+  if (!current) {
     return (
       <div
         className={`product-placeholder ${className || ""}`}
@@ -272,14 +274,14 @@ function ImageWithFallback({
         "organigo-optimized-image",
         loaded ? "image-ready" : "image-pending"
       ].filter(Boolean).join(" ")}
-      src={optimizedImage(src, preset)}
+      src={current}
       alt={alt || ""}
       loading={lazy ? "lazy" : "eager"}
       fetchPriority={lazy ? "auto" : "high"}
       decoding="async"
       referrerPolicy="no-referrer"
       onLoad={() => setLoaded(true)}
-      onError={() => setFailed(true)}
+      onError={() => {setLoaded(false);setAttempt(i=>i+1)}}
     />
   );
 }
@@ -372,6 +374,7 @@ function Home() {
 
       const formattedProducts = productList.map((product) => ({
         ...product,
+        image:product.image || (Array.isArray(product.images) ? product.images.find(Boolean) : ""),
 
         id: String(product._id || product.id || product.name),
 
@@ -446,7 +449,7 @@ function Home() {
         search: search ? "?" + search : ""
       }, { replace: replaceHistory });
     }
-  }, [storefront, location.search, navigate]);
+  }, [storefront, location.search, navigate, setPreviewBrowse]);
 
   const selectCategory = useCallback((category, subcategory = "") => {
     const next = normalizeCategory(category);
@@ -469,7 +472,7 @@ function Home() {
           block: "start",
         });
     });
-  }, [changeBrowse, service]);
+  }, [changeBrowse, service, setSort, setSearchQuery]);
 
   /* =========================================
      WEBSITE EVENTS
@@ -643,6 +646,7 @@ function Home() {
       return matchesSearch && matchesCategory && (!effectiveSubcategory || String(product.subCategoryId?._id || product.subCategoryId) === effectiveSubcategory);
     });
 
+    if (sort === "new") return matches.sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
     if (sort === "low") return matches.sort((a, b) => a.price - b.price);
     if (sort === "high") return matches.sort((a, b) => b.price - a.price);
     if (sort === "discount") return matches.sort((a, b) => getDiscount(b) - getDiscount(a));
@@ -779,6 +783,7 @@ function Home() {
         >
           <SafeImage
             src={product.image}
+            extras={product.images}
             alt={product.name}
           />
 
@@ -907,6 +912,7 @@ function Home() {
     <select className="shop-sort" aria-label="Sort products" value={sort}
       onChange={event => setSort(event.target.value)}>
       <option value="">Sort by</option>
+      <option value="new">Newest first</option>
       <option value="low">Price: low to high</option>
       <option value="high">Price: high to low</option>
       <option value="discount">Top discounts</option>
@@ -1199,6 +1205,12 @@ function Home() {
           id="shop-products"
           className="organigo-shopping-area"
         >
+          {storefront && isBrowsing && !loading && !error && availableProducts.length>0 &&
+            <div className="shop-list-controls">
+              <div><h2>{service==="Grocery"?"Fresh picks":service}</h2>
+                <small aria-live="polite">{availableProducts.length} products in stock</small></div>
+              {sortControl}
+            </div>}
           {loading ? (
             <section className="organigo-products-section">
               <div className="section-heading">
@@ -1275,7 +1287,7 @@ function Home() {
             </>
           ) : (
             <section className="organigo-products-section">
-              <div className="section-heading">
+              {(!storefront || !isBrowsing || !availableProducts.length) && <div className="section-heading">
                 <div>
                   <span className="section-label">
                     FRESH PICKS FOR YOU
@@ -1290,8 +1302,8 @@ function Home() {
                   </h2>
                 </div>
 
-                {storefront && filteredProducts.length > 0 && sortControl}
-              </div>
+                {storefront && searchQuery.trim() && filteredProducts.length > 0 && sortControl}
+              </div>}
 
               {filteredProducts.length > 0 ? (
                 <div className="organigo-product-grid" data-size={filteredProducts.length}>

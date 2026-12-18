@@ -1,6 +1,7 @@
+import {readLocation} from "./customerLocation";
 export function deliveryHeaders() {
   try {
-    const point=JSON.parse(localStorage.getItem("organigoSelectedLocation"));
+    const point=readLocation();
     if (Number.isFinite(point?.latitude) && Number.isFinite(point?.longitude))
       return {"X-Delivery-Lat":point.latitude.toFixed(5),"X-Delivery-Lng":point.longitude.toFixed(5)};
   } catch { /* A guest can browse the default shop without stored coordinates. */ }

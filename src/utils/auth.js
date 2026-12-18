@@ -38,6 +38,7 @@ export const saveSession = (token, user) => {
 
 // CLEAR CURRENT TAB SESSION
 export const clearSession = () => {
+  sessionStorage.removeItem("organigoSelectedLocation");
   sessionStorage.removeItem("organigoCartExtras");
   sessionStorage.removeItem("organigoToken");
   sessionStorage.removeItem("organigoUser");

@@ -37,7 +37,7 @@ function CustomerLayout() {
     return ()=>{ controller.abort();window.removeEventListener("focus",sync); };
   }, []);
 
-  const isAccountPage = location.pathname.startsWith("/account");
+  const isAccountPage = location.pathname.startsWith("/account") || ["/my-orders","/addresses","/support"].includes(location.pathname);
 
   const hideHeader =
     location.pathname.startsWith("/about");

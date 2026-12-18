@@ -732,3 +732,8 @@ body:has(.organigo-account-page),
     min-width: 0;
   }
 }
+
+.organigo-account-content .my-addresses-header,
+.organigo-account-content .account-privacy-header,
+.organigo-account-content .my-orders-heading {position:static;height:auto;min-height:0;margin:0 0 16px;padding:8px 0 16px;border-bottom:1px solid #e4ede7;box-shadow:none}
+.organigo-account-content :is(.my-addresses-header,.account-privacy-header,.my-orders-heading) h1 {margin:0;font-size:clamp(21px,3vw,28px);color:#103f2a;line-height:1.25}

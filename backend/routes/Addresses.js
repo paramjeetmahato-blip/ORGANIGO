@@ -3,6 +3,11 @@ const authenticateCustomer = require("../middleware/authenticateCustomer");
 
 const router = express.Router();
 
+router.use((req,res,next)=>{
+  res.set("Cache-Control","private, no-store");
+  next();
+});
+
 // =====================================
 // GET ALL SAVED ADDRESSES
 // =====================================
@@ -11,14 +16,13 @@ router.get("/", authenticateCustomer, async (req, res) => {
   try {
     const addresses = req.user.addresses || [];
 
-    const selectedAddress = req.user.selectedAddressId
-      ? addresses.id(req.user.selectedAddressId)
-      : null;
+    const selectedAddress = (req.user.selectedAddressId && addresses.id(req.user.selectedAddressId))
+      || addresses.find(address => address.isDefault) || addresses[0] || null;
 
     return res.json({
       success: true,
       addresses,
-      selectedAddressId: req.user.selectedAddressId || null,
+      selectedAddressId: selectedAddress?._id || null,
       selectedAddress: selectedAddress || null,
     });
   } catch (error) {
@@ -96,7 +100,7 @@ router.post("/", authenticateCustomer, async (req, res) => {
       req.user.addresses[req.user.addresses.length - 1];
 
     // Select the first address or an explicit checkout choice
-    if (!req.user.selectedAddressId || req.body.selectForDelivery === true) {
+    if (shouldBeDefault || !req.user.selectedAddressId || req.body.selectForDelivery === true) {
       req.user.selectedAddressId = newAddress._id;
     }
 
@@ -156,6 +160,10 @@ router.put("/:addressId", authenticateCustomer, async (req, res) => {
         address[field] = req.body[field];
       }
     });
+
+    if (req.body.selectForDelivery === true || req.body.isDefault === true) {
+      req.user.selectedAddressId = address._id;
+    }
 
     // Update default address if requested
     if (req.body.isDefault === true) {
@@ -278,11 +286,13 @@ router.patch("/:addressId/default", authenticateCustomer, async (req, res) => {
         item._id.toString() === req.params.addressId;
     });
 
+    req.user.selectedAddressId = address._id;
     await req.user.save();
 
     return res.json({
       success: true,
       message: "Default address updated successfully.",
+      selectedAddress: address,
       addresses: req.user.addresses,
       selectedAddressId: req.user.selectedAddressId || null,
     });
