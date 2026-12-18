@@ -1,0 +1,8 @@
+# Day 1 | 2026-12-18
+
+## Blocks 1 and 2
+GitHub main 6914978 passed commerce CI. Backup backup/day1-6914978. Local snapshot 51ab0b3 has separate history. Verified local git bundle outside repo. Development branch development/day1-mvp-20261218. Never push local mirror history onto main.
+Feature store-role-permissions is 0 ahead / 6 behind. development/multi-store 0 / 42. development/corporate-hero 5 / 117 (corporate layout and About). release/testing-20261216-145448 1 / 34 (Auth). Leave diverged work separate.
+288 tracked paths, no identical Git file blobs. No tracked Android projects found. Untracked preview helpers excluded. Legacy route aliases and overlapping CSS require reference testing before removal. No exhaustive unused-code certification.
+Local build passed. Frontend 12 passed, backend 80 passed with 4 isolated replica cases skipped (address persistence, cart, split checkout, store/rider permissions). No Docker or mongod on PATH. npm audit reported 11 web findings including 9 critical and 4 backend including 1 high. Vite is bound to all interfaces, audit reports no fix in current dependency graph. CORS is open. Some tester paths lack a production runtime guard. No tracked .env detected. Secret history and external environment rotation remain owner tasks.
+Existing web flows include customer shopping, cart, account, orders, role portals and inventory. Real SMS, payment settlement, native apps and live support need release evidence. No external customer data touched.
