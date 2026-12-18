@@ -15,6 +15,7 @@ import "../styles/customer/CategoriesDesktop.css";
 import "../styles/customer/CategoriesMobile.css";
 import "../styles/Storefront.mobile.css";
 import "../styles/Storefront.desktop.css";
+import "../styles/customer/Catalog.css";
 
 const API_URL = `${API_BASE_URL}/api`;
 
@@ -230,17 +231,20 @@ function Icon({ name, size = 24 }) {
 ========================================= */
 
 function CategoryPhoto({ item, products, allImage }) {
-  const photo = item.image || (item._id ? products.find(p =>
+  const match = item._id && products.find(p =>
     String(p.subCategoryId?._id || p.subCategoryId) === String(item._id) && p.image
-  )?.image : allImage);
-  return photo ? <SafeImage src={photo} alt={item.name} preset="thumbnail" /> :
+  );
+  const photos = item._id
+    ? [item.image, CATEGORY_IMAGES[normalizeCategory(item.name)], match?.image, ...(match?.images || [])]
+    : allImage;
+  return photos.some(Boolean) ? <SafeImage src={photos[0]} extras={photos.slice(1)} alt="" preset="thumbnail" /> :
     <div aria-hidden="true" style={{width:"100%",aspectRatio:"1",display:"grid",placeItems:"center",background:"#edf5ee",color:"#16823b",borderRadius:10,fontSize:20,fontWeight:700}}>
       {item.name.split(/\s+/).slice(0,2).map(word => word[0]).join("").toUpperCase()}
     </div>;
 }
 
 function SafeImage(props) {
-  return <ImageWithFallback key={props.src || props.extras?.[0]} {...props} />;
+  return <ImageWithFallback key={JSON.stringify([props.src, props.extras])} {...props} />;
 }
 
 function ImageWithFallback({
@@ -600,15 +604,14 @@ function Home() {
   }, [availableProducts]);
 
   const categoryPictures = useMemo(() => {
-    const photos = new Map();
-    for (const product of availableProducts) {
-      if (product.image && !photos.has(product.category)) photos.set(product.category, product.image);
-    }
-    for (const item of categoryInfo.filter(item => !item.parentCategory)) {
-      if (item.image) photos.set(normalizeCategory(item.name), item.image);
+    const photos = new Map([["All", ["/services/grocery.jpg"]]]);
+    for (const name of categories) {
+      const root = categoryInfo.find(item => !item.parentCategory && normalizeCategory(item.name) === name);
+      const sample = availableProducts.find(product => product.category === name && product.image);
+      photos.set(name, [root?.image, CATEGORY_IMAGES[name], sample?.image, "/services/grocery.jpg"].filter(Boolean));
     }
     return photos;
-  }, [categoryInfo, availableProducts]);
+  }, [categories, categoryInfo, availableProducts]);
 
   /* =========================================
      SEARCH AND CATEGORY FILTER
@@ -1151,14 +1154,8 @@ function Home() {
                   }
                 >
                   <div className="category-image">
-                    <SafeImage
-                      preset="thumbnail"
-                      src={
-                        (category === "All" ? "/services/grocery.jpg" : categoryPictures.get(category) || CATEGORY_IMAGES[category]) ||
-                        DEFAULT_IMAGE
-                      }
-                      alt=""
-                    />
+                    <SafeImage preset="thumbnail" src={categoryPictures.get(category)?.[0]}
+                      extras={categoryPictures.get(category)?.slice(1)} alt="" />
                   </div>
 
                   <strong>{category === "All" ? "All products" : category}</strong>
@@ -1195,7 +1192,7 @@ function Home() {
         <div className={storefront && !searchQuery.trim() && selectedCategory !== "All" ? "category-browser" : ""}>
           {storefront && !searchQuery.trim() && selectedCategory !== "All" && subcategories.length > 0 && <nav className="category-sidebar" aria-label="Subcategories">
             {[{_id:"",name:"All",image:""}, ...subcategories].map(item => <button key={item._id} type="button" aria-pressed={effectiveSubcategory === String(item._id)} onClick={() => changeBrowse(service, selectedCategory, String(item._id))}>
-              <CategoryPhoto item={item} products={availableProducts} allImage={categoryPictures.get(selectedCategory) || CATEGORY_IMAGES[selectedCategory]} />
+              <CategoryPhoto item={item} products={availableProducts} allImage={categoryPictures.get(selectedCategory) || [CATEGORY_IMAGES[selectedCategory]]} />
               <span>{item.name}</span>
             </button>)}
           </nav>}

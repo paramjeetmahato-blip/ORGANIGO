@@ -1,0 +1,111 @@
+
+.shop-front .category-switcher {
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:12px 2px 6px;
+  scrollbar-width:thin;
+  max-width:100%;
+}
+.shop-front .category-switcher button {
+  flex:none;
+  background:white;
+  border:1px solid #dce8df;
+  color:#264837;
+  padding:10px 15px;
+  border-radius:24px;
+  font-size:13px;
+  font-family:inherit;
+  font-weight:600;
+  cursor:pointer;
+}
+.shop-front .category-switcher button[aria-pressed=true] {
+  background:#086340;
+  color:white;
+  border-color:#086340;
+}
+.shop-front .category-explorer .category-item .category-image {
+  display:grid;
+  place-items:center;
+  width:100%;
+  height:auto;
+  aspect-ratio:1;
+  padding:0;
+  overflow:hidden;
+  background:#f3f8ef;
+  box-sizing:border-box;
+}
+.shop-front .category-explorer .category-item .category-image img,
+.shop-front .category-sidebar button img {
+  display:block;
+  object-fit:contain;
+  object-position:center;
+  mix-blend-mode:normal;
+  background:white;
+}
+.shop-front .category-explorer .category-item .category-image img {
+  width:100%;
+  height:100%;
+  min-height:0;
+  border-radius:inherit;
+}
+.shop-front .category-explorer .category-item strong,
+.shop-front .category-sidebar span {
+  overflow-wrap:anywhere;
+  white-space:normal;
+  text-align:center;
+}
+.shop-front .category-sidebar button {
+  border-radius:12px;
+  align-items:center;
+}
+.shop-front .category-sidebar button[aria-pressed=true] {
+  background:#eaf7ed;
+  color:#086340;
+  box-shadow:inset 0 -3px #16823b;
+}
+.shop-front .category-sidebar button img {border-radius:10px}
+.shop-front .organigo-product-grid .organigo-product-card .product-image-box {
+  display:grid;
+  place-items:center;
+  grid-template: minmax(0,1fr) / minmax(0,1fr);
+  position:relative;
+  width:100%;
+  box-sizing:border-box;
+  height:170px;
+  padding:14px;
+  background:white;
+  aspect-ratio:auto;
+}
+.shop-front .organigo-product-grid .product-image-box img {
+  width:100%;
+  height:100%;
+  max-height:100%;
+  object-fit:contain;
+  mix-blend-mode:normal;
+  transform:none;
+}
+@media(min-width:1200px) {
+  .shop-front .organigo-products-section .organigo-product-grid[data-size],
+  .shop-front .organigo-products-section .category-product-rail {
+    grid-template-columns:repeat(6,minmax(0,1fr));
+    gap:14px;
+  }
+  .shop-front .category-browser:has(.category-sidebar) .organigo-product-grid[data-size] {
+    grid-template-columns:repeat(auto-fill,minmax(178px,1fr));
+  }
+}
+@media(max-width:767px) {
+  .shop-front .organigo-products-section .organigo-product-grid[data-size],
+  .shop-front .organigo-products-section .category-product-rail {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:10px;
+  }
+  .shop-front .organigo-product-grid .organigo-product-card .product-image-box {
+    height:135px;
+    padding:10px;
+  }
+  .shop-front .category-switcher {scrollbar-width:none}
+  .shop-front .category-sidebar button {flex-direction:column}
+}
