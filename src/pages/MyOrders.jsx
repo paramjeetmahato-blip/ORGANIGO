@@ -1,3 +1,4 @@
+import { optimizedImage } from "../utils/optimizedImage.mjs";
 import OrderUpdates, { PaymentLine } from "../components/OrderUpdates";
 import { useRef } from "react";
 import { downloadBill } from "../utils/orderBill";
@@ -236,7 +237,9 @@ return (
                       >
                         {item.image ? (
                           <img
-                            src={item.image}
+                            src={optimizedImage(item.image, "thumbnail")}
+                            loading="lazy"
+                            decoding="async"
                             alt={item.name}
                           />
                         ) : (

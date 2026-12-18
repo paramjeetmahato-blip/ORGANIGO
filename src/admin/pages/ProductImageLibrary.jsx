@@ -1,0 +1,496 @@
+import { useEffect, useState } from "react";
+import API_BASE_URL from "../../services/api";
+import { imageLibraryRequest } from "../../services/productImageApi";
+import { compressProductImage } from "../../utils/compressProductImage";
+
+import "./ProductImageLibrary.css";
+import BulkProductImages from "./BulkProductImages";
+
+const emptyForm = () => ({
+  name: "",
+  aliases: "",
+  allowQuantityMatch: false,
+  categoryId: "",
+  subCategoryId: "",
+  images: []
+});
+
+const parentId = category =>
+  String(category.parentCategory?._id || category.parentCategory || "");
+
+export default function ProductImageLibrary() {
+  const [showBulk, setShowBulk] = useState(false);
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [form, setForm] = useState(emptyForm);
+  const [editing, setEditing] = useState(null);
+  const [showForm, setShowForm] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [page, setPage] = useState(1);
+  const [pages, setPages] = useState(0);
+  const [total, setTotal] = useState(0);
+  const [activeTotal, setActiveTotal] = useState(0);
+  const [statusFilter, setStatusFilter] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [search, setSearch] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState("");
+  const [revision, setRevision] = useState(0);
+
+  const roots = categories.filter(c => !parentId(c));
+  const children = categories.filter(
+    c => parentId(c) === form.categoryId
+  );
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetch(API_BASE_URL + "/api/categories", {
+      signal: controller.signal
+    })
+      .then(response => {
+        if (!response.ok) throw new Error("Category loading failed.");
+        return response.json();
+      })
+      .then(data => setCategories(data.categories || []))
+      .catch(error => {
+        if (error.name !== "AbortError") {
+          setError(error.message);
+        }
+      });
+
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    setLoading(true);
+
+    const params = new URLSearchParams({
+      page: String(page),
+      search: debouncedSearch,
+      categoryId: categoryFilter,
+      status: statusFilter
+    });
+
+    imageLibraryRequest("?" + params.toString(), {
+      signal: controller.signal
+    })
+      .then(data => {
+        setProducts(data.products || []);
+        setTotal(data.libraryTotal || 0);
+        setActiveTotal(data.activeTotal || 0);
+        setPages(data.pages || 0);
+      })
+      .catch(error => {
+        if (error.name !== "AbortError") {
+          setError(error.message);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoading(false);
+      });
+
+    return () => controller.abort();
+  }, [page, revision, debouncedSearch, categoryFilter, statusFilter]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setPage(1);
+      setDebouncedSearch(search.trim());
+    }, 350);
+
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  function update(name, value) {
+    setForm(previous => ({
+      ...previous,
+      [name]: value,
+      ...(name === "categoryId" ? { subCategoryId: "" } : {})
+    }));
+  }
+
+  function openNew() {
+    setForm(emptyForm());
+    setEditing(null);
+    setError("");
+    setSuccess("");
+    setShowForm(true);
+  }
+
+  async function openEdit(id) {
+    setBusy(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      const data = await imageLibraryRequest("/" + id);
+      const product = data.product;
+
+      setForm({
+        name: product.name || "",
+        aliases: (product.aliases || []).join(", "),
+        allowQuantityMatch: product.allowQuantityMatch === true,
+        categoryId: product.categoryId || "",
+        subCategoryId: product.subCategoryId || "",
+        images: product.images || []
+      });
+
+      setEditing(id);
+      setShowForm(true);
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function upload(event) {
+    const files = Array.from(event.target.files || []);
+    event.target.value = "";
+
+    if (!files.length || busy) return;
+
+    if (files.length + form.images.length > 4) {
+      setError("Maximum four images allowed.");
+      return;
+    }
+
+    setBusy(true);
+    setError("");
+
+    try {
+      const images = [];
+
+      for (const file of files) {
+        images.push(await compressProductImage(file));
+      }
+
+      setForm(previous => ({
+        ...previous,
+        images: [...new Set([...previous.images, ...images])]
+          .slice(0, 4)
+      }));
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function makePrimary(index) {
+    update("images", [
+      form.images[index],
+      ...form.images.filter((_, i) => i !== index)
+    ]);
+  }
+
+  async function save(event) {
+    event.preventDefault();
+
+    if (busy) return;
+
+    if (!form.name.trim() || !form.images.length) {
+      setError("Product name and at least one image are required.");
+      return;
+    }
+
+    setBusy(true);
+    setError("");
+    setSuccess("");
+
+    try {
+      await imageLibraryRequest(editing ? "/" + editing : "", {
+        method: editing ? "PUT" : "POST",
+        body: {
+          ...form,
+          name: form.name.trim(),
+          aliases: form.aliases.split(",")
+            .map(value => value.trim())
+            .filter(Boolean),
+          categoryId: form.categoryId || null,
+          subCategoryId: form.subCategoryId || null
+        }
+      });
+
+      setSuccess(editing ? "Product updated." : "Product added.");
+      setShowForm(false);
+      setEditing(null);
+      setForm(emptyForm());
+      setPage(1);
+      setRevision(value => value + 1);
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function toggleStatus(product) {
+    setBusy(true);
+    setError("");
+
+    try {
+      await imageLibraryRequest("/" + product._id + "/status", {
+        method: "PATCH",
+        body: { isActive: !product.isActive }
+      });
+
+      setRevision(value => value + 1);
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const visible = products;
+
+  return (
+    <div className="pil-page">
+      <header className="pil-heading">
+        <div>
+          <h1>Product Image Library</h1>
+          <p>Manage shared product photos for all stores.</p>
+        </div>
+
+        <button className="pil-primary" disabled={busy || showBulk}
+          onClick={openNew}>
+          + Add product images
+        </button>
+      </header>
+
+      <div className="pil-bulk-toolbar">
+        <button className="pil-primary"
+          disabled={busy || showForm}
+          onClick={() => setShowBulk(value => !value)}>
+          {showBulk ? "Close bulk import" : "Bulk import photos"}
+        </button>
+      </div>
+
+      {showBulk && (
+        <BulkProductImages
+          categories={categories}
+          onImported={() => {
+            setPage(1);
+            setRevision(value => value + 1);
+          }}
+        />
+      )}
+
+      <div className="pil-stats">
+        <div><span>Library products</span><strong>{total}</strong></div>
+        <div><span>Photos per product</span><strong>1–4</strong></div>
+        <div><span>Active products</span><strong>{activeTotal}</strong></div>
+      </div>
+
+      {error && <p className="pil-error" role="alert">{error}</p>}
+      {success && <p className="pil-success" role="status">{success}</p>}
+
+      {showForm && (
+        <form className="pil-panel" onSubmit={save}>
+          <h2>{editing ? "Edit product images" : "Add product images"}</h2>
+
+          <fieldset disabled={busy}>
+            <div className="pil-fields">
+              <label>
+                Product name
+                <input required maxLength={150}
+                  value={form.name}
+                  placeholder="Fresh Apple"
+                  onChange={e => update("name", e.target.value)} />
+              </label>
+
+              <label>
+                Alternate names
+                <input value={form.aliases}
+                  placeholder="Apple, Seb, सेब"
+                  onChange={e => update("aliases", e.target.value)} />
+                <small>Separate each name with a comma.</small>
+              </label>
+
+              <label>
+                Category
+                <select value={form.categoryId}
+                  onChange={e => update("categoryId", e.target.value)}>
+                  <option value="">Select category</option>
+                  {roots.map(c => (
+                    <option key={c._id} value={c._id}>{c.name}</option>
+                  ))}
+                </select>
+              </label>
+
+              <label>
+                Subcategory
+                <select value={form.subCategoryId}
+                  onChange={e => update("subCategoryId", e.target.value)}>
+                  <option value="">Select subcategory</option>
+                  {children.map(c => (
+                    <option key={c._id} value={c._id}>{c.name}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <label className="pil-quantity-option">
+              <input type="checkbox"
+                checked={form.allowQuantityMatch}
+                onChange={e =>
+                  update("allowQuantityMatch", e.target.checked)
+                } />
+              <span>
+                Match different quantities
+                <small>
+                  Enable for loose fruits and vegetables.
+                  Disable for branded packaging.
+                </small>
+              </span>
+            </label>
+
+            <div className="pil-gallery-title">
+              <h3>Product photos</h3>
+              <span>{form.images.length}/4</span>
+            </div>
+
+            <div className="pil-gallery">
+              {form.images.map((src, index) => (
+                <div className="pil-photo" key={src}>
+                  <img src={src} alt={"Product photo " + (index + 1)}
+                    referrerPolicy="no-referrer" />
+                  <strong>{index === 0 ? "Primary" : "Photo " + (index + 1)}</strong>
+
+                  {index !== 0 && (
+                    <button type="button"
+                      onClick={() => makePrimary(index)}>
+                      Make primary
+                    </button>
+                  )}
+
+                  <button type="button"
+                    onClick={() => update("images",
+                      form.images.filter((_, i) => i !== index))}>
+                    Remove
+                  </button>
+                </div>
+              ))}
+
+              {form.images.length < 4 && (
+                <label className="pil-upload">
+                  <span>+</span>
+                  Upload photos
+                  <input type="file" multiple
+                    accept="image/jpeg,image/png,image/webp"
+                    onChange={upload} />
+                </label>
+              )}
+            </div>
+
+            <small>Images are automatically compressed to WebP.</small>
+
+            <div className="pil-actions">
+              <button type="button" onClick={() => setShowForm(false)}>
+                Cancel
+              </button>
+              <button className="pil-primary" type="submit">
+                {busy ? "Processing..." : "Save product images"}
+              </button>
+            </div>
+          </fieldset>
+        </form>
+      )}
+
+      <section className="pil-panel">
+        <h2>Image catalogue</h2>
+
+        <div className="pil-filters">
+          <input value={search}
+            placeholder="Search all library products"
+            onChange={e => setSearch(e.target.value)} />
+
+          <select value={categoryFilter}
+            onChange={e => {
+              setPage(1);
+              setCategoryFilter(e.target.value);
+            }}>
+            <option value="">All categories</option>
+            {roots.map(c => (
+              <option key={c._id} value={c._id}>{c.name}</option>
+            ))}
+          </select>
+        </div>
+
+        <div className="pil-status-filter">
+          <select value={statusFilter}
+            aria-label="Filter product status"
+            onChange={e => {
+              setPage(1);
+              setStatusFilter(e.target.value);
+            }}>
+            <option value="">All statuses</option>
+            <option value="active">Active</option>
+            <option value="inactive">Inactive</option>
+          </select>
+        </div>
+
+        {loading ? <p>Loading library...</p> : (
+          <div className="pil-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Alternate names</th>
+                  <th>Category</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map(product => (
+                  <tr key={product._id}>
+                    <td><strong>{product.name}</strong></td>
+                    <td>{(product.aliases || []).join(", ") || "—"}</td>
+                    <td>{categories.find(c =>
+                      c._id === product.categoryId)?.name || "—"}</td>
+                    <td>
+                      <span className={product.isActive
+                        ? "pil-active" : "pil-inactive"}>
+                        {product.isActive ? "Active" : "Inactive"}
+                      </span>
+                    </td>
+                    <td>
+                      <div className="pil-row-actions">
+                        <button disabled={busy}
+                          onClick={() => openEdit(product._id)}>
+                          Edit
+                        </button>
+                        <button disabled={busy}
+                          onClick={() => toggleStatus(product)}>
+                          {product.isActive ? "Deactivate" : "Activate"}
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+                {!visible.length && (
+                  <tr><td colSpan={5}>No matching library products.</td></tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <div className="pil-pagination">
+          <button disabled={page <= 1 || loading}
+            onClick={() => setPage(p => p - 1)}>Previous</button>
+          <span>Page {page} of {Math.max(1, pages)}</span>
+          <button disabled={page >= pages || loading}
+            onClick={() => setPage(p => p + 1)}>Next</button>
+        </div>
+      </section>
+    </div>
+  );
+}

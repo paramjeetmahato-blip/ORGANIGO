@@ -170,35 +170,79 @@ function CategoryManagement() {
   // IMAGE UPLOAD
   // =====================================
 
-  const handleImageChange = (e) => {
+  const handleImageChange = async (e) => {
     const file = e.target.files?.[0];
 
     if (!file) return;
 
-    if (!file.type.startsWith("image/")) {
-      alert("Please select a valid image.");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      setError("Please select a JPG, PNG or WebP image.");
       e.target.value = "";
       return;
     }
 
-    if (file.size > 2 * 1024 * 1024) {
-      alert("Image size must be less than 2 MB.");
+    if (file.size > 10 * 1024 * 1024) {
+      setError("Image must be smaller than 10 MB.");
       e.target.value = "";
       return;
     }
 
-    const reader = new FileReader();
+    setSaving(true);
+    setError("");
 
-    reader.onloadend = () => {
-      setForm((previous) => ({
+    const url = URL.createObjectURL(file);
+
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+
+      const canvas = document.createElement("canvas");
+      canvas.width = 400;
+      canvas.height = 400;
+
+      const ctx = canvas.getContext("2d");
+
+      if (!ctx) throw new Error("Image processing unavailable.");
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, 400, 400);
+
+      const scale = Math.min(
+        400 / image.width,
+        400 / image.height
+      );
+
+      const width = image.width * scale;
+      const height = image.height * scale;
+
+      ctx.drawImage(
+        image,
+        (400 - width) / 2,
+        (400 - height) / 2,
+        width,
+        height
+      );
+
+      const compressed = canvas.toDataURL("image/webp", 0.82);
+
+      if (!compressed.startsWith("data:image/webp;base64,")) {
+        throw new Error("WebP compression unavailable.");
+      }
+
+      setForm(previous => ({
         ...previous,
-        image: reader.result,
+        image: compressed
       }));
 
-      setImagePreview(reader.result);
-    };
-
-    reader.readAsDataURL(file);
+      setImagePreview(compressed);
+    } catch {
+      setError("Unable to process image. Please try another image.");
+      e.target.value = "";
+    } finally {
+      URL.revokeObjectURL(url);
+      setSaving(false);
+    }
   };
 
   // =====================================
@@ -577,7 +621,7 @@ function CategoryManagement() {
                 <option value="">Main Category</option>
 
                 {categoryTree.mainCategories
-                  .filter((item) => item._id !== editingId)
+                  .filter((item) => item.isActive && item._id !== editingId)
                   .map((item) => (
                     <option key={item._id} value={item._id}>
                       {item.name}
@@ -603,7 +647,8 @@ function CategoryManagement() {
 
               <input
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp"
+                disabled={saving}
                 onChange={handleImageChange}
               />
             </div>

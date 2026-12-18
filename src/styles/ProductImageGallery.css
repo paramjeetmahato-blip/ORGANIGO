@@ -1,0 +1,238 @@
+
+/* ORGANIGO CUSTOMER PRODUCT GALLERY */
+
+.pig-gallery {
+  width: 100%;
+  min-width: 0;
+  align-self: start;
+}
+
+.pig-main {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: 540px;
+  border: 1px solid #e3e9e4;
+  border-radius: 20px;
+  background: #fff;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+
+.pig-image-button {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+  padding: 30px;
+  cursor: zoom-in;
+}
+
+.pig-image-button img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pig-discount {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 7px 12px;
+  border-radius: 7px;
+  background: #16823b;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.pig-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38px;
+  height: 38px;
+  border: 1px solid #e0e5e1;
+  border-radius: 50%;
+  background: #fff;
+  color: #222;
+  font-size: 27px;
+  cursor: pointer;
+  box-shadow: 0 3px 12px #00000012;
+}
+
+.pig-prev { left: 12px; }
+.pig-next { right: 12px; }
+
+.pig-counter {
+  position: absolute;
+  right: 15px;
+  bottom: 15px;
+  background: #f0f3f1;
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-size: 12px;
+  pointer-events: none;
+}
+
+.pig-thumbnails {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.pig-thumbnails button {
+  width: 78px;
+  height: 78px;
+  padding: 6px;
+  background: white;
+  border: 1px solid #dfe5e0;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.pig-thumbnails button.pig-active {
+  border: 2px solid #16823b;
+  background: #f3faf5;
+}
+
+.pig-thumbnails img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pig-hint {
+  text-align: center;
+  font-size: 12px;
+  color: #66736b;
+  margin: 12px 0;
+}
+
+.pig-empty {
+  height: 100%;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 15px;
+  color: #78847b;
+  background: #f7f9f7;
+}
+
+.pig-empty svg {
+  width: 60px;
+  height: 60px;
+}
+
+.pig-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(900px, 94vw);
+  max-width: 94vw;
+  max-height: 94dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: #fff;
+  overflow: auto;
+}
+
+.pig-dialog::backdrop {
+  background: #000c;
+}
+
+.pig-dialog-header,
+.pig-dialog-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 15px;
+}
+
+.pig-dialog-header {
+  border-bottom: 1px solid #e5e9e6;
+}
+
+.pig-dialog-header button,
+.pig-dialog-controls button {
+  border: 1px solid #dfe5e0;
+  border-radius: 8px;
+  padding: 10px 15px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.pig-dialog-header button {
+  font-size: 24px;
+  padding: 4px 14px;
+}
+
+.pig-dialog-controls button:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+.pig-preview {
+  width: 100%;
+  height: min(65dvh, 650px);
+  overflow: auto;
+  text-align: center;
+}
+
+.pig-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pig-preview img.pig-zoomed {
+  width: 180%;
+  height: 180%;
+  max-width: none;
+  max-height: none;
+}
+
+@media (max-width: 767px) {
+  .pig-main {
+    border-radius: 14px;
+    max-height: 380px;
+  }
+
+  .pig-image-button {
+    padding: 20px;
+  }
+
+  .pig-thumbnails {
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .pig-thumbnails button {
+    width: 56px;
+    height: 56px;
+    border-radius: 9px;
+  }
+
+  .pig-arrow {
+    width: 30px;
+    height: 30px;
+    font-size: 22px;
+  }
+
+  .pig-dialog {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+
+  .pig-dialog-controls button {
+    padding: 10px;
+    font-size: 12px;
+  }
+}

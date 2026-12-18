@@ -5,6 +5,11 @@ const router = express.Router();
 
 const Product = require("../models/Product");
 const Category = require("../models/Category");
+const { buildProductImages } = require("../utils/productImages");
+const {
+  isCloudConfigured,
+  uploadProductImages
+} = require("../utils/cloudProductImages");
 
 const { protect, authorize } = require("../middleware/auth");
 
@@ -265,7 +270,6 @@ const allowedFields = [
 "supplierName",
 "licenceType",
 "licenceNumber",
-"image",
 "productType",
 "pricingMode",
 "purchasePrice",
@@ -287,6 +291,8 @@ if (body[field] !== undefined) {
 data[field] = body[field];
 }
 });
+
+Object.assign(data, buildProductImages(body, existingProduct));
 
 // BASIC INFORMATION
 
@@ -523,6 +529,15 @@ async function catalogAccess(req,res,next) {
 
 const scope=req=>({branchId:req.branch._id,organizationId:req.branch.organizationId,variantId:null});
 async function saveListing(req,data,id) {
+  if (
+    isCloudConfigured() &&
+    Array.isArray(data.images) &&
+    data.images.length
+  ) {
+    data.images = await uploadProductImages(data.images);
+    data.image = data.images[0] || "";
+  }
+
   if (data.pricingMode!=="single" || !Number.isSafeInteger(data.stock) || data.price<=0)
     throwValidationError("Use a single pack with a positive price and whole pack count.");
   return mongoose.connection.transaction(async session=>{

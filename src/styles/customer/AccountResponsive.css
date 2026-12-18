@@ -1,0 +1,111 @@
+
+.account-page .account-menu-grid {
+  gap: 12px;
+}
+
+.account-page .account-menu-card {
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+@media (min-width: 768px) {
+  .account-page .account-profile-card {
+    padding: 28px;
+    border-radius: 20px;
+  }
+
+  .account-page .account-heading h1 {
+    font-size: 30px;
+  }
+
+  .account-page .account-menu-card {
+    min-height: 88px;
+  }
+}
+
+@media (max-width: 767px) {
+  .account-page .account-breadcrumb,
+  .account-page .account-eyebrow,
+  .account-page .account-heading p,
+  .account-page .account-member-badge {
+    display: none;
+  }
+
+  .account-page .account-heading {
+    margin-bottom: 16px;
+  }
+
+  .account-page .account-heading h1 {
+    font-size: 24px;
+  }
+
+  .account-page .account-profile-card {
+    background: #edf7ef;
+    padding: 20px 15px;
+    border-radius: 18px;
+  }
+
+  .account-page .account-avatar {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    border-radius: 50%;
+  }
+
+  .account-page .account-phone {
+    flex-wrap: wrap;
+  }
+
+  .account-page .customer-shortcuts {
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+
+  .account-page .customer-shortcuts a {
+    flex-direction: column;
+    justify-content: center;
+    min-height: 100px;
+    text-align: center;
+    padding: 12px 5px;
+    border-radius: 14px;
+  }
+
+  .account-page .account-edit-section {
+    padding: 16px;
+    border-radius: 15px;
+  }
+
+  .account-page .account-menu-grid {
+    grid-template-columns: minmax(0,1fr);
+    gap: 0;
+    background: white;
+    border: 1px solid #e3ebe5;
+    border-radius: 15px;
+    overflow: hidden;
+  }
+
+  .account-page .account-menu-card {
+    min-height: 72px;
+    padding: 12px;
+    border: 0;
+    border-bottom: 1px solid #edf0ed;
+    border-radius: 0;
+  }
+
+  .account-page .account-menu-card:last-child {
+    border-bottom: 0;
+  }
+
+  .account-page .account-menu-content h3 {
+    font-size: 14px;
+  }
+
+  .account-page .account-menu-content p {
+    font-size: 11px;
+  }
+
+  .account-page .account-logout-button {
+    border-radius: 12px;
+    min-height: 48px;
+  }
+}

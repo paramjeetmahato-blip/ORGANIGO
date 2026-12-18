@@ -1,0 +1,20 @@
+
+/* ORGANIGO IMAGE PERFORMANCE */
+
+.organigo-optimized-image {
+  transition: background-color 180ms ease;
+}
+
+.organigo-optimized-image.image-pending {
+  background-color: #f1f5f2;
+}
+
+.organigo-optimized-image.image-ready {
+  background-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .organigo-optimized-image {
+    transition: none;
+  }
+}

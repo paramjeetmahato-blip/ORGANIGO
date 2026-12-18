@@ -8,6 +8,7 @@ import {
 
 import API_BASE_URL from "../services/api";
 import "../styles/Account.css";
+import "../styles/customer/AccountResponsive.css";
 
 const API_URL = `${API_BASE_URL}/api/customer`;
 
@@ -446,9 +447,40 @@ function Account() {
 
         </section>
 
-        
+
+
+
+        <section className="account-options-section">
+          <div className="account-section-heading">
+            <h2>More for you</h2>
+          </div>
+
+          <div className="account-menu-grid">
+            {menuItems.slice(3).map(item => (
+              <Link
+                key={item.link}
+                to={item.link}
+                className="account-menu-card"
+              >
+                <span className={`account-menu-icon account-icon-${item.icon}`}>
+                  <AccountIcon name={item.icon} />
+                </span>
+
+                <span className="account-menu-content">
+                  <h3>{item.title}</h3>
+                  <p>{item.description}</p>
+                </span>
+
+                <span className="account-menu-arrow">
+                  <AccountIcon name="arrow" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
 
         {/* LOGOUT */}
+
         <section className="account-logout-section">
           <button
             type="button"

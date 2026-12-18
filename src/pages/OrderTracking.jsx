@@ -1,3 +1,4 @@
+import { optimizedImage } from "../utils/optimizedImage.mjs";
 import OrderUpdates, { PaymentLine } from "../components/OrderUpdates";
 import { useRef } from "react";
 import API_BASE_URL from "../services/api";
@@ -497,7 +498,12 @@ function OrderTracking() {
                 {(order.items || []).map((item, index) => (
                   <div className="tracking-product" key={index}>
                     {item.image && (
-                      <img src={item.image} alt={item.name} />
+                      <img
+                        src={optimizedImage(item.image, "thumbnail")}
+                        alt={item.name}
+                        loading="lazy"
+                        decoding="async"
+                      />
                     )}
 
                     <div>

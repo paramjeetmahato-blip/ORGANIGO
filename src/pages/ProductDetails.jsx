@@ -1,3 +1,4 @@
+import { optimizedImage } from "../utils/optimizedImage.mjs";
 import { deliveryHeaders } from "../utils/deliveryZones";
 import React, { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
@@ -6,6 +7,7 @@ import API_BASE_URL from "../services/api";
 import { useCart } from "../context/CartContext";
 
 import "../styles/ProductDetails.css";
+import ProductImageGallery from "../components/ProductImageGallery";
 
 const API_URL = `${API_BASE_URL}/api/products`;
 
@@ -25,7 +27,13 @@ const normalizeProduct = (item) => {
 
     category: item.category || "Fresh Products",
 
-    image: item.image || "",
+    image: item.image || item.images?.[0] || "",
+
+    images: [...new Set([
+      item.image,
+      ...(Array.isArray(item.images) ? item.images : [])
+    ].filter(value => typeof value === "string" && value))]
+      .slice(0, 4),
 
     quantity: item.unit || item.quantity || "1 Unit",
 
@@ -98,7 +106,7 @@ function ProductDetails() {
 
   const [error, setError] = useState("");
 
-  const [imageError, setImageError] = useState(false);
+
 
   const [retryCount, setRetryCount] = useState(0);
 
@@ -117,7 +125,7 @@ function ProductDetails() {
       try {
         setLoading(true);
         setError("");
-        setImageError(false);
+
 
         // Use product passed from Home if available
         if (routeProduct?.id === String(productId)) {
@@ -431,35 +439,11 @@ function ProductDetails() {
 
           {/* PRODUCT IMAGE */}
 
-          <div className="product-detail-image">
-
-            {product.image && !imageError ? (
-              <img
-                src={product.image}
-                alt={product.name}
-                onError={() => setImageError(true)}
-              />
-            ) : (
-              <div className="product-image-placeholder">
-                <span>{product.icon || "🥬"}</span>
-
-                <p>Fresh from ORGANIGO</p>
-              </div>
-            )}
-
-            {hasDiscount && (
-              <div className="product-discount-badge">
-                {discount}% OFF
-              </div>
-            )}
-
-            <div className="product-image-brand">
-              <span>ORGANIGO</span>
-
-              <small>Freshness Delivered</small>
-            </div>
-
-          </div>
+          <ProductImageGallery
+            key={product.id}
+            product={product}
+            discount={hasDiscount ? discount : 0}
+          />
 
           {/* PRODUCT INFORMATION */}
 
@@ -749,7 +733,8 @@ function ProductDetails() {
 
                       {item.image ? (
                         <img
-                          src={item.image}
+                          src={optimizedImage(item.image, "card")}
+                          decoding="async"
                           alt={item.name}
                           loading="lazy"
                         />

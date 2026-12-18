@@ -1,0 +1,64 @@
+
+export const IMAGE_SIZES = Object.freeze({
+  thumbnail: 160,
+  card: 400,
+  detail: 800
+});
+
+export function optimizedImage(src, preset = "card") {
+  if (typeof src !== "string" || !src) {
+    return src || "";
+  }
+
+  const size = IMAGE_SIZES[preset];
+
+  if (!size) return src;
+
+  try {
+    const url = new URL(src);
+
+    if (
+      url.protocol !== "https:" ||
+      url.hostname !== "res.cloudinary.com" ||
+      url.username ||
+      url.password
+    ) {
+      return src;
+    }
+
+    const match = url.pathname.match(
+      /^\/oz9kr1te\/image\/upload\/(v\d+\/organigo\/products\/[a-f0-9]{64}\.(?:webp|jpg|jpeg|png))$/i
+    );
+
+    if (!match) return src;
+
+    const transformation =
+      "b_white,c_pad,h_" + size +
+      ",w_" + size +
+      "/f_auto,q_auto:good/";
+
+    return url.origin +
+      "/oz9kr1te/image/upload/" +
+      transformation +
+      match[1];
+
+  } catch {
+    return src;
+  }
+}
+
+export function responsiveImageSet(src) {
+  const small = optimizedImage(src, "thumbnail");
+  const medium = optimizedImage(src, "card");
+  const large = optimizedImage(src, "detail");
+
+  if (!src || small === src || medium === src || large === src) {
+    return undefined;
+  }
+
+  return [
+    small + " 160w",
+    medium + " 400w",
+    large + " 800w"
+  ].join(", ");
+}

@@ -114,6 +114,16 @@ const productSchema = new mongoose.Schema(
       default: "",
     },
 
+    images: {
+      type: [String],
+      default: undefined,
+      validate: {
+        validator: value =>
+          Array.isArray(value) && value.length <= 4,
+        message: "Maximum four product images allowed.",
+      },
+    },
+
     sku:{type:String,trim:true,uppercase:true,maxlength:80},
     barcode:{type:String,trim:true,maxlength:80},
     hsn:{type:String,trim:true,maxlength:12},

@@ -1,0 +1,300 @@
+
+.pil-page {
+  color: #17251c;
+  display: grid;
+  gap: 20px;
+}
+
+.pil-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.pil-heading h1 {
+  margin: 0 0 8px;
+  font-size: 27px;
+}
+
+.pil-heading p {
+  margin: 0;
+  color: #64748b;
+}
+
+.pil-page button {
+  padding: 10px 15px;
+  border: 1px solid #dce5df;
+  border-radius: 8px;
+  background: white;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.pil-page .pil-primary {
+  color: white;
+  background: #16823b;
+  border-color: #16823b;
+}
+
+.pil-page button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.pil-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.pil-stats > div,
+.pil-panel {
+  background: white;
+  border: 1px solid #e1e8e3;
+  border-radius: 14px;
+  padding: 22px;
+}
+
+.pil-stats span {
+  display: block;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.pil-stats strong {
+  display: block;
+  margin-top: 10px;
+  font-size: 24px;
+}
+
+.pil-panel h2 {
+  margin: 0 0 20px;
+  font-size: 19px;
+}
+
+.pil-panel fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.pil-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.pil-fields label {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pil-page input,
+.pil-page select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #dce5df;
+  border-radius: 8px;
+  background: white;
+  font: inherit;
+}
+
+.pil-page small {
+  color: #64748b;
+  font-weight: 400;
+}
+
+.pil-gallery-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+}
+
+.pil-gallery {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 12px 0;
+}
+
+.pil-photo,
+.pil-upload {
+  border: 1px solid #dce5df;
+  border-radius: 12px;
+  padding: 10px;
+  display: grid;
+  gap: 8px;
+  text-align: center;
+}
+
+.pil-photo img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+
+.pil-photo strong {
+  color: #16823b;
+  font-size: 12px;
+}
+
+.pil-photo button {
+  font-size: 12px;
+  padding: 7px;
+}
+
+.pil-upload {
+  min-height: 160px;
+  align-content: center;
+  border-style: dashed;
+  background: #f5faf6;
+  color: #16823b;
+  cursor: pointer;
+}
+
+.pil-upload span {
+  font-size: 30px;
+}
+
+.pil-upload input {
+  font-size: 11px;
+  padding: 5px;
+}
+
+.pil-actions,
+.pil-pagination,
+.pil-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.pil-actions {
+  justify-content: flex-end;
+  margin-top: 24px;
+}
+
+.pil-filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.pil-table-wrap {
+  overflow-x: auto;
+}
+
+.pil-page table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.pil-page th,
+.pil-page td {
+  text-align: left;
+  padding: 14px 12px;
+  border-bottom: 1px solid #e7ede9;
+}
+
+.pil-page th {
+  background: #f5f8f6;
+  color: #64748b;
+}
+
+.pil-active,
+.pil-inactive {
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: #e9f7ed;
+  color: #16823b;
+}
+
+.pil-inactive {
+  background: #f1f3f5;
+  color: #64748b;
+}
+
+.pil-pagination {
+  justify-content: space-between;
+  margin-top: 20px;
+  font-size: 13px;
+}
+
+.pil-error,
+.pil-success {
+  padding: 14px;
+  border-radius: 8px;
+  background: #fff0ee;
+  color: #b42318;
+}
+
+.pil-success {
+  background: #eaf8ee;
+  color: #16823b;
+}
+
+@media (max-width: 767px) {
+  .pil-fields,
+  .pil-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .pil-gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pil-stats {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .pil-panel {
+    padding: 15px;
+  }
+
+  .pil-heading h1 {
+    font-size: 22px;
+  }
+
+  .pil-heading > button {
+    width: 100%;
+  }
+}
+
+
+.pil-quantity-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 15px;
+  margin-top: 20px;
+  border: 1px solid #dce5df;
+  background: #f6faf7;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.pil-page .pil-quantity-option input {
+  width: 18px;
+  height: 18px;
+  accent-color: #16823b;
+}
+
+.pil-quantity-option small {
+  display: block;
+  margin-top: 5px;
+}
+
+.pil-status-filter {
+  max-width: 240px;
+  margin-bottom: 18px;
+}

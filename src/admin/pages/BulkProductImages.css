@@ -1,0 +1,70 @@
+
+.pil-bulk-toolbar {
+  margin: 0 0 18px;
+}
+
+.pbi-panel {
+  margin-bottom: 20px;
+}
+
+.pbi-upload {
+  display: block;
+  padding: 20px;
+  border: 2px dashed #c8dace;
+  border-radius: 12px;
+  margin: 16px 0;
+  background: #f7fbf8;
+}
+
+.pbi-row {
+  border: 1px solid #dce5df;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.pbi-photos {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.pbi-photos img {
+  width: 85px;
+  height: 85px;
+  object-fit: contain;
+  border: 1px solid #e4e9e5;
+  border-radius: 8px;
+  background: white;
+}
+
+.pbi-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.pbi-fields label {
+  display: grid;
+  gap: 6px;
+}
+
+.pbi-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 15px 0;
+}
+
+.pbi-panel .pbi-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: #16823b;
+}
+
+@media (max-width: 767px) {
+  .pbi-fields {
+    grid-template-columns: 1fr;
+  }
+}

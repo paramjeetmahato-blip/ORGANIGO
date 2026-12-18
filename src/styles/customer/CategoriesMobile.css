@@ -1,0 +1,87 @@
+
+@media (max-width: 767px) {
+  .shop-front .category-explorer {
+    padding: 12px;
+  }
+
+  .shop-front .category-group {
+    margin-bottom: 22px;
+  }
+
+  .shop-front .category-group h2 {
+    font-size: 19px;
+    font-weight: 750;
+    margin-bottom: 12px;
+  }
+
+  .shop-front .category-explorer .category-list {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 12px 6px;
+    overflow: visible;
+  }
+
+  .shop-front .category-explorer .category-item {
+    padding: 2px;
+    min-width: 0;
+  }
+
+  .shop-front .category-explorer .category-item .category-image {
+    border-radius: 13px;
+    aspect-ratio: 1;
+  }
+
+  .shop-front .category-explorer .category-item strong {
+    font-size: 11px;
+    line-height: 1.35;
+  }
+
+  .shop-front .category-browser {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    gap: 12px;
+    padding: 0 10px;
+    box-sizing: border-box;
+  }
+
+  .shop-front .category-sidebar {
+    position: static;
+    flex: none;
+    flex-direction: row;
+    width: 100%;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+    box-sizing: border-box;
+    padding: 8px;
+    gap: 8px;
+  }
+
+  .shop-front .category-sidebar button {
+    flex: 0 0 76px;
+    min-height: 84px;
+    padding: 7px;
+    font-size: 11px;
+  }
+
+  .shop-front .category-sidebar button[aria-pressed="true"] {
+    box-shadow: inset 0 -3px #16823b;
+    background: #eaf7ed;
+  }
+
+  .shop-front .category-sidebar img {
+    width: 48px;
+    height: 48px;
+  }
+
+  .shop-front .category-browser > .organigo-shopping-area {
+    width: 100%;
+    flex: none;
+  }
+
+  .shop-front .category-browser .organigo-product-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 10px;
+  }
+}

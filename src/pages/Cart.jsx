@@ -1,3 +1,4 @@
+import { optimizedImage } from "../utils/optimizedImage.mjs";
 import { coverage } from "../utils/deliveryZones";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -920,7 +921,8 @@ function Cart() {
                     <div className="cart-product-image">
                       {item.image ? (
                         <img
-                          src={item.image}
+                          src={optimizedImage(item.image, "thumbnail")}
+                          decoding="async"
                           alt={item.name}
                         />
                       ) : (

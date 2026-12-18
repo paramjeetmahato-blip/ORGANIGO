@@ -100,6 +100,8 @@ app.use("/api/rider-finance", require("./routes/riderFinance"));
 
 // PRODUCTS
 app.use("/api/products", require("./routes/products"));
+app.use("/api/product-images", require("./routes/productImages"));
+app.use("/api/cloud-images", require("./routes/cloudImages"));
 
 // CATEGORIES
 app.use("/api/categories", require("./routes/categories"));

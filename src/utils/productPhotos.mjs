@@ -53,7 +53,16 @@ const normalize = value => String(value || "").normalize("NFKC").toLowerCase()
 export function matchPhoto(name, products = []) {
   const key = normalize(name);
   if (!key) return null;
-  const existing = products.find(p => p.image && normalize(p.name) === key);
+  const exactName = value => String(value || "")
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/(\d)\s+(?=(?:kg|gm|g|ml|l|litre|pcs|pc|pack)\b)/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+
+  const existing = products.find(
+    p => p.image && exactName(p.name) === exactName(name)
+  );
   if (existing) return {src:existing.image, label:"From your store"};
   const simple = key.split(" ").filter(word => !/^(fresh|organic|local|farm|ripe|premium|kashmiri|shimla|indian|large|small|desi|regular|big|medium|फ्रेश)$/.test(word)).join(" ");
   const id = photos.get(key) || photos.get(key.replace(/^(fresh |organic |local |farm )+/,"")) || photos.get(simple);

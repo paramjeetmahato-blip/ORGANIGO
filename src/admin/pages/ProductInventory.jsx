@@ -8,6 +8,9 @@ import API_BASE_URL from "../../services/api";
 
 import { suggestCategory } from "../../utils/categoryMaster";
 import "./ProductInventory.css";
+import "./ProductGallery.css";
+import { findProductImages } from "../../services/productImageApi";
+import { compressProductImage } from "../../utils/compressProductImage";
 
 const API_URL = `${API_BASE_URL}/api`;
 
@@ -19,6 +22,7 @@ const initialForm = {
   licenceType: "",
   licenceNumber: "",
   image: "",
+  images: [],
   categoryId: "",
   subCategoryId: "",
   productType: "retail",
@@ -100,13 +104,118 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
 
   const [editingId, setEditingId] = useState(null);
   const [photoMode, setPhotoMode] = useState("auto");
+
+  const [libraryResult, setLibraryResult] = useState(null);
+  const [libraryLoading, setLibraryLoading] = useState(false);
+  const [libraryError, setLibraryError] = useState("");
+
+  const lookupName = form.name.trim();
+
+  const libraryMatch =
+    libraryResult?.query === lookupName &&
+    libraryResult?.branchId === branchId
+      ? libraryResult.product
+      : null;
+
+  useEffect(() => {
+    setLibraryLoading(false);
+    setLibraryError("");
+
+    if (
+      photoMode !== "auto" ||
+      lookupName.length < 2 ||
+      lookupName.length > 150 ||
+      !branchId
+    ) {
+      setLibraryResult(null);
+      return;
+    }
+
+    const controller = new AbortController();
+
+    setLibraryLoading(true);
+    setLibraryResult(null);
+
+    const timer = setTimeout(async () => {
+      try {
+        const product = await findProductImages(
+          lookupName,
+          branchId,
+          controller.signal
+        );
+
+        if (!controller.signal.aborted) {
+          setLibraryResult({
+            query: lookupName,
+            branchId,
+            product
+          });
+        }
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          setLibraryError("Image library unavailable. You can upload photos manually.");
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLibraryLoading(false);
+        }
+      }
+    }, 400);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [lookupName, branchId, photoMode]);
   const [failedPhoto, setFailedPhoto] = useState("");
   const [readyPhoto, setReadyPhoto] = useState("");
   const upload = useRef(null);
   const suggestion = useMemo(() => matchPhoto(form.name, products.filter(p=>p._id!==editingId)), [form.name,products,editingId]);
-  const candidate = photoMode==="auto" ? suggestion?.src : form.image;
+  const automaticImages =
+    Array.isArray(libraryMatch?.images) && libraryMatch.images.length
+      ? libraryMatch.images.slice(0, 4)
+      : suggestion?.label === "From your store" && suggestion?.src
+        ? [suggestion.src]
+        : [];
+
+  const candidate = photoMode === "auto"
+    ? automaticImages[0]
+    : form.image;
   const imagePreview = candidate && candidate!==failedPhoto ? candidate : "";
   const pendingPhoto = !!imagePreview && readyPhoto!==imagePreview;
+
+  const gallery = [...new Set([
+    imagePreview,
+    ...(photoMode === "auto"
+      ? automaticImages
+      : form.images || [])
+  ].filter(Boolean))].slice(0, 4);
+
+  const updateGallery = (images) => {
+    const nextPrimary = images[0] || "";
+
+    if (nextPrimary !== candidate) {
+      setFailedPhoto("");
+      setReadyPhoto("");
+    }
+    setPhotoMode("upload");
+    setForm(previous => ({
+      ...previous,
+      image: images[0] || "",
+      images
+    }));
+  };
+
+  const removeGalleryImage = index => {
+    updateGallery(gallery.filter((_, i) => i !== index));
+  };
+
+  const makePrimary = index => {
+    updateGallery([
+      gallery[index],
+      ...gallery.filter((_, i) => i !== index)
+    ]);
+  };
 
   const [search, setSearch] = useState("");
   const [filterType, setFilterType] = useState("all");
@@ -127,6 +236,52 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
     ),
     [mainCategories, group]
   );
+  useEffect(() => {
+    if (!libraryMatch || editingId || manualCategory) return;
+
+    const categoryId = String(
+      libraryMatch.categoryId?._id ||
+      libraryMatch.categoryId || ""
+    );
+
+    const parent = choices.find(
+      item => String(item._id) === categoryId
+    );
+
+    if (!parent) return;
+
+    const childId = String(
+      libraryMatch.subCategoryId?._id ||
+      libraryMatch.subCategoryId || ""
+    );
+
+    const child = categories.find(item =>
+      item.isActive &&
+      String(item._id) === childId &&
+      getParentId(item) === categoryId
+    );
+
+    const subCategoryId = child ? childId : "";
+
+    setForm(previous => {
+      if (previous.name.trim() !== lookupName) return previous;
+
+      if (
+        previous.categoryId === categoryId &&
+        previous.subCategoryId === subCategoryId
+      ) return previous;
+
+      return {
+        ...previous,
+        categoryId,
+        subCategoryId
+      };
+    });
+  }, [
+    libraryMatch, editingId, manualCategory,
+    choices, categories, lookupName
+  ]);
+
   const selectedMain = mainCategories.find(item => String(item._id) === form.categoryId);
   const storefrontService = selectedMain && serviceFor(selectedMain.name);
   const previewPrice = form.pricingMode === "variants"
@@ -233,34 +388,44 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
   // IMAGE UPLOAD
   // =====================================
 
-  const handleImageChange = (e) => {
-    const file = e.target.files?.[0];
-
-    if (!file) return;
-
+  const handleImageChange = async (e) => {
+    const files = Array.from(e.target.files || []);
     e.target.value = "";
-    setError("");
-    if (!["image/jpeg","image/png","image/webp"].includes(file.type) || file.size > 2*1024*1024) {
-      setError("Choose a JPG, PNG or WebP photo up to 2 MB.");
+
+    if (!files.length || saving || imageBusy) return;
+
+    const current = [...gallery];
+
+    if (current.length + files.length > 4) {
+      setError("Maximum 4 product images allowed.");
       return;
     }
+
     setImageBusy(true);
-    const reader = new FileReader();
-    reader.onloadend = () => {
+    setError("");
+
+    try {
+      const compressed = [];
+
+      for (const file of files) {
+        compressed.push(await compressProductImage(file));
+      }
+
+      updateGallery(
+        [...new Set([...current, ...compressed])].slice(0, 4)
+      );
+    } catch (error) {
+      setError(error.message || "Unable to process images.");
+    } finally {
       setImageBusy(false);
-      if (!reader.result) return setError("Could not read this photo.");
-      setFailedPhoto("");
-      setForm(previous=>({...previous,image:reader.result}));
-      setPhotoMode("upload");
-    };
-    reader.readAsDataURL(file);
+    }
   };
 
   const changePhoto = mode => {
     setPhotoMode(mode);
     setFailedPhoto("");
     setError("");
-    setForm(previous=>({...previous,image:""}));
+    setForm(previous=>({...previous,image:"",images:[]}));
   };
 
   // =====================================
@@ -402,6 +567,11 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
     }
 
     if (saving || imageBusy) return;
+
+    if (photoMode === "auto" && libraryLoading) {
+      setError("Please wait while matching product photos.");
+      return;
+    }
     if (pendingPhoto || (candidate && !imagePreview)) {
       setError("Wait for the photo, upload another one or select No photo.");
       return;
@@ -410,6 +580,7 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
     const payload = {
       ...form,
       image: imagePreview,
+      images: gallery,
 
       purchasePrice: Number(form.purchasePrice || 0),
       price:
@@ -529,6 +700,14 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
       bulkPriceTiers: product.bulkPriceTiers || [],
       variants: product.variants || [],
     });
+
+    setForm(previous => ({
+      ...previous,
+      image: product.images?.[0] || product.image || "",
+      images: Array.isArray(product.images) && product.images.length
+        ? product.images.slice(0, 4)
+        : product.image ? [product.image] : []
+    }));
 
     setPhotoMode("saved");
     setFailedPhoto("");
@@ -707,17 +886,74 @@ function BranchProducts({branchId,startAdd,service,onChangeTab}) {
               </div>
               <div>
                 <strong>Product photo</strong>
-                <p aria-live="polite">{imageBusy ? "Reading photo..." : candidate && !imagePreview ? "Photo unavailable. Retry or upload a photo." :
+                <p aria-live="polite">{imageBusy ? "Compressing photos..." : libraryLoading ? "Finding product photos..." : candidate && !imagePreview ? "Photo unavailable. Retry or upload a photo." :
                   pendingPhoto ? "Loading photo..." : imagePreview ?
-                  (photoMode==="auto" ? suggestion.label+" - check before saving." : photoMode==="saved" ? "Saved photo" : "Your upload") :
+                  (photoMode==="auto" ? (libraryMatch ? "Central image library - " + libraryMatch.name : suggestion?.label || "Suggested photo") + " - check before saving." : photoMode==="saved" ? "Saved photo" : "Your upload") :
                   photoMode==="auto" ? (form.name.trim() ? "No matching photo yet. Upload your own." : "Try Fresh Apple, Aloo or Tomato.") : "No photo selected."}</p>
-                <input hidden ref={upload} type="file" aria-label="Choose product photo" accept="image/jpeg,image/png,image/webp" onChange={handleImageChange}/>
+                <input hidden ref={upload} type="file" aria-label="Choose product photos" multiple accept="image/jpeg,image/png,image/webp" onChange={handleImageChange}/>
                 <div className="pi-photo-buttons">
-                  <button type="button" disabled={saving||imageBusy} onClick={()=>upload.current.click()}>{imagePreview?"Change photo":"Upload photo"}</button>
+                  <button type="button" disabled={saving||imageBusy||gallery.length>=4} onClick={()=>upload.current.click()}>{gallery.length ? "Add photos" : "Upload photos"}</button>
                   {(photoMode!=="auto" || failedPhoto) && <button type="button" disabled={saving||imageBusy} onClick={()=>changePhoto("auto")}>Auto photo</button>}
                   {candidate && <button type="button" disabled={saving||imageBusy} onClick={()=>changePhoto("none")}>No photo</button>}
                 </div>
-                <small>JPG, PNG or WebP up to 2 MB</small>
+                <small>JPG, PNG or WebP. Up to 4 photos.</small>
+
+                {photoMode === "auto" && libraryError && (
+                  <p role="status">{libraryError}</p>
+                )}
+
+                <div className="pi-gallery-heading">
+                  <strong>Product gallery</strong>
+                  <span>{gallery.length}/4 photos</span>
+                </div>
+
+                <div className="pi-gallery-grid">
+                  {gallery.map((src, index) => (
+                    <div className="pi-gallery-card" key={src}>
+                      <img
+                        src={src}
+                        alt={"Product photo " + (index + 1)}
+                        loading="lazy"
+                      />
+
+                      <span className="pi-gallery-badge">
+                        {index === 0 ? "Primary" : "Photo " + (index + 1)}
+                      </span>
+
+                      {index !== 0 && (
+                        <button
+                          type="button"
+                          disabled={saving || imageBusy}
+                          onClick={() => makePrimary(index)}
+                        >
+                          Make primary
+                        </button>
+                      )}
+
+                      <button
+                        type="button"
+                        className="pi-gallery-remove"
+                        disabled={saving || imageBusy}
+                        onClick={() => removeGalleryImage(index)}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+
+                  {Array.from({length: 4 - gallery.length}, (_, index) => (
+                    <button
+                      key={"empty-" + index}
+                      type="button"
+                      className="pi-gallery-empty"
+                      disabled={saving || imageBusy}
+                      onClick={() => upload.current.click()}
+                    >
+                      <span>+</span>
+                      Add photo
+                    </button>
+                  ))}
+                </div>
               </div>
             </section>
           </div>

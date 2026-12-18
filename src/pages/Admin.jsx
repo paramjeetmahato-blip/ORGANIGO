@@ -42,6 +42,7 @@ import StoreCommerce from "../admin/pages/StoreCommerce";
 import DeliverySettings from "../admin/pages/DeliverySettings";
 import AboutOrganigo from "../admin/pages/AboutOrganigo";
 import CategoryManagement from "../admin/pages/CategoryManagement";
+import ProductImageLibrary from "../admin/pages/ProductImageLibrary";
 
 // =============================================
 // API CONFIGURATION
@@ -534,6 +535,7 @@ function Panel({panelLabel,stores,partner,alternate}) {
 
     ...(isSuperAdmin ? [
       { id: "categories", label: "Website categories", group: "Platform settings" },
+      { id: "product-images", label: "Product image library" },
       { id: "delivery", label: "Delivery Settings", group: "Settings" }
     ] : []),
 
@@ -641,6 +643,10 @@ function Panel({panelLabel,stores,partner,alternate}) {
             allowedStores={stores} onChanged={fetchRiders}
           />
         )}
+
+      {activeTab === "product-images" && isSuperAdmin && (
+        <ProductImageLibrary />
+      )}
 
       {activeTab === "categories" && (
         <CategoryManagement />
