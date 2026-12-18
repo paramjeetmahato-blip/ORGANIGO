@@ -191,6 +191,11 @@ function Header() {
 
   const [accountOpen, setAccountOpen] = useState(false);
   const [locationOpen, setLocationOpen] = useState(false);
+  useEffect(() => {
+    const open = () => setLocationOpen(true);
+    window.addEventListener("organigoChooseDelivery", open);
+    return () => window.removeEventListener("organigoChooseDelivery", open);
+  }, []);
 
   useEffect(() => {
     if (location.pathname === "/" && location.state?.openAccountDrawer) {

@@ -12,10 +12,7 @@ import Home from "../pages/Home";
 
 // Mobile web previews only. Public domains omit the app navigation by default.
 const navigationOverride = import.meta.env.VITE_SHOW_TEST_BOTTOM_NAV;
-const showTestNavigation = navigationOverride === undefined
-  ? import.meta.env.DEV ||
-    ["localhost", "127.0.0.1", "[::1]", "organigo-testing.vercel.app"].includes(window.location.hostname)
-  : navigationOverride === "true";
+const showTestNavigation = navigationOverride === "true";
 
 const desktop = window.matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)");
 function watchDesktop(callback) {

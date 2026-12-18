@@ -119,23 +119,7 @@ function Footer() {
 
   <div className="og-mobile-brand-banner">
 
-    <h2>
-      Freshness
-      <br />
-      delivered to
-      <br />
-      your doorstep.
-      <svg
-        viewBox="0 0 24 24"
-        className="og-mobile-footer-heart"
-        aria-hidden="true"
-      >
-        <path d="M12 21S2 15 2 8.5C2 2.5 9 1 12 6c3-5 10-3.5 10 2.5C22 15 12 21 12 21Z" />
-      </svg>
-    </h2>
-
-    <div className="og-mobile-brand-divider" />
-
+    <h2>{brand.tagline}</h2>
     <img
       src={brand.logo} loading="lazy"
       alt={brand.name}
@@ -280,39 +264,7 @@ function Footer() {
 
             </Link>
 
-            <p>Freshness. Trust. Convenience.</p>
-
-          </div>
-
-          <div className="og-footer-service">
-
-            <span className="og-footer-icon-box">
-              <FooterIcon name="location" />
-            </span>
-
-            <div>
-
-              <strong>Delivery Location</strong>
-
-              <p>Chaibasa, Jharkhand, India</p>
-
-            </div>
-
-          </div>
-
-          <div className="og-footer-app">
-
-            <span className="og-footer-icon-box">
-              <FooterIcon name="phone" />
-            </span>
-
-            <div>
-
-              <strong>{brand.name} App</strong>
-
-              <p>Coming Soon</p>
-
-            </div>
+            <p>{brand.tagline}</p>
 
           </div>
 
@@ -350,7 +302,7 @@ function Footer() {
           </p>
 
           <span>
-            Freshness from Farm to Family
+            {brand.name}
           </span>
 
         </div>

@@ -2,8 +2,11 @@
 
 ## Current checkpoint - 18 December 2026
 
-Development branch development/day1-mvp-20261218. Latest implementation 7f58b1f after landing 4cd0762, branding 90c2d95 and fixes 48ae3ce. Use git log -1 for the documentation tip. No merge or deployment.
-Next task (UI Day 2) - map Fresh, Food and Market onto existing Home service filters. Preserve old links, location, cart and history. Check empty results and available inventory separately on mobile and desktop. Day 3 covers cards, categories, search and location.
+Development branch development/day1-mvp-20261218. Day 2 follows GitHub 0588637. Use git log -1 for the tip. No merge or deployment.
+Day 2 implemented URL modes, location refresh, desktop editorial hero, mobile direct shopping, responsive catalog, available partner filtering and branded footer. Mobile test navigation now requires explicit VITE_SHOW_TEST_BOTTOM_NAV=true.
+Build and lint passed. 16 web and 83 backend tests passed, four replica tests skipped. Browser sizes 1366x768, 390x844 and 360x800 had no horizontal document overflow. Chaibasa location, category, details, back, guest cart and login redirect checked before cleanup. Search empty/reset and no stock checked afterward. No order placed.
+Owner exception for one testing Apple only. Its matching price and inventory were removed and verified. Atlas products became empty independently before final product removal. No further deletion authorized.
+Next Day 3 - verify populated multi-card grids and store filters in isolated fixtures, category links, search and location history, custom cutting availability, image quality, keyboard and touch, and authenticated checkout. No live changes.
 Release blockers - reproduce store visibility and rider reports against scoped fixtures, run four replica tests, verify brand uploads and rollback, finish legacy brand coverage, restrict CORS and resolve dependency findings. Production runtime blocks developer OTP even for testing hosting. Verify real OTP delivery before rollout.
 
 Internal name stays ORGANIGO. Customer identity must be configurable. Serve Fresh produce and preparation, Food kitchens and subscriptions, Market owned and partner grocery stores across cities. Preserve one customer checkout with store-specific fulfillment, delivery and accounting.

@@ -76,7 +76,7 @@ async function resolve(products,shop,point,quantities,session=null) {
     if (!best) return [];
     const row=best.product || {...(p.toObject?p.toObject():p),price:best.price,originalPrice:best.originalPrice,
       stock:best.stock,variants:[],bulkPriceTiers:[],pricingMode:"single",businessId:businessId("product",id)};
-    return [{...row,storeId:best.scope,storeName:best.branch?.branchName||shop.name,sourceBranch:best.branch?._id}];
+    return [{...row,storeId:best.scope,isPartner:best.branch?.branchType==="PARTNER",storeName:best.branch?.branchName||shop.name,sourceBranch:best.branch?._id}];
   });
 }
 
