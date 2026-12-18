@@ -166,7 +166,29 @@ export function suggestCategory(name, categories, allowedParents) {
   const words = " " + normalize(name) + " ";
   const exact = categoryMaster.filter(row => words.includes(" " + normalize(row[2]) + " "));
   const longest = Math.max(0, ...exact.map(row => normalize(row[2]).length));
-  const matches = longest ? exact.filter(row => normalize(row[2]).length === longest) : categoryMaster.filter(row => row[3].split(" ").some(word => words.includes(" " + normalize(word) + " ")));
+  const candidates = longest ? exact.filter(row => normalize(row[2]).length === longest)
+    : categoryMaster.filter(row => row[3].split(" ").some(word => normalize(word) && words.includes(" " + normalize(word) + " ")));
+  // A drink keyword list also contains fruit names. Prefer the raw item
+  // when none of the drink or preparation words are present.
+  const produce = candidates.filter(row => row[0] === "Fruits & Vegetables");
+  const prepared = / (juices?|shakes?|drinks?|smoothie|cut|salad|jam|chips|sauce|soup|powder|tea|ice|cream|pickle|dried|oil|syrup|flavour|flavor|bread|cake|chocolate|paste|mix|water|soda|mojito|mocktail|candy|puree|canned|frozen|biscuits?) /.test(words);
+  if (!longest && produce.length && prepared) return null;
+  const matches = produce.length && !prepared ? produce : candidates;
+  if (matches.length === 1 && matches[0][0] === "Fruits & Vegetables") {
+    const childName = matches[0][2];
+    if (childName === "Organic Fruits & Vegetables") return null;
+    const group = /Fruits$/.test(childName) ? "Fruits" : "Vegetables";
+    const names = [childName, ...(childName === "Herbs & Seasonings" ? ["Herbs"] : []), "Fresh " + group];
+    const roots = allowedParents.filter(root => root.isActive !== false);
+    for (const label of ["Fruits & Vegetables", "Vegetables & Fruits", group, "Fresh " + group]) {
+      const root = roots.find(c => normalize(c.name) === normalize(label));
+      if (!root) continue;
+      const options = categories.filter(c => c.isActive && parentId(c) === String(root._id));
+      const child = names.map(n => options.find(c => normalize(c.name) === normalize(n))).find(Boolean);
+      return {categoryId:String(root._id), subCategoryId:child ? String(child._id) : ""};
+    }
+    return null;
+  }
   const parents = [...new Set(matches.map(row => row[0]))];
   if (parents.length !== 1) return null;
   const parent = allowedParents.find(c => normalize(c.name) === normalize(parents[0]));

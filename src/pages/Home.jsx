@@ -256,7 +256,20 @@ function Icon({ name, size = 24 }) {
    SAFE PRODUCT IMAGE
 ========================================= */
 
-function CategoryPhoto({ item, products, allImage }) {
+const produceTiles = [
+  "Berries", "Citrus Fruits", "Exotic Fruits", "Exotic Vegetables",
+  "Fresh Fruits", "Fresh Vegetables", "Herbs", "Leafy Vegetables",
+  "Organic Fruits", "Root Vegetables", "Seasonal Fruits", "Seasonal Vegetables",
+  "All", "Onion, Potato & Tomato", "Grapes", "Cabbage"
+];
+
+function CategoryPhoto({ item, products, allImage, produce }) {
+  const tile = produce ? produceTiles.indexOf(item.name) : -1;
+  if (tile >= 0 && (!item.image || item.image.includes("/categories/"))) {
+    return <span className="produce-photo" aria-hidden="true" style={{
+      backgroundPosition: ((tile % 4) * 100 / 3) + "% " + (Math.floor(tile / 4) * 100 / 3) + "%"
+    }} />;
+  }
   const match = item._id && products.find(p =>
     String(p.subCategoryId?._id || p.subCategoryId) === String(item._id) && p.image
   );
@@ -611,7 +624,11 @@ function Home() {
     );
 
     const priority = new Map(categoryInfo.map((item, i) => [shopCategory(item.name), i]));
-    return [...ordered, ...remaining].sort((a,b) => (priority.get(a) ?? Infinity) - (priority.get(b) ?? Infinity));
+    return [...ordered, ...remaining].sort((a,b) => {
+      if (a === PRODUCE) return -1;
+      if (b === PRODUCE) return 1;
+      return (priority.get(a) ?? Infinity) - (priority.get(b) ?? Infinity);
+    });
   }, [availableProducts, categoryInfo, service]);
 
   const productsByCategory = useMemo(() => {
@@ -1229,7 +1246,7 @@ function Home() {
         <div className={storefront && !searchQuery.trim() && selectedCategory !== "All" ? "category-browser" : ""}>
           {storefront && !searchQuery.trim() && selectedCategory !== "All" && subcategories.length > 0 && <nav className="category-sidebar" aria-label="Subcategories">
             {[{_id:"",name:"All",image:""}, ...subcategories].map(item => <button key={item._id} type="button" aria-pressed={effectiveSubcategory === String(item._id)} onClick={() => changeBrowse(service, selectedCategory, String(item._id))}>
-              <CategoryPhoto item={item} products={availableProducts} allImage={categoryPictures.get(selectedCategory) || [CATEGORY_IMAGES[selectedCategory]]} />
+              <CategoryPhoto item={item} products={availableProducts} produce={selectedCategory === PRODUCE} allImage={categoryPictures.get(selectedCategory) || [CATEGORY_IMAGES[selectedCategory]]} />
               <span>{item.name}</span>
             </button>)}
           </nav>}
