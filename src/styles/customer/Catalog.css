@@ -109,3 +109,46 @@
   .shop-front .category-switcher {scrollbar-width:none}
   .shop-front .category-sidebar button {flex-direction:column}
 }
+
+.shop-front .category-explorer .category-item .category-image {
+  max-height:none;
+  flex:none;
+  aspect-ratio:1;
+  grid-template:minmax(0,1fr) / minmax(0,1fr);
+  background:#e9f7f5;
+}
+.shop-front .catalog-photo {
+  display:block;
+  width:100%;
+  height:100%;
+  background-image:url('/categories/market.jpg');
+  background-size:400% 400%;
+  background-repeat:no-repeat;
+}
+.shop-front .category-explorer .category-item strong {
+  font-size:clamp(11px,3.3vw,14px);
+  line-height:1.28;
+  color:#192820;
+  text-wrap:balance;
+}
+.shop-front .category-explorer .category-item {
+  justify-content:flex-start;
+  gap:7px;
+  min-width:0;
+}
+@media (max-width:767px) {
+  .shop-front .category-explorer .category-group {
+    margin:0 0 24px;
+    border:0;
+    padding:0;
+  }
+  .shop-front .category-explorer .category-item .category-image {border-radius:16px}
+  .shop-front .category-explorer .category-group h2::before {display:none}
+  .shop-front .category-explorer .category-group h2 {margin-bottom:13px;color:#15261c}
+  .shop-front .category-explorer .category-list {
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:14px 8px;
+    overflow:visible;
+  }
+}

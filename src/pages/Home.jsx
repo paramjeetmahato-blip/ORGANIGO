@@ -26,7 +26,26 @@ const API_URL = `${API_BASE_URL}/api`;
 const DEFAULT_IMAGE =
   "https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&q=85";
 
+const PRODUCE = "Fruits & Vegetables";
+const tileNames = [
+  PRODUCE, "Atta, Rice & Dal", "Oil & Masala", "Dairy",
+  "Eggs", "Bakery", "Sauces & Spreads", "Instant Food",
+  "Snacks", "Beverages", "Personal Care", "Household Essentials",
+  "Pooja Essentials", "Baby Care", "Stationery", "All"
+];
+
+function CatalogPhoto({ category, photos = [] }) {
+  const position = tileNames.indexOf(category);
+  if (position < 0 || /^https?:|^data:/.test(photos[0])) {
+    return <SafeImage preset="thumbnail" src={photos[0]} extras={photos.slice(1)} alt="" />;
+  }
+  return <span aria-hidden="true" className="catalog-photo" style={{
+    backgroundPosition: ((position % 4) * 100 / 3) + "% " + (Math.floor(position / 4) * 100 / 3) + "%"
+  }} />;
+}
+
 const CATEGORY_IMAGES = {
+  [PRODUCE]: "/categories/fruits.webp",
   "Fruits": "/categories/fruits.webp",
   "Fresh Fruits": "/categories/fruits.webp",
   "Vegetables": "/categories/vegetables.webp",
@@ -108,6 +127,7 @@ function normalizeCategory(value) {
     "fruits & vegetables": "Fruits & Vegetables",
     "fruits and vegetables": "Fruits & Vegetables",
     "fruits-and-vegetables": "Fruits & Vegetables",
+    "vegetables & fruits": PRODUCE,
     fruit: "Fruits",
     fruits: "Fruits",
     vegetable: "Vegetables",
@@ -140,6 +160,12 @@ function normalizeCategory(value) {
 /* =========================================
    PROFESSIONAL SVG ICONS
 ========================================= */
+
+function shopCategory(name) {
+  const normalized = normalizeCategory(name);
+  return ["Fruits","Vegetables","Fresh Fruits","Fresh Vegetables"].includes(normalized)
+    ? PRODUCE : normalized;
+}
 
 function Icon({ name, size = 24 }) {
   const icons = {
@@ -340,7 +366,7 @@ function Home() {
   ) ? requestedService : "Grocery";
   const [products, setProducts] = useState([]);
   const selectedCategory = storefront
-    ? normalizeCategory(params.get("category") || "All")
+    ? shopCategory(params.get("category") || "All")
     : previewBrowse.category;
   const selectedSubcategory = storefront
     ? params.get("subcategory") || ""
@@ -456,7 +482,7 @@ function Home() {
   }, [storefront, location.search, navigate, setPreviewBrowse]);
 
   const selectCategory = useCallback((category, subcategory = "") => {
-    const next = normalizeCategory(category);
+    const next = shopCategory(category);
     changeBrowse(
       next !== "All" && next !== "Special Offers"
         ? serviceFor(next)
@@ -551,7 +577,8 @@ function Home() {
     const byId = new Map(categoryInfo.filter(item => !item.parentCategory).map(item => [String(item._id), item]));
     return products.filter(product => product.isActive !== false).map(product => {
       const category = byId.get(String(product.categoryId?._id || product.categoryId));
-      return category ? { ...product, category: normalizeCategory(category.name) } : product;
+      const sourceCategory = normalizeCategory(category?.name || product.category);
+      return { ...product, sourceCategory, category: shopCategory(sourceCategory) };
     });
   }, [products, categoryInfo]);
 
@@ -572,7 +599,7 @@ function Home() {
 
   const categories = useMemo(() => {
     const uniqueCategories = [
-      ...new Set([...availableProducts.map(product => product.category), ...categoryInfo.filter(item => !item.parentCategory && item.isActive !== false).map(item => normalizeCategory(item.name)).filter(name => name !== "All" && serviceFor(name) === service)]),
+      ...new Set([...availableProducts.map(product => product.category), ...categoryInfo.filter(item => !item.parentCategory && item.isActive !== false).map(item => shopCategory(item.name)).filter(name => name !== "All" && serviceFor(name) === service)]),
     ];
 
     const ordered = CATEGORY_ORDER.filter((category) =>
@@ -583,7 +610,7 @@ function Home() {
       (category) => !CATEGORY_ORDER.includes(category)
     );
 
-    const priority = new Map(categoryInfo.map((item, i) => [normalizeCategory(item.name), i]));
+    const priority = new Map(categoryInfo.map((item, i) => [shopCategory(item.name), i]));
     return [...ordered, ...remaining].sort((a,b) => (priority.get(a) ?? Infinity) - (priority.get(b) ?? Infinity));
   }, [availableProducts, categoryInfo, service]);
 
@@ -608,7 +635,9 @@ function Home() {
     for (const name of categories) {
       const root = categoryInfo.find(item => !item.parentCategory && normalizeCategory(item.name) === name);
       const sample = availableProducts.find(product => product.category === name && product.image);
-      photos.set(name, [root?.image, CATEGORY_IMAGES[name], sample?.image, "/services/grocery.jpg"].filter(Boolean));
+      const custom = root?.image && !root.image.includes("/categories/") &&
+        !categoryInfo.some(other => other !== root && !other.parentCategory && other.image === root.image);
+      photos.set(name, [custom && root.image, CATEGORY_IMAGES[name], tileNames.includes(name) ? null : root?.image, !tileNames.includes(name) && sample?.image, "/services/grocery.jpg"].filter(Boolean));
     }
     return photos;
   }, [categories, categoryInfo, availableProducts]);
@@ -618,10 +647,16 @@ function Home() {
   ========================================= */
 
   const subcategories = useMemo(() => {
-    const root = categoryInfo.find(item => !item.parentCategory && normalizeCategory(item.name) === selectedCategory);
-    if (!root) return [];
-    return categoryInfo.filter(item => String(item.parentCategory?._id || item.parentCategory) === String(root._id));
-  }, [categoryInfo, selectedCategory]);
+    const roots = categoryInfo.filter(item => !item.parentCategory && shopCategory(item.name) === selectedCategory);
+    const ids = new Set(roots.map(root => String(root._id)));
+    const children = categoryInfo.filter(item => item.isActive !== false && ids.has(String(item.parentCategory?._id || item.parentCategory)));
+    if (selectedCategory !== PRODUCE) return children;
+    const groups = ["Fruits","Vegetables"].filter(name =>
+      !children.some(child => normalizeCategory(child.name) === "Fresh " + name) &&
+      availableProducts.some(product => product.sourceCategory.endsWith(name) && product.sourceCategory !== PRODUCE)
+    ).map(name => ({_id:"group-"+name,name,image:CATEGORY_IMAGES[name]}));
+    return [...groups, ...children];
+  }, [categoryInfo, selectedCategory, availableProducts]);
 
   const effectiveSubcategory = subcategories.some(
     item => String(item._id) === selectedSubcategory
@@ -646,7 +681,10 @@ function Home() {
           ? product.isOnOffer && getDiscount(product) > 0
           : product.category === selectedCategory);
 
-      return matchesSearch && matchesCategory && (!effectiveSubcategory || String(product.subCategoryId?._id || product.subCategoryId) === effectiveSubcategory);
+      const matchesSubcategory = effectiveSubcategory.startsWith("group-")
+        ? product.sourceCategory !== PRODUCE && product.sourceCategory.endsWith(effectiveSubcategory.slice(6))
+        : !effectiveSubcategory || String(product.subCategoryId?._id || product.subCategoryId) === effectiveSubcategory;
+      return matchesSearch && matchesCategory && matchesSubcategory;
     });
 
     if (sort === "new") return matches.sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
@@ -1129,10 +1167,10 @@ function Home() {
         {categories.length > 0 && (!storefront || isBrowsing) && (
           <section id="shop-categories" className="organigo-categories category-explorer">
             {(storefront && service === "Grocery" ? [
-              ["Grocery & Kitchen", ["All","Fruits","Vegetables","Atta, Rice & Dal","Oil & Masala","Dairy","Eggs","Bakery"]],
+              ["Grocery & Kitchen", [PRODUCE,"Atta, Rice & Dal","Oil & Masala","Dairy","Eggs","Bakery","All"]],
               ["Snacks & Drinks", ["Snacks","Beverages","Instant Food","Sauces & Spreads"]],
               ["Home & Personal Care", ["Personal Care","Household Essentials","Pooja Essentials","Baby Care","Stationery"]],
-              ["More categories", categories.filter(name => !["Fruits","Vegetables","Atta, Rice & Dal","Oil & Masala","Dairy","Eggs","Bakery","Snacks","Beverages","Instant Food","Sauces & Spreads","Personal Care","Household Essentials","Pooja Essentials","Baby Care","Stationery"].includes(name))]
+              ["More categories", categories.filter(name => ![PRODUCE,"Atta, Rice & Dal","Oil & Masala","Dairy","Eggs","Bakery","Snacks","Beverages","Instant Food","Sauces & Spreads","Personal Care","Household Essentials","Pooja Essentials","Baby Care","Stationery"].includes(name))]
             ] : [["All categories", ["All", ...categories]]]).map(([title, names]) => {
               const visible = names.filter(name => name === "All" || categories.includes(name));
               if (!visible.length) return null;
@@ -1154,8 +1192,7 @@ function Home() {
                   }
                 >
                   <div className="category-image">
-                    <SafeImage preset="thumbnail" src={categoryPictures.get(category)?.[0]}
-                      extras={categoryPictures.get(category)?.slice(1)} alt="" />
+                    <CatalogPhoto category={category} photos={categoryPictures.get(category)} />
                   </div>
 
                   <strong>{category === "All" ? "All products" : category}</strong>
@@ -1256,17 +1293,13 @@ function Home() {
               <p>No items are available in this service right now.</p>
               <button type="button" onClick={() => changeBrowse("Grocery")}>Shop groceries</button>
             </section>
-          ) : isBrowsing && availableProducts.length > 0 && !sort ? (
+          ) : storefront && isBrowsing && !availableProducts.length ? null : isBrowsing && availableProducts.length > 0 && !sort ? (
             <>
               {/* CATEGORY WISE PRODUCTS */}
 
               {categories.map((category) =>
                 renderProductSection(
-                  category === "Fruits"
-                    ? "Fresh Fruits"
-                    : category === "Vegetables"
-                    ? "Fresh Vegetables"
-                    : category,
+                  category,
 
                   productsByCategory.get(category) || [],
 

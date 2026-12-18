@@ -42,12 +42,6 @@
     content: ""; width: 5px; height: 18px; background: #fa851e; border-radius: 4px; flex: none;
   }
   .shop-front .category-explorer .category-list {grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 7px;}
-  .shop-front .category-explorer .category-list:has(> :nth-child(5):last-child) {
-    display:flex; overflow-x:auto; scroll-snap-type:x proximity; scrollbar-width:thin;
-  }
-  .shop-front .category-explorer .category-list:has(> :nth-child(5):last-child) > button {
-    flex: 0 0 21%; scroll-snap-align:start;
-  }
   .shop-front .category-explorer .category-item {
     padding: 0; border: 0; border-radius: 14px; gap: 6px; background: transparent;
   }
