@@ -1,9 +1,9 @@
 import OwnerSetup from "./OwnerSetup";
-import API_BASE_URL from "../services/api";
+import API_BASE_URL from "../../services/api";
 import { useState } from "react";
-import { saveSession } from "../utils/auth";
+import { saveSession } from "../../utils/auth";
 import { useLocation, useNavigate, Link } from "react-router-dom";
-import "../styles/Auth.css";
+import "../../styles/common/Auth.css";
 
 const API_URL = `${API_BASE_URL}/api/auth`;
 

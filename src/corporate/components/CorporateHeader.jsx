@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import "../../corporate/styles/CorporateHeader.css";
+import "../../styles/corporate/CorporateHeader.css";
 
 const mainLinks = [
   { name: "Home", path: "/" },

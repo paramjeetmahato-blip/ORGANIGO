@@ -85,7 +85,9 @@ function validateImage(value) {
     ) {
       return image;
     }
-  } catch {}
+  } catch {
+    // Invalid URLs are rejected by the validation below.
+  }
 
   invalid("Use a valid HTTPS image or supported image file.");
 }

@@ -1,11 +1,24 @@
 import { useEffect, useState, useCallback } from "react";
 import API_BASE_URL from "../../services/api";
 import { getToken } from "../../utils/auth";
-import "../../styles/StoreAdminManagement.css";
+import { fullStorePermissions } from "../utils/fullStoreAccess.mjs";
+import {
+  managementModes,
+  managementModeLabel
+} from "../utils/storeManagement.mjs";
+import {
+  rolePermissionOptions,
+  editablePermissions
+} from "../utils/permissionEditor.mjs";
+import "../../styles/admin/StoreAdminManagement.css";
 
 const API = `${API_BASE_URL}/api/store-admins`;
 
 const initialForm = {
+  membershipId: "",
+  role: "STORE_MANAGER",
+  permissionMode: "DEFAULT",
+  permissions: [],
   name: "",
   phone: "",
   password: "",
@@ -37,6 +50,8 @@ export default function StoreAdminManagement() {
   const [members, setMembers] = useState([]);
   const [stores, setStores] = useState([]);
   const [admins, setAdmins] = useState([]);
+  const [employeeRoles, setEmployeeRoles] = useState([]);
+  const [availablePermissions, setAvailablePermissions] = useState([]);
   const [form, setForm] = useState(initialForm);
   const [mode, setMode] = useState("");
   const [search, setSearch] = useState("");
@@ -59,6 +74,8 @@ export default function StoreAdminManagement() {
       setMembers(list.memberships || []);
       setStores(options.stores || []);
       setAdmins(options.admins || []);
+      setEmployeeRoles(options.employeeRoles || []);
+      setAvailablePermissions(options.availablePermissions || []);
 
       setForm(previous => ({
         ...previous,
@@ -80,6 +97,19 @@ export default function StoreAdminManagement() {
 
   const addingStore = ["partner","own","franchise"].includes(mode);
   const zoneStore = stores.find(store => store._id === form.branchId);
+  const existingMembership = mode === "assign" && zoneStore
+    ? members.find(member =>
+        String(member.userId?._id || member.userId) === String(form.userId) &&
+        String(member.organizationId?._id || member.organizationId) ===
+          String(zoneStore.organizationId?._id || zoneStore.organizationId)
+      )
+    : null;
+
+  const canConfigurePermissions =
+    ["create", "edit"].includes(mode) ||
+    (mode === "assign" && !!form.userId &&
+      !!form.branchId && !existingMembership);
+
   function openForm(nextMode, branchId) {
     const secret = nextMode === "create" ? Array.from(crypto.getRandomValues(new Uint8Array(32)),
       byte => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"[byte & 31]).join("") : "";
@@ -92,20 +122,131 @@ export default function StoreAdminManagement() {
     setMode(nextMode);
   }
 
+  function editPermissions(member) {
+    setForm({
+      ...initialForm,
+      membershipId: member._id,
+      name: member.userId?.name || "Employee",
+      role: member.role,
+      permissionMode: member.permissionMode || "DEFAULT",
+      permissions: editablePermissions(
+        member.role,
+        member.permissions || [],
+        availablePermissions
+      )
+    });
+
+    setError("");
+    setMessage("");
+    setMode("edit");
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   function change(event) {
     const { name, value } = event.target;
-    setForm(previous => ({ ...previous, [name]: value }));
+    setForm(previous => {
+      if (name === "role") {
+        return {
+          ...previous,
+          role: value,
+          permissionMode: value === "CUSTOM" ? "CUSTOM" : "DEFAULT",
+          permissions: []
+        };
+      }
+
+      return { ...previous, [name]: value };
+    });
+  }
+
+  const defaultPermissions =
+    employeeRoles.find(role => role.value === form.role)
+      ?.defaultPermissions || [];
+
+  const allowedPermissions =
+    rolePermissionOptions(form.role,availablePermissions);
+
+  function togglePermission(permission) {
+    if (!allowedPermissions.includes(permission)) return;
+
+    setForm(previous => ({
+      ...previous,
+      permissions: previous.permissions.includes(permission)
+        ? previous.permissions.filter(p => p !== permission)
+        : [...previous.permissions, permission]
+    }));
+  }
+
+  function changePermissionMode(permissionMode) {
+    setForm(previous => ({
+      ...previous,
+      permissionMode,
+      permissions: permissionMode === previous.permissionMode
+        ? previous.permissions
+        : permissionMode === "CUSTOM"
+          ? [...new Set([...defaultPermissions, ...previous.permissions])]
+              .filter(p => allowedPermissions.includes(p))
+          : []
+    }));
+  }
+
+  function applyFullStoreAccess() {
+    if (busy || !canConfigurePermissions) return;
+
+    if (!employeeRoles.some(
+      role => role.value === "STORE_MANAGER"
+    )) return;
+
+    if (!window.confirm(
+      "Grant full daily store operations access, including accounts and COD collection? This does not grant platform or organization administration access."
+    )) return;
+
+    setForm(previous => ({
+      ...previous,
+      role: "STORE_MANAGER",
+      permissionMode: "CUSTOM",
+      permissions: fullStorePermissions(availablePermissions)
+    }));
   }
 
   async function submit(event) {
     event.preventDefault();
     if (busy) return;
 
+    if (canConfigurePermissions &&
+        form.permissionMode === "CUSTOM" &&
+        !form.permissions.length) {
+      setError("Select at least one employee permission.");
+      return;
+    }
+
     setBusy(true);
     setError("");
     setMessage("");
 
     try {
+      if (mode === "edit") {
+        if (!window.confirm(
+          "Update permissions for all stores assigned to this membership?"
+        )) return;
+
+        const data = await request(
+          "/" + form.membershipId + "/permissions",
+          "PATCH",
+          {
+            role: form.role,
+            permissionMode: form.permissionMode,
+            permissions: form.permissions
+          }
+        );
+
+        setMode("");
+        setForm(initialForm);
+        setMessage(data.message);
+        await load();
+        return;
+      }
+
       if (mode === "zone") {
         const fields = new FormData(event.currentTarget);
         const data = await request("/"+form.branchId+"/delivery","PATCH",{
@@ -124,13 +265,21 @@ export default function StoreAdminManagement() {
       const data = mode === "assign"
         ? await request("/assign", "POST", {
             userId: form.userId,
-            branchId: form.branchId
+            branchId: form.branchId,
+            ...(!existingMembership ? {
+              role: form.role,
+              permissionMode: form.permissionMode,
+              permissions: form.permissions
+            } : {})
           })
         : await request("", "POST", {
             name: form.name.trim(),
             phone: form.phone,
             password: form.password, secret: form.secret, otp: form.otp,
-            branchId: form.branchId
+            branchId: form.branchId,
+            role: form.role,
+            permissionMode: form.permissionMode,
+            permissions: form.permissions
           });
 
       setMessage(data.message);
@@ -139,6 +288,39 @@ export default function StoreAdminManagement() {
       await load();
     } catch (err) {
       setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function updateManagementMode(store,managementMode) {
+    if (busy || loading) return;
+
+    if (managementMode === (store.managementMode || "TEAM")) {
+      return;
+    }
+
+    if (!window.confirm(
+      "Change management mode for " + store.branchName +
+      "? Existing employee permissions will remain unchanged."
+    )) return;
+
+    setBusy(true);
+    setError("");
+    setMessage("");
+
+    try {
+      const data = await request(
+        "/" + store._id + "/management-mode",
+        "PATCH",
+        { managementMode }
+      );
+
+      setMessage(data.message);
+      await load();
+
+    } catch (error) {
+      setError(error.message);
     } finally {
       setBusy(false);
     }
@@ -247,6 +429,21 @@ export default function StoreAdminManagement() {
               </select>
             </label>
             <label>Store name<input name="branchName" minLength={2} maxLength={90} required /></label>
+
+            <label>Store Management Mode
+              <select name="managementMode" defaultValue="TEAM" required>
+                {managementModes.map(item =>
+                  <option key={item.value} value={item.value}>
+                    {item.label}
+                  </option>
+                )}
+              </select>
+            </label>
+
+            <p className="sam-note">
+              Small stores can choose Single Person Management.
+              Employee permissions must be assigned separately.
+            </p>
             <label>Unique store code<input name="branchCode" placeholder="CHAIBASA_02" pattern="[a-zA-Z0-9_\-]{2,30}" required /></label>
             <label>Store mobile<input name="phone" inputMode="numeric" pattern="[6-9][0-9]{9}" required /></label>
             <label>Street address<input name="addressLine" minLength={2} maxLength={180} required /></label>
@@ -264,6 +461,29 @@ export default function StoreAdminManagement() {
         {stores.map(store => <article key={store._id}>
           <small>{store.branchType} · {store.branchCode}</small>
           <strong>{store.branchName}</strong>
+
+          <div className="sam-management-mode">
+            <small>Management mode</small>
+
+            <span>
+              {managementModeLabel(store.managementMode)}
+            </span>
+
+            <select
+              aria-label={"Management mode for " + store.branchName}
+              value={store.managementMode || "TEAM"}
+              disabled={busy || loading}
+              onChange={event =>
+                updateManagementMode(store,event.target.value)
+              }
+            >
+              {managementModes.map(item =>
+                <option key={item.value} value={item.value}>
+                  {item.label}
+                </option>
+              )}
+            </select>
+          </div>
           <span>{store.address?.city} · {members.filter(m => m.status === "ACTIVE" && m.branchIds.some(b => b._id === store._id)).length} active memberships</span>
           <div className="sam-actions">
             <button disabled={busy} onClick={() => openForm("zone",store._id)}>{store.marketplaceEnabled ? "Delivery on · Edit" : "Set delivery zone"}</button>
@@ -286,14 +506,20 @@ export default function StoreAdminManagement() {
             <button className="sam-primary" disabled={busy}>Save delivery zone</button></div>
         </form>
       )}
-      {(mode === "create" || mode === "assign") && (
+      {["create", "assign", "edit"].includes(mode) && (
         <form className="sam-form" onSubmit={submit}>
           <h2>{mode === "create"
             ? "Register Store Admin"
-            : "Assign Existing Admin"}</h2>
+            : mode === "edit"
+              ? "Edit Employee Permissions"
+              : "Assign Existing Admin"}</h2>
 
           <div className="sam-fields">
-            {mode === "create" ? (
+            {mode === "edit" ? (
+              <label>Employee
+                <input value={form.name} readOnly />
+              </label>
+            ) : mode === "create" ? (
               <>
                 <label>Full Name
                   <input name="name" value={form.name}
@@ -329,7 +555,7 @@ export default function StoreAdminManagement() {
               </label>
             )}
 
-            <label>Assigned Store
+            {mode !== "edit" && <label>Assigned Store
               <select name="branchId" value={form.branchId}
                 onChange={change} required>
                 <option value="">Select store</option>
@@ -339,12 +565,111 @@ export default function StoreAdminManagement() {
                   </option>
                 ))}
               </select>
-            </label>
+            </label>}
 
-            <label>Role
-              <input value="Store Manager" readOnly />
-            </label>
+            {canConfigurePermissions && <label>Employee Role
+              <select name="role" value={form.role}
+                onChange={change} required>
+                {employeeRoles.map(role => (
+                  <option key={role.value} value={role.value}>
+                    {role.label}
+                  </option>
+                ))}
+              </select>
+            </label>}
           </div>
+
+          {canConfigurePermissions && (
+            <fieldset className="sam-permission-panel">
+              <legend>Employee Access & Permissions</legend>
+
+              <div className="sam-full-store-access">
+                <strong>Full Store Access</strong>
+                <p>
+                  Suitable for a small store owner or trusted
+                  manager handling daily operations alone.
+                </p>
+
+                <button
+                  type="button"
+                  disabled={busy || !availablePermissions.length}
+                  onClick={applyFullStoreAccess}
+                >
+                  Apply Full Store Access
+                </button>
+
+                <small>
+                  Review and save permissions to activate.
+                  No platform administration access is granted.
+                </small>
+              </div>
+
+              <p className="sam-permission-description">
+                {form.role === "PACKING_STAFF"
+                  ? "Packing Staff can only access the Packing Desk. Legacy unrelated permissions are excluded. Select the required packing permissions before saving."
+                  : "Control which features this employee can access."}
+              </p>
+
+              <div className="sam-permission-modes">
+                <button type="button"
+                  disabled={form.role === "CUSTOM"}
+                  className={form.permissionMode === "DEFAULT"
+                    ? "selected" : ""}
+                  onClick={() => changePermissionMode("DEFAULT")}>
+                  Default Permissions
+                </button>
+
+                <button type="button"
+                  className={form.permissionMode === "CUSTOM"
+                    ? "selected" : ""}
+                  onClick={() => changePermissionMode("CUSTOM")}>
+                  Custom Permissions
+                </button>
+              </div>
+
+              <div className="sam-permission-grid">
+                {allowedPermissions.map(permission => (
+                  <label key={permission}
+                    className="sam-permission-item">
+                    <input type="checkbox"
+                      disabled={form.permissionMode === "DEFAULT"}
+                      checked={form.permissionMode === "DEFAULT"
+                        ? [...defaultPermissions, ...form.permissions].includes(permission)
+                        : form.permissions.includes(permission)}
+                      onChange={() => togglePermission(permission)}
+                    />
+                    <span>
+                      {permission.toLowerCase().split("_")
+                        .map(word => word.charAt(0).toUpperCase()
+                          + word.slice(1)).join(" ")}
+                    </span>
+                  </label>
+                ))}
+              </div>
+
+              <p className="sam-permission-count">
+                {form.permissionMode === "DEFAULT"
+                  ? new Set([...defaultPermissions, ...form.permissions]).size
+                  : form.permissions.length} permissions selected
+              </p>
+            </fieldset>
+          )}
+
+          {mode === "assign" && existingMembership && (
+            <div className="sam-permission-panel">
+              <strong>Existing Employee Access</strong>
+              <p>
+                Role: {employeeRoles.find(
+                  role => role.value === existingMembership.role
+                )?.label || existingMembership.role}
+              </p>
+              <p className="sam-note">
+                This employee already belongs to this organization.
+                Existing permissions will be preserved.
+                Use Edit Permissions to change their access.
+              </p>
+            </div>
+          )}
 
           {mode === "create" && <fieldset className="sam-enroll">
             <legend>Google Authenticator</legend>
@@ -355,8 +680,9 @@ export default function StoreAdminManagement() {
             </label>
           </fieldset>}
           <p className="sam-note">
-            Access is limited to the assigned store for
-            supported store-scoped operations.
+            {mode === "edit"
+              ? "Permission changes apply to all stores assigned to this membership."
+              : "Access is limited to the assigned store for supported store-scoped operations."}
           </p>
 
           <div className="sam-actions">
@@ -369,8 +695,9 @@ export default function StoreAdminManagement() {
             </button>
 
             <button className="sam-primary"
-              disabled={busy || !stores.length}>
-              {busy ? "Saving..." : "Save Store Admin"}
+              disabled={busy || (mode !== "edit" && !stores.length)}>
+              {busy ? "Saving..." : mode === "edit"
+                ? "Update Permissions" : "Save Store Admin"}
             </button>
           </div>
         </form>
@@ -396,6 +723,7 @@ export default function StoreAdminManagement() {
                 <th>Mobile</th>
                 <th>Organization</th>
                 <th>Assigned Store</th>
+                <th>Employee Role</th>
                 <th>Status</th>
                 <th>Action</th>
               </tr>
@@ -410,11 +738,19 @@ export default function StoreAdminManagement() {
                   <td>{member.branchIds?.map(b =>
                     b.branchName).join(", ") || "-"}</td>
                   <td>
+                    {employeeRoles.find(r => r.value === member.role)?.label
+                      || member.role}
+                  </td>
+                  <td>
                     <span className={`sam-status ${member.status.toLowerCase()}`}>
                       {member.status}
                     </span>
                   </td>
                   <td>
+                    <button disabled={busy}
+                      onClick={() => editPermissions(member)}>
+                      Edit Permissions
+                    </button>
                     <button disabled={busy}
                       onClick={() => updateStatus(member)}>
                       {member.status === "ACTIVE"
@@ -426,7 +762,7 @@ export default function StoreAdminManagement() {
 
               {!filtered.length && (
                 <tr>
-                  <td colSpan={6} className="sam-empty">
+                  <td colSpan={7} className="sam-empty">
                     {loading ? "Loading..." : "No store admins found."}
                   </td>
                 </tr>

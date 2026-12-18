@@ -1,9 +1,10 @@
+import { useRequestIdentity } from "../hooks/useRequestIdentity";
 import { useEffect, useState } from "react";
 import API_BASE_URL from "../../services/api";
 import { imageLibraryRequest } from "../../services/productImageApi";
 import { compressProductImage } from "../../utils/compressProductImage";
 
-import "./ProductImageLibrary.css";
+import "../../styles/admin/ProductImageLibrary.css";
 import BulkProductImages from "./BulkProductImages";
 
 const emptyForm = () => ({
@@ -20,24 +21,39 @@ const parentId = category =>
 
 export default function ProductImageLibrary() {
   const [showBulk, setShowBulk] = useState(false);
-  const [products, setProducts] = useState([]);
+  const [listResult, setListResult] = useState(null);
   const [categories, setCategories] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [editing, setEditing] = useState(null);
   const [showForm, setShowForm] = useState(false);
-  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [page, setPage] = useState(1);
-  const [pages, setPages] = useState(0);
-  const [total, setTotal] = useState(0);
-  const [activeTotal, setActiveTotal] = useState(0);
   const [statusFilter, setStatusFilter] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [search, setSearch] = useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [revision, setRevision] = useState(0);
+
+  const requestKey = useRequestIdentity([
+    page, revision, debouncedSearch,
+    categoryFilter, statusFilter
+  ]);
+
+  const currentList =
+    listResult?.key === requestKey
+      ? listResult
+      : null;
+
+  const products = currentList?.products ?? [];
+  const total = currentList?.total ?? 0;
+  const activeTotal = currentList?.activeTotal ?? 0;
+  const pages = currentList?.pages ?? 0;
+  const listError = currentList?.error ?? "";
+
+  const loading =
+    !currentList || search.trim() !== debouncedSearch;
 
   const roots = categories.filter(c => !parentId(c));
   const children = categories.filter(
@@ -67,8 +83,6 @@ export default function ProductImageLibrary() {
   useEffect(() => {
     const controller = new AbortController();
 
-    setLoading(true);
-
     const params = new URLSearchParams({
       page: String(page),
       search: debouncedSearch,
@@ -80,22 +94,32 @@ export default function ProductImageLibrary() {
       signal: controller.signal
     })
       .then(data => {
-        setProducts(data.products || []);
-        setTotal(data.libraryTotal || 0);
-        setActiveTotal(data.activeTotal || 0);
-        setPages(data.pages || 0);
+        if (controller.signal.aborted) return;
+
+        setListResult({
+          key: requestKey,
+          products: data.products || [],
+          total: data.libraryTotal || 0,
+          activeTotal: data.activeTotal || 0,
+          pages: data.pages || 0,
+          error: ""
+        });
       })
       .catch(error => {
-        if (error.name !== "AbortError") {
-          setError(error.message);
-        }
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setLoading(false);
+        if (controller.signal.aborted) return;
+
+        setListResult({
+          key: requestKey,
+          products: [],
+          total: 0,
+          activeTotal: 0,
+          pages: 0,
+          error: error.message || "Unable to load image library."
+        });
       });
 
     return () => controller.abort();
-  }, [page, revision, debouncedSearch, categoryFilter, statusFilter]);
+  }, [page, debouncedSearch, categoryFilter, statusFilter, requestKey]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -436,7 +460,17 @@ export default function ProductImageLibrary() {
           </select>
         </div>
 
-        {loading ? <p>Loading library...</p> : (
+        {loading ? <p>Loading library...</p> : listError ? (
+          <div role="alert">
+            <p>{listError}</p>
+            <button
+              type="button"
+              onClick={() => setRevision(value => value + 1)}
+            >
+              Retry
+            </button>
+          </div>
+        ) : (
           <div className="pil-table-wrap">
             <table>
               <thead>

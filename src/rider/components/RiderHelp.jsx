@@ -1,4 +1,4 @@
-import "../../styles/RiderFinance.css";
+import "../../styles/rider/RiderFinance.css";
 
 const topics = [
   [

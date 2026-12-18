@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import Icon from "./Icon";
 
-export default function AdminLayout({ menuItems, activeTab, sidebarOpen, currentUser, onChangeTab, onLogout, onOpenSidebar, onCloseSidebar, children }) {
+export default function AdminLayout({ canAddProducts = false, menuItems, activeTab, sidebarOpen, currentUser, onChangeTab, onLogout, onOpenSidebar, onCloseSidebar, children }) {
   useEffect(() => {
     if (!sidebarOpen) return;
     const close = e => { if (e.key === "Escape") onCloseSidebar(); };
@@ -21,7 +21,9 @@ export default function AdminLayout({ menuItems, activeTab, sidebarOpen, current
         </div>)}
       </nav>
       <div className="st-account">
-        <div><b>{currentUser.name?.[0]?.toUpperCase() || "A"}</b><div><strong>{currentUser.name}</strong><span>{currentUser.panelLabel}</span></div></div>
+        <div><b>{currentUser.name?.[0]?.toUpperCase() || "A"}</b><div><strong>{currentUser.name}</strong><span>{currentUser.role === "superadmin"
+    ? currentUser.panelLabel
+    : currentUser.employeeRole}</span></div></div>
         <button onClick={onLogout}><Icon name="logout"/>Log out</button>
       </div>
     </aside>
@@ -31,7 +33,7 @@ export default function AdminLayout({ menuItems, activeTab, sidebarOpen, current
         <div className="st-crumb"><Icon name="store"/>{currentUser.panelLabel} <span>/</span></div>
         <strong>{menuItems.find(x=>x.id===activeTab)?.label || "Add product"}</strong>
         <Link aria-label="View store" to="/" target="_blank" rel="noopener">View store <Icon name="external"/></Link>
-        {currentUser.role==="admin" && activeTab!=="add" && activeTab!=="inventory" && <button className="st-primary" onClick={()=>onChangeTab("add")}><Icon name="plus"/>Add product</button>}
+        {canAddProducts && activeTab!=="add" && activeTab!=="inventory" && <button className="st-primary" onClick={()=>onChangeTab("add")}><Icon name="plus"/>Add product</button>}
       </header>
       <main key={activeTab} className="st-page">{children}</main>
       <footer className="st-footer"><span>© {new Date().getFullYear()} ORGANIGO</span>

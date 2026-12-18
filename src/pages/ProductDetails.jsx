@@ -1,12 +1,13 @@
+import { formatPriceNumber as formatPrice } from "../utils/formatters.mjs";
 import { optimizedImage } from "../utils/optimizedImage.mjs";
 import { deliveryHeaders } from "../utils/deliveryZones";
-import React, { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 
 import API_BASE_URL from "../services/api";
 import { useCart } from "../context/CartContext";
 
-import "../styles/ProductDetails.css";
+import "../styles/customer/ProductDetails.css";
 import ProductImageGallery from "../components/ProductImageGallery";
 
 const API_URL = `${API_BASE_URL}/api/products`;
@@ -53,11 +54,6 @@ const normalizeProduct = (item) => {
 // FORMAT PRICE
 // =====================================
 
-const formatPrice = (price) => {
-  return Number(price || 0).toLocaleString("en-IN", {
-    maximumFractionDigits: 2,
-  });
-};
 
 // =====================================
 // EXTRACT PRODUCTS FROM API RESPONSE

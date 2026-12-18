@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import API_BASE_URL from "../../services/api";
 import { getToken } from "../../utils/auth";
 
-import "../../styles/RiderManagement.css";
-import "../../styles/RiderManagement.mobile.css";
-import "../../styles/RiderManagement.desktop.css";
+import "../../styles/admin/RiderManagement.css";
+import "../../styles/admin/RiderManagement.mobile.css";
+import "../../styles/admin/RiderManagement.desktop.css";
 
 const API = `${API_BASE_URL}/api/riders`;
 

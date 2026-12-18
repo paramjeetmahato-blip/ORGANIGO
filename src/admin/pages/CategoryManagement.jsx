@@ -5,7 +5,7 @@ import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { getToken } from "../../utils/auth";
 import API_BASE_URL from "../../services/api";
 
-import "./CategoryManagement.css";
+import "../../styles/admin/CategoryManagement.css";
 
 const API_URL = `${API_BASE_URL}/api/categories`;
 

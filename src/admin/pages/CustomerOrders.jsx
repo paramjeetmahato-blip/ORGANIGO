@@ -1,27 +1,12 @@
+import { formatOrderDate as formatDate } from "../../utils/formatters.mjs";
+import { formatGroupedPrice as formatPrice } from "../../utils/formatters.mjs";
 import { useMemo, useState } from "react";
 
 // =========================================
 // HELPERS
 // =========================================
 
-const formatPrice = (amount) =>
-  `₹${Number(amount || 0).toLocaleString("en-IN")}`;
 
-const formatDate = (value) => {
-  if (!value) return "Date unavailable";
-
-  const date = new Date(value);
-
-  if (Number.isNaN(date.getTime())) return "Date unavailable";
-
-  return date.toLocaleString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-};
 
 const normalizeStatus = (status) =>
   String(status || "Order Placed").trim().toLowerCase();
@@ -256,6 +241,7 @@ function CustomerOrders({
   fetchOrders,
   riders = [],
   canAssignRider = false,
+  canManageOrders = false,
   ridersLoading,
   assigningOrder,
   assignRider,
@@ -356,7 +342,9 @@ function CustomerOrders({
         <div>
           <span className="co-eyebrow">ORGANIGO MANAGEMENT</span>
           <h2>Customer Orders </h2>
-          <p>Manage, track and process your customer orders.</p>
+          <p>{canManageOrders
+    ? "Manage, track and process your customer orders."
+    : "View customer orders with read-only access."}</p>
         </div>
 
         <button
@@ -648,11 +636,11 @@ function CustomerOrders({
                   </label>
 
                   <select
-                    disabled={isFinalStatus}
+                    disabled={isFinalStatus || !canManageOrders}
                     id={`status-${order.orderId}`}
                     value={order.status || "Order Placed"}
                     onChange={(e) =>
-                      updateOrderStatus(order.orderId, e.target.value)
+                      canManageOrders && updateOrderStatus(order.orderId, e.target.value)
                     }
                   >
                     {order.status==="Awaiting Payment" && <option>Awaiting Payment</option>}

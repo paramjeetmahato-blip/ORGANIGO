@@ -232,3 +232,160 @@
 .sam-enroll{margin:18px 0}
 .sam-enroll summary{cursor:pointer}
 .sam-enroll code{display:block;padding:12px;background:white;user-select:all;word-break:break-all}
+
+
+/* EMPLOYEE PERMISSION MANAGEMENT */
+
+.sam-permission-panel {
+  margin: 24px 0;
+  padding: 22px;
+  border: 1px solid #dce8df;
+  border-radius: 14px;
+  background: #f8faf9;
+  min-width: 0;
+}
+
+.sam-permission-panel legend {
+  padding: 0 10px;
+  font-size: 16px;
+  font-weight: 750;
+  color: #17251d;
+}
+
+.sam-permission-description {
+  margin: 0 0 18px;
+  color: #64746a;
+  font-size: 13px;
+}
+
+.sam-permission-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.sam-page .sam-permission-modes button.selected {
+  background: #e6f5eb;
+  border-color: #16823b;
+  color: #16823b;
+}
+
+.sam-permission-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.sam-permission-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid #e1e8e3;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sam-permission-item:has(input:checked) {
+  border-color: #9bcfad;
+  background: #f0faf3;
+}
+
+.sam-page .sam-permission-item input {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  accent-color: #16823b;
+}
+
+.sam-permission-count {
+  margin: 18px 0 0;
+  color: #16823b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+@media (max-width: 1000px) {
+  .sam-permission-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .sam-permission-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sam-permission-panel {
+    padding: 14px;
+  }
+
+  .sam-permission-modes button {
+    flex: 1;
+  }
+}
+
+
+.sam-management-mode {
+  display: grid;
+  gap: 7px;
+  padding: 12px;
+  margin: 10px 0;
+  border: 1px solid #dce8df;
+  border-radius: 10px;
+  background: #f4faf5;
+}
+
+.sam-management-mode span {
+  color: #16823b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.sam-management-mode select {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  padding: 8px;
+  border: 1px solid #dce8df;
+  border-radius: 7px;
+  background: white;
+  font: inherit;
+}
+
+
+
+.sam-full-store-access {
+  display: grid;
+  gap: 9px;
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid #cfe3d4;
+  border-radius: 10px;
+  background: #f4faf5;
+}
+
+.sam-full-store-access p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.sam-full-store-access button {
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 8px;
+  background: #16823b;
+  color: white;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sam-full-store-access small {
+  color: #53665a;
+}

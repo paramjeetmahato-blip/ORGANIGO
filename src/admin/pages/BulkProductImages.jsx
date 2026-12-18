@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { imageLibraryRequest } from "../../services/productImageApi";
 import { compressProductImage } from "../../utils/compressProductImage";
-import "./BulkProductImages.css";
+import "../../styles/admin/BulkProductImages.css";
 import { suggestCategory } from "../../utils/categoryMaster";
 import { suggestProductInfo } from "../../utils/productInformation.mjs";
 

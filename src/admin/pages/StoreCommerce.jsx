@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import API from "../../services/api";
 import { getToken } from "../../utils/auth";
-import "../../styles/StoreCommerce.css";
+import "../../styles/admin/StoreCommerce.css";
 
 async function request(path, body, signal){
   const res=await fetch(API+"/api/"+path,{method:body?"PUT":"GET",signal,

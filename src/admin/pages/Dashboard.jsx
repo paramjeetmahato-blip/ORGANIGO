@@ -1,5 +1,5 @@
 import Icon from "../components/Icon";
-import { money, paymentState } from "../store";
+import { money, paymentState } from "../utils/store";
 
 export default function Dashboard({currentUser, orders, ordersLoading, ordersError, pendingOrders,
   deliveredOrders, totalRevenue, onRefreshOrders, onChangeTab, todayOrders, todaySales, delivery, riders}) {

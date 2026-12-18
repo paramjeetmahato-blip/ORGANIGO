@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import API from "../services/api";
-import { saveSession } from "../utils/auth";
+import API from "../../services/api";
+import { saveSession } from "../../utils/auth";
 
 const hex = bytes => Array.from(bytes, n => n.toString(16).padStart(2,"0")).join("");
 function loadSetup() {

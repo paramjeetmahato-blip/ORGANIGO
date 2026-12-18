@@ -1,11 +1,11 @@
-const mongoose = require("mongoose");
+require("mongoose");
 
 const Branch = require("../models/Branch");
 const Organization = require("../models/Organization");
 const OrganizationMember = require("../models/OrganizationMember");
 
 const {
-  getDefaultPermissions,
+  getEffectivePermissions,
 } = require("../config/organizationPermissions");
 
 function accessError(message, status = 403) {
@@ -19,16 +19,7 @@ function validId(value) {
 }
 
 function hasPermission(member, permission) {
-  if (member.status !== "ACTIVE") return false;
-
-  if (member.role === "OWNER") return true;
-
-  const permissions = new Set([
-    ...(getDefaultPermissions(member.role) || []),
-    ...(member.permissions || []),
-  ]);
-
-  return permissions.has(permission);
+  return getEffectivePermissions(member).includes(permission);
 }
 
 async function getAuthorizedStores(
@@ -129,7 +120,7 @@ async function getAuthorizedStores(
   }
 
   return Branch.find(branchFilter)
-    .select("_id organizationId branchName branchCode branchType")
+    .select("_id organizationId branchName branchCode branchType managementMode")
     .session(session)
     .lean();
 }

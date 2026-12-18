@@ -1,3 +1,4 @@
+import { formatCartPrice as formatPrice } from "../utils/formatters.mjs";
 import {readLocation as getCustomerLocation,writeLocation} from "../utils/customerLocation";
 import { optimizedImage, retryOriginal } from "../utils/optimizedImage.mjs";
 import { coverage } from "../utils/deliveryZones";
@@ -6,11 +7,11 @@ import { useNavigate } from "react-router-dom";
 import { getToken, getUser } from "../utils/auth";
 import API_BASE_URL from "../services/api";
 import { useCart } from "../context/CartContext";
-import "../styles/Cart.css";
-import "../styles/Cart.mobile.css";
-import "../styles/Cart.desktop.css";
-import "../styles/Checkout.mobile.css";
-import "../styles/Checkout.desktop.css";
+import "../styles/customer/Cart.css";
+import "../styles/customer/Cart.mobile.css";
+import "../styles/customer/Cart.desktop.css";
+import "../styles/customer/Checkout.mobile.css";
+import "../styles/customer/Checkout.desktop.css";
 
 const DEFAULT_HUB = {
   latitude: 22.5504,
@@ -99,10 +100,6 @@ function checkDeliveryAvailability(address = null) {
   };
 }
 
-const formatPrice = (amount) =>
-  `₹${Number(amount || 0).toLocaleString("en-IN", {
-    maximumFractionDigits: 2,
-  })}`;
 
 function getAddressLocation(address) {
   if (

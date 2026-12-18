@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import "../styles/HelpSupport.css";
+import "../styles/customer/HelpSupport.css";
 
 const topics = [
   [/refund|payment|paisa|paise|upi|charged/i, "Check the refund policy and keep your order ID and payment reference handy.", "/about/refund", "Refund policy"],

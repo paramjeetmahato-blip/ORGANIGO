@@ -1,3 +1,4 @@
+import { formatCustomerOrderDate as formatDate } from "../utils/formatters.mjs";
 import { optimizedImage, retryOriginal } from "../utils/optimizedImage.mjs";
 import OrderUpdates, { PaymentLine } from "../components/OrderUpdates";
 import { useRef } from "react";
@@ -7,7 +8,7 @@ import API_BASE_URL from "../services/api";
 import { useState, useEffect, useCallback } from "react";
 import { getToken, getUser } from "../utils/auth";
 import { Link, useNavigate } from "react-router-dom";
-import "./MyOrders.css";
+import "../styles/customer/MyOrders.css";
 
 const API_URL = `${API_BASE_URL}/api`;
 
@@ -117,17 +118,6 @@ function MyOrders() {
   };
 
   // DATE FORMAT
-  const formatDate = (date) => {
-    if (!date) return "Date unavailable";
-
-    return new Date(date).toLocaleString("en-IN", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
 
   // OPEN TRACKING PAGE
   const trackOrder = (order) => {

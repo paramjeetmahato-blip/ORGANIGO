@@ -17,7 +17,7 @@ import { getToken, getUser } from "./utils/auth";
 import CustomerLayout from "./layouts/CustomerLayout";
 import Home from "./pages/Home";
 
-import "./styles/PageLoader.css";
+import "./styles/common/PageLoader.css";
 
 // ==========================================
 // LAZY LOADED LAYOUTS
@@ -35,10 +35,10 @@ const CorporateLayout = lazy(() =>
 // ADMIN
 // ==========================================
 
-const Admin = lazy(() => import("./pages/Admin"));
+const Admin = lazy(() => import("./admin/pages/Admin"));
 
 const AdminLogin = lazy(() =>
-  import("./pages/AdminLogin")
+  import("./admin/pages/AdminLogin")
 );
 
 // ==========================================
@@ -46,11 +46,11 @@ const AdminLogin = lazy(() =>
 // ==========================================
 
 const RiderDashboard = lazy(() =>
-  import("./pages/RiderDashboard")
+  import("./rider/pages/RiderDashboard")
 );
 
 const RiderLogin = lazy(() =>
-  import("./pages/RiderLogin")
+  import("./rider/pages/RiderLogin")
 );
 
 // ==========================================

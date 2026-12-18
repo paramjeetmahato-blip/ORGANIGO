@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { changes, paymentLabel } from "../utils/orderEvents.mjs";
-import "../styles/OrderUpdates.css";
+import "../styles/common/OrderUpdates.css";
 
 export function PaymentLine({order}) {
   return <div className="og-payment">{order.paymentMethod} · {paymentLabel(order)}</div>;

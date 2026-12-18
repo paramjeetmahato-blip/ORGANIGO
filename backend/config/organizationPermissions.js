@@ -5,6 +5,8 @@
 const ROLE_PERMISSIONS = {
   // OWNER: Full organization access
   OWNER: [
+    "VIEW_PACKING",
+    "MANAGE_PACKING",
     "MANAGE_ORGANIZATION",
     "MANAGE_BRANCHES",
     "MANAGE_EMPLOYEES",
@@ -26,6 +28,8 @@ const ROLE_PERMISSIONS = {
 
   // GENERAL MANAGER
   GENERAL_MANAGER: [
+    "VIEW_PACKING",
+    "MANAGE_PACKING",
     "MANAGE_BRANCHES",
     "MANAGE_EMPLOYEES",
     "VIEW_ORDERS",
@@ -45,6 +49,8 @@ const ROLE_PERMISSIONS = {
 
   // STORE MANAGER
   STORE_MANAGER: [
+    "VIEW_PACKING",
+    "MANAGE_PACKING",
     "VIEW_ORDERS",
     "MANAGE_ORDERS",
     "VIEW_PRODUCTS",
@@ -60,6 +66,8 @@ const ROLE_PERMISSIONS = {
 
   // ORDER MANAGER
   ORDER_MANAGER: [
+    "VIEW_PACKING",
+    "MANAGE_PACKING",
     "VIEW_ORDERS",
     "MANAGE_ORDERS",
     "VIEW_PRODUCTS",
@@ -76,6 +84,33 @@ const ROLE_PERMISSIONS = {
     "VIEW_SUPPLIERS",
     "MANAGE_SUPPLIERS",
   ],
+
+  // PRODUCT MANAGER
+  PRODUCT_MANAGER: [
+    "VIEW_PRODUCTS",
+    "MANAGE_PRODUCTS",
+    "VIEW_INVENTORY",
+  ],
+
+  // SALES MANAGER
+  SALES_MANAGER: [
+    "VIEW_REPORTS",
+  ],
+
+  // PACKING STAFF
+  PACKING_STAFF: [
+    "VIEW_PACKING",
+    "MANAGE_PACKING",
+  ],
+
+  // DELIVERY MANAGER
+  DELIVERY_MANAGER: [
+    "VIEW_ORDERS",
+    "MANAGE_DELIVERY",
+  ],
+
+  // CUSTOM ROLE
+  CUSTOM: [],
 
   // ACCOUNTANT
   ACCOUNTANT: [
@@ -127,8 +162,49 @@ const isValidOrganizationRole = (role) => {
 // EXPORTS
 // =====================================
 
+const ALL_PERMISSIONS = Object.freeze([
+  ...new Set(Object.values(ROLE_PERMISSIONS).flat()),
+]);
+
+const getEffectivePermissions = (member) => {
+  if (!member || member.status !== "ACTIVE") {
+    return [];
+  }
+
+  if (!isValidOrganizationRole(member.role)) {
+    return [];
+  }
+
+  if (member.role === "OWNER") {
+    return [...ALL_PERMISSIONS];
+  }
+
+  const customPermissions = Array.isArray(member.permissions)
+    ? member.permissions
+    : [];
+
+  const permissions =
+    member.permissionMode === "CUSTOM" || member.role === "CUSTOM"
+      ? customPermissions
+      : [
+          ...getDefaultPermissions(member.role),
+          ...customPermissions,
+        ];
+
+  const allowedPermissions =
+    member.role === "PACKING_STAFF"
+      ? getDefaultPermissions("PACKING_STAFF")
+      : ALL_PERMISSIONS;
+
+  return [...new Set(permissions)].filter(
+    permission => allowedPermissions.includes(permission)
+  );
+};
+
 module.exports = {
   ROLE_PERMISSIONS,
+  ALL_PERMISSIONS,
   getDefaultPermissions,
+  getEffectivePermissions,
   isValidOrganizationRole,
 };

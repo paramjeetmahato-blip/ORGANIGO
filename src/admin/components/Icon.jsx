@@ -1,4 +1,7 @@
 const paths = {
+  sales:"M3 3v18h18M7 16v-5M12 16V7M17 16V4",
+  accounts:"M5 3h14v18H5zM8 7h8M8 11h8M8 15h3M14 15h2",
+  packing:"M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7 4.5l10 5",
   "store-admins": "M12 3a4 4 0 1 0 0 8 4 4 0 1 0 0-8M4 21v-3a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v3M8 21v-3M16 21v-3",
   riders: "M4 16a4 4 0 1 0 0 8 4 4 0 1 0 0-8M20 16a4 4 0 1 0 0 8 4 4 0 1 0 0-8M4 20l5-9h5l6 9M9 11l4 9H4M14 11l3-6h3M7 8h4",
   dashboard: "M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",

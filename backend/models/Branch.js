@@ -1,4 +1,8 @@
 const mongoose = require("mongoose");
+const {
+  MANAGEMENT_MODES,
+  DEFAULT_MANAGEMENT_MODE
+} = require("../config/storeManagement");
 
 // =====================================
 // BRANCH SCHEMA
@@ -71,6 +75,12 @@ location: {
     min: -180,
     max: 180,
   },
+},
+
+managementMode: {
+  type: String,
+  enum: MANAGEMENT_MODES,
+  default: DEFAULT_MANAGEMENT_MODE
 },
 
 marketplaceEnabled: { type: Boolean, default: false },

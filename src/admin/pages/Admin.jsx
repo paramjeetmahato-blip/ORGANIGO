@@ -1,48 +1,55 @@
-import OrderUpdates from "../components/OrderUpdates";
+import OrderUpdates from "../../components/OrderUpdates";
 import { useRef } from "react";
-import { summarizeOrders } from "../admin/orderSummary.mjs";
-import RiderManagement from "../admin/pages/RiderManagement";
-import StoreAdminManagement from "../admin/pages/StoreAdminManagement";
+import { summarizeOrders } from "../utils/orderSummary.mjs";
+import RiderManagement from "./RiderManagement";
+import StoreAdminManagement from "./StoreAdminManagement";
 // =============================================
 // ORGANIGO - ADMIN PANEL
 // =============================================
 
 import { useState, useEffect, useCallback } from "react";
-import Operations from "../admin/Operations";
-import Workspace from "../admin/Workspace";
-import {adminPath,adminTab} from "../admin/routes.mjs";
+import Operations from "../Operations";
+import { showOperations } from "../utils/workspaceAccess.mjs";
+import Workspace from "../Workspace";
+import {
+  canAccessTab,
+  hasPermission,
+  roleLabel
+} from "../utils/employeePermissions.mjs";
+import {adminPath,adminTab} from "../routes.mjs";
 import { useNavigate, useLocation } from "react-router-dom";
 
-import API_BASE_URL from "../services/api";
+import API_BASE_URL from "../../services/api";
 import {
   getToken,
   getUser,
   clearSession,
-} from "../utils/auth";
+} from "../../utils/auth";
 
-import "../styles/Admin.css";
-import "../styles/Admin.responsive.css";
-import Payments from "../admin/pages/Payments";
-import "../styles/StoreAdmin.css";
+import "../../styles/admin/Admin.css";
+import "../../styles/admin/Admin.responsive.css";
+import Payments from "./Payments";
+import DepartmentDashboard from "./DepartmentDashboard";
+import "../../styles/admin/StoreAdmin.css";
 
 // =============================================
 // ADMIN COMPONENTS
 // =============================================
 
-import AdminLayout from "../admin/components/AdminLayout";
+import AdminLayout from "../components/AdminLayout";
 
 // =============================================
 // ADMIN PAGES
 // =============================================
 
-import Dashboard from "../admin/pages/Dashboard";
-import ProductInventory from "../admin/pages/ProductInventory";
-import CustomerOrders from "../admin/pages/CustomerOrders";
-import StoreCommerce from "../admin/pages/StoreCommerce";
-import DeliverySettings from "../admin/pages/DeliverySettings";
-import AboutOrganigo from "../admin/pages/AboutOrganigo";
-import CategoryManagement from "../admin/pages/CategoryManagement";
-import ProductImageLibrary from "../admin/pages/ProductImageLibrary";
+import Dashboard from "./Dashboard";
+import ProductInventory from "./ProductInventory";
+import CustomerOrders from "./CustomerOrders";
+import StoreCommerce from "./StoreCommerce";
+import DeliverySettings from "./DeliverySettings";
+import AboutOrganigo from "./AboutOrganigo";
+import CategoryManagement from "./CategoryManagement";
+import ProductImageLibrary from "./ProductImageLibrary";
 
 // =============================================
 // API CONFIGURATION
@@ -98,7 +105,10 @@ function Admin() {
   return <Workspace panel={Panel}/>;
 }
 
-function Panel({panelLabel,stores,partner,franchise,switcher}) {
+function Panel({
+  panelLabel,stores,partner,franchise,switcher,
+  permissions = [],employeeRole
+}) {
   const navigate = useNavigate();
 
   // ===========================================
@@ -106,7 +116,34 @@ function Panel({panelLabel,stores,partner,franchise,switcher}) {
   // ===========================================
 
   const token = getToken();
-  const currentUser = {...getUser(),panelLabel};
+  const currentUser = {
+    ...getUser(),
+    panelLabel,
+    employeeRole: roleLabel(employeeRole)
+  };
+
+  const currentRole = currentUser.role;
+  const platformAdmin = currentRole === "superadmin";
+
+  const canViewOrders = platformAdmin ||
+    hasPermission(permissions, "VIEW_ORDERS");
+
+  const canManageOrders = platformAdmin ||
+    hasPermission(permissions, "MANAGE_ORDERS");
+
+  const canManageDelivery =
+    hasPermission(permissions, "MANAGE_DELIVERY");
+
+  const canViewOperations = showOperations(
+    stores?.[0]?.managementMode,
+    permissions
+  );
+
+  const canViewRiders =
+    platformAdmin || canManageDelivery;
+
+  const canAddProducts =
+    canAccessTab("add", permissions, platformAdmin);
 
   const isAdmin =
     Boolean(token) &&
@@ -129,6 +166,7 @@ function Panel({panelLabel,stores,partner,franchise,switcher}) {
 
   const service=new URLSearchParams(search).get("service")||"";
   const changeTab = (tab, selected = "") => {
+    if (!canAccessTab(tab, permissions, platformAdmin)) return;
     navigate(adminPath(root,tab)+(selected?"?service="+encodeURIComponent(selected):""));
     window.scrollTo(0,0);
 
@@ -287,9 +325,14 @@ function Panel({panelLabel,stores,partner,franchise,switcher}) {
   const sequence = useRef(0);
   const inFlight = useRef(false);
   const fetchOrders = useCallback(async (silent = false) => {
+    if (!canViewOrders) {
+      setOrders([]);
+      setOrdersLoading(false);
+      return;
+    }
     if (silent === true && inFlight.current) return;
     const request = ++sequence.current;
-    if (!token || !["admin", "superadmin"].includes(currentUser?.role)) {
+    if (!token || !["admin", "superadmin"].includes(currentRole)) {
       setOrdersError("Please log in with an Admin account.");
       setOrders([]);
       return;
@@ -331,7 +374,7 @@ function Panel({panelLabel,stores,partner,franchise,switcher}) {
         setOrdersLoading(false);
       }
     }
-  }, [token, currentUser?.role, logoutAdmin]);
+  }, [token, currentRole, logoutAdmin, canViewOrders]);
 
   // ===========================================
   // REFRESH DASHBOARD
@@ -346,7 +389,11 @@ function Panel({panelLabel,stores,partner,franchise,switcher}) {
   // ===========================================
 
   const fetchRiders = useCallback(async () => {
-    if (!token || !["admin", "superadmin"].includes(currentUser?.role)) {
+    if (!canViewRiders) {
+      setRiders([]);
+      return;
+    }
+    if (!token || !["admin", "superadmin"].includes(currentRole)) {
       return;
     }
 
@@ -379,13 +426,14 @@ function Panel({panelLabel,stores,partner,franchise,switcher}) {
     } finally {
       setRidersLoading(false);
     }
-  }, [token, currentUser?.role, logoutAdmin]);
+  }, [token, currentRole, logoutAdmin, canViewRiders]);
 
   // ===========================================
   // ASSIGN RIDER TO ORDER
   // ===========================================
 
   const assignRider = async (orderId, riderId) => {
+    if (!canManageDelivery) return;
     if (!riderId) return;
 
     try {
@@ -451,6 +499,7 @@ function Panel({panelLabel,stores,partner,franchise,switcher}) {
   // ===========================================
 
   const updateOrderStatus = async (orderId, newStatus) => {
+    if (!canManageOrders) return;
     if (!token || !["admin", "superadmin"].includes(currentUser?.role)) {
       logoutAdmin("Please log in with an Admin account.");
       return;
@@ -533,6 +582,12 @@ function Panel({panelLabel,stores,partner,franchise,switcher}) {
     { id: "riders", label: "Rider Management" },
     { id: "payments", label: "Payments" },
 
+    ...(!isSuperAdmin ? [
+      { id: "packing", label: "Packing Desk", group: "Fulfilment" },
+      { id: "sales", label: "Sales Reports", group: "Finance & Reports" },
+      { id: "accounts", label: "Accounts & Transactions" }
+    ] : []),
+
     ...(isSuperAdmin ? [
       { id: "categories", label: "Website categories", group: "Platform settings" },
       { id: "product-images", label: "Product image library" },
@@ -540,11 +595,14 @@ function Panel({panelLabel,stores,partner,franchise,switcher}) {
     ] : []),
 
     { id: "about", label: "About ORGANIGO" }
-  ];
+  ].filter(item =>
+    canAccessTab(item.id, permissions, platformAdmin)
+  );
 
   return (
     <AdminLayout
       menuItems={menuItems}
+      canAddProducts={!platformAdmin && canAddProducts}
       activeTab={activeTab}
       sidebarOpen={sidebarOpen}
       currentUser={currentUser}
@@ -555,15 +613,44 @@ function Panel({panelLabel,stores,partner,franchise,switcher}) {
       onOpenSidebar={() => setSidebarOpen(true)}
       onCloseSidebar={() => setSidebarOpen(false)}
     >
-        <OrderUpdates role="Admin" orders={orders} ready={!ordersLoading && !ordersError} refresh={fetchOrders} />
+        {canViewOrders && <OrderUpdates role="Admin"
+          orders={orders}
+          ready={!ordersLoading && !ordersError}
+          refresh={fetchOrders} />}
 
       {/* =====================================
           DASHBOARD
       ===================================== */}
 
       {switcher}
-      {activeTab === "dashboard" && !isSuperAdmin && (
-        <Operations orders={orders} stores={stores} partner={partner} franchise={franchise} refresh={fetchOrders} onChangeTab={changeTab} loading={ordersLoading} error={ordersError}/>
+      {activeTab === "dashboard" && !isSuperAdmin &&
+        !canViewOperations && (
+          <section className="employee-workspace-home">
+            <h1>{roleLabel(employeeRole)} Workspace</h1>
+            <p>Welcome, {currentUser.name}.</p>
+            <p>Assigned store: {stores?.[0]?.branchName}</p>
+            <p>Select an available department from the menu.</p>
+
+            {menuItems.filter(item =>
+              !["dashboard","about"].includes(item.id)
+            ).map(item => (
+              <button key={item.id}
+                onClick={() => changeTab(item.id)}>
+                {item.label}
+              </button>
+            ))}
+
+            {!menuItems.some(item =>
+              !["dashboard","about"].includes(item.id)
+            ) && <p>
+              Your dedicated department page is not available yet.
+            </p>}
+          </section>
+      )}
+
+      {activeTab === "dashboard" && !isSuperAdmin &&
+        canViewOperations && (
+        <Operations permissions={permissions} orders={orders} stores={stores} partner={partner} franchise={franchise} refresh={fetchOrders} onChangeTab={changeTab} loading={ordersLoading} error={ordersError}/>
       )}
       {activeTab === "dashboard" && isSuperAdmin && (
         <Dashboard
@@ -587,9 +674,30 @@ function Panel({panelLabel,stores,partner,franchise,switcher}) {
           PRODUCT INVENTORY
       ===================================== */}
 
-      {activeTab === "payments" && <Payments owner={currentUser.role==="superadmin"} orders={orders} loading={ordersLoading} error={ordersError} gateway={gateway} refresh={fetchOrders}/>}
+      {!isSuperAdmin &&
+        ["sales","accounts","packing"].includes(activeTab) &&
+        canAccessTab(activeTab, permissions) && (
+          <DepartmentDashboard
+            key={stores?.[0]?._id + activeTab}
+            department={activeTab}
+            store={stores?.[0]}
+            canManagePacking={
+              hasPermission(permissions,"MANAGE_PACKING")
+            }
+            canManageAccounts={
+              hasPermission(permissions,"MANAGE_ACCOUNTS")
+            }
+          />
+        )}
+
+      {activeTab === "payments" && <Payments
+    canManageAccounts={
+      platformAdmin ||
+      hasPermission(permissions, "MANAGE_ACCOUNTS")
+    } owner={currentUser.role==="superadmin"} orders={orders} loading={ordersLoading} error={ordersError} gateway={gateway} refresh={fetchOrders}/>}
       {["inventory","add"].includes(activeTab) && (
-        <ProductInventory selected={catalogStore} select={setCatalogStore} stores={stores} startAdd={activeTab==="add"} service={service} onChangeTab={changeTab}/>
+        <ProductInventory
+    canManageProducts={canAddProducts} selected={catalogStore} select={setCatalogStore} stores={stores} startAdd={activeTab==="add"} service={service} onChangeTab={changeTab}/>
       )}
 
       {/* =====================================
@@ -603,7 +711,8 @@ function Panel({panelLabel,stores,partner,franchise,switcher}) {
           ordersError={ordersError}
           fetchOrders={fetchOrders}
           riders={stores ? riders.filter(r=>stores.some(s=>s._id===r.branchId)) : riders}
-          canAssignRider={currentUser.role === "admin"}
+          canAssignRider={canManageDelivery}
+              canManageOrders={canManageOrders}
           ridersLoading={ridersLoading}
           assigningOrder={assigningOrder}
           assignRider={assignRider}
@@ -639,7 +748,7 @@ function Panel({panelLabel,stores,partner,franchise,switcher}) {
 
       {activeTab === "riders" && (
           <RiderManagement
-            canRegister={currentUser.role === "admin"}
+            canRegister={canManageDelivery}
             allowedStores={stores} onChanged={fetchRiders}
           />
         )}

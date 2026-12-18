@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import API_BASE_URL from "../../services/api";
-import "../../styles/RiderFinance.css";
+import "../../styles/rider/RiderFinance.css";
 
 const money = (paise) =>
   new Intl.NumberFormat("en-IN", {
