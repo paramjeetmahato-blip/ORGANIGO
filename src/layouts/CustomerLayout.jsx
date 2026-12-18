@@ -1,7 +1,10 @@
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import API from "../services/api";
 import { Outlet, useLocation } from "react-router-dom";
 
+import Landing from "../pages/Landing";
+import {getToken} from "../utils/auth";
+import {showLanding} from "../utils/entry.mjs";
 import Header from "../components/Header";
 import BottomNavigation from "../components/BottomNavigation";
 import Home from "../pages/Home";
@@ -14,7 +17,13 @@ const showTestNavigation = navigationOverride === undefined
     ["localhost", "127.0.0.1", "[::1]", "organigo-testing.vercel.app"].includes(window.location.hostname)
   : navigationOverride === "true";
 
+const desktop = window.matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)");
+function watchDesktop(callback) {
+  desktop.addEventListener("change",callback);
+  return () => desktop.removeEventListener("change",callback);
+}
 function CustomerLayout() {
+  const wide = useSyncExternalStore(watchDesktop,()=>desktop.matches);
   const location = useLocation();
   const isCartPage = location.pathname === "/cart";
 
@@ -50,6 +59,8 @@ function CustomerLayout() {
     location.pathname === "/signup" ||
     location.pathname.startsWith("/checkout") ||
     location.pathname.startsWith("/about");
+
+  if (showLanding(location,wide,Boolean(getToken()))) return <Landing />;
 
   // Cart drawer over Home
   if (isCartPage) {

@@ -10,3 +10,5 @@ Existing web flows include customer shopping, cart, account, orders, role portal
 Block 3 | base 691ebbd | Rider input truncated +91 paste. Added normalization and approval guidance. Pending profiles intentionally inactive. Catalog now refreshes on location event. Reject mismatched branch price sources. Build and 13 web tests passed. API baseline plus new isolation regression passed. Live reports unresolved without affected scoped records. Check COMMERCE_BRANCH_ID, delivery active, published approved organization, coordinates, matching stock and price, rider status and role.
 
 Block 4 | base 48ae3ce | Append-only BrandRevision with actor and restore metadata. GET /api/branding public. History and PUT use Super Admin. Existing Cloudinary endpoint, customer context and /super-admin/branding editor wired. Build and source lint clean, 13 web and 82 API tests pass, 4 skipped. Mocked persistence. Real upload, database and visual acceptance pending.
+
+Desktop landing | base 90c2d95 | 1366x768 desktop guest landing loaded with 1400px photo. 390x844 opened shopping directly. Build passed, web 14 and backend 82 passed, four skipped.

@@ -7,3 +7,5 @@ Run npm run build, npm run lint, node --test tests/*.test.mjs and inside backend
 Block 3 | base 691ebbd | Next - Implement branding while keeping the two incident checks open.
 
 Block 4 | base 48ae3ce | Next - Day 1 desktop landing then Day 2 shopping and Day 3 responsive checks. No deploy.
+
+Desktop landing | base 90c2d95 | Next - Check production OTP safety before Day 2 shopping.
