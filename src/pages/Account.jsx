@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
   getToken,
   saveSession,
@@ -91,15 +91,23 @@ function AccountIcon({ name, className = "" }) {
 function Account() {
   const navigate = useNavigate();
   const goToLogin = useCallback(() => {
-  navigate("/login", {
-    state: { from: "/account" },
-    replace: true,
-  });
-}, [navigate]);
+    navigate("/login", { state: { from: "/account" }, replace: true });
+  }, [navigate]);
 
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [editing, setEditing] = useState(false);
+  const location = useLocation();
+  const editing = new URLSearchParams(location.search).get("edit") === "profile";
+  const currentEntry = useRef(null);
+  useLayoutEffect(() => {
+    currentEntry.current = location.key;
+    return () => { currentEntry.current = null; };
+  }, [location.key]);
+
+  const closeEditor = () => {
+    if (location.state?.profileEditor && window.history.state?.idx > 0) navigate(-1);
+    else navigate("/account", { replace: true });
+  };
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
 
@@ -109,9 +117,10 @@ function Account() {
   });
 
   // LOAD CUSTOMER PROFILE
-  const loadProfile = useCallback(async () => {
+  const [retry, setRetry] = useState(0);
+  const loadProfile = useCallback(async (signal) => {
+    const token = getToken();
     try {
-      const token = getToken();
 
       if (!token) {
         goToLogin();
@@ -119,13 +128,19 @@ function Account() {
       }
 
       const response = await fetch(`${API_URL}/profile`, {
+        signal,
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
 
       const data = await response.json();
-      if (getToken() !== token) return;
+      if (signal.aborted || getToken() !== token) return;
+      if (response.status === 401) {
+        clearSession();
+        goToLogin();
+        return;
+      }
 
       if (!response.ok) {
         throw new Error(data.message || "Unable to load profile.");
@@ -140,24 +155,20 @@ function Account() {
 
       saveSession(token, data.user);
     } catch (error) {
-      setMessage(error.message);
-
-      if (
-        error.message.toLowerCase().includes("expired") ||
-        error.message.toLowerCase().includes("invalid")
-      ) {
-        clearSession();
-        goToLogin();
-      }
+      if (!signal.aborted && getToken() === token) setMessage(error.message);
     } finally {
-      setLoading(false);
+      if (!signal.aborted) setLoading(false);
     }
   }, [goToLogin]);
 
   useEffect(() => {
-    const timer = setTimeout(loadProfile, 0);
-    return () => clearTimeout(timer);
-  }, [loadProfile]);
+    const controller = new AbortController();
+    const timer = setTimeout(() => loadProfile(controller.signal), 0);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [loadProfile, retry]);
 
   // UPDATE PROFILE
   const handleSave = async (e) => {
@@ -194,6 +205,11 @@ function Account() {
         throw new Error(data.message || "Profile update failed.");
       }
 
+      if (currentEntry.current !== location.key) {
+        saveSession(token, data.user);
+        setUser(data.user);
+        return;
+      }
       setUser(data.user);
 
       setForm({
@@ -203,10 +219,10 @@ function Account() {
 
       saveSession(token, data.user);
 
-      setEditing(false);
+      closeEditor();
       setMessage("Profile updated successfully!");
     } catch (error) {
-      setMessage(error.message);
+      if (currentEntry.current === location.key) setMessage(error.message);
     } finally {
       setSaving(false);
     }
@@ -215,7 +231,7 @@ function Account() {
   // LOGOUT
   const handleLogout = () => {
     clearSession();
-    navigate("/");
+    navigate("/", { replace: true });
   };
 
   if (loading) {
@@ -232,8 +248,8 @@ function Account() {
       <div className="account-loading">
         <div className="account-error-box">
           <p>{message || "Unable to load your account."}</p>
-          <button type="button" onClick={goToLogin}>
-            Login Again
+          <button type="button" onClick={() => { setLoading(true); setMessage(""); setRetry(n => n + 1); }}>
+            Try again
           </button>
         </div>
       </div>
@@ -333,7 +349,7 @@ function Account() {
                     name: user.name || "",
                     email: user.email || "",
                   });
-                  setEditing(true);
+                  navigate("/account?edit=profile", { state: { profileEditor: true } });
                   setMessage("");
                 }}
               >
@@ -397,9 +413,10 @@ function Account() {
 
                 <button
                   type="button"
+                  disabled={saving}
                   className="account-cancel-button"
                   onClick={() => {
-                    setEditing(false);
+                    closeEditor();
                     setMessage("");
                   }}
                 >

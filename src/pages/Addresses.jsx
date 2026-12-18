@@ -42,7 +42,7 @@ function Addresses() {
 
   const returnToCart =
     location.state?.returnToCart === true ||
-    sessionStorage.getItem("organigoCheckoutReturnStep") === "address";
+    (location.pathname === "/addresses" && sessionStorage.getItem("organigoCheckoutReturnStep") === "address");
 
   const [addresses, setAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState(null);
@@ -51,7 +51,19 @@ function Addresses() {
   const [saving, setSaving] = useState(false);
   const [gpsLoading, setGpsLoading] = useState(false);
 
-  const [showForm, setShowForm] = useState(location.state?.returnToCart === true);
+  const [draft, setDraft] = useState(null);
+  const showForm = location.state?.returnToCart === true ||
+    (draft !== null && location.state?.addressDraft === draft);
+  const openForm = () => {
+    const id = location.key;
+    setDraft(id);
+    navigate(location.pathname, { replace: false, state: { addressDraft: id } });
+  };
+  const activeEntry = useRef(null);
+  useEffect(() => {
+    activeEntry.current = location.key;
+    return () => { activeEntry.current = null; };
+  }, [location.key]);
   const [editingId, setEditingId] = useState(null);
 
   const [message, setMessage] = useState("");
@@ -334,6 +346,7 @@ function Addresses() {
   // =====================================
 
   const handleAddNew = () => {
+    setLargeMap(false);
     setForm({ ...EMPTY_FORM });
     setEditingId(null);
     setRecipientType("Myself");
@@ -344,7 +357,7 @@ function Addresses() {
     setSearchResults([]);
 
     setMessage("");
-    setShowForm(true);
+    openForm();
 
   };
 
@@ -392,7 +405,7 @@ function Addresses() {
     setMapLocation(location);
     setEditingId(address._id);
     setRecipientType("Myself");
-    setShowForm(true);
+    openForm();
     setMessage("");
 
     setLocationAddress(
@@ -476,7 +489,12 @@ function Addresses() {
       setAddresses(data.addresses || []);
       setSelectedAddressId(data.selectedAddressId || null);
 
-      setShowForm(false);
+      if (activeEntry.current !== location.key) {
+        notifyAddressChanged();
+        setDraft(null);
+        return;
+      }
+      setDraft(null);
       setEditingId(null);
 
       notifyAddressChanged();
@@ -492,6 +510,7 @@ function Addresses() {
         return;
       }
 
+      if (location.state?.addressDraft) navigate(-1);
       setMessage(
         wasEditing
           ? "Address updated successfully."
@@ -561,7 +580,7 @@ function Addresses() {
 
   const closeForm = () => {
     requestId.current++;
-    setShowForm(false);
+    setDraft(null);
     setLargeMap(false);
     setEditingId(null);
     setMessage("");
@@ -576,7 +595,7 @@ function Addresses() {
       return;
     }
 
-    navigate("/account/addresses");
+    if (location.state?.addressDraft) navigate(-1);
   };
 
   // =====================================
@@ -1044,26 +1063,6 @@ function Addresses() {
       <div className="addresses-container">
 
         <div className="my-addresses-header">
-
-          <button
-            type="button"
-            className="my-addresses-back"
-            onClick={() => {
-              if (returnToCart) {
-                navigate("/cart", {
-                  replace: true,
-                  state: { returnToCart: true },
-                });
-                return;
-              }
-
-              window.history.state?.idx > 0
-                ? navigate(-1)
-                : navigate("/");
-            }}
-          >
-            BACK
-          </button>
 
           <h1>My Addresses</h1>
 

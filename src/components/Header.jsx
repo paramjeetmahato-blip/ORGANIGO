@@ -106,10 +106,6 @@ function Header() {
   const location = useLocation();
   const isAccountPage = location.pathname.startsWith("/account") ||
     ["/my-orders","/addresses","/support"].includes(location.pathname);
-  const handleAccountBack = () => {
-    navigate(location.pathname.replace(/\/$/, "") === "/account" ? "/" : "/account");
-  };
-
   const accountRef = useRef(null);
   const recognitionRef = useRef(null);
 
@@ -963,10 +959,6 @@ useEffect(() => {
   if (isAccountPage) {
     return <header className="customer-section-bar">
       <div className="section-bar-main">
-        <button type="button" className="section-back" aria-label={location.pathname === "/account" ? "Back to shop" : "Back to account"}
-          onClick={handleAccountBack}>
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
-        </button>
         <Link to="/" className="section-logo"><img src="/organigo-final.png" alt="ORGANIGO home"/></Link>
         <Link to="/" className="section-shop">Shop</Link>
         <Link to="/cart" className="section-cart">Cart {cartCount>0 && <b>{cartCount}</b>}</Link>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useNavigate, useLocation, Link } from "react-router-dom";
 import { getToken, getUser, clearSession } from "../utils/auth";
 import API_BASE_URL from "../services/api";
@@ -36,10 +36,35 @@ function SidebarIcon({ name }) {
 
 function AccountLayout() {
   const navigate = useNavigate();
-  const {pathname}=useLocation();
+  const { pathname, key } = useLocation();
+  const content = useRef(null);
+  useLayoutEffect(() => {
+    const pane = content.current;
+    const entry = "accountScroll:" + key;
+    const top = Number(sessionStorage.getItem(entry)) || 0;
+    pane.scrollTop = top;
+    let observer;
+    if (top > pane.scrollTop) {
+      observer = new MutationObserver(() => {
+        pane.scrollTop = top;
+        if (pane.scrollTop >= top) observer.disconnect();
+      });
+      observer.observe(pane, { childList: true, subtree: true });
+    }
+    const stop = () => observer?.disconnect();
+    pane.addEventListener("wheel", stop);
+    pane.addEventListener("touchstart", stop);
+    return () => {
+      stop();
+      pane.removeEventListener("wheel", stop);
+      pane.removeEventListener("touchstart", stop);
+      if (pane.scrollTop > 0) sessionStorage.setItem(entry, String(pane.scrollTop));
+      else sessionStorage.removeItem(entry);
+    };
+  }, [key]);
   const overview = pathname.replace(/\/$/, "") === "/account";
   const [user, setUser] = useState(() => getUser());
-  const [menuOpen, setMenuOpen] = useState(false);
+
 
   useEffect(() => {
     const token = getToken();
@@ -64,22 +89,18 @@ function AccountLayout() {
         const data = await response.json();
 
         if (controller.signal.aborted || getToken()!==token) return;
+        if (response.status === 401) {
+          clearSession();
+          navigate("/login", { state: { from: pathname }, replace: true });
+          return;
+        }
         if (!response.ok) {
           throw new Error(data.message || "Unable to load account.");
         }
 
         setUser(data.user);
-      } catch (error) {
-        if (
-          error.message.toLowerCase().includes("expired") ||
-          error.message.toLowerCase().includes("invalid")
-        ) {
-          clearSession();
-          navigate("/login", {
-            state: { from: pathname },
-            replace: true,
-          });
-        }
+      } catch {
+        // Keep the cached profile on transient failures.
       }
     };
 
@@ -113,7 +134,7 @@ function AccountLayout() {
       <div className="organigo-account-layout">
 
 
-        {!overview && <aside className={`organigo-account-sidebar ${menuOpen ? "is-open" : ""}`}>
+        {!overview && <aside className="organigo-account-sidebar">
           <div className="organigo-account-customer">
             <div className="organigo-account-avatar">{initials || "O"}</div>
 
@@ -126,7 +147,6 @@ function AccountLayout() {
           <Link
             to="/account"
             className="organigo-account-manage"
-            onClick={() => setMenuOpen(false)}
           >
             Manage your account <span>›</span>
           </Link>
@@ -141,7 +161,6 @@ function AccountLayout() {
                 className={({ isActive }) =>
                   `organigo-account-nav-link ${isActive ? "active" : ""}`
                 }
-                onClick={() => setMenuOpen(false)}
               >
                 <SidebarIcon name={item.icon} />
                 <span>{item.label}</span>
@@ -163,7 +182,7 @@ function AccountLayout() {
           </div>
         </aside>}
 
-        <main key={pathname} className="organigo-account-content">
+        <main ref={content} key={pathname} className="organigo-account-content">
           <Outlet />
         </main>
       </div>

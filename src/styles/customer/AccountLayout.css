@@ -737,3 +737,41 @@ body:has(.organigo-account-page),
 .organigo-account-content .account-privacy-header,
 .organigo-account-content .my-orders-heading {position:static;height:auto;min-height:0;margin:0 0 16px;padding:8px 0 16px;border-bottom:1px solid #e4ede7;box-shadow:none}
 .organigo-account-content :is(.my-addresses-header,.account-privacy-header,.my-orders-heading) h1 {margin:0;font-size:clamp(21px,3vw,28px);color:#103f2a;line-height:1.25}
+
+.organigo-account-page {font-family:inherit;background:#f5f8f5}
+.organigo-account-page .organigo-account-layout {font-family:inherit}
+.organigo-account-page .organigo-account-content {scroll-padding-block:16px}
+.organigo-account-page .about-back {display:none}
+.organigo-account-page .organigo-account-customer-info {min-width:0;overflow-wrap:anywhere}
+.organigo-account-page .organigo-account-nav-link.active {box-shadow:inset 3px 0 #ef8a19;background:#eff9f1;color:#075f36}
+:is(.organigo-account-page,.customer-section-bar) :is(a,button,input):focus-visible {
+  outline:3px solid #138156;
+  outline-offset:-3px;
+}
+@media (min-width:681px) {
+  .organigo-account-page:not(.account-overview) .organigo-account-layout {
+    grid-template-rows:minmax(0,1fr);
+    border-radius:18px;
+    border-color:#dce8df;
+  }
+  .organigo-account-sidebar .organigo-account-nav-link {min-height:48px;font-size:14px;border-radius:12px}
+  .organigo-account-sidebar .organigo-account-manage {margin-bottom:18px}
+}
+@media (max-width:680px) {
+  .customer-section-bar nav a {display:grid;place-items:center;min-height:44px;box-sizing:border-box}
+  .organigo-account-page:not(.account-overview) .organigo-account-content {padding:12px 14px calc(26px + env(safe-area-inset-bottom))}
+  .organigo-account-page .organigo-account-layout {border:0;border-radius:0}
+}
+
+.organigo-account-sidebar .organigo-account-logout {
+  width:100%;
+  box-sizing:border-box;
+  margin:0 0 12px;
+}
+.organigo-account-sidebar .organigo-account-avatar {
+  width:46px;
+  height:46px;
+  min-width:46px;
+  box-sizing:border-box;
+  border-radius:50%;
+}

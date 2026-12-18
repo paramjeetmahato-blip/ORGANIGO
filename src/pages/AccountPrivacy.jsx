@@ -1,23 +1,12 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import "../styles/customer/AccountPrivacy.css";
 
 function AccountPrivacy() {
-  const navigate = useNavigate();
 
   return (
     <div className="account-privacy-page">
 
       <header className="account-privacy-header">
-        <button
-          type="button"
-          className="account-privacy-back"
-          onClick={() => navigate(-1)}
-          aria-label="Go back"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15 18l-6-6 6-6" />
-          </svg>
-        </button>
 
         <div>
           <h1>Account & Privacy</h1>

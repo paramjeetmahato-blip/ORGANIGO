@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import "../styles/customer/HelpSupport.css";
 
 const topics = [
@@ -181,7 +181,6 @@ function HelpIcon({ name, size = 24 }) {
 }
 
 function HelpSupport() {
-  const navigate = useNavigate();
 
   const [search, setSearch] = useState("");
   const [openFaq, setOpenFaq] = useState(null);
@@ -195,14 +194,6 @@ function HelpSupport() {
   return (
     <div className="help-page">
       <header className="help-header">
-        <button
-          type="button"
-          className="help-back"
-          onClick={() => navigate(-1)}
-          aria-label="Go back"
-        >
-          <HelpIcon name="back" size={21} />
-        </button>
 
         <div>
           <span className="help-header-label">CUSTOMER CARE</span>

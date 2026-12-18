@@ -3155,7 +3155,6 @@ body.organigo-location-modal-open .header-cart {
 .section-bar-main,.customer-section-bar nav {display:flex;align-items:center;gap:16px;margin:auto;max-width:none;padding:10px 22px}
 .customer-section-bar a {text-decoration:none;color:#164832;font-weight:650;font-size:14px}
 .section-logo img {display:block;width:135px;height:46px;object-fit:contain}
-.section-bar-main .section-back {display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:#edf8f0;color:#11683b;cursor:pointer}
 .section-bar-main .section-shop {margin-left:auto;padding:10px}
 .section-bar-main .section-cart {display:flex;align-items:center;gap:6px;color:white;background:#08683f;border-radius:12px;padding:12px 18px}
 .section-cart b {color:#442b00;background:#ffbc62;border-radius:20px;padding:1px 6px}
