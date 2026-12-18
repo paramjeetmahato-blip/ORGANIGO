@@ -1,5 +1,11 @@
 # Day 1 | 2026-12-18
 
+## Current checkpoint - 18 December 2026
+
+Development branch development/day1-mvp-20261218. Latest implementation 7f58b1f after landing 4cd0762, branding 90c2d95 and fixes 48ae3ce. Use git log -1 for the documentation tip. No merge or deployment.
+Next task (UI Day 2) - map Fresh, Food and Market onto existing Home service filters. Preserve old links, location, cart and history. Check empty results and available inventory separately on mobile and desktop. Day 3 covers cards, categories, search and location.
+Release blockers - reproduce store visibility and rider reports against scoped fixtures, run four replica tests, verify brand uploads and rollback, finish legacy brand coverage, restrict CORS and resolve dependency findings. Production runtime blocks developer OTP even for testing hosting. Verify real OTP delivery before rollout.
+
 ## Blocks 1 and 2
 GitHub main 6914978 passed commerce CI. Backup backup/day1-6914978. Local snapshot 51ab0b3 has separate history. Verified local git bundle outside repo. Development branch development/day1-mvp-20261218. Never push local mirror history onto main.
 Feature store-role-permissions is 0 ahead / 6 behind. development/multi-store 0 / 42. development/corporate-hero 5 / 117 (corporate layout and About). release/testing-20261216-145448 1 / 34 (Auth). Leave diverged work separate.

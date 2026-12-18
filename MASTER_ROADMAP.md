@@ -1,5 +1,11 @@
 # ORGANIGO | 30-day MVP plan
 
+## Current checkpoint - 18 December 2026
+
+Development branch development/day1-mvp-20261218. Latest implementation 7f58b1f after landing 4cd0762, branding 90c2d95 and fixes 48ae3ce. Use git log -1 for the documentation tip. No merge or deployment.
+Next task (UI Day 2) - map Fresh, Food and Market onto existing Home service filters. Preserve old links, location, cart and history. Check empty results and available inventory separately on mobile and desktop. Day 3 covers cards, categories, search and location.
+Release blockers - reproduce store visibility and rider reports against scoped fixtures, run four replica tests, verify brand uploads and rollback, finish legacy brand coverage, restrict CORS and resolve dependency findings. Production runtime blocks developer OTP even for testing hosting. Verify real OTP delivery before rollout.
+
 Day 1 is the audit and foundation sprint. Each later day is a target subject to the release gates. Track evidence in PROGRESS.md. Keep mobile, web and operations on one versioned API.
 
 | Day | Deliverable | Acceptance check |
@@ -36,11 +42,3 @@ Day 1 is the audit and foundation sprint. Each later day is a target subject to 
 30 | Go or no-go review | Evidence, owner approval and release checklist |
 
 No launch on unresolved isolation, authentication, data loss or financial correctness risks. No paid purchases, destructive cleanup, main pushes or production deployment without owner direction.
-
-Block 3 | base 691ebbd | Next - Implement branding while keeping the two incident checks open.
-
-Block 4 | base 48ae3ce | Next - Day 1 desktop landing then Day 2 shopping and Day 3 responsive checks. No deploy.
-
-Desktop landing | base 90c2d95 | Next - Check production OTP safety before Day 2 shopping.
-
-OTP isolation and local Vite | base 4cd0762 | Next - Day 2 shopper mode switch with existing service URLs and location-scoped inventory.

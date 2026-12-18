@@ -1,5 +1,11 @@
 # ORGANIGO project context
 
+## Current checkpoint - 18 December 2026
+
+Development branch development/day1-mvp-20261218. Latest implementation 7f58b1f after landing 4cd0762, branding 90c2d95 and fixes 48ae3ce. Use git log -1 for the documentation tip. No merge or deployment.
+Next task (UI Day 2) - map Fresh, Food and Market onto existing Home service filters. Preserve old links, location, cart and history. Check empty results and available inventory separately on mobile and desktop. Day 3 covers cards, categories, search and location.
+Release blockers - reproduce store visibility and rider reports against scoped fixtures, run four replica tests, verify brand uploads and rollback, finish legacy brand coverage, restrict CORS and resolve dependency findings. Production runtime blocks developer OTP even for testing hosting. Verify real OTP delivery before rollout.
+
 Internal name stays ORGANIGO. Customer identity must be configurable. Serve Fresh produce and preparation, Food kitchens and subscriptions, Market owned and partner grocery stores across cities. Preserve one customer checkout with store-specific fulfillment, delivery and accounting.
 
 React + Vite in src. Customer routes live in App.jsx, dashboard paths in admin/routes.mjs. Rider portal is web. Express in backend/server.js mounts 19 baseline route files with 23 Mongoose models. Auth uses bearer sessions, bcrypt, admin TOTP and tester invitations. Branch, Organization and StoreMembership govern scope. Product, Inventory and StorePrice feed config/commerce.js and config/marketplace.js. Checkout must revalidate prices and stock. See backend/COMMERCE.md and PAYMENTS.md. Cloudinary handles images.
