@@ -61,7 +61,7 @@
 }
 
 @media(min-width:951px){
-  .Organigo-header.shop-header .header-container{max-width:1444px;margin-inline:auto;padding-inline:32px;box-sizing:border-box;gap:clamp(12px,1.45vw,24px)}
+  .Organigo-header.shop-header .header-container{width:100%;max-width:none;padding-inline:clamp(16px,1.7vw,32px);box-sizing:border-box;gap:clamp(12px,1.45vw,24px)}
   .Organigo-header.shop-header .shop-location[aria-expanded]{background:white;border-color:transparent;border-radius:12px;padding-inline:6px}
   .Organigo-header.shop-header .shop-location:hover{background:#f3faf4;border-color:#d9ebdf}
   .shop-header .shop-location .shop-pin{background:#fff2e1;color:#b44b00;border:none}

@@ -2115,7 +2115,7 @@ body.organigo-location-modal-open .header-cart {
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    max-width: 1600px;
+    max-width: none;
     min-height: 76px;
     margin: 0 auto;
     padding: 8px 24px;
@@ -3152,7 +3152,7 @@ body.organigo-location-modal-open .header-cart {
 }
 
 .customer-section-bar {background:white;border-bottom:1px solid #dcebe2;color:#154431}
-.section-bar-main,.customer-section-bar nav {display:flex;align-items:center;gap:16px;margin:auto;max-width:1360px;padding:10px 22px}
+.section-bar-main,.customer-section-bar nav {display:flex;align-items:center;gap:16px;margin:auto;max-width:none;padding:10px 22px}
 .customer-section-bar a {text-decoration:none;color:#164832;font-weight:650;font-size:14px}
 .section-logo img {display:block;width:135px;height:46px;object-fit:contain}
 .section-bar-main .section-back {display:grid;place-items:center;width:40px;height:40px;border:0;border-radius:50%;background:#edf8f0;color:#11683b;cursor:pointer}
