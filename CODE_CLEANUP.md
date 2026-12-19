@@ -29,3 +29,7 @@ Moved BrandManagement and brand CSS into admin and common styles after checking 
 ## 2026-12-19 Customer care and cart
 
 Retained existing FAQ, checkout and floating cart. Shared conversation component. No files deleted.
+
+## 2026-12-19 Login and cart
+
+Removed redundant Home and Header mounts behind login and static badge markup.

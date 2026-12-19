@@ -29,3 +29,7 @@ JWT algorithm restricted. Rider read and status responses use privacy serializer
 ## 2026-12-19 Customer care and cart
 
 Support requires customer ownership or Super Admin role. Limit 15 sends per minute per user, 600 characters, last 100 messages per thread. Test mocks authentication and database. Review retention and account erasure before production.
+
+## 2026-12-19 Login and cart
+
+Login presentation only. No OTP or API permission changes.

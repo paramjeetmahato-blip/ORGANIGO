@@ -76,3 +76,7 @@ Shared responsive customer design, admin analytics, notifications and delivery a
 ## 2026-12-19 Customer care and cart
 
 Customer support inbox and checkout progress implemented. Next verify signed-in checkout and replies with separate test accounts.
+
+## 2026-12-19 Login and cart
+
+Responsive login and compact mobile cart complete for testing.

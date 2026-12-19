@@ -104,7 +104,11 @@
  #root .customer-section-bar nav {justify-content:space-between;gap:6px;padding-inline:10px;overflow-x:auto}
  #root .customer-section-bar nav a {display:flex;align-items:center;min-height:44px}
  #root .cart-page :is(.cart-shell,.cart-sticky-checkout) {width:100%!important;max-width:none!important}
- #root .organigo-floating-cart {background:var(--brand-primary,#16823b);border-radius:14px;box-shadow:0 6px 20px #194c3233}
+ #root .organigo-floating-cart {width:min(248px,calc(100% - 24px));min-height:48px;padding:6px 14px 6px 8px;box-sizing:border-box;background:var(--brand-primary,#16823b);border-radius:14px;box-shadow:0 6px 20px #194c3233}
  #root .organigo-home:has(.organigo-floating-cart) {padding-bottom:calc(90px + env(safe-area-inset-bottom))}
  #root .organigo-home button {scroll-margin-bottom:96px}
 }
+
+#root .organigo-floating-cart .floating-cart-icon {width:32px;height:32px;border-radius:9px}
+#root .organigo-floating-cart :is(.floating-cart-info,.floating-cart-button) {font-size:14px;line-height:1.2;gap:7px}
+#root .organigo-floating-cart .floating-cart-count {font-size:11px}

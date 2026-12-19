@@ -42,3 +42,7 @@ Use main from ee913af plus this change. Owner requested local and hosted testing
 ## 2026-12-19 Customer care and cart
 
 Next verify customer and Super Admin exchange, address selection and sandbox payment. No real orders submitted. Rollback source 05f343e.
+
+## 2026-12-19 Login and cart
+
+Next check OTP and profile steps on a signed testing device and signed-in checkout.

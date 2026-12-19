@@ -54,3 +54,7 @@ Build and lint passed. 17 frontend tests passed. Backend suite 257 passed and 4 
 ## 2026-12-19 Customer care and cart
 
 Responsive drawer, order timeout and retry, checkout steps and support. Build passed, lint warning fixed and rechecked. Web 17 passed. Backend 258 passed, 4 skipped. Local fixture add, floating cart, guest login verified.
+
+## 2026-12-19 Login and cart
+
+Login build and targeted lint passed. Visual checks at 360x800 and 1366x768. Cart 248x48 at 390px with no horizontal overflow.

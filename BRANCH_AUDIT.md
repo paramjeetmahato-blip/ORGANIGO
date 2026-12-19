@@ -86,3 +86,7 @@ Retained ee913af database network fix. Local backup/pre-rider-ee913af and verifi
 ## 2026-12-19 Customer care and cart
 
 main builds on 05f343e. Local recovery branch backup/pre-customer-care-05f343e. Preview files excluded.
+
+## 2026-12-19 Login and cart
+
+main checkpoint 585ac38 before login design.

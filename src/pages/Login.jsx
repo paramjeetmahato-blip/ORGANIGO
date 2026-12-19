@@ -6,8 +6,7 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import "../styles/customer/CustomerAuth.css";
 
 import TesterAccess from "./TesterAccess";
-import Home from "./Home";
-import Header from "../components/Header";
+import DepartmentPhoto from "../components/DepartmentPhoto";
 
 const API_URL = `${API_BASE_URL}/api/auth`;
 
@@ -369,21 +368,7 @@ function Login() {
   // =====================================
 
   return (
-    <div className="auth-page">
-
-      {/* DESKTOP BACKGROUND */}
-
-      <div className="auth-desktop-background">
-        <Header />
-        <Home />
-      </div>
-
-      {/* DARK BACKDROP */}
-
-      <div className="auth-backdrop"></div>
-
-      {/* LOGIN CONTAINER */}
-
+    <div className="auth-page customer-signin">
       <div className="auth-container">
 
         {/* LOGIN CARD */}
@@ -410,20 +395,16 @@ function Login() {
           </button>
 
           <div className="login-intro">
-            <div className="auth-brand">
-              <img src={brand.logo} alt={brand.name} />
+            <h1>{brand.tagline}</h1>
+            <div className="signin-market">
+              {["Fresh","Food","Market"].map(name=>
+                <div key={name}><DepartmentPhoto name={name} width={400} priority/><span>{name}</span></div>
+              )}
             </div>
-              <h2>{brand.tagline}</h2>
-              <p className="auth-service-line">Freshly Picked. Perfectly Prepped. Made for Every Day.</p>
-              <div className="auth-service-grid" aria-label={brand.name+" services"}>
-                <span className="auth-service-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 8h14l1 13H4L5 8Zm4 0V6a3 3 0 0 1 6 0v2" /></svg>Grocery</span>
-                <span className="auth-service-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 18 18 4l2 2-8 8-4 1-4 3Zm0 3h16" /></svg>Fresh Cut</span>
-                <span className="auth-service-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12h11a5.5 5.5 0 0 1-11 0ZM15 8h6l-1 13h-4L15 8Zm3 0 2-5" /></svg>Salads &amp; Juices</span>
-                <span className="auth-service-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M8 5V3h8v2M4 7h16v6H4zM4 15h16v6H4z" /></svg>School Tiffin</span>
-              </div>
           </div>
-
           <div className="login-panel">
+            <div className="auth-brand"><img src={brand.logo} alt={brand.name}/></div>
+
             {/* =====================================
                 STEP 1: PHONE NUMBER
             ===================================== */}
@@ -434,7 +415,8 @@ function Login() {
             )}
             {!invite && !owner && step === "login" && (
               <>
-                <h2 className="login-title">Log in or Sign up</h2>
+                <h2 className="login-title">Welcome to {brand.name}</h2>
+                {!share && <p className="signin-guide">Log in or sign up with your mobile number.</p>}
                 {share && <p className="auth-subtitle">Test login - your OTP will appear here</p>}
 
                 <form onSubmit={handleContinue}>
@@ -475,7 +457,7 @@ function Login() {
                     onClick={event => handleContinue(event, true)}>
                     Try Developer OTP · Demo customer
                   </button>
-                ) : <p className="auth-trust-line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>OTP-based login</p>}
+                ) : <p className="auth-trust-line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>Secure login with a one-time code</p>}
 
               </>
             )}
@@ -632,7 +614,7 @@ function Login() {
                 Privacy Policy
               </Link>.
             </div>
-            <p className="auth-local-line">Made for Chaibasa, Jharkhand.</p>
+            <p className="auth-local-line">Need help? <a href="/about/help">Contact support</a></p>
           </div>
 
         </div>

@@ -53,3 +53,7 @@ Desktop guest welcome and direct mobile shopping share Fresh, Food and Market na
 ## 2026-12-19 Customer care and cart
 
 /account/support offers automated answers and a private thread. /super-admin/support polls the inbox. Messages refresh every 15 seconds in visible tabs.
+
+## 2026-12-19 Login and cart
+
+Login reuses DepartmentPhoto, brand tagline and logo. Support replaces the city footer.
