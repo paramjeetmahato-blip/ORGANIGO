@@ -25,3 +25,7 @@ Shared department and isShop helpers replace root-only checks. No files removed.
 ## 2026-12-19 | Customer and operations integration
 
 Moved BrandManagement and brand CSS into admin and common styles after checking imports. Reused storefront components. Merged duplicated landing content. Removed unused exception bindings, deferred initial notification refresh and corrected account placement. No business records changed.
+
+## 2026-12-19 Customer care and cart
+
+Retained existing FAQ, checkout and floating cart. Shared conversation component. No files deleted.

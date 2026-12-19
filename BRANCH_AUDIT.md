@@ -82,3 +82,7 @@ Approved testing release from main. Local backup backup/pre-shop-urls-fec9555. P
 ## 2026-12-19 | Customer and operations integration
 
 Retained ee913af database network fix. Local backup/pre-rider-ee913af and verified dec19-work-recovery.zip preserve desktop and design changes. Adapted services and shopping steps into a single landing page.
+
+## 2026-12-19 Customer care and cart
+
+main builds on 05f343e. Local recovery branch backup/pre-customer-care-05f343e. Preview files excluded.

@@ -796,7 +796,7 @@ function Cart() {
             <button
               type="button"
               className="cart-back-button"
-              onClick={() => navigate("/")}
+              onClick={() => navigate("/shop")}
             >
               ←
             </button>
@@ -805,7 +805,7 @@ function Cart() {
           </header>
 
           <section className="cart-empty-state">
-            <div className="cart-empty-icon">🛒</div>
+            <svg width="60" height="60" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M5 10h22l-2 18H7zM11 13V8a5 5 0 1 1 10 0v5"/></svg>
 
             <h1>{sync.busy?"Loading cart…":sync.error?"Cart unavailable":"Your cart is empty"}</h1>
 
@@ -817,7 +817,7 @@ function Cart() {
             <button
               type="button"
               className="cart-primary-button"
-              onClick={() => navigate("/")}
+              onClick={() => navigate("/shop")}
             >
               Continue Shopping
             </button>
@@ -866,6 +866,12 @@ function Cart() {
             </button>
           )}
         </header>
+        <ol className="basket-progress" aria-label="Checkout progress">
+          {["cart","address","payment"].map((step,i)=>
+            <li key={step} aria-current={checkoutStep===step?"step":undefined}>
+              <span>{i+1}</span>{["Cart","Address","Payment"][i]}
+            </li>)}
+        </ol>
 
         {/* =====================================
             STAGE 1: CART
@@ -1337,7 +1343,7 @@ function Cart() {
             className="cart-proceed-button"
             onClick={handleCheckout}
           >
-            Proceed <span>›</span>
+            Choose address <span>›</span>
           </button>
         )}
 
@@ -1352,7 +1358,7 @@ function Cart() {
               addressSelecting || !charges
             }
           >
-            Proceed to Pay <span>›</span>
+            Payment <span>›</span>
           </button>
         )}
 

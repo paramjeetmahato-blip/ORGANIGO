@@ -1,3 +1,5 @@
+import {Conversation} from "../components/SupportConversation";
+import {getUser,getToken} from "../utils/auth";
 import {useBrand} from "../branding/brand";
 import BrandContacts from "../branding/BrandContacts";
 import { useEffect, useRef, useState } from "react";
@@ -17,11 +19,12 @@ const topics = [
 
 function SupportChat() {
   const brand=useBrand();
+  const [live,setLive]=useState(false);
   const [messages, setMessages] = useState([]);
   const log = useRef(null);
   useEffect(() => {
-    log.current.scrollTop = log.current.scrollHeight;
-  }, [messages]);
+    if(log.current) log.current.scrollTop = log.current.scrollHeight;
+  }, [messages,live]);
 
   function ask(value) {
     const question = value.trim();
@@ -32,9 +35,15 @@ function SupportChat() {
   }
 
   return (
-    <section className="support-chat" aria-label="Automated help">
+    <section className="support-chat" aria-label="Customer support">
       <h2>Chat with {brand.name}</h2>
-      <small>Automated help in this tab. No live agent. Never enter OTPs or payment details.</small>
+      <div className="care-modes">
+        <button aria-pressed={!live} onClick={()=>setLive(false)}>Quick answers</button>
+        <button aria-pressed={live} onClick={()=>setLive(true)}>Live chat</button>
+      </div>
+      {live ? (getToken() && getUser()?.role==="customer" ? <Conversation/> :
+        <Link to="/login" state={{from:"/account/support"}}>Sign in for live chat</Link>) : <>
+      <small>Automated answers in English or Hinglish. Never share OTPs or payment details.</small>
       <div role="log" aria-label="Help conversation" ref={log}>
         <p>What can I help you with? Ask in English or Hinglish.</p>
         {messages.map(({question, answer, path, label}, index) => (
@@ -56,6 +65,7 @@ function SupportChat() {
         <input name="question" aria-label="Your question" autoComplete="off" maxLength={300} required placeholder="Order kab aayega?" />
         <button type="submit">Send</button>
       </form>
+      </>}
     </section>
   );
 }

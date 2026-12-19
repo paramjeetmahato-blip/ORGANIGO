@@ -5,32 +5,32 @@ import "../../styles/header/HeaderAccount.css";
 const menuItems = [
   {
     title: "My Orders",
-    path: "/account/orders",
+    path: "/account/orders", hint: "Track deliveries and view past orders",
     icon: <><path d="M3 7h18l-2 13H5L3 7Z" /><path d="M8 7a4 4 0 0 1 8 0" /><path d="M9 12v3m6-3v3" /></>,
   },
   {
     title: "My Addresses",
-    path: "/account/addresses",
+    path: "/account/addresses", hint: "Manage delivery locations",
     icon: <><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z" /><circle cx="12" cy="10" r="2.5" /></>,
   },
   {
     title: "Offers & Coupons",
-    path: "/account/offers",
+    path: "/account/offers", hint: "Check available savings",
     icon: <><path d="M20 12v8H4v-8" /><path d="M2 7h20v5H2z" /><path d="M12 7v13" /><path d="M12 7H8a2.5 2.5 0 1 1 2.5-2.5L12 7Zm0 0h4a2.5 2.5 0 1 0-2.5-2.5L12 7Z" /></>,
   },
   {
     title: "Help & Support",
-    path: "/account/support",
+    path: "/account/support", hint: "Quick answers and live chat",
     icon: <><circle cx="12" cy="12" r="9" /><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-1.1 1-1.7 1.3-1.7 3" /><path d="M12 17.5v.1" /></>,
   },
   {
     title: "Account & Privacy",
-    path: "/account/privacy",
+    path: "/account/privacy", hint: "Manage your personal data",
     icon: <><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /><path d="m10 15 1.5 1.5L14 14" /></>,
   },
   {
     title: "About ORGANIGO",
-    path: "/account/about",
+    path: "/account/about", hint: "Services and company information",
     icon: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5m0-9h.01" /></>,
   },
 ];
@@ -124,7 +124,7 @@ function HeaderAccount({
 
                 <span className="organigo-account-profile-info">
                   <strong>{name}</strong>
-                  <span>{phone || "View your profile"}</span>
+                  <span>{phone ? "Mobile ending in "+String(phone).slice(-4) : "View your profile"}</span>
                   <small>Manage your account <span>→</span></small>
                 </span>
 
@@ -151,7 +151,7 @@ function HeaderAccount({
                       </svg>
                     </span>
 
-                    <span>{item.title.replace("ORGANIGO",()=>brand.name)}</span>
+                    <span>{item.title.replace("ORGANIGO",()=>brand.name)}<small>{item.hint}</small></span>
                     <b aria-hidden="true">›</b>
                   </Link>
                 ))}

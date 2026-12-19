@@ -1,0 +1,21 @@
+
+.care-inbox {display:grid;grid-template-columns:minmax(210px,28%) minmax(0,1fr);gap:20px}
+.care-inbox aside {max-height:62vh;overflow:auto}
+.care-inbox aside button {display:block;width:100%;text-align:left;border:1px solid #dce7de;background:white;border-radius:10px;margin:5px 0;padding:12px}
+#root .care-modes {display:flex;gap:4px;padding:4px;background:#eef3ee;border-radius:12px;margin:12px 0}
+#root .care-modes button {flex:1;background:transparent;color:#194c32;border:0;min-height:44px;padding:6px;border-radius:9px;cursor:pointer}
+#root :is(.care-inbox,.care-modes) button[aria-pressed=true],#root .care-thread form button {background:var(--brand-primary,#16823b);color:white}
+.care-thread {min-width:0;padding:16px;background:white;border:1px solid #dde8df;border-radius:14px;color:#17251c}
+#root .care-thread p {background:transparent;margin:5px 0;padding:0;font-size:13px;color:#496353}
+#root .care-thread [role=log] {display:flex;flex-direction:column;gap:10px;overflow:auto;max-height:min(42dvh,400px);min-height:84px;padding:12px;background:#fafaf7;border-radius:10px}
+.care-thread [role=log]>div {align-self:flex-start;max-width:90%;padding:10px 12px;background:white;border:1px solid #dce7de;border-radius:12px 12px 12px 2px;white-space:pre-wrap;overflow-wrap:anywhere}
+.care-thread [role=log]>.care-own {align-self:flex-end;background:#e4eddd;border-radius:12px 12px 2px 12px}
+.care-thread small {display:block;font-size:12px;color:#516459;line-height:1.5}
+#root .care-thread form {display:flex;gap:6px;margin:10px 0}
+#root .care-thread input {min-width:0;width:100%;flex:1;border:1px solid #cbdacd;border-radius:9px;padding:10px;font-size:16px}
+#root .care-thread form button {border:0;border-radius:9px;padding:0 14px;min-height:44px;cursor:pointer}
+@media(max-width:700px){
+ .care-inbox {grid-template-columns:100%}
+ .care-inbox aside {max-height:24dvh}
+ .care-thread {padding:9px}
+}

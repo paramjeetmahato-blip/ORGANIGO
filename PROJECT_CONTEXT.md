@@ -49,3 +49,7 @@ Next verify releases by commit and continue Day 3. Check git log -1 for current 
 ## 2026-12-19 | Customer and operations integration
 
 Desktop guest welcome and direct mobile shopping share Fresh, Food and Market navigation. CustomerTheme.css scopes forms, cards and accessible focus. NotificationCentre uses authenticated requests. Pickup requires acceptance.
+
+## 2026-12-19 Customer care and cart
+
+/account/support offers automated answers and a private thread. /super-admin/support polls the inbox. Messages refresh every 15 seconds in visible tabs.

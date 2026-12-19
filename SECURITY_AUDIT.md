@@ -25,3 +25,7 @@ Explicit public storefront rewrites only. No API or permission change.
 ## 2026-12-19 | Customer and operations integration
 
 JWT algorithm restricted. Rider read and status responses use privacy serializer and branch checks. Declines release assignment with audit history. Scoped notification API. No fixture or DB changes deployed. Test real role separation, notification delivery and payment callbacks before launch.
+
+## 2026-12-19 Customer care and cart
+
+Support requires customer ownership or Super Admin role. Limit 15 sends per minute per user, 600 characters, last 100 messages per thread. Test mocks authentication and database. Review retention and account erasure before production.

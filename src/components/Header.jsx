@@ -969,7 +969,7 @@ useEffect(() => {
     return <header className="customer-section-bar">
       <div className="section-bar-main">
         <Link to="/" className="section-logo"><img src={brand.logo} alt={brand.name+" home"}/></Link>
-        <Link to="/" className="section-shop">Shop</Link>
+        <Link to="/shop" className="section-shop">Shop</Link>
         {user?.role === "customer" && getToken() && (
           <NotificationCentre audience="customer"/>
         )}

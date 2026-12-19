@@ -50,3 +50,7 @@ Built frontend, linted changed UI and passed 3 entry tests.
 ## 2026-12-19 | Customer and operations integration
 
 Build and lint passed. 17 frontend tests passed. Backend suite 257 passed and 4 replica cases skipped. 90 focused backend checks passed after rider updates. Previewed 1440x900, 390x844 and 360x800. Fixture mode changes, search, category history, details, quantity and guest checkout redirect verified. No payment submitted.
+
+## 2026-12-19 Customer care and cart
+
+Responsive drawer, order timeout and retry, checkout steps and support. Build passed, lint warning fixed and rechecked. Web 17 passed. Backend 258 passed, 4 skipped. Local fixture add, floating cart, guest login verified.

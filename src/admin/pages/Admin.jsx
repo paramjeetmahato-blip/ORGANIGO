@@ -1,3 +1,4 @@
+import {SupportInbox} from "../../components/SupportConversation";
 import OrderUpdates from "../../components/OrderUpdates";
 import { useRef } from "react";
 import { summarizeOrders } from "../utils/orderSummary.mjs";
@@ -590,6 +591,7 @@ function Panel({
     ] : []),
 
     ...(isSuperAdmin ? [
+      { id: "support", label: "Customer support", group: "Operations" },
       { id: "branding", label: "Brand management", group: "Platform settings" },
       { id: "categories", label: "Website categories" },
       { id: "product-images", label: "Product image library" },
@@ -755,6 +757,7 @@ function Panel({
           />
         )}
 
+      {activeTab === "support" && isSuperAdmin && <SupportInbox />}
       {activeTab === "branding" && isSuperAdmin && <BrandManagement />}
       {activeTab === "product-images" && isSuperAdmin && (
         <ProductImageLibrary />

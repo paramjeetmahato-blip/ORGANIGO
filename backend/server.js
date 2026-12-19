@@ -116,6 +116,7 @@ app.use("/api/super-admin/organizations", require("./routes/superAdminOrganizati
 app.use("/api/store-admins", require("./routes/storeAdmins"));
 app.use("/api/employee-access", require("./routes/employeeAccess"));
 app.use("/api/department-reports", require("./routes/departmentReports"));
+app.use("/api/support", require("./routes/support"));
 app.use("/api/notifications", require("./routes/notifications"));
 
 // =================================

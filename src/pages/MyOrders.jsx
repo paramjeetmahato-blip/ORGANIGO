@@ -19,6 +19,7 @@ function MyOrders() {
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [needsLogin,setNeedsLogin]=useState(false);
   const [error, setError] = useState("");
   const [cancelling, setCancelling] = useState("");
 
@@ -31,6 +32,7 @@ function MyOrders() {
     const user = getUser();
 
     if (!token || user?.role !== "customer") {
+      setNeedsLogin(true);
       setLoading(false);
       setError(
         "Please login with your customer account to view your orders."
@@ -42,24 +44,28 @@ function MyOrders() {
     try {
       if (silent !== true) setLoading(true);
       setError("");
+      setNeedsLogin(false);
 
       const response = await fetch(`${API_URL}/orders/my-orders`, {
+        signal: AbortSignal.timeout(12000),
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(()=>({}));
       if (request !== sequence.current) return;
 
       if (!response.ok) {
-        throw new Error(data.message || "Unable to fetch orders.");
+        setNeedsLogin([401,403].includes(response.status));
+        throw new Error(data.message || "Could not load your orders.");
       }
 
-      setOrders(data.orders || []);
+      if(!Array.isArray(data.orders)) throw new Error("Could not read your orders.");
+      setOrders(data.orders);
     } catch (err) {
       if (request !== sequence.current) return;
-      setError(err.message);
+      setError(err.name==="TimeoutError" || err.name==="TypeError" ? "Could not reach the store. Please try again." : err.message);
     } finally {
       if (request === sequence.current) {
         inFlight.current = false;
@@ -148,7 +154,7 @@ return (
           {/* LOADING */}
           {loading && (
             <div className="orders-message">
-              Loading your orders...
+              <div role="status" className="care-loading">Loading your orders<i/><i/><i/></div>
             </div>
           )}
 
@@ -160,9 +166,9 @@ return (
 
               <button
                 className="order-btn track-btn"
-                onClick={() => navigate("/login")}
+                onClick={() => needsLogin ? navigate("/login",{state:{from:"/account/orders"}}) : fetchOrders()}
               >
-                Login as Customer
+                {needsLogin?"Sign in":"Try again"}
               </button>
             </div>
           )}

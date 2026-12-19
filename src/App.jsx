@@ -95,6 +95,11 @@ const AccountPrivacy = lazy(() =>
 // ==========================================
 
 function PageLoader() {
+  const {pathname}=useLocation();
+  if(pathname.startsWith("/account")) return <div className="care-loading" role="status">
+    {pathname.endsWith("/orders")?"Loading your orders":"Opening your account"}
+    <i/><i/><i/>
+  </div>;
   return (
     <div
       className="organigo-page-loader"

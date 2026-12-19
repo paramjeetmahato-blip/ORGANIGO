@@ -72,3 +72,7 @@ Clean department URLs added for testing release.
 ## 2026-12-19 | Customer and operations integration
 
 Shared responsive customer design, admin analytics, notifications and delivery assignment integrated. Next verify authenticated screens and order lifecycle with isolated test accounts. Subscription helpers do not yet constitute recurring billing.
+
+## 2026-12-19 Customer care and cart
+
+Customer support inbox and checkout progress implemented. Next verify signed-in checkout and replies with separate test accounts.

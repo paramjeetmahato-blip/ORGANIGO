@@ -1,4 +1,5 @@
 const paths = {
+  support:"M4 4h16v13H9l-5 4zM8 9h8M8 13h5",
   search:"M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16M17 17l4 4",
   close:"M6 6l12 12M18 6L6 18",
   bell:"M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4",
