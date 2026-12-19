@@ -1,784 +1,1002 @@
-ORGANIGO
-Freshness • Trust • Convenience
-Eat Healthy. Live Fresh.
+<div align="center">
 
-ORGANIGO is a fresh-grocery commerce platform under development,
-starting with Chaibasa, West Singhbhum, Jharkhand, India. The goal
-is to make fresh groceries easier to discover, order, manage, and
-deliver while building a platform that can later support multiple
-branches, franchise operators, and partner stores.
-Project status: Active development / MVP preparation. This README
-documents the architecture and decisions established so far. Features
-described as planned or in progress should not be treated as
-production-ready until tested.
+# ORGANIGO
 
-Table of contents
-1. Project vision
-2. Business model
-3. Launch scope
-4. Platform capabilities
-5. User roles and permissions
-6. Technology stack
-7. Architecture overview
-8. Repository structure
-9. Backend domains and API areas
-10. Customer address and map
-    system
-11. Product and inventory model
-12. Order and delivery workflow
-13. Payments
-14. Local development setup
-15. Environment configuration
-16. Build and verification
-17. Security and data protection
-18. Current development status
-19. Known issues and next
-    priorities
-20. Development guidelines
-21. Future roadmap
-22. Brand guidelines
-1. Project vision
-ORGANIGO is intended to provide a convenient online grocery experience
-for customers and a centralized operating system for the business.
+### Freshness • Trust • Convenience
 
-The platform is being designed around these principles:
-- Freshness: Focus on fresh fruits, vegetables, and everyday
-  grocery products.
-- Trust: Accurate product information, transparent pricing,
-  reliable order handling, and clear delivery communication.
-- Convenience: Simple browsing, address selection, checkout, and
-  order tracking.
-- Local operations: Branch-wise stock, delivery settings, and
-  operational control.
-- Scalability: A structure that can grow from one launch branch to
-  multiple branches and partner businesses.
-The initial launch is focused on Chaibasa. Expansion to other cities is
-a future objective, not a claim that those locations are currently
-operational.
-2. Business model
-The selected long-term model is a hybrid SaaS + marketplace
-approach:
-Own branches
-ORGANIGO can operate its own branches under centralized brand and
-administrative control.
-Franchise locations
-A franchise location may operate its own branch dashboard and online
-store under ORGANIGO's wider platform rules.
-Partner stores
-External shops, malls, or businesses may eventually have their own
-isolated store dashboard and standalone online store. Approved products
-may optionally be listed on a shared ORGANIGO marketplace.
-Intended separation of data
-The platform design calls for organization-level data separation and
-branch-wise operations:
-- Organization-level ownership and administration
-- Branch-level inventory and delivery configuration
-- Local product availability and pricing within platform policies
-- Store-specific order and finance visibility
-- Shared marketplace visibility only when enabled and approved
-Current configuration decision: The platform is designed as
-HYBRID. During the current organization setup, marketplace listing is
-disabled (marketplaceEnabled: false) and the online store is enabled
-(onlineStoreEnabled: true). Verify the live database configuration
-before relying on these values.
-3. Launch scope
-Initial operating location
-  Item                      Initial value
-  Brand                     ORGANIGO
-Launch city               Chaibasa
-District                  West Singhbhum
-State                     Jharkhand
-Country                   India
-Branch code               CHAIBASA_MAIN
-Branch name               ORGANIGO Chaibasa
-PIN code                  833201
-Delivery hub latitude     22.5504
-Delivery hub longitude    85.8025
-Planned delivery radius   10 km
+**Eat Healthy. Live Fresh.**
 
-These coordinates identify the configured delivery hub, not every
-customer's address. Confirm the actual operating address and service
-boundary before launch.
-Initial product range
-The MVP is intended to begin with approximately 30--50 fast-moving
-products, with expansion after operational testing.
+![Status](https://img.shields.io/badge/STATUS-ACTIVE_DEVELOPMENT-16823B?style=for-the-badge)
+![Version](https://img.shields.io/badge/VERSION-MVP_1.0-F58A1F?style=for-the-badge)
+![Platform](https://img.shields.io/badge/PLATFORM-HYBRID_COMMERCE-0D5F2B?style=for-the-badge)
+![Location](https://img.shields.io/badge/INDIA-JHARKHAND-FF9933?style=for-the-badge)
 
-Initial categories and product groups include:
-- Fruits
-- Vegetables
-- Juice prepared by the shop
-- Milk and dairy
-- Bakery and bread
-- Vegetable snacks
-Fruits and vegetables have equal priority. Normal and Premium quality
-options should be offered only where there is a genuine, explainable
-product difference.
-Sourcing approach
-Planned sourcing channels:
-- Wholesale mandi
-- Local farmers
-The sourcing, supplier, purchase, and stock processes must be tested
-before real commercial use.
-4. Platform capabilities
-The following describes the intended platform scope. Availability in the
-current application may vary by page and API implementation.
-Customer experience
-- Customer registration and login
-- Product and category browsing
-- Product detail pages
-- Cart management
-- Checkout
-- Saved delivery addresses
-- GPS-based location selection
-- Map-based pin placement
-- Address search and reverse geocoding
-- Online UPI and Cash on Delivery options
-- My Orders and order tracking
-- Customer account/profile
-- Customer support experience
-Store and administration
-- Organization and branch management
-- Product management
-- Category management
-- Inventory management
-- Purchase and supplier records
-- Order management
-- Rider assignment
-- Delivery settings
-- Customer management
-- Administrative dashboard
-- Finance and reporting capabilities
-- Role-based access for operational teams
-Delivery operations
-The intended delivery workflow supports a store or branch preparing an
-order and assigning a rider. A dedicated rider experience is part of the
-role plan and should be validated separately before launch.
-5. User roles and permissions
-The planned role structure is:
+**Fresh Grocery Commerce & Multi-Store Management Platform**
 
-  Role                   Intended responsibility
-  Owner / Super Admin    Overall platform and organization control
-General Manager (GM)   Day-to-day business oversight
-Store Manager          Branch operations
-Order Manager          Order processing and status updates
-Inventory Manager      Stock, purchases, and inventory adjustments
-Accountant             Financial records, accounting, tax, and reports
-Customer Support       Customer questions and issue handling
-Rider                  Assigned deliveries and delivery status
-Customer               Shopping, checkout, addresses, and order history
+Chaibasa • West Singhbhum • Jharkhand • India
 
-The exact permissions must be enforced on the backend, not only hidden
-in the frontend. Confirm each role's route and data access before
-production.
-6. Technology stack
-Frontend
-- React
-- Vite
-- React Router
-- CSS
-- Browser Fetch API for HTTP requests
-- Leaflet for interactive maps
-Backend
-- Node.js
-- Express
-- Mongoose
-Database
-- MongoDB / MongoDB Atlas
-Map and location services
-The current map implementation uses:
-- Leaflet for the interactive map
-- CARTO Voyager as the preferred street-map layer
-- OpenStreetMap as an alternate street-map layer
-- Esri World Imagery as a satellite layer
-- Browser Geolocation API for GPS access
-- OpenStreetMap Nominatim for address search and reverse geocoding
-The current implementation does not require a Google Maps API key or
-payment card. Map providers and geocoding services have their own
-attribution, rate limits, availability, and usage policies. Review those
-requirements before production traffic or commercial-scale usage.
-Development environment recorded so far
-  Component          Recorded development setup
-  Operating system   Windows 10 Pro
-Terminal           Git Bash / UCRT64
-Node.js            v26.13.0
-npm                v11.20.0
-Vite               v8.3.6
-Express            v5.3
-Mongoose           v9.12
-Frontend port      5173
-Backend port       5000
+[Explore Website](https://organigo-testing.vercel.app/)
+·
+[Admin Portal](https://organigo-testing.vercel.app/admin-login)
 
-Versions may change. Check the package manifests and installed versions
-before upgrading or debugging.
-7. Architecture overview
-At a high level, the application is organized as:
-Customer browser / mobile browser
-             |
-             v
-       React + Vite
-             |
-             |  /api requests
-             v
-       Express backend
-             |
-             v
-       Mongoose models
-             |
-             v
-        MongoDB
-The frontend development server is configured to proxy /api requests
-to the backend at http://localhost:5000.
+</div>
 
-This allows frontend code to use same-origin paths such as
-/api/addresses during local development instead of hard-coding a
-separate backend host in every component.
-Multi-organization design
-The intended data model uses organization and branch references for
-business records where applicable. This is important for keeping one
-store's products, inventory, orders, and operational data separate from
-another store's data.
+---
 
-Before adding or changing a model, verify:
-- Whether it needs organizationId
-- Whether it needs branchId
-- Whether the user has access to that organization or branch
-- Whether database indexes support the expected queries
-- Whether the backend validates ownership on every read and write
-8. Repository structure
-The project has a React/Vite frontend at the repository root and a
-separate backend folder.
+## 01. About ORGANIGO
 
-The following is a representative structure based on files and modules
-used during development. It is not a complete generated file tree; use
-the repository itself as the source of truth.
-organigo/
-|
-|-- backend/
-|   |-- models/
-|   |   |-- Branch.js
-|   |   |-- Category.js
-|   |   |-- DeliverySettings.js
-|   |   |-- Inventory.js
-|   |   |-- InventoryAlert.js
-|   |   |-- Order.js
-|   |   |-- Organization.js
-|   |   |-- OrganizationMember.js
-|   |   |-- Product.js
-|   |   |-- Purchase.js
-|   |   |-- SignupOTP.js
-|   |   |-- StockMovement.js
-|   |   |-- Supplier.js
-|   |   |-- User.js
-|   |
-|   |-- routes/
-|   |   |-- Addresses.js
-|   |   |-- Auth.js
-|   |   |-- branches.js
-|   |   |-- categories.js
-|   |   |-- Customer.js
-|   |   |-- DeliverySettings.js
-|   |   |-- inventory.js
-|   |   |-- Order.js
-|   |   |-- organizations.js
-|   |   |-- products.js
-|   |   |-- superAdminOrganizations.js
-|   |
-|   |-- package.json
-|   |-- server entry point and configuration
-|
-|-- src/
-|   |-- components/
-|   |   |-- header/
-|   |   |   |-- MapPicker.jsx
-|   |   |   |-- location and header components
-|   |   |-- Header.jsx
-|   |   |-- BottomNavigation.jsx
-|   |
-|   |-- context/
-|   |   |-- CartContext.jsx
-|   |
-|   |-- layouts/
-|   |   |-- CustomerLayout.jsx
-|   |
-|   |-- pages/
-|   |   |-- Addresses.jsx
-|   |   |-- Account.jsx
-|   |   |-- Admin.jsx
-|   |   |-- AdminLogin.jsx
-|   |   |-- Cart.jsx
-|   |   |-- Checkout.jsx
-|   |   |-- Home.jsx
-|   |   |-- Login.jsx
-|   |   |-- MyOrders.jsx
-|   |   |-- OrderTracking.jsx
-|   |   |-- ProductDetails.jsx
-|   |   |-- RiderDashboard.jsx
-|   |   |-- Signup.jsx
-|   |
-|   |-- services/
-|   |   |-- api.js
-|   |
-|   |-- styles/
-|   |   |-- Addresses.css
-|   |   |-- Header.css
-|   |
-|   |-- utils/
-|       |-- auth.js
-|
-|-- package.json
-|-- vite.config.js
-|-- index.html
-|-- README.md
-Some filenames may have different capitalization or may have been added
-since this documentation was written. On Windows, be careful when
-changing filename capitalization because Git and deployment environments
-may treat case differently.
-9. Backend domains and API areas
-Backend route modules recorded in the project include:
+ORGANIGO is a modern grocery commerce platform designed to connect customers, local farmers, grocery stores, franchise operators and delivery partners through a unified digital ecosystem.
 
-  Route module                   Domain
-  Auth.js                      Authentication
-Addresses.js                 Saved customer addresses
-Customer.js                  Customer profile
-products.js                  Product data and administration
-categories.js                Product categories
-inventory.js                 Inventory operations
-Order.js                     Customer and operational orders
-DeliverySettings.js          Delivery configuration
-organizations.js             Organization operations
-superAdminOrganizations.js   Super-admin organization operations
-branches.js                  Branch operations
+The platform combines fresh grocery retail, inventory management, delivery operations and multi-store business management.
 
-The backend route files are mounted under /api paths. Check the
-backend server entry point for the exact mount paths and middleware.
-Address API
-The address route is mounted at:
-/api/addresses
-Operations implemented in the route during development include:
-  Method                  Path                                  Purpose
-  GET                     /api/addresses                      Retrieve saved
-addresses and selected
-address information
+Our mission is to make fresh, healthy and affordable groceries accessible through a convenient and trustworthy shopping experience.
 
-  POST                    /api/addresses                      Add a saved address
+> Project Status: Active Development and MVP Testing.
+> This platform is not yet certified as production-ready.
 
-  PUT                     /api/addresses/:addressId           Update an address
+---
 
-  DELETE                  /api/addresses/:addressId           Delete an address
+## 02. Our Vision
 
-  PATCH                   /api/addresses/:addressId/default   Set the default address
-PATCH                   /api/addresses/:addressId/select    Select an address
-The route requires authentication. Confirm the current middleware and
-response shape in backend/routes/Addresses.js before integrating
-another client.
-Other frontend API paths used during development
-The frontend has used these API paths:
-/api/products
-/api/products/admin/all
-/api/categories/admin/all
-/api/customer/profile
-/api/delivery-settings
-/api/orders
-/api/addresses
-These paths are a development reference, not a complete API
-specification. Check each route before depending on its request body,
-response fields, or permissions.
-10. Customer address and map system
-Relevant frontend files:
-src/pages/Addresses.jsx
-src/components/header/MapPicker.jsx
-src/styles/Addresses.css
-Address information
-The address form and user address model have included fields such as:
-- Label: Home, Work, Hotel, or Other
-- Full name
-- Phone
-- House number
-- Area
-- Landmark
-- City
-- State
-- PIN code
-- Latitude
-- Longitude
-- Default-address flag
-The current backend address route requires core address fields including
-full name, phone, house number, area, city, and PIN code. Verify the
-current schema and validation before changing the form.
-Map interactions
-The Leaflet map supports:
-- Initial map center based on the supplied coordinates
-- Default Chaibasa hub coordinates when a valid location is not
-  supplied
-- Draggable location marker
-- Map click to move the marker
-- Coordinate updates
-- Road-map layer selection
-- Satellite layer selection
-- GPS coordinate updates from the address page
-Geocoding
-The address page uses Nominatim for:
-- Searching for a location
-- Reverse geocoding selected coordinates into address information
-Nominatim is a shared service with a usage policy. Do not send requests
-on every keystroke or every marker-drag event. Debounce requests, avoid
-unnecessary repeats, handle errors, and review whether a suitable hosted
-geocoding provider is needed before scaling.
-Mobile and desktop layout decisions
-The intended customer layout behaviour is:
-- Main customer header visible on mobile customer pages.
-- Main customer header visible on desktop customer pages.
-- Header hidden on the My Addresses page.
-- Header hidden on Account and About pages according to the current
-  layout condition.
-- Bottom navigation is controlled separately by the customer layout.
-Always test mobile and desktop after changing layout CSS or route
-conditions.
-11. Product and inventory model
-Product and inventory development has been designed around branch-level
-stock and flexible product pricing.
-Product catalogue
-The product model has included fields and concepts such as:
-- Organization and branch relationships where applicable
-- Category and subcategory
-- Seller type and seller reference
-- Retail, wholesale, or combined selling mode
-- Single price, tiered prices, or variants
-- Special product flag
-- High-demand product flag
-- Offer flag
-The current ORGANIGO seller type is ORGANIGO, with a null seller
-reference for own-store products in the recorded setup.
-Pricing
-The intended product structure supports:
-- Retail price
-- Tiered wholesale prices
-- Product variants
-- Separate pack, box, or crate listings where needed
-A single product may support retail and tiered wholesale pricing, while
-a separately packaged product can also be listed independently when that
-makes the offer clearer.
-Inventory collections
-The recorded inventory architecture includes:
+- Deliver fresh and quality groceries.
+- Support local farmers and suppliers.
+- Build a reliable local delivery network.
+- Provide transparent pricing and inventory.
+- Enable independent store operations.
+- Build a scalable multi-city commerce ecosystem.
+- Support franchise and partner businesses.
+
+---
+
+## 03. Technology Stack
+
+<div align="center">
+
+![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
+![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![CSS](https://img.shields.io/badge/CSS-1572B6?style=for-the-badge&logo=css3&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
+![Express](https://img.shields.io/badge/Express-000000?style=for-the-badge&logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white)
+![Leaflet](https://img.shields.io/badge/Leaflet-199900?style=for-the-badge&logo=leaflet&logoColor=white)
+![Vercel](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
+![Render](https://img.shields.io/badge/Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)
+![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)
+
+</div>
+
+| Layer | Technology |
+|---|---|
+| Frontend | React, Vite, JavaScript |
+| Routing | React Router |
+| Backend | Node.js, Express.js |
+| Database | MongoDB Atlas |
+| Database ODM | Mongoose |
+| Authentication | JWT, Password, OTP |
+| Maps | Leaflet, OpenStreetMap, CARTO |
+| Geolocation | Browser Geolocation API |
+| Frontend Hosting | Vercel |
+| Backend Hosting | Render |
+| Version Control | Git and GitHub |
+
+---
+
+## 04. Platform Ecosystem
+
+```mermaid
+flowchart TD
+    A[ORGANIGO Platform] --> B[Customer Website]
+    A --> C[Super Admin]
+    A --> D[Store Admin]
+    A --> E[Rider Portal]
+    A --> F[Customer Mobile App - Planned]
+    A --> G[Rider Mobile App - Planned]
+
+    C --> H[Organization Management]
+    D --> I[Inventory and Orders]
+    E --> J[Delivery Operations]
+    B --> K[Shopping and Checkout]
+
+    style A fill:#16823B,color:#fff
+    style B fill:#EAF7ED,color:#26352A
+    style C fill:#FFF1E2,color:#26352A
+    style D fill:#FFF1E2,color:#26352A
+    style E fill:#EAF7ED,color:#26352A
+```
+
+---
+
+## 05. Website & Application Showcase
+
+### Current Website Screenshots
+
+Actual screenshots will be added after verification.
+
+| Interface | Desktop | Mobile |
+|---|---|---|
+| Landing Page | Pending | Pending |
+| Customer Homepage | Pending | Pending |
+| Login and Signup | Pending | Pending |
+| Product Details | Pending | Pending |
+| Customer Account | Pending | Pending |
+| Shopping Cart | Pending | Pending |
+| Checkout | Pending | Pending |
+| Order Tracking | Pending | Pending |
+| Super Admin | Pending | Pending |
+| Store Admin | Pending | Pending |
+| Rider Portal | Pending | Pending |
+
+<!--
+Enable the following image references after uploading actual screenshots.
+
+### Desktop Homepage
+![Desktop Homepage](docs/screenshots/desktop-home.png)
+
+### Mobile Shopping Experience
+![Mobile Homepage](docs/screenshots/mobile-home.png)
+
+### Customer Account
+![Customer Account](docs/screenshots/customer-account.png)
+
+### Shopping Cart and Checkout
+![Checkout](docs/screenshots/checkout.png)
+
+### Super Admin Dashboard
+![Super Admin](docs/screenshots/super-admin.png)
+
+### Store Admin Dashboard
+![Store Admin](docs/screenshots/store-admin.png)
+
+### Rider Portal
+![Rider Portal](docs/screenshots/rider-dashboard.png)
+-->
+
+### Future UI Design Concepts
+
+The following design concepts are planned visual directions,
+not screenshots of implemented features.
+
+<!--
+### Future Customer Website
+![Website Concept](docs/concepts/future-website.png)
+
+### Customer Mobile Application
+![Customer App Concept](docs/concepts/customer-app.png)
+
+### Advanced Admin Dashboard
+![Admin Concept](docs/concepts/admin-dashboard.png)
+
+### Rider Mobile Application
+![Rider App Concept](docs/concepts/rider-app.png)
+-->
+
+---
+
+## 06. Business Model
+
+ORGANIGO follows a planned Hybrid SaaS + Marketplace model.
+
+```mermaid
+flowchart TD
+    A[ORGANIGO] --> B[Own Stores]
+    A --> C[Franchise Stores]
+    A --> D[Partner Stores]
+
+    B --> E[Branch Inventory]
+    C --> F[Independent Store Dashboard]
+    D --> G[Independent Online Store]
+
+    E --> H[Customer Orders]
+    F --> H
+    G --> I[Optional Shared Marketplace]
+    I --> H
+
+    H --> J[Delivery Network]
+
+    style A fill:#16823B,color:#fff
+    style H fill:#F58A1F,color:#fff
+```
+
+### Own Store Model
+
+- ORGANIGO-owned branches.
+- Centralized brand management.
+- Branch-wise stock and pricing.
+- Local delivery management.
+
+### Franchise Model — Planned
+
+- Independent branch dashboard.
+- Franchise management.
+- Centralized operational policies.
+- Revenue and settlement reporting.
+
+### Partner Store Model — Planned
+
+- Independent online storefront.
+- Organization-level data separation.
+- Store-specific inventory.
+- Optional marketplace listing.
+- Partner onboarding and approval.
+
+---
+
+## 07. Customer Platform
+
+The customer platform is designed to provide:
+
+| Module | Capabilities |
+|---|---|
+| Authentication | Login, signup, OTP and password |
+| Homepage | Categories, offers and product discovery |
+| Search | Product search and suggestions |
+| Product Details | Images, pricing and variants |
+| Shopping Cart | Quantity and cart management |
+| Addresses | Saved addresses and map selection |
+| Checkout | Address, payment and order placement |
+| Payments | COD and planned online UPI |
+| My Orders | Order history and cancellation |
+| Tracking | Order status and delivery updates |
+| Account | Profile and account management |
+| Support | Customer assistance |
+| Privacy | Account and data protection |
+
+Individual features require end-to-end verification.
+
+---
+
+## 08. Super Admin Platform
+
+The Super Admin is intended to control the overall platform.
+
+- Organization management.
+- Branch management.
+- Store onboarding.
+- User and role management.
+- Platform configuration.
+- Delivery settings.
+- Business analytics.
+- Financial reporting.
+- Security and audit monitoring.
+- Franchise and partner management.
+
+---
+
+## 09. Store Admin Platform
+
+Store administration is designed around daily business operations.
+
+| Module | Purpose |
+|---|---|
+| Dashboard | Store performance overview |
+| Products | Product creation and management |
+| Categories | Category and subcategory management |
+| Inventory | Branch-wise stock control |
+| Purchases | Purchase records |
+| Suppliers | Supplier management |
+| Orders | Order processing |
+| Riders | Delivery assignment |
+| Customers | Authorized customer management |
+| Finance | Revenue and expense records |
+| Reports | Business performance analysis |
+| Settings | Store and delivery configuration |
+
+Finance and reporting capabilities require further implementation
+and verification.
+
+---
+
+## 10. Rider Platform
+
+The rider platform is designed for assigned delivery operations.
+
+- Secure rider login.
+- Assigned order visibility.
+- Delivery address access when authorized.
+- Delivery navigation.
+- Order pickup.
+- Delivery status updates.
+- Delivery completion.
+- Customer data minimization.
+- Delivery history.
+
+Riders must not have unrestricted access to customer,
+inventory or organization records.
+
+---
+
+## 11. Role-Based Access Control
+
+| Role | Responsibility |
+|---|---|
+| Owner / Super Admin | Overall platform control |
+| General Manager | Business operations |
+| Store Manager | Branch management |
+| Order Manager | Order processing |
+| Inventory Manager | Stock and purchases |
+| Accountant | Finance and accounting |
+| Customer Support | Customer assistance |
+| Rider | Assigned deliveries |
+| Customer | Shopping and account management |
+
+All permissions must be validated by the backend.
+
+Frontend visibility alone is not a security control.
+
+---
+
+## 12. System Architecture
+
+```mermaid
+flowchart TD
+    A[Customer Browser] --> D[React Frontend]
+    B[Admin Browser] --> D
+    C[Rider Browser] --> D
+
+    D --> E[HTTPS API Requests]
+    E --> F[Express Backend]
+
+    F --> G[Authentication]
+    G --> H[Role Authorization]
+    H --> I[Organization and Branch Validation]
+    I --> J[Business Logic]
+
+    J --> K[Product Service]
+    J --> L[Inventory Service]
+    J --> M[Order Service]
+    J --> N[Delivery Service]
+
+    K --> O[(MongoDB Atlas)]
+    L --> O
+    M --> O
+    N --> O
+
+    style D fill:#16823B,color:#fff
+    style F fill:#F58A1F,color:#fff
+    style O fill:#0D5F2B,color:#fff
+```
+
+---
+
+## 13. Database Architecture
+
+Conceptual business relationships:
+
+```mermaid
+erDiagram
+    ORGANIZATION ||--o{ BRANCH : manages
+    ORGANIZATION ||--o{ ORGANIZATION_MEMBER : contains
+    BRANCH ||--o{ INVENTORY : maintains
+    PRODUCT ||--o{ INVENTORY : stocked_as
+    CATEGORY ||--o{ PRODUCT : contains
+    USER ||--o{ ORDER : places
+    BRANCH ||--o{ ORDER : processes
+    BRANCH ||--o{ PURCHASE : records
+    SUPPLIER ||--o{ PURCHASE : supplies
+    INVENTORY ||--o{ STOCK_MOVEMENT : tracks
+    BRANCH ||--o{ DELIVERY_SETTINGS : configures
+```
+
+### Core Data Models
+
+- User
+- Organization
+- OrganizationMember
+- Branch
 - Product
+- Category
 - Inventory
-- StockMovement
 - InventoryAlert
+- StockMovement
 - Purchase
 - Supplier
-Intended stock operations
-- Opening stock entered by an administrator
-- Stock deduction after a confirmed order according to the final order
-  policy
-- Stock restoration on eligible cancellation
-- Stock addition from purchase entries
-- Damage, expiry, and manual adjustment records
-- Supplier purchase quantity, purchase rate, total, and date
-- Branch-wise inventory visibility
-These operations must be tested for duplicate requests, failed orders,
-concurrent orders, and cancellation edge cases before launch. Use
-database transactions or other safe consistency controls where supported
-by the deployment architecture.
-12. Order and delivery workflow
-The customer order route is:
-/api/orders
-The recorded customer order flow includes:
-1. Customer submits checkout.
-2. Backend validates the customer and address.
-3. Backend loads applicable delivery settings.
-4. Backend checks product prices and stock on the server.
-5. Backend creates the order.
-6. Store staff process the order.
-7. Admin or authorized staff assign a rider.
-8. Rider delivers the order.
-9. Order status is updated.
-Recorded order statuses include:
-Order Placed
-Confirmed
-Packed
-Out for Delivery
-Delivered
-Cancelled
-The exact allowed transitions and stock effects should be enforced on
-the backend. Do not trust prices, delivery fees, stock counts, or role
-permissions sent by the browser.
-Delivery configuration
-The current initial branch configuration has been recorded as:
-storeCode: CHAIBASA_MAIN
-storeName: ORGANIGO Chaibasa
-latitude: 22.5504
-longitude: 85.8025
-deliveryRadius: 10 km
-active: true
-Treat these as initial development values and verify the database before
-production.
-13. Payments
-The intended initial payment methods are:
-- Online UPI
-- Cash on Delivery (COD)
-Do not mark an online payment as successful based only on a frontend
-response. A production payment integration needs server-side
-verification, secure webhook handling, idempotency, and reconciliation.
+- Order
+- DeliverySettings
+- SignupOTP
 
-Payment gateway selection and production credentials are not documented
-as finalized here.
-14. Local development setup
-Prerequisites
-Install:
-- Node.js and npm
+Actual schema relationships must be verified against source code.
+
+---
+
+## 14. Product Management
+
+The product architecture is intended to support:
+
+- Fruits and vegetables.
+- Milk and dairy.
+- Bakery and bread.
+- Fresh-cut products.
+- Salads and juices.
+- Grocery products.
+- Vegetable snacks.
+- Retail and wholesale pricing.
+- Product variants.
+- Normal and premium quality options.
+- Special offers.
+- Product availability.
+- Branch-wise stock.
+
+Product pricing and availability must be validated on the server.
+
+---
+
+## 15. Inventory Management
+
+```mermaid
+flowchart LR
+    A[Supplier] --> B[Purchase]
+    B --> C[Stock Entry]
+    C --> D[Branch Inventory]
+    D --> E[Customer Order]
+    E --> F[Stock Deduction]
+    E --> G[Eligible Cancellation]
+    G --> H[Stock Restoration]
+    D --> I[Damage or Expiry]
+    I --> J[Stock Adjustment]
+```
+
+### Inventory Controls
+
+- Opening stock.
+- Purchase-based stock addition.
+- Order-based stock deduction.
+- Eligible cancellation restoration.
+- Low-stock alerts.
+- Damage and expiry records.
+- Stock movement history.
+- Branch-wise stock isolation.
+- Concurrent order validation.
+
+---
+
+## 16. Order Lifecycle
+
+```mermaid
+flowchart TD
+    A[Customer Places Order] --> B[Server Validation]
+    B --> C{Stock and Delivery Available?}
+    C -->|No| D[Reject Order]
+    C -->|Yes| E[Order Placed]
+    E --> F[Confirmed]
+    F --> G[Packed]
+    G --> H[Rider Assigned]
+    H --> I[Out for Delivery]
+    I --> J[Delivered]
+    E -. Eligible Cancellation .-> K[Cancelled]
+    F -. Policy Dependent .-> K
+
+    style J fill:#16823B,color:#fff
+    style K fill:#DC2626,color:#fff
+```
+
+Order transitions and inventory effects must be enforced
+through backend business rules.
+
+---
+
+## 17. Delivery & Location System
+
+| Configuration | Initial Value |
+|---|---|
+| Launch City | Chaibasa |
+| District | West Singhbhum |
+| State | Jharkhand |
+| Country | India |
+| PIN Code | 833201 |
+| Branch Code | CHAIBASA_MAIN |
+| Planned Delivery Radius | 10 KM |
+| Hub Latitude | 22.5504 |
+| Hub Longitude | 85.8025 |
+
+### Location Capabilities
+
+- GPS-based location selection.
+- Interactive map picker.
+- Draggable map marker.
+- Address search.
+- Reverse geocoding.
+- Saved customer addresses.
+- Delivery distance calculation.
+- Branch-wise delivery configuration.
+- Delivery availability validation.
+
+Delivery eligibility must be checked on the backend.
+
+---
+
+## 18. Payment System
+
+| Payment Method | Status |
+|---|---|
+| Cash on Delivery | Development and Testing |
+| UPI | Planned |
+| Debit Card | Future |
+| Credit Card | Future |
+| Digital Wallet | Future |
+
+Online payment integration must include:
+
+- Server-side payment verification.
+- Secure payment webhooks.
+- Duplicate payment protection.
+- Refund management.
+- Payment reconciliation.
+- Transaction history.
+
+---
+
+## 19. API Architecture
+
+| API Area | Purpose |
+|---|---|
+| `/api/auth` | Authentication |
+| `/api/products` | Product management |
+| `/api/categories` | Category management |
+| `/api/addresses` | Customer addresses |
+| `/api/customer` | Customer profile |
+| `/api/orders` | Order management |
+| `/api/inventory` | Inventory operations |
+| `/api/organizations` | Organization management |
+| `/api/branches` | Branch management |
+| `/api/delivery-settings` | Delivery configuration |
+
+These are representative API areas.
+Verify exact route paths and middleware in the backend.
+
+### Address API
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/api/addresses` | List addresses |
+| POST | `/api/addresses` | Create address |
+| PUT | `/api/addresses/:id` | Update address |
+| DELETE | `/api/addresses/:id` | Delete address |
+| PATCH | `/api/addresses/:id/default` | Set default |
+| PATCH | `/api/addresses/:id/select` | Select address |
+
+---
+
+## 20. Repository Structure
+
+```text
+ORGANIGO/
+│
+├── backend/
+│   ├── models/
+│   ├── routes/
+│   ├── middleware/
+│   ├── utils/
+│   ├── server.js
+│   └── package.json
+│
+├── src/
+│   ├── components/
+│   ├── context/
+│   ├── layouts/
+│   ├── pages/
+│   ├── services/
+│   ├── styles/
+│   └── utils/
+│
+├── public/
+│
+├── docs/                     # Planned documentation assets
+│   ├── screenshots/
+│   └── concepts/
+│
+├── package.json
+├── vite.config.js
+├── index.html
+└── README.md
+```
+
+This is a representative structure.
+The actual repository is the source of truth.
+
+---
+
+## 21. Local Development Setup
+
+### Prerequisites
+
+- Node.js
+- npm
 - Git
-- MongoDB Atlas account or another MongoDB deployment
-- A code editor such as Visual Studio Code
-Clone the repository
-If setting up a new computer:
-git clone <YOUR-ORGANIGO-REPOSITORY-URL>
+- MongoDB Atlas
+- Visual Studio Code
+
+### Clone Repository
+
+```bash
+git clone https://github.com/paramjeetmahato-blip/ORGANIGO.git
 cd ORGANIGO
-Replace the placeholder with the actual repository URL. Do not publish
-private repository credentials in this README.
-Install frontend dependencies
-From the repository root:
+```
+
+### Install Frontend Dependencies
+
+```bash
 npm install
-Configure the backend
-Open the backend directory:
+```
+
+### Install Backend Dependencies
+
+```bash
 cd backend
 npm install
-Create or configure the backend environment file using the variable
-names expected by the backend source code. At minimum, the backend needs
-a valid MongoDB connection string and the authentication/security
-configuration used by the application.
+```
 
-Do not guess environment variable names. Inspect the backend
-configuration and existing example environment file, if present.
-Start the backend
-Use the script defined in backend/package.json. For example, if the
-project defines a dev script:
-npm run dev
-Keep the backend terminal running. The recorded backend port is 5000.
-Start the frontend
-Open a second terminal at the repository root:
-npm run dev
-The recorded Vite development address is:
-https://localhost:5173/
-The project has used Vite's basic SSL plugin and a proxy from /api to:
-http://localhost:5000
-A local development certificate may trigger a browser security warning.
-Do not bypass certificate warnings on unfamiliar public websites. For
-local development, verify that the certificate is the one generated by
-the local Vite setup.
-15. Environment configuration
-Environment variable names can change. Inspect the backend source and
-package configuration before creating or modifying .env.
+### Configure Environment
 
-Typical configuration categories include:
+Create a backend `.env` file using the environment variable
+names required by the current backend configuration.
 
-  Category                    Purpose
-  MongoDB connection string   Database connectivity
-JWT or session secret       Authentication token security
-OTP configuration           Signup/login verification behaviour
-Port                        Backend listening port
-CORS settings               Allowed frontend origins
-Environment mode            Development or production
+Example:
 
-Never commit real values. Use placeholders in documentation and keep
-actual secrets in local environment files or a managed secrets service.
-
-Example placeholder only:
-MONGODB_URI=your_mongodb_connection_string
-JWT_SECRET=replace_with_a_long_random_secret
+```env
+MONGO_URI=your_mongodb_connection_string
+JWT_SECRET=your_secure_random_secret
 PORT=5000
-The example above is illustrative. Use the exact variable names required
-by the current backend code.
-16. Build and verification
-From the frontend repository root:
+NODE_ENV=development
+```
+
+Never publish real credentials.
+
+### Start Backend
+
+```bash
+cd backend
+npm run dev
+```
+
+### Start Frontend
+
+Open another terminal in the project root.
+
+```bash
+npm run dev
+```
+
+| Service | Development Port |
+|---|---|
+| Frontend | 5173 |
+| Backend | 5000 |
+
+### Production Build
+
+```bash
 npm run build
-A successful Vite build ends with a message similar to:
-✓ built
-The project has previously built successfully. Vite has also displayed a
-warning that a JavaScript bundle is larger than 500 kB after
-minification. This warning does not by itself mean the build failed.
+```
 
-Before a release, verify:
-- Customer signup and login
-- Admin authentication and authorization
-- Product and category loading
-- Cart persistence and quantity changes
-- Checkout and server-side price validation
-- Address create, edit, select, default, and delete
-- GPS permission and manual map pin selection
-- Order creation and status updates
-- Inventory deduction and restoration
-- Branch delivery-radius validation
-- Mobile and desktop layout
-- Production build and deployed API configuration
-17. Security and data protection
-Security requirements for development and launch:
-- Never commit .env files, passwords, database credentials, JWT
-  secrets, OTP secrets, or private tokens.
-- Use separate development and production credentials.
-- Restrict database network access and database-user permissions.
-- Validate all input on the backend.
-- Authenticate protected endpoints.
-- Authorize organization, branch, and role access on every relevant
-  request.
-- Never trust prices, totals, stock, delivery eligibility, or payment
-  status supplied by the browser.
-- Rate-limit sensitive endpoints such as login and OTP requests.
-- Use HTTPS in production.
-- Configure CORS for known production origins.
-- Avoid logging passwords, tokens, OTPs, or sensitive customer data.
-- Back up the database before migrations or destructive operations.
-- Test error handling and concurrent order scenarios.
-18. Current development status
-The following reflects the latest development notes recorded for this
-project. It is not a substitute for checking the current source code and
-running the application.
-Implemented or present in the codebase
-- React/Vite customer application
-- Express/Mongoose backend
-- MongoDB data models for organizations, branches, products,
-  inventory, orders, users, and related domains
-- Customer address API route
-- Customer address page
-- Leaflet-based map picker
-- CARTO Voyager, OpenStreetMap, and Esri satellite layers in the map
-  picker
-- Customer layout and responsive navigation work
-- Vite /api proxy configuration
-- Frontend production build completing successfully
-In progress or requiring verification
-- My Addresses page loading performance
-- Address API request timing and browser Network inspection
-- Nominatim request frequency and debounce behaviour
-- Full end-to-end checkout and order lifecycle testing
-- Inventory consistency under order/cancellation scenarios
-- Role and branch permission testing
-- Rider workflow validation
-- Production-ready payment integration
-- Production hosting, monitoring, and backups
-Known build warning
-The Vite build has reported a JavaScript chunk larger than 500 kB after
-minification. Consider route-level lazy loading and code splitting after
-core customer flows are stable. Do not change build configuration merely
-to hide the warning.
-19. Known issues and next priorities
-Priority 1 --- Diagnose My Addresses loading
-The page has displayed Loading addresses... for longer than expected.
+---
 
-The current loading state is cleared after the address-loading request
-finishes. The next diagnostic step is:
-1. Open the browser Developer Tools.
-2. Select Network.
-3. Clear the Network log.
-4. Remove any text from the Network filter box.
-5. Select Fetch/XHR, not JS.
-6. Reload the My Addresses page.
-7. Find /api/addresses.
-8. Record its status code and total request time.
-9. If it is pending or fails, inspect backend logs and the request
-   response.
-Do not assume the map tiles cause this loading state until the API
-request has been checked.
-Priority 2 --- Reduce unnecessary geocoding calls
-The address page calls reverse geocoding after map location changes.
-Repeated map clicks or marker dragging can generate unnecessary
-requests. A carefully implemented debounce and request cancellation
-strategy should be considered without breaking GPS and search selection.
-Priority 3 --- Validate the complete address journey
-Test:
-- Open My Addresses
-- Load existing saved addresses
-- Add a new address
-- Search for a location
-- Use current GPS location
-- Move the map marker
-- Save an address
-- Edit an address
-- Set default address
-- Select an address
-- Delete an address
-- Confirm checkout uses the selected saved address
-Priority 4 --- Validate inventory and orders
-Test stock deduction, cancellation restoration, purchases,
-damaged/expired stock, and branch isolation using test data before real
-customer orders.
-Priority 5 --- Production readiness
-Complete payment verification, deployment configuration, logging,
-monitoring, backups, and security review before public launch.
-20. Development guidelines
-To keep the project stable:
-1. Inspect the existing file before replacing it.
-2. Make focused changes rather than unrelated rewrites.
-3. Preserve existing data and API contracts unless a migration is
-   planned.
-4. Back up data before destructive operations.
-5. Test one feature at a time.
-6. Run npm run build after frontend changes.
-7. Check backend logs after API changes.
-8. Test both mobile and desktop layouts.
-9. Confirm that backend authorization protects every sensitive
-   operation.
-10. Record new environment variables and setup steps in this README
-    without adding secret values.
-21. Future roadmap
-The following are future goals and should not be interpreted as
-completed features.
-Phase 1 --- Chaibasa MVP
-- Stabilize customer browsing and checkout
-- Complete saved address and delivery-location experience
-- Validate branch delivery settings
-- Complete inventory and order lifecycle testing
-- Launch with a focused range of fast-moving products
-- Establish reliable sourcing and delivery operations
-Phase 2 --- Operational growth
-- Improve admin dashboards and reports
-- Strengthen supplier and purchase workflows
-- Add and validate rider workflows
-- Improve customer support tools
-- Add operational monitoring and performance improvements
-Phase 3 --- Multi-branch expansion
-- Add more ORGANIGO branches
-- Strengthen organization and branch permissions
-- Support local stock and branch-specific delivery settings
-- Improve centralized finance and reporting
-Phase 4 --- Franchise and partner marketplace
-- Enable approved franchise and partner stores
-- Provide isolated store dashboards and online storefronts
-- Introduce controlled shared marketplace listings
-- Add partner onboarding, approval, and settlement workflows
-22. Brand guidelines
-Brand identity
-ORGANIGO
+## 22. Deployment Architecture
 
-Primary message:
+```mermaid
+flowchart LR
+    A[Developer] --> B[GitHub Main Branch]
+    B --> C[Vercel Frontend]
+    B --> D[Render Backend]
+    C --> D
+    D --> E[(MongoDB Atlas)]
+    F[Customer] --> C
 
-Freshness • Trust • Convenience
+    style C fill:#181717,color:#fff
+    style D fill:#46E3B7,color:#000
+    style E fill:#16823B,color:#fff
+```
 
-Supporting line:
+### Testing Environment
 
-Eat Healthy. Live Fresh.
-Colour direction
-The preferred brand combination is green and orange.
+| Service | Provider |
+|---|---|
+| Frontend | Vercel |
+| Backend | Render |
+| Database | MongoDB Atlas |
+| Source Control | GitHub |
+| Deployment Branch | main |
 
-Suggested starting palette:
+[Customer Testing Website](https://organigo-testing.vercel.app/)
 
-  Usage                     Colour                  Hex
-  Primary green             ORGANIGO Green          #16823B
-Dark green                ORGANIGO Dark Green     #0D5F2B
-Light green background    ORGANIGO Light Green    #EAF7ED
-Accent orange             ORGANIGO Orange         #F58A1F
-Light orange background   ORGANIGO Light Orange   #FFF1E2
-White                     White                   #FFFFFF
-Main text                 Dark neutral            #26352A
-Borders                   Light green-grey        #E2EDE4
+[Admin Testing Portal](https://organigo-testing.vercel.app/admin-login)
 
-Use green for primary brand elements and orange for secondary emphasis,
-offers, and selected call-to-action accents. Maintain readable contrast
-and consistent use across customer, admin, and mobile interfaces.
-Project disclaimer
-This README describes the current project direction and development
-notes. It is not a guarantee that every listed feature is complete,
-tested, or deployed. Confirm implementation in the source code, backend
-routes, database, and live environment before making business or
-operational decisions.
-ORGANIGO --- Freshness • Trust • Convenience
-Eat Healthy. Live Fresh.
+> Testing environments must not be treated as production
+> environments. Do not use real customer data until security
+> and production readiness checks are complete.
+
+---
+
+## 23. Security Architecture
+
+Security is a core requirement of ORGANIGO.
+
+```mermaid
+flowchart TD
+    A[Incoming Request] --> B[HTTPS]
+    B --> C[Rate Limiting]
+    C --> D[Authentication]
+    D --> E[Role Authorization]
+    E --> F[Organization Validation]
+    F --> G[Branch Validation]
+    G --> H[Input Validation]
+    H --> I[Authorized Database Operation]
+```
+
+### Security Requirements
+
+- JWT-based authentication.
+- Secure password hashing.
+- OTP rate limiting.
+- Backend role authorization.
+- Organization-level data isolation.
+- Branch-level access validation.
+- Customer data protection.
+- Rider privacy controls.
+- Server-side price validation.
+- Server-side stock validation.
+- Secure environment variables.
+- Restricted CORS configuration.
+- HTTPS communication.
+- Database access restrictions.
+- Secure payment verification.
+- Database backups.
+- Audit logging.
+- Dependency vulnerability monitoring.
+
+### Production Security Checklist
+
+- [ ] Disable developer OTP mode.
+- [ ] Rotate testing credentials.
+- [ ] Restrict production CORS.
+- [ ] Verify role-based permissions.
+- [ ] Verify organization and branch isolation.
+- [ ] Validate rider data privacy.
+- [ ] Complete API security testing.
+- [ ] Configure production backups.
+- [ ] Configure error monitoring.
+- [ ] Review payment security.
+- [ ] Complete production security audit.
+
+---
+
+## 24. Development Status
+
+| Module | Status |
+|---|---|
+| React Frontend | Implemented |
+| Express Backend | Implemented |
+| MongoDB Models | Implemented |
+| Customer Authentication | Testing |
+| Homepage | Continuous Improvement |
+| Customer Account | Continuous Improvement |
+| Address Management | Testing |
+| Map and GPS | Testing |
+| Product Management | Testing |
+| Inventory Management | Testing |
+| Cart and Checkout | Testing |
+| COD Payment | Testing |
+| Super Admin | Development and Testing |
+| Store Admin | Development and Testing |
+| Rider Portal | Development and Testing |
+| Online Payments | Planned |
+| Customer Mobile App | Planned |
+| Rider Mobile App | Planned |
+| Franchise System | Planned |
+| Shared Marketplace | Planned |
+| Production Launch | Pending |
+
+Status is based on development documentation and must be
+verified against the latest source code and deployment.
+
+---
+
+## 25. Current Development Priorities
+
+### Priority 1 — Customer Experience
+
+- Improve homepage and landing page.
+- Improve mobile and desktop responsiveness.
+- Refine customer account design.
+- Optimize address loading.
+- Improve product search.
+- Validate checkout and order tracking.
+
+### Priority 2 — Store Operations
+
+- Validate product visibility.
+- Improve inventory management.
+- Validate branch-level pricing.
+- Improve order management.
+- Verify rider assignment.
+
+### Priority 3 — Security
+
+- Complete role-based access testing.
+- Improve rider privacy.
+- Remove insecure testing configurations before launch.
+- Verify organization isolation.
+
+### Priority 4 — Performance
+
+- Route-level code splitting.
+- Optimize JavaScript bundle size.
+- Optimize product images.
+- Reduce unnecessary API requests.
+- Optimize database queries.
+- Debounce geocoding requests.
+
+---
+
+## 26. Launch Roadmap
+
+```mermaid
+gantt
+    title ORGANIGO Proposed Launch Roadmap
+    dateFormat YYYY-MM-DD
+    axisFormat %d %b
+
+    section Week 1
+    Customer UI Improvements       :a1, 2026-12-19, 7d
+
+    section Week 2
+    Admin and Inventory Testing    :a2, after a1, 7d
+
+    section Week 3
+    Rider and Security Testing      :a3, after a2, 7d
+
+    section Week 4
+    Production Preparation         :a4, after a3, 7d
+```
+
+This is an illustrative 28-day development schedule,
+not a guaranteed launch date.
+
+### Phase 1 — Chaibasa MVP
+
+- Launch with approximately 30–50 selected products.
+- Stabilize customer website.
+- Validate store administration.
+- Validate delivery operations.
+- Complete security testing.
+
+### Phase 2 — Operational Growth
+
+- Improve business analytics.
+- Strengthen supplier management.
+- Improve accounting and reporting.
+- Develop mobile applications.
+
+### Phase 3 — Multi-Branch Expansion
+
+- Add additional branches.
+- Centralize business monitoring.
+- Improve branch-wise inventory.
+- Strengthen delivery operations.
+
+### Phase 4 — Franchise & Marketplace
+
+- Franchise onboarding.
+- Partner store onboarding.
+- Independent storefronts.
+- Marketplace integration.
+- Settlement management.
+
+---
+
+## 27. Brand Identity
+
+### Brand Name
+
+**ORGANIGO**
+
+### Brand Message
+
+**Freshness • Trust • Convenience**
+
+### Tagline
+
+**Eat Healthy. Live Fresh.**
+
+### Brand Color Palette
+
+| Color | HEX | Usage |
+|---|---|---|
+| ORGANIGO Green | `#16823B` | Primary branding |
+| Dark Green | `#0D5F2B` | Premium accents |
+| Light Green | `#EAF7ED` | Backgrounds |
+| Orange | `#F58A1F` | Offers and actions |
+| Light Orange | `#FFF1E2` | Highlights |
+| White | `#FFFFFF` | Clean surfaces |
+| Dark Neutral | `#26352A` | Typography |
+| Border | `#E2EDE4` | Dividers |
+
+### Design Principles
+
+- Clean and minimal interfaces.
+- Mobile-first shopping experience.
+- Premium grocery photography.
+- Consistent typography.
+- Accessible color contrast.
+- Responsive desktop layouts.
+- Fast and intuitive navigation.
+- Consistent customer and admin experiences.
+
+---
+
+## 28. Development Guidelines
+
+- Inspect existing code before modifying files.
+- Preserve working functionality.
+- Back up important data before destructive changes.
+- Remove duplicate code only after reference verification.
+- Keep changes focused and maintainable.
+- Verify mobile and desktop layouts.
+- Run production builds after frontend changes.
+- Test backend APIs after server changes.
+- Never commit environment secrets.
+- Document important architectural decisions.
+- Review changes before pushing to main.
+- Keep security requirements integrated throughout development.
+
+---
+
+## 29. Release Checklist
+
+- [ ] Customer registration and login.
+- [ ] Product and category visibility.
+- [ ] Product pricing validation.
+- [ ] Cart functionality.
+- [ ] Address creation and selection.
+- [ ] GPS and map functionality.
+- [ ] Checkout and COD.
+- [ ] Order creation.
+- [ ] Inventory deduction.
+- [ ] Cancellation and stock restoration.
+- [ ] Admin authorization.
+- [ ] Rider assignment.
+- [ ] Rider privacy protection.
+- [ ] Delivery radius validation.
+- [ ] Mobile responsiveness.
+- [ ] Desktop responsiveness.
+- [ ] Production build.
+- [ ] Database backup.
+- [ ] Security review.
+- [ ] Actual website screenshots.
+- [ ] Future UI concept images.
+- [ ] Production launch approval.
+
+---
+
+## 30. Project Disclaimer
+
+ORGANIGO is currently under active development.
+
+This documentation describes implemented components,
+development work and future architectural goals.
+
+Planned features must not be represented as completed
+or production-ready until implementation and testing
+have been verified.
+
+---
+
+<div align="center">
+
+# ORGANIGO
+
+### Building the Future of Local Grocery Commerce
+
+**Freshness • Trust • Convenience**
+
+**Eat Healthy. Live Fresh.**
+
+Made for India 🇮🇳
+
+Starting from Chaibasa, Jharkhand.
+
+![Development](https://img.shields.io/badge/Development-Active-16823B?style=for-the-badge)
+![Mission](https://img.shields.io/badge/Mission-Fresh%20For%20Everyone-F58A1F?style=for-the-badge)
+
+**ORGANIGO — From Local Stores to a Connected Commerce Ecosystem.**
+
+</div>
