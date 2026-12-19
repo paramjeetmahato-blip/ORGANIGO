@@ -56,3 +56,7 @@ Brand copy review at 2ee924f. Replaced two hardcoded delivery slogans with label
 ## 2026-12-19 Tagline
 
 Verify testing API returns the approved tagline after deployment. Trademark clearance remains separate.
+
+## Account layout refresh
+
+Verify saved address edit and WhatsApp request with a test customer. Final warning positioning still needs visual confirmation.

@@ -100,3 +100,7 @@ Brand copy review at 2ee924f. Replaced two hardcoded delivery slogans with label
 ## 2026-12-19 Tagline
 
 main rollback checkpoint a9ef217.
+
+## Account layout refresh
+
+Preserved README b5f85cb. Recovery branch backup/pre-account-a790374.

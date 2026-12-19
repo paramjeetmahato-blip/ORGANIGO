@@ -72,3 +72,7 @@ Brand copy review at 2ee924f. Replaced two hardcoded delivery slogans with label
 ## 2026-12-19 Tagline
 
 Central default tagline now reads Picked Fresh. Made Yours.
+
+## Account layout refresh
+
+Phone actions stack. Desktop separates the sidebar from content. Cart retry moves below account content.

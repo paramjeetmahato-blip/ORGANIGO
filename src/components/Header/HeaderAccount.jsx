@@ -125,13 +125,13 @@ function HeaderAccount({
                 <span className="organigo-account-profile-info">
                   <strong>{name}</strong>
                   <span>{phone ? "Mobile ending in "+String(phone).slice(-4) : "View your profile"}</span>
-                  <small>Manage your account <span>→</span></small>
+                  <small>Manage profile &rarr;</small>
                 </span>
 
-                <span className="organigo-account-profile-arrow">›</span>
+
               </Link>
 
-              <nav className="organigo-account-menu">
+              <nav className="organigo-account-menu" aria-label="Account links">
                 {menuItems.map((item) => (
                   <Link
                     to={item.path}
@@ -171,9 +171,7 @@ function HeaderAccount({
                 <span>Logout</span>
               </button>
 
-              <div className="organigo-account-footer">
-                {brand.name} · Freshness • Trust • Convenience
-              </div>
+
             </aside>
           </div>
         )}

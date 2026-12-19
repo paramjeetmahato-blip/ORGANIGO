@@ -43,3 +43,7 @@ Brand copy review at 2ee924f. Replaced two hardcoded delivery slogans with label
 ## 2026-12-19 Tagline
 
 One shared JSON change. No duplicate page literals.
+
+## Account layout refresh
+
+Removed redundant address labels, drawer footer and duplicate profile controls.

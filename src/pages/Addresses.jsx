@@ -1064,51 +1064,21 @@ function Addresses() {
 
       <div className="addresses-container">
 
-        <div className="my-addresses-header">
-
-          <h1>My Addresses</h1>
-
-        </div>
-
-        <div className="my-addresses-actions">
-
-          <button
-            type="button"
-            className="my-address-action"
-            onClick={handleAddNew}
-          >
-            <span className="my-address-action-icon">
-              ADD
-            </span>
-
-            <span>Add new address</span>
-
-            <span className="my-address-arrow">
-              &gt;
-            </span>
+        <header className="book-title">
+          <h1>Delivery addresses</h1>
+          <p>Choose where you want your orders delivered.</p>
+        </header>
+        <div className="book-actions">
+          <button type="button" onClick={handleAddNew}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Add new address
           </button>
-
-          <button
-            type="button"
-            className="my-address-action"
-            onClick={requestAddressOnWhatsApp}
-          >
-            <span className="my-address-whatsapp">
-              SHARE
-            </span>
-
-            <span>Request address from someone else</span>
-
-            <span className="my-address-arrow">
-              &gt;
-            </span>
+          <button type="button" onClick={requestAddressOnWhatsApp}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 1-11.5 7.2L4 20l1.4-4.5A8 8 0 1 1 20 11Z"/><path d="M9 11h6m-3-3v6"/></svg>
+            Request via WhatsApp
           </button>
-
         </div>
-
-        <div className="my-addresses-section-heading">
-          Your saved addresses
-        </div>
+        {addresses.length > 0 && <h2 className="book-count">Saved addresses ({addresses.length})</h2>}
 
         {message && (
           <p className={`addresses-message ${messageType}`}>
@@ -1120,16 +1090,21 @@ function Addresses() {
 
           {addresses.length === 0 ? (
 
-            <div className="addresses-empty">
-
-              <span>NO ADDRESS</span>
-
-              <h2>No saved addresses</h2>
-
-              <p>
-                Add your delivery address to get started.
-              </p>
-
+            <div className="book-empty">
+              <svg viewBox="0 0 164 112" aria-hidden="true" fill="none" strokeLinejoin="round">
+                <circle cx="82" cy="53" r="50" fill="#eef5e9"/>
+                <g stroke="#296445" strokeWidth="2">
+                  <path fill="#fff" d="M25 49l37-11 40 11 37-11v54l-37 11-40-11-37 11z"/>
+                  <path stroke="#aac8ac" d="M62 38v54m40-43v54M26 65l36 8 40-9 36 11M40 45l9 25-11 28m92-57-15 29 9 26"/>
+                  <path strokeDasharray="3 4" strokeLinecap="round" d="M42 83q14-14 29-4t34 0l16-18"/>
+                  <circle cx="42" cy="83" r="3" fill="#194c32"/>
+                  <path fill="var(--brand-primary)" d="M82 70S58 45 58 31a24 24 0 1 1 48 0c0 14-24 39-24 39z"/>
+                  <path fill="#fff" stroke="none" d="M70 30l12-10 12 10v12h-9v-8h-6v8h-9z"/>
+                </g>
+                <circle cx="121" cy="61" r="5" fill="var(--brand-secondary)"/>
+              </svg>
+              <h2>No saved addresses yet</h2>
+              <p>Save your home or work address for faster checkout.</p>
             </div>
 
           ) : (

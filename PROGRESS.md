@@ -68,3 +68,7 @@ Brand copy review at 2ee924f. Replaced two hardcoded delivery slogans with label
 ## 2026-12-19 Tagline
 
 Build and branding route test passed. New text present in built assets.
+
+## Account layout refresh
+
+Fixture checks at 360x800, 390x844 and 1366x768. Build, targeted lint and 17 frontend tests passed.

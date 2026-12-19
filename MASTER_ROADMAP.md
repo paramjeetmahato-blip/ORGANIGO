@@ -90,3 +90,7 @@ Brand copy review at 2ee924f. Replaced two hardcoded delivery slogans with label
 ## 2026-12-19 Tagline
 
 Owner selected Picked Fresh. Made Yours.
+
+## Account layout refresh
+
+Account and delivery address presentation updated.

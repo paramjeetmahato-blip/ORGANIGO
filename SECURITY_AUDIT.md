@@ -43,3 +43,7 @@ Brand copy review at 2ee924f. Replaced two hardcoded delivery slogans with label
 ## 2026-12-19 Tagline
 
 No authorization changes. Published revisions retain precedence.
+
+## Account layout refresh
+
+Masked sidebar phone. No access or data mutations changed.

@@ -137,24 +137,15 @@ function AccountLayout() {
 
 
         {!overview && <aside className="organigo-account-sidebar">
-          <div className="organigo-account-customer">
+          <Link to="/account" className="organigo-account-customer">
             <div className="organigo-account-avatar">{initials || "O"}</div>
 
             <div className="organigo-account-customer-info">
               <strong>{customerName}</strong>
-              <span>{phone || "Customer account"}</span>
+              <span>{phone ? "Mobile ending in "+String(phone).slice(-4) : "Customer account"}</span>
+              <small>Manage profile &rarr;</small>
             </div>
-          </div>
-
-          <Link
-            to="/account"
-            className="organigo-account-manage"
-          >
-            Manage your account <span>›</span>
           </Link>
-
-          <div className="organigo-account-menu-heading">MY ACCOUNT</div>
-
           <nav className="organigo-account-nav">
             {menuItems.map((item) => (
               <NavLink
@@ -166,7 +157,7 @@ function AccountLayout() {
               >
                 <SidebarIcon name={item.icon} />
                 <span>{item.label.replace("ORGANIGO",()=>brand.name)}</span>
-                <span className="organigo-account-nav-arrow">›</span>
+
               </NavLink>
             ))}
           </nav>
@@ -180,7 +171,7 @@ function AccountLayout() {
               </svg>
               Logout
             </button>
-            <p>Freshness • Trust • Convenience</p>
+
           </div>
         </aside>}
 

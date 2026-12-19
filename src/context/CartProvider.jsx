@@ -314,7 +314,7 @@ export function CartProvider({ children }) {
         cartTotal,
       }}
     >
-      {sync.error && <button role="alert" style={{position:"fixed",top:8,left:"5%",maxWidth:"90%",zIndex:12000,background:"#fff3e5",padding:12,borderRadius:12}} onClick={()=>active.current?.run()}>{sync.error} · Retry</button>}
+      {sync.error && <button className="cart-sync-warning" role="alert" style={{position:"fixed",top:8,left:"5%",maxWidth:"90%",zIndex:12000,background:"#fff3e5",padding:12,borderRadius:12}} onClick={()=>active.current?.run()}>{sync.error} · Retry</button>}
       {children}
     </CartContext.Provider>
   );
