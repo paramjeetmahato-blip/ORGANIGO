@@ -58,3 +58,7 @@ Responsive drawer, order timeout and retry, checkout steps and support. Build pa
 ## 2026-12-19 Login and cart
 
 Login build and targeted lint passed. Visual checks at 360x800 and 1366x768. Cart 248x48 at 390px with no horizontal overflow.
+
+## 2026-12-19 Department photography
+
+Desktop landing and phone login loaded all nine images. Replaced a shop Market source after fallback.

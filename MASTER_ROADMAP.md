@@ -80,3 +80,7 @@ Customer support inbox and checkout progress implemented. Next verify signed-in 
 ## 2026-12-19 Login and cart
 
 Responsive login and compact mobile cart complete for testing.
+
+## 2026-12-19 Department photography
+
+Separate editorial photography for landing, login and shopping.

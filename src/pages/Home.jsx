@@ -31,7 +31,7 @@ const API_URL = `${API_BASE_URL}/api`;
 ========================================= */
 
 const DEFAULT_IMAGE =
-  "https://images.unsplash.com/photo-1542838132-92c53300491e?w=600&q=85";
+  "https://images.unsplash.com/photo-1609126986933-e3c84f19d49c?w=600&q=85";
 
 const PRODUCE = "Fruits & Vegetables";
 const tileNames = [

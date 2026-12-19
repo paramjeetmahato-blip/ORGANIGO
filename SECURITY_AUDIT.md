@@ -33,3 +33,7 @@ Support requires customer ownership or Super Admin role. Limit 15 sends per minu
 ## 2026-12-19 Login and cart
 
 Login presentation only. No OTP or API permission changes.
+
+## 2026-12-19 Department photography
+
+Presentation images only. Existing referrer policy retained. No changes to store inventory.

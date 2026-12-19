@@ -46,3 +46,7 @@ Next verify customer and Super Admin exchange, address selection and sandbox pay
 ## 2026-12-19 Login and cart
 
 Next check OTP and profile steps on a signed testing device and signed-in checkout.
+
+## 2026-12-19 Department photography
+
+Keep configured tagline pending distinct wording. Check signed-in chat and checkout next.

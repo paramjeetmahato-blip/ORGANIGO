@@ -58,9 +58,9 @@ export default function Landing(){
           <a href="#departments">Explore Services &darr;</a>
         </div>
         <div className="welcome-art">
-          <DepartmentPhoto name="Fresh" width={1100} priority />
-          <DepartmentPhoto name="Food" width={600} priority />
-          <DepartmentPhoto name="Market" width={600} priority />
+          <DepartmentPhoto collection="landing" name="Fresh" width={1100} priority />
+          <DepartmentPhoto collection="landing" name="Food" width={600} priority />
+          <DepartmentPhoto collection="landing" name="Market" width={600} priority />
         </div>
       </section>
       <h2 id="departments">Our services</h2>
@@ -71,7 +71,7 @@ export default function Landing(){
             "Lunch and tiffin from our kitchen and partner restaurants",
             "Groceries and daily essentials from our stores and partners"
           ][i]}</p></div>
-          <DepartmentPhoto name={mode.name} width={320} />
+          <DepartmentPhoto collection="cards" name={mode.name} width={320} />
         </Link>)}
       </nav>
       <p>Selection depends on your address and current stock.</p>

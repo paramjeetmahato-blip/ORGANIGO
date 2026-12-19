@@ -33,3 +33,7 @@ Retained existing FAQ, checkout and floating cart. Shared conversation component
 ## 2026-12-19 Login and cart
 
 Removed redundant Home and Header mounts behind login and static badge markup.
+
+## 2026-12-19 Department photography
+
+Shared image component now selects by page. No asset deletion.

@@ -90,3 +90,7 @@ main builds on 05f343e. Local recovery branch backup/pre-customer-care-05f343e. 
 ## 2026-12-19 Login and cart
 
 main checkpoint 585ac38 before login design.
+
+## 2026-12-19 Department photography
+
+main checkpoint 8650f86.

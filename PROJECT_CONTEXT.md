@@ -57,3 +57,12 @@ Desktop guest welcome and direct mobile shopping share Fresh, Food and Market na
 ## 2026-12-19 Login and cart
 
 Login reuses DepartmentPhoto, brand tagline and logo. Support replaces the city footer.
+
+## 2026-12-19 Department photography
+
+Photo references on Unsplash by placement.
+
+- login https://unsplash.com/photos/harvest-basket-with-tomatoes-and-vegetables-hmoDcZnB7uw https://unsplash.com/photos/indian-thalis-with-rice-and-a-variety-of-dishes-adzbTddUg68 https://unsplash.com/photos/a-table-topped-with-bowls-filled-with-different-colored-spices-N7pbWwvFudw
+- landing https://unsplash.com/photos/basket-of-fresh-vegetables-in-a-wooden-cart-A_TL6HVZTyY https://unsplash.com/photos/indian-thali-with-dal-and-rice-wl8CclyVOVY https://unsplash.com/photos/a-variety-of-spices-on-display-in-bowls-nhC6EpmDkgY
+- shop https://unsplash.com/photos/green-and-red-vegetable-on-brown-woven-basket-vO1h-ZUlSKM https://unsplash.com/photos/south-indian-thali-meal-with-curry-A1Jlbgd9cdg https://unsplash.com/photos/spices-and-grains-displayed-at-a-market-with-price-tags-VfG92IONHgc
+- cards https://unsplash.com/photos/a-basket-of-vegetables-woJMyVXl0kU https://unsplash.com/photos/indian-thali-meal-with-curry-9iDRF3gVngk https://unsplash.com/photos/spices-and-flour-mixed-in-a-white-bowl-JZpzDAVNzaE
