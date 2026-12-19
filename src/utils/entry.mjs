@@ -4,10 +4,19 @@ export function showLanding(location, desktop, authenticated) {
 }
 
 export const modes = [
-  {name:"Fresh",to:"/?mode=Fresh",description:"Fruit, vegetables, salads and juices"},
-  {name:"Food",to:"/?mode=Food",description:"Tiffin and prepared meals"},
-  {name:"Market",to:"/?mode=Market",description:"Groceries and household essentials"}
+  {name:"Fresh",to:"/fresh",description:"Fruit, vegetables, salads and juices"},
+  {name:"Food",to:"/food",description:"Tiffin and prepared meals"},
+  {name:"Market",to:"/market",description:"Groceries and household essentials"}
 ];
+
+export function department(path, legacy) {
+  return modes.find(m => m.to === path.toLowerCase().replace(/\/$/, "")) ||
+    modes.find(m => m.name === legacy);
+}
+
+export function isShop(path) {
+  return /^\/(shop\/?)?$/i.test(path) || Boolean(department(path));
+}
 
 export function modeFor(category, service) {
   if (service === "School Tiffin" || /\b(lunch|tiffins?|meals?|restaurant|kitchen meals)\b/i.test(category)) return "Food";

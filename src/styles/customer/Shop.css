@@ -3,17 +3,30 @@
 .customer-layout .shop-header .shop-location[aria-expanded]{background:white}
 .customer-layout .shop-header .header-search{background:#f6f8f5;border-radius:12px}
 .customer-layout .shop-front.shop-v2{max-width:1320px;margin:auto;padding:0 28px 48px;width:100%;box-sizing:border-box;color:#153f30}
-.shop-v2 .shop-modes{display:flex;justify-content:center;gap:28px;border-bottom:1px solid #edf0eb;margin-bottom:20px}
-.shop-modes a{padding:16px 24px 13px;font-size:16px;font-weight:700;text-align:center;text-decoration:none;color:#53675c;border-bottom:3px solid transparent}
-.shop-modes a[aria-current]{color:var(--brand-primary);border-color:var(--brand-secondary)}
-.shop-editorial{display:flex;background:#fbf5e6;border-radius:20px;overflow:hidden;align-items:stretch}
-.shop-editorial>div{padding:32px 4%;flex:1;align-self:center}
-.shop-editorial small{color:var(--brand-primary);text-transform:uppercase;font-weight:750;letter-spacing:2px}
-.shop-editorial h1{font-size:clamp(32px,3.4vw,48px);line-height:1.1;letter-spacing:-.045em;margin:12px 0}
-.shop-editorial p{margin:0 0 20px;font-size:16px;line-height:1.5}
-.shop-editorial button{padding:13px 18px;border:none;border-radius:10px;background:var(--brand-primary);color:white;font-weight:700;cursor:pointer}
-.shop-editorial picture{width:49%;position:relative}
-.shop-editorial img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shop-v2 .shop-modes{display:flex;justify-content:center;gap:24px;padding:12px 0 18px}
+.shop-modes a{display:flex;align-items:center;justify-content:center;gap:10px;font-size:16px;font-weight:700;color:#345343;border-radius:32px;text-decoration:none;padding:5px 22px 5px 5px;border:1px solid #e4ebe4}
+.shop-modes a[aria-current]{background:var(--brand-primary);color:white;border-color:var(--brand-primary)}
+.shop-modes a:hover{border-color:var(--brand-secondary)}
+.shop-modes picture{width:38px;height:38px;border-radius:50%;overflow:hidden}
+.shop-v2 .department-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.shop-editorial{display:flex;background:#103d2d;color:white;border-radius:22px;overflow:hidden;align-items:stretch;min-height:226px}
+.shop-editorial[data-mode="Food"]{background:#693717}
+.shop-editorial[data-mode="Market"]{background:#233f39}
+.shop-editorial>div{padding:30px 4%;flex:1;align-self:center;overflow-wrap:anywhere}
+.shop-editorial small{color:#ffdf9e;text-transform:uppercase;font-size:12px;font-weight:750;letter-spacing:2px}
+.shop-editorial h1{font:600 clamp(34px,3.6vw,56px)/1.08 Georgia,serif;color:inherit;letter-spacing:-.04em;margin:12px 0}
+.shop-editorial p{margin:0;font-size:16px;line-height:1.5;color:#fff9ef}
+.shop-editorial button,.shop-availability button,.shop-availability a{font:inherit;font-weight:700;font-size:14px;border:0;border-radius:30px;cursor:pointer;padding:13px 21px}
+.shop-editorial button{margin-top:18px;background:#fff7e5;color:#143b2b}
+.shop-editorial picture{width:49%;position:relative;border-radius:110px 0 0 110px;overflow:hidden;border-left:8px solid var(--brand-secondary)}
+.shop-editorial img{position:absolute;inset:0}
+.shop-v2 .shop-availability{margin:24px 0;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:28px 32px;background:#fbf7eb;border-radius:20px;color:#133e2c}
+.shop-availability div{flex:1;min-width:min(245px,100%)}
+.shop-availability h2{font-size:23px;letter-spacing:-.04em;margin:0 0 8px}
+.shop-availability p{font-size:15px;line-height:1.5;color:#516357;margin:0}
+.shop-availability button,.shop-availability a{background:var(--brand-primary);color:white;text-decoration:none}
+.customer-layout .shop-front.shop-v2:has(.shop-availability){min-height:0}
+.shop-v2 :is(a,button):focus-visible{outline:3px solid var(--brand-secondary);outline-offset:3px}
 .shop-partners{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:20px}
 .shop-partners a{color:var(--brand-primary);padding:10px;border:1px solid #dce9da;border-radius:12px;overflow-wrap:anywhere}
 .shop-partners a[aria-current=true]{color:white;background:var(--brand-primary)}
@@ -36,8 +49,13 @@
 @media(max-width:760px){
  .customer-layout .shop-front.shop-v2{padding:0 12px 86px}
  .shop-v2 .shop-editorial{display:none}
- .shop-v2 .shop-modes{gap:0;margin:0 0 16px}
- .shop-modes a{flex:1;padding:12px 2px;font-size:15px}
+ .shop-v2 .shop-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:12px 0}
+ .shop-v2 .shop-modes a{flex-direction:column;gap:7px;border-radius:16px;padding:4px 4px 9px;font-size:14px}
+ .shop-v2 .shop-modes picture{width:100%;height:clamp(60px,17vw,92px);border-radius:12px}
+ .shop-v2 .shop-availability{margin:12px 0 24px;display:grid;padding:24px 20px}
+ .shop-v2 .shop-availability h2{font-size:21px}
+ .shop-v2 .shop-availability button,.shop-v2 .shop-availability a{text-align:center}
+ .shop-v2 .shop-availability p{font-size:14px}
  .shop-aisles{margin:18px 0}
  .shop-aisles>div,.shop-front.shop-v2 .organigo-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .shop-aisles button{font-size:13px;gap:7px;padding:7px}
@@ -51,21 +69,14 @@
 .shop-v2 .shop-aisles .catalog-photo{width:58px;height:58px;flex:none;border-radius:10px}
 .shop-v2 .catalog-card-description{display:none}
 .shop-front.shop-v2 .organigo-product-grid .organigo-product-card{margin:0}
-.shop-v2 .shop-editorial:has(picture[hidden]){background:#fbf5e6}
+
 @media(max-width:760px){
  .shop-v2 .shop-aisles .catalog-photo{width:46px;height:46px}
  .customer-layout .Organigo-header.shop-header .header-container{background:#f6faf4}
  .shop-v2 .shop-list-controls h2{line-height:1.2}
 }
 
-.shop-v2 .mobile-department-photo{display:none}
-.shop-v2 .organigo-empty-state .empty-location{background:var(--brand-primary)}
-.shop-v2 .organigo-empty-state h3{letter-spacing:-.03em}
-@media(min-width:761px){
- .shop-v2 .organigo-empty-state .empty-location{display:none}
-}
 @media(max-width:760px){
- .shop-v2 .mobile-department-photo{display:block;width:104px;height:104px;background-size:cover;background-position:center;border-radius:50%;margin:0 auto 16px}
  .shop-v2 .organigo-empty-state p{max-width:270px;margin-inline:auto}
  .customer-layout .organigo-footer .og-mobile-brand-banner{min-height:0;padding:20px;background:#f8f7ef;display:flex;align-items:center;gap:16px}
  .customer-layout .organigo-footer .og-mobile-brand-banner h2{font-size:17px;color:var(--brand-primary);letter-spacing:-.4px;line-height:1.3}

@@ -1,4 +1,6 @@
-import { modes, modeFor, partnerStores } from "../utils/entry.mjs";
+import DepartmentPhoto from "../components/DepartmentPhoto";
+import { readLocation } from "../utils/customerLocation";
+import { department, isShop, modes, modeFor, partnerStores } from "../utils/entry.mjs";
 import {useBrand} from "../branding/brand";
 import CatalogGuide from "../components/CatalogGuide";
 import { imageCandidates } from "../utils/optimizedImage.mjs";
@@ -379,7 +381,7 @@ function Home() {
   const brand = useBrand();
   const navigate = useNavigate();
   const location = useLocation();
-  const storefront = location.pathname === "/";
+  const storefront = isShop(location.pathname);
   const params = new URLSearchParams(location.search);
 
   const {
@@ -501,8 +503,11 @@ function Home() {
 
     const next = new URLSearchParams(location.search);
 
-    if (replaceHistory || category === "All" || !next.has("mode")) next.delete("seller");
-    if (category !== "All") next.set("mode", modeFor(category, nextService));
+    const current = department(location.pathname, next.get("mode"));
+    if (replaceHistory || category === "All" || !current) next.delete("seller");
+    const pathname = category === "All" ? current?.to || "/shop" : department("/", modeFor(category, nextService)).to;
+    next.delete("mode");
+    next.delete("shop");
     const values = [
       ["service", nextService === "Grocery" ? "" : nextService],
       ["category", category === "All" ? "" : category],
@@ -518,11 +523,11 @@ function Home() {
 
     if (search !== location.search.slice(1)) {
       navigate({
-        pathname: "/",
+        pathname,
         search: search ? "?" + search : ""
       }, { replace: replaceHistory });
     }
-  }, [storefront, location.search, navigate, setPreviewBrowse]);
+  }, [storefront, location.pathname, location.search, navigate, setPreviewBrowse]);
 
   const selectCategory = (category, subcategory = "") => {
     const next = shopCategory(category);
@@ -630,7 +635,7 @@ function Home() {
   }, [products, categoryInfo]);
 
   const overview = storefront && selectedCategory === "All" && service === "Grocery" && !searchQuery.trim();
-  const mode = overview ? modes.find(m => m.name === params.get("mode"))?.name || "Fresh" : modeFor(selectedCategory, service);
+  const mode = overview ? department(location.pathname, params.get("mode"))?.name || "Fresh" : modeFor(selectedCategory, service);
   const seller = params.get("seller");
   const catalog = useMemo(() => {
     if (!storefront || searchQuery.trim()) return published;
@@ -1021,13 +1026,15 @@ function Home() {
 
   const chooseLocation = () => window.dispatchEvent(new Event("organigoChooseDelivery"));
   const partners = partnerStores(availableProducts);
-  const modeLink = "/?mode=" + mode;
+  const modeLink = department("/", mode).to;
   const groups = new Map();
   if (overview) for (const product of filteredProducts)
     if (!groups.has(product.category) || !groups.get(product.category).image) groups.set(product.category, product);
-  const heroPhoto = "https://images.unsplash.com/" + ({
-    Fresh:"photo-1610832958506-aa56368176cf", Food:"photo-1547592180-85f173990554", Market:"photo-1542838132-92c53300491e"
-  })[mode] + "?auto=format&fit=crop&w=1200&q=85";
+  const hasArea = overview && Boolean(readLocation());
+  const heading = {Fresh:"Fruit & vegetables", Food:"Lunch & tiffin", Market:"Groceries & home care"}[mode];
+  const alternatives = overview && !loading && !error
+    ? modes.filter(item => item.name !== mode && published.some(p =>
+      p.stock > 0 && modeFor(p.category, serviceFor(p.category)) === item.name)) : [];
   const isBrowsing =
     selectedCategory === "All" &&
     !searchQuery.trim();
@@ -1044,27 +1051,24 @@ function Home() {
           {modes.map(item => <Link key={item.name} to={item.to}
             aria-current={!searchQuery.trim() && item.name === mode ? "page" : undefined}
             onClick={() => { setSort(""); setSearchQuery(""); window.dispatchEvent(new Event("organigoSearchReset")); }}>
+            <DepartmentPhoto name={item.name} width={160} />
             {item.name}
           </Link>)}
         </nav>}
         {overview && <>
-          <section className="shop-editorial">
+          <section className="shop-editorial" data-mode={mode}>
             <div>
-              <small>{brand.name} / {mode}</small>
-              <h1>{mode === "Fresh" ? "From the garden" : mode === "Food" ? "Time for lunch" : "Everyday essentials"}</h1>
-              <p>{mode === "Market" ? "Explore groceries and home care by delivery address." : mode === "Food" ? "Check your area for lunch and tiffin options." : "Explore produce, fresh cuts and juices near you."}</p>
-              <button type="button" onClick={chooseLocation}>Delivery area &rarr;</button>
+              <small>{brand.name} &nbsp; / &nbsp; {mode}</small>
+              <h1>{heading}</h1>
+              <p>{modes.find(item=>item.name === mode).description}</p>
+              {groups.size > 0 && <button type="button" onClick={chooseLocation}>{hasArea ? "Change location" : "Set delivery location"} <span aria-hidden="true">&rarr;</span></button>}
             </div>
-            <picture>
-              <source media="(min-width: 761px)" srcSet={heroPhoto} />
-              <img alt="" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" referrerPolicy="no-referrer"
-                onError={e => { e.currentTarget.parentElement.hidden=true; }} />
-            </picture>
+            <DepartmentPhoto name={mode} width={1200} desktop priority />
           </section>
           {!loading && !error && partners.size > 0 && <nav className="shop-partners" aria-label="Partner stores">
             <strong>Partner stores</strong>
             <Link to={modeLink} aria-current={!seller}>All stores</Link>
-            {[...partners].map(([id,name])=><Link key={id} aria-current={seller===id} to={modeLink+"&seller="+encodeURIComponent(id)}>{name}</Link>)}
+            {[...partners].map(([id,name])=><Link key={id} aria-current={seller===id} to={modeLink+"?seller="+encodeURIComponent(id)}>{name}</Link>)}
           </nav>}
           {!loading && !error && groups.size > 0 && <section className="shop-aisles" id="shop-categories">
             <h2>Shop by category</h2>
@@ -1386,15 +1390,23 @@ function Home() {
                   )}
                 </div>
               ) : (
+                overview ? <section className="shop-availability" aria-live="polite">
+                  <div>
+                    <h2>{seller ? "No items from this store" : hasArea ? "No items in "+mode+" here yet" : "Where should we deliver?"}</h2>
+                    <p>{seller ? "See other stores in your area." : hasArea ? "Try another delivery address or check back later." : "Select your area to see local stock and prices."}</p>
+                  </div>
+                  {seller ? <Link to={modeLink}>All stores &rarr;</Link> :
+                    <button type="button" onClick={chooseLocation}>{hasArea ? "Change location" : "Choose location"} &rarr;</button>}
+                  {alternatives.map(item=><Link key={item.name} to={item.to}>Shop {item.name} &rarr;</Link>)}
+                </section> :
                 <div className="organigo-empty-state" role="status">
-                  {overview ? <div className="mobile-department-photo" aria-hidden="true"
-                    style={{backgroundImage:"url("+heroPhoto.replace("w=1200","w=360")+")"}} /> : browsingMenu ? <div className="empty-selection" aria-hidden="true">
+                  {browsingMenu ? <div className="empty-selection" aria-hidden="true">
                     {effectiveSubcategory ? <CategoryPhoto item={subcategories.find(item => String(item._id) === effectiveSubcategory)}
                       products={availableProducts} produce={selectedCategory === PRODUCE} service={service} /> :
                       serviceMenu ? <img src={SERVICE_PHOTOS[service]} alt="" /> :
                       <CatalogPhoto category={selectedCategory} photos={categoryPictures.get(selectedCategory)} />}
                   </div> : <Icon name="search" size={42} />}
-                  <h3>{searchQuery.trim() ? "No products found" : overview ? "No items in " + mode + " right now" : "No items available"}</h3>
+                  <h3>{searchQuery.trim() ? "No products found" : "No items available"}</h3>
 
                   <p>
                     {searchQuery.trim()
@@ -1402,12 +1414,12 @@ function Home() {
                       : "Check your delivery address or try another department."}
                   </p>
 
-                  <button className={overview && !seller ? "empty-location" : undefined}
+                  <button
                     onClick={() =>
-                      overview ? (seller ? navigate(modeLink) : chooseLocation()) : effectiveSubcategory ? changeBrowse(service, selectedCategory) : serviceMenu ? changeBrowse("Grocery") : selectCategory("All")
+                      effectiveSubcategory ? changeBrowse(service, selectedCategory) : serviceMenu ? changeBrowse("Grocery") : selectCategory("All")
                     }
                   >
-                    {overview ? (seller ? "All stores" : "Choose location") : effectiveSubcategory ? "Show all items" : "Browse groceries"}
+                    {effectiveSubcategory ? "Show all items" : "Browse groceries"}
                   </button>
                 </div>
               )}

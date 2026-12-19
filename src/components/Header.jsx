@@ -1,3 +1,4 @@
+import { isShop } from "../utils/entry.mjs";
 import {useBrand} from "../branding/brand";
 import { openWhatsAppMessage } from "../utils/whatsapp.mjs";
 import {readLocation as getSavedLocation,writeLocation} from "../utils/customerLocation";
@@ -198,7 +199,7 @@ function Header() {
   }, []);
 
   useEffect(() => {
-    if (location.pathname === "/" && location.state?.openAccountDrawer) {
+    if (isShop(location.pathname) && location.state?.openAccountDrawer) {
       const frame = requestAnimationFrame(() => {
         setAccountOpen(Boolean(user));
         navigate("/", { replace: true, state: null });
@@ -978,10 +979,10 @@ useEffect(() => {
   }
 
   return (
-    <header className={location.pathname === "/" ? "Organigo-header shop-header" : "Organigo-header"}>
+    <header className={isShop(location.pathname) ? "Organigo-header shop-header" : "Organigo-header"}>
 
       <HeaderBanner
-        visible={appBannerVisible && location.pathname !== "/"}
+        visible={appBannerVisible && !isShop(location.pathname)}
         onClose={closeAppBanner}
       />
 
@@ -990,7 +991,7 @@ useEffect(() => {
         <HeaderLogo />
 
         <HeaderLocation
-          storefront={location.pathname === "/"}
+          storefront={isShop(location.pathname)}
           expanded={locationOpen}
           selectedLocation={selectedLocation}
           deliveryText={deliveryText}
@@ -1000,7 +1001,7 @@ useEffect(() => {
 
         <HeaderSearch
           key={location.pathname}
-          storefront={location.pathname === "/"}
+          storefront={isShop(location.pathname)}
           searchQuery={searchQuery}
           products={searchProducts}
           onSearch={handleSearch}

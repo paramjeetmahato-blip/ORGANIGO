@@ -1,3 +1,4 @@
+import { isShop } from "../utils/entry.mjs";
 import { useEffect } from "react";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import "../styles/customer/BottomNavigation.css";
@@ -83,10 +84,10 @@ function BottomNavigation() {
   const location = useLocation();
 
   const isCategoriesActive =
-    location.pathname === "/" && location.hash === "#categories";
+    isShop(location.pathname) && location.hash === "#categories";
 
   const isHomeActive =
-    location.pathname === "/" && !isCategoriesActive;
+    isShop(location.pathname) && !isCategoriesActive;
 
   useEffect(() => {
     if (isCategoriesActive) {

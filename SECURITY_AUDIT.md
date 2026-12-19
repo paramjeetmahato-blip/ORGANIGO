@@ -1,5 +1,10 @@
 # SECURITY_AUDIT
 
+## 2026-12-19 | Storefront design
+
+Presentation only. No auth, API or database changes. Fixed photo origins with no-referrer. No new security audit run.
+
+
 ## 19 December | paused at owner request
 
 Local consolidation/dec19 from GitHub cff1259. Backups checkpoint-dec19.bundle and desktop-dec19.bundle verified. Keep main 6914978 unchanged until approval. Both Git providers trigger deployments (Vercel also previews). No push or deployment. After approval and safe consolidation use main. For every block audit, checkpoint, develop, clean references, secure, test, update seven logs, verify locally and deploy only with approval.
@@ -10,3 +15,8 @@ Clean sandbox build, lint, 16 web and 86 API passed, plus one new corporate rend
 
 Owner approved first main consolidation and local, Vercel and Render testing release. Use main going forward. Previous GitHub main 6914978, development cff1259, local checkpoint 947c641. Keep backups. No business data changes. Reuse previous checks including the new corporate test and its completed lint. The isolated replica run is separate. Redact unexpected errors on hosted testing and configure the exact testing website origin. Test OTP remains restricted to opted-in nonproduction testing DB. Do not launch production.
 Next verify releases by commit and continue Day 3. Check git log -1 for current revision.
+
+
+## 2026-12-19 | Testing URL update
+
+Explicit public storefront rewrites only. No API or permission change.

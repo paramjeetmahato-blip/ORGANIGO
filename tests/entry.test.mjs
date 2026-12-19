@@ -1,17 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {showLanding,modes,modeFor,partnerStores} from '../src/utils/entry.mjs';
+import {department,isShop,showLanding,modes,modeFor,partnerStores} from '../src/utils/entry.mjs';
 test('Desktop guest landing does not intercept shopping, mobile, session or checkout',()=>{
   const root={pathname:'/',key:'default'};
   assert.equal(showLanding(root,true,false),true);
   assert.equal(showLanding(root,false,false),false);
   assert.equal(showLanding(root,true,true),false);
-  for(const patch of [{pathname:'/cart'},{pathname:'/checkout'},{pathname:'/account'},{key:'returned'},{hash:'#invite'},{state:{openAccountDrawer:true}},...modes.map(m=>({search:m.to.slice(1)}))])
+  for(const patch of [{pathname:'/cart'},{pathname:'/checkout'},{pathname:'/account'},{key:'returned'},{hash:'#invite'},{state:{openAccountDrawer:true}},...modes.map(m=>({pathname:m.to}))])
     assert.equal(showLanding({...root,...patch},true,false),false);
 });
 
 test("service links and category mapping",()=>{
-  for(const m of modes) assert.equal(new URL(m.to,"https://example.org").searchParams.get("mode"),m.name);
+  for(const m of modes) {
+    assert.equal(department(m.to).name,m.name);
+    assert.equal(department("/",m.name).name,m.name);
+    assert.ok(isShop(m.to+"/"));
+  }
+  assert.ok(isShop("/shop"));
+  assert.equal(isShop("/cart"),false);
   for(const c of ["Fruits & Vegetables","Custom Cutting"]) assert.equal(modeFor(c,"Grocery"),"Fresh");
   assert.equal(modeFor("Salads","Fresh Cut & Salads"),"Fresh");
   assert.equal(modeFor("Lunch","Grocery"),"Food");

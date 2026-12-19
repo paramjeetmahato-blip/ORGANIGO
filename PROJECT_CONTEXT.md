@@ -1,5 +1,10 @@
 # ORGANIGO project context
 
+## 2026-12-19 | Storefront design
+
+Guest desktop entry uses a branded photo layout. Mobile opens shopping directly. DepartmentPhoto uses Unsplash with local service fallbacks.
+
+
 ## Current checkpoint - 18 December 2026
 
 Development branch development/day1-mvp-20261218. Day 2 follows GitHub 0588637. Use git log -1 for the tip. No merge or deployment.
@@ -34,3 +39,8 @@ Clean sandbox build, lint, 16 web and 86 API passed, plus one new corporate rend
 
 Owner approved first main consolidation and local, Vercel and Render testing release. Use main going forward. Previous GitHub main 6914978, development cff1259, local checkpoint 947c641. Keep backups. No business data changes. Reuse previous checks including the new corporate test and its completed lint. The isolated replica run is separate. Redact unexpected errors on hosted testing and configure the exact testing website origin. Test OTP remains restricted to opted-in nonproduction testing DB. Do not launch production.
 Next verify releases by commit and continue Day 3. Check git log -1 for current revision.
+
+
+## 2026-12-19 | Testing URL update
+
+/shop, /fresh, /food and /market use the same Home component. Root query links remain supported.
