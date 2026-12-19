@@ -1070,7 +1070,9 @@ function Home() {
               <p>{{Fresh:"Pick whole produce or explore ready-to-use cuts.",Food:"Find meals for your lunch break or school day.",Market:"Restock your kitchen and everyday essentials."}[mode]}</p>
               {groups.size > 0 && <button type="button" onClick={chooseLocation}>{hasArea ? "Change location" : "Set delivery location"} <span aria-hidden="true">&rarr;</span></button>}
             </div>
-            <DepartmentPhoto name={mode} width={1200} desktop priority />
+            <a className="shop-photo-link" href={groups.size ? "#shop-categories" : "#shop-products"} aria-label={"Explore " + mode}>
+              <DepartmentPhoto name={mode} width={1200} desktop priority />
+            </a>
           </section>
           {!loading && !error && partners.size > 0 && <nav className="shop-partners" aria-label="Partner stores">
             <strong>Partner stores</strong>

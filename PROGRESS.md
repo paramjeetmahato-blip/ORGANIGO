@@ -84,3 +84,7 @@ Build, changed JSX lint and 17 frontend tests passed. Checked 360/390 mobile and
 ## Shared desktop header and storefront photography
 
 Build, changed JSX lint and 17 frontend tests passed. Verified 1366 desktop support search, landing, login, 390 login and 360 fixture products.
+
+## Editorial photography and About
+
+Build, changed frontend lint, 17 frontend tests and branding API test passed. Checked About, landing photo and mobile login.

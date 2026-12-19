@@ -1113,3 +1113,15 @@
  #root .customer-signin .login-intro {display:none}
  #root .customer-signin .login-panel {padding-top:38px}
 }
+
+#root .customer-signin .signin-caption {padding:24px 32px 28px}
+#root .customer-signin .signin-caption h1 {padding:0;font-size:clamp(28px,2.6vw,36px)}
+.signin-caption span {display:block;line-height:1.4;font-family:inherit;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#ffe0a6;margin-bottom:10px}
+#root .customer-signin .login-title {text-wrap:balance;overflow-wrap:anywhere}
+@media(max-width:839px){
+ #root .customer-signin .signin-caption {text-align:center;padding:15px 12px 31px}
+ #root .customer-signin .signin-caption h1 {font-size:22px}
+ .signin-caption span {font-size:10px;margin-bottom:6px}
+ #root .customer-signin .login-panel {justify-content:flex-start;padding-top:32px}
+}
+#root .customer-signin .login-intro .department-photo img {object-position:50% 48%}

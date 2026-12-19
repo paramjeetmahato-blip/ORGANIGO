@@ -396,7 +396,8 @@ function Login() {
 
           <div className="login-intro">
             <DepartmentPhoto collection="login" name="Fresh" width={1080} priority/>
-            <h1>{brand.tagline}</h1>
+            <div className="signin-caption"><span>Fresh &nbsp; / &nbsp; Food &nbsp; / &nbsp; Market</span>
+              <h1>{brand.tagline}</h1></div>
           </div>
           <div className="login-panel">
             <div className="auth-brand"><img src={brand.logo} alt={brand.name}/></div>
@@ -411,8 +412,8 @@ function Login() {
             )}
             {!invite && !owner && step === "login" && (
               <>
-                <h2 className="login-title">Welcome to {brand.name}</h2>
-                {!share && <p className="signin-guide">Log in or sign up with your mobile number.</p>}
+                <h2 className="login-title">Your {brand.name} account</h2>
+                {!share && <p className="signin-guide">Sign in or register to save addresses and track your orders.</p>}
                 {share && <p className="auth-subtitle">Test login - your OTP will appear here</p>}
 
                 <form onSubmit={handleContinue}>
@@ -539,7 +540,7 @@ function Login() {
 
             {step === "profile" && (
               <>
-                <h2>Welcome to {brand.name}!</h2>
+                <h2>Your {brand.name} account!</h2>
 
                 <p className="auth-subtitle">
                   Let's create your account.

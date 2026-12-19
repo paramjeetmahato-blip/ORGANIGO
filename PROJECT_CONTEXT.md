@@ -88,3 +88,7 @@ Shared HeaderCart uses a fixed 44px control. Mobile shop retains the floating ca
 ## Shared desktop header and storefront photography
 
 Desktop account search submits to Shop via router state. Compact account header through 680px.
+
+## Editorial photography and About
+
+Five optional Cloudinary photo fields use existing brand revisions. Empty fields select editorial defaults.

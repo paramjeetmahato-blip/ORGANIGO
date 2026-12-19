@@ -72,3 +72,7 @@ Next check authenticated cart validation and populated order history against tes
 ## Shared desktop header and storefront photography
 
 Next test account back and forward scroll with populated orders and authenticated cart API.
+
+## Editorial photography and About
+
+Next verify a real approved upload and rollback on testing. No business data used in tests.

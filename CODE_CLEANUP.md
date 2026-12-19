@@ -59,3 +59,7 @@ Removed repeated support hero, duplicate mobile tabs and expanded header cart te
 ## Shared desktop header and storefront photography
 
 Removed duplicate chat title, multi-photo login arches and landing collage. No files deleted.
+
+## Editorial photography and About
+
+Reused existing DepartmentPhoto, Brand Management and About components. Replaced generic copy. No files deleted.

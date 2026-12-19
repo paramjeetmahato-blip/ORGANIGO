@@ -106,3 +106,7 @@ Account navigation, chat placement and compact cart updated. Next verify authent
 ## Shared desktop header and storefront photography
 
 Desktop account shares shop navigation. Updated storefront, landing and sign-in layouts.
+
+## Editorial photography and About
+
+Storefront photos and About shopping guide added.

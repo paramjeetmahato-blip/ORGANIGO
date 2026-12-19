@@ -5,6 +5,7 @@ import "../../styles/admin/BrandManagement.css";
 
 const groups = [
   ["Identity",{name:"Brand name",tagline:"Tagline",logo:"Logo",favicon:"Browser icon",primary:"Primary colour",secondary:"Accent colour"}],
+  ["Website photos (clear to restore default)",{landingPhoto:"Landing page",loginPhoto:"Customer login",freshPhoto:"Fresh",foodPhoto:"Food",marketPhoto:"Market"}],
   ["Customer care",{phone:"Phone with country code",whatsapp:"WhatsApp with country code",email:"Support email",hours:"Working hours and time zone"}],
   ["Company and footer",{company:"Company information",footer:"Footer text",instagram:"Instagram",facebook:"Facebook",youtube:"YouTube"}]
 ];
@@ -77,12 +78,12 @@ export default function BrandManagement(){
       <div>{groups.map(([title,fields])=><fieldset key={title} disabled={busy}>
         <legend>{title}</legend>
         {Object.entries(fields).map(([key,label])=>{
-          const image=["logo","favicon"].includes(key);
+          const image=key.endsWith("Photo") || ["logo","favicon"].includes(key);
           const type=["primary","secondary"].includes(key)?"color":key==="email"?"email":["facebook","instagram","youtube"].includes(key)?"url":"text";
           return <div key={key}>
             <label>{label}
-              {key==="company"?<textarea value={draft[key]} maxLength={600} onChange={e=>change(key,e.target.value)}/>:
-              <input type={type} value={draft[key]} required={["name","tagline","logo","favicon","footer"].includes(key)}
+              {key==="company"?<textarea value={draft[key] ?? ""} maxLength={600} onChange={e=>change(key,e.target.value)}/>:
+              <input type={type} value={draft[key] ?? ""} required={["name","tagline","logo","favicon","footer"].includes(key)}
                 maxLength={image?1024:key==="name"?48:["hours","tagline"].includes(key)?120:240}
                 onChange={e=>change(key,e.target.value)}/>}
             </label>

@@ -12,18 +12,20 @@ function validLink(value, domain) {
   } catch { return false; }
 }
 
+const photoDefaults = Object.fromEntries(Object.keys(defaults).filter(k => k.endsWith("Photo")).map(k => [k,""]));
 function validate(config) {
+  if (config && typeof config === "object" && !Array.isArray(config)) config = {...photoDefaults,...config};
   if (!config || Array.isArray(config) || typeof config !== "object" ||
       Object.keys(config).length !== Object.keys(defaults).length) return null;
   const result = {};
   for (const key of Object.keys(defaults)) {
     if (!Object.hasOwn(config,key) || typeof config[key] !== "string") return null;
     const v = config[key].trim();
-    const max = {name:48,tagline:120,hours:120,company:600,logo:1024,favicon:1024}[key] || 240;
+    const max = key.endsWith("Photo") ? 1024 : {name:48,tagline:120,hours:120,company:600,logo:1024,favicon:1024}[key] || 240;
     if (v.length > max || /[<>]/.test(v) || [...v].some(c => c.charCodeAt(0) < 32)) return null;
     if (!v && defaults[key]) return null;
     if (["primary","secondary"].includes(key) && !/^#[a-f0-9]{6}$/i.test(v)) return null;
-    if (["logo","favicon"].includes(key) && v !== defaults[key] &&
+    if ((key.endsWith("Photo") || ["logo","favicon"].includes(key)) && v !== defaults[key] &&
         (!validLink(v,"res.cloudinary.com") || !/^https:\/\/res\.cloudinary\.com\/[\w-]+\/image\/upload\/[\w/.,%-]+\.(png|webp|jpe?g)$/i.test(v))) return null;
     if (v && ["phone","whatsapp"].includes(key) && !/^\+?[1-9]\d{9,14}$/.test(v)) return null;
     if (v && key === "email" && !/^[\w.+-]+@[\w.-]+\.[a-z]{2,}$/i.test(v)) return null;
@@ -37,7 +39,7 @@ const latest = () => Revision.findOne().sort({_id:-1}).lean();
 router.get("/", async (req,res) => {
   res.set("Cache-Control","no-store");
   const row = await latest();
-  res.json({version:row?._id || 0,config:row?.config || defaults});
+  res.json({version:row?._id || 0,config:{...defaults,...row?.config}});
 });
 
 router.use(protect,authorize("superadmin"));

@@ -24,14 +24,15 @@ test('Brand routes enforce roles, snapshots, validation, stale versions and roll
     headers:{'Content-Type':'application/json',Authorization:role?'Bearer '+jwt.sign({role,userId:role},process.env.JWT_SECRET):''}
   });
   const owner='superadmin';
-  const save={version:0,config:{...defaults,name:'Sample'}};
+  const loginPhoto='https://res.cloudinary.com/sample/image/upload/v1/login.webp';
+  const save={version:0,config:{...defaults,name:'Sample',loginPhoto}};
   assert.deepEqual(await (await call()).json(),{version:0,config:defaults});
   assert.equal((await call(null,save)).status,401);
   for(const role of ['customer','admin','rider']){
     assert.equal((await call(role,save)).status,403);
     assert.equal((await call(role,undefined,'/history')).status,403);
   }
-  for(const bad of [{name:'<script>'},{name:{$ne:null}},{primary:'red'},{logo:'https://invalid.example/logo.png'},{instagram:'javascript:alert(1)'},{role:'admin'}])
+  for(const bad of [{name:'<script>'},{name:{$ne:null}},{primary:'red'},{loginPhoto:'https://example.org/a.jpg'},{logo:'https://invalid.example/logo.png'},{instagram:'javascript:alert(1)'},{role:'admin'}])
     assert.equal((await call(owner,{version:0,config:{...defaults,...bad}})).status,400);
   assert.equal((await call(owner,save)).status,200);
   assert.equal((await call(owner,save)).status,409);
@@ -40,4 +41,8 @@ test('Brand routes enforce roles, snapshots, validation, stale versions and roll
   assert.equal(rows.length,3);
   assert.equal(rows[2].actor,owner);
   assert.deepEqual(await (await call()).json(),{version:3,config:save.config});
+  delete rows[0].config.loginPhoto;
+  assert.equal((await call(owner,{version:3,restore:1})).status,200);
+  assert.equal((await (await call()).json()).config.loginPhoto,'');
+  assert.equal((await call(owner,{version:4,restore:0})).status,429);
 });

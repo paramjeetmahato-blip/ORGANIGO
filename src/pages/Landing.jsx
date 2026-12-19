@@ -57,9 +57,9 @@ export default function Landing(){
           <Link className="welcome-cta" to="/shop">Start Shopping &rarr;</Link>
           <a href="#departments">Explore Services &darr;</a>
         </div>
-        <div className="welcome-art">
+        <Link to="/fresh" aria-label="Browse fresh produce" className="welcome-art">
           <DepartmentPhoto collection="landing" name="Fresh" width={1100} priority />
-        </div>
+        </Link>
       </section>
       <h2 id="departments">Our services</h2>
       <nav className="welcome-choices" aria-label="Browse departments">

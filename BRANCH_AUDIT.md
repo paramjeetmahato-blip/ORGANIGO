@@ -116,3 +116,7 @@ Main checkpoint 056818b, local backup/pre-account-menu-056818b. UI only.
 ## Shared desktop header and storefront photography
 
 Main checkpoint 112c10b, backup/pre-polish-112c10b.
+
+## Editorial photography and About
+
+Main checkpoint b243928, local backup/pre-story-b243928.

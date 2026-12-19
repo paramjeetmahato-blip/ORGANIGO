@@ -1,7 +1,8 @@
 import AboutBrand from "../components/AboutBrand";
 import {useBrand} from "../branding/brand";
 import AboutNav from "./AboutNav";
-import { useLocation, useNavigate } from "react-router-dom";
+import BrandContacts from "../branding/BrandContacts";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import "../styles/customer/About.css";
 
 function About() {
@@ -30,38 +31,32 @@ function About() {
 
         <AboutBrand title={corporate ? "About " + brand.name : undefined} />
 
-        <section className="about-section">
-          <h3>Who We Are</h3>
-
-          <p>
-            {brand.company || brand.name + " is your everyday grocery shopping destination for fresh fruits, vegetables, dairy products, bakery items and daily essentials."}
-          </p>
-        </section>
-
-        <section className="about-section">
-          <h3>Our Mission</h3>
-
-          <p>
-            Our mission is to make fresh and quality groceries
-            easily accessible to every household with a
-            convenient and reliable shopping experience.
-          </p>
-        </section>
-
-        <section className="about-section">
-          <h3>Our Commitment</h3>
-
-          <p>
-            We focus on freshness, quality, customer
-            satisfaction and convenient doorstep delivery.
-          </p>
-        </section>
-
-        <section className="about-section">
-          <h3>Our Location</h3>
-
-          <p>Chaibasa, Jharkhand, India.</p>
-        </section>
+        <article className="market-story">
+          <h2>What are you cooking today?</h2>
+          <p>{brand.company || `At ${brand.name}, we start with a familiar question in Indian homes. What do we need for the next meal? Sometimes it is just coriander and a few tomatoes. On other days it is a week of groceries or a lunch you do not have time to cook.`}</p>
+          <p>Our starting point is Chaibasa, Jharkhand. We bring produce, meals and everyday essentials into one place so you can shop around your plans. Choose a delivery address first to see what is available near you.</p>
+          <h2>Three ways to shop</h2>
+          <section>
+            <h3><Link to="/fresh">Fresh &rarr;</Link></h3>
+            <p>Start with fruit for breakfast or vegetables for a family dinner. Compare weights and pack sizes before you choose. For a quicker start in the kitchen, look for prepared cuts, salads or juices when listed. Check the product details to see which preparation options are available.</p>
+          </section>
+          <section>
+            <h3><Link to="/food">Food &rarr;</Link></h3>
+            <p>On busy mornings, check the local menu for lunch and tiffin options. Read the portion details and what comes with each meal. Menus depend on the kitchens serving your area, so a favourite dish may not be available every day.</p>
+          </section>
+          <section>
+            <h3><Link to="/market">Market &rarr;</Link></h3>
+            <p>Build your pantry around the meals you make most often. Look for staples such as atta, rice, dal and oil, then add household essentials. Compare the pack size as well as the price, especially when shopping for several people.</p>
+          </section>
+          <h2>From your neighbourhood to your door</h2>
+          <p>Your location helps us check which stores can serve you. A change of address can change the selection. Before placing an order, review the quantities, delivery details, charges and payment options shown at checkout.</p>
+          <h2>After you order</h2>
+          <p>Sign in with the mobile number you used at checkout. Open <Link to="/account/orders">My Orders</Link> to check the latest status or revisit a purchase. You can also update your <Link to="/account/addresses">saved addresses</Link> for future deliveries.</p>
+          <h2>Something missing or different?</h2>
+          <p>Contact <Link to="/about/help">customer support</Link> with your order number, the item name and a brief description. If an item arrived damaged, keep a photo of it and its packaging. Never share an OTP, card PIN or password with anyone offering help.</p>
+          <BrandContacts />
+          <Link className="story-shop" to="/shop">Explore your local selection &rarr;</Link>
+        </article>
 
         {!corporate && <div className="about-detail-footer">
           &copy; {new Date().getFullYear()} {brand.name}. {brand.footer}
