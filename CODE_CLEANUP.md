@@ -63,3 +63,7 @@ Removed duplicate chat title, multi-photo login arches and landing collage. No f
 ## Editorial photography and About
 
 Reused existing DepartmentPhoto, Brand Management and About components. Replaced generic copy. No files deleted.
+
+## Compact login
+
+Removed split panel caption and associated CSS.

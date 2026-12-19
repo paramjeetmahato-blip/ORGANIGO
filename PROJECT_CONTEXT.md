@@ -92,3 +92,7 @@ Desktop account search submits to Shop via router state. Compact account header 
 ## Editorial photography and About
 
 Five optional Cloudinary photo fields use existing brand revisions. Empty fields select editorial defaults.
+
+## Compact login
+
+Single-column phone entry with optional brand photo. OTP steps omit the photo.

@@ -63,3 +63,7 @@ Presentation only. No change to OTP, permissions or database. Remote photos use 
 ## Editorial photography and About
 
 Branding role, invalid image host, stale writes, quota and legacy restore tested with mock revisions. No changes to auth.
+
+## Compact login
+
+No changes to authentication logic or demo access.

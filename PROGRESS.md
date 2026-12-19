@@ -88,3 +88,7 @@ Build, changed JSX lint and 17 frontend tests passed. Verified 1366 desktop supp
 ## Editorial photography and About
 
 Build, changed frontend lint, 17 frontend tests and branding API test passed. Checked About, landing photo and mobile login.
+
+## Compact login
+
+Build, login ESLint, 17 frontend tests and 360x800 and 1366x768 phone-entry inspections passed.

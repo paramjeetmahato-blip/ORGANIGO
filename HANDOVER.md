@@ -76,3 +76,7 @@ Next test account back and forward scroll with populated orders and authenticate
 ## Editorial photography and About
 
 Next verify a real approved upload and rollback on testing. No business data used in tests.
+
+## Compact login
+
+Next verify OTP and profile screens on small phones.

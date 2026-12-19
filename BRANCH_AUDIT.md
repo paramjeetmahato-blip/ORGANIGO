@@ -120,3 +120,7 @@ Main checkpoint 112c10b, backup/pre-polish-112c10b.
 ## Editorial photography and About
 
 Main checkpoint b243928, local backup/pre-story-b243928.
+
+## Compact login
+
+Rollback checkpoint 4074e0f on main.

@@ -110,3 +110,7 @@ Desktop account shares shop navigation. Updated storefront, landing and sign-in 
 ## Editorial photography and About
 
 Storefront photos and About shopping guide added.
+
+## Compact login
+
+Compact customer sign-in screen completed.

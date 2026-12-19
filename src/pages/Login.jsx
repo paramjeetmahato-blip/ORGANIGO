@@ -391,14 +391,14 @@ function Login() {
               }
             }}
           >
-            ←
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
           </button>
 
-          <div className="login-intro">
-            <DepartmentPhoto collection="login" name="Fresh" width={1080} priority/>
-            <div className="signin-caption"><span>Fresh &nbsp; / &nbsp; Food &nbsp; / &nbsp; Market</span>
-              <h1>{brand.tagline}</h1></div>
-          </div>
+          {step === "login" && !owner && !invite && (
+            <div className="signin-cover">
+              <DepartmentPhoto collection="login" name="Fresh" width={900} priority/>
+            </div>
+          )}
           <div className="login-panel">
             <div className="auth-brand"><img src={brand.logo} alt={brand.name}/></div>
 
@@ -412,8 +412,8 @@ function Login() {
             )}
             {!invite && !owner && step === "login" && (
               <>
-                <h2 className="login-title">Your {brand.name} account</h2>
-                {!share && <p className="signin-guide">Sign in or register to save addresses and track your orders.</p>}
+                <h1 className="login-title">Log in or sign up</h1>
+                {!share && <p className="signin-guide">We&rsquo;ll send a 4-digit code to your mobile.</p>}
                 {share && <p className="auth-subtitle">Test login - your OTP will appear here</p>}
 
                 <form onSubmit={handleContinue}>
@@ -452,7 +452,7 @@ function Login() {
                 {demoAvailable ? (
                   <button type="button" className="auth-demo-action" disabled={loading}
                     onClick={event => handleContinue(event, true)}>
-                    Try Developer OTP · Demo customer
+                    Try developer OTP
                   </button>
                 ) : <p className="auth-trust-line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>Secure login with a one-time code</p>}
 
