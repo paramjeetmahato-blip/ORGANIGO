@@ -11,3 +11,15 @@ Release blockers - reproduce store visibility and rider reports against scoped f
 
 Use development/day1-mvp-20261218 from GitHub. Base and last verified main 6914978. Read git log -1 --oneline for current tip. Remote branch is authoritative. Backup backup/day1-6914978. Do not merge, deploy, delete records or purchase services.
 Run npm run build, npm run lint, node --test tests/*.test.mjs and inside backend run node --test tests/*.test.js test/*.test.js. For skipped cases use the disposable replica workflow in .github/workflows. Record every block in all four files.
+
+
+## 19 December | paused at owner request
+
+Local consolidation/dec19 from GitHub cff1259. Backups checkpoint-dec19.bundle and desktop-dec19.bundle verified. Keep main 6914978 unchanged until approval. Both Git providers trigger deployments (Vercel also previews). No push or deployment. After approval and safe consolidation use main. For every block audit, checkpoint, develop, clean references, secure, test, update seven logs, verify locally and deploy only with approval.
+Store permissions and multi-store already included. Adapted corporate navigation and safe section lookup, consolidated repeated brand card. No tracked files deleted. Reject obsolete release auth and retain backups. Added exact browser origin checks. Set CORS_ORIGINS for approved HTTPS clients before rollout. Verify SMS and testing configuration. Never enable developer OTP in production.
+Clean sandbox build, lint, 16 web and 86 API passed, plus one new corporate render test separately. Both dependency audits zero after lock updates and minimatch compatibility override. Four replica tests skipped. Download stopped to conserve usage. Next resume disposable replica checks, final lint including new test and owner approval. No business data changes.
+
+## Testing release | 19 December 2026
+
+Owner approved first main consolidation and local, Vercel and Render testing release. Use main going forward. Previous GitHub main 6914978, development cff1259, local checkpoint 947c641. Keep backups. No business data changes. Reuse previous checks including the new corporate test and its completed lint. The isolated replica run is separate. Redact unexpected errors on hosted testing and configure the exact testing website origin. Test OTP remains restricted to opted-in nonproduction testing DB. Do not launch production.
+Next verify releases by commit and continue Day 3. Check git log -1 for current revision.

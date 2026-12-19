@@ -1,6 +1,6 @@
 const express = require("express");
 const connectDB = require("./config/database");
-const cors = require("cors");
+const browserOrigins = require("./config/browserOrigins");
 const mongoose = require("mongoose");
 require("dotenv").config();
 const helmet = require("helmet");
@@ -34,6 +34,7 @@ app.disable("x-powered-by");
 // =================================
 
 app.use(helmet());
+app.use(browserOrigins());
 
 // General API Rate Limiting
 const apiLimiter = rateLimit({
@@ -53,7 +54,7 @@ app.use("/api", apiLimiter);
 // MIDDLEWARE
 // =================================
 
-app.use(cors());
+
 
 app.use(express.json({ limit: "5mb" }));
 
@@ -132,7 +133,7 @@ app.use((req, res) => {
 // =================================
 
 app.use((err, req, res, next) => {
-  console.error("Backend Error:", err);
+  console.error("Backend Error:", err.name, err.status || 500);
   
   if (res.headersSent) {
     return next(err);
@@ -157,7 +158,7 @@ app.use((err, req, res, next) => {
   res.status(err.status || 500).json({
     success: false,
     message:
-    process.env.NODE_ENV === "production"
+    process.env.RENDER || process.env.NODE_ENV === "production"
     ? "Internal server error."
     : err.message || "Something went wrong.",
   });

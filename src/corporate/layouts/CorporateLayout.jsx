@@ -1,3 +1,4 @@
+import { useBrand } from "../../branding/brand";
 import { useEffect } from "react";
 import { Outlet, useLocation, Link } from "react-router-dom";
 
@@ -5,6 +6,7 @@ import CorporateHeader from "../components/CorporateHeader";
 import "../../styles/corporate/CorporateLayout.css";
 
 function CorporateLayout() {
+  const brand = useBrand();
   const { pathname } = useLocation();
 
   useEffect(() => {
@@ -26,8 +28,8 @@ function CorporateLayout() {
 
           <Link to="/" className="og-corporate-footer-logo">
             <img
-              src="/organigo-final.png"
-              alt="ORGANIGO"
+              src={brand.logo}
+              alt={brand.name}
             />
           </Link>
 
@@ -46,8 +48,8 @@ function CorporateLayout() {
           </div>
 
           <p>
-            © {new Date().getFullYear()} ORGANIGO.
-            All rights reserved.
+            © {new Date().getFullYear()} {brand.name}.
+            {brand.footer}
           </p>
 
         </div>

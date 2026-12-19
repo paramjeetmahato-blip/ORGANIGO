@@ -1,3 +1,4 @@
+import { useBrand } from "../../branding/brand";
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import "../../styles/corporate/CorporateHeader.css";
@@ -21,6 +22,7 @@ const menuLinks = [
 ];
 
 function CorporateHeader() {
+  const brand = useBrand();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const closeMenu = () => setMenuOpen(false);
@@ -36,8 +38,8 @@ function CorporateHeader() {
           onClick={closeMenu}
         >
           <img
-            src="/organigo-final.png"
-            alt="ORGANIGO"
+            src={brand.logo}
+            alt={brand.name}
           />
         </Link>
 
@@ -97,7 +99,7 @@ function CorporateHeader() {
             className="og-corporate-menu-panel"
             aria-label="More information"
           >
-            <h3>Explore ORGANIGO</h3>
+            <h3>Explore {brand.name}</h3>
 
             <div className="og-corporate-mobile-links">
               {mainLinks.map((item) => (

@@ -3,8 +3,8 @@
 ========================================= */
 
 .og-corporate-layout {
-  --corporate-green: #168b45;
-  --corporate-orange: #ff851b;
+  --corporate-green: var(--brand-primary, #168b45);
+  --corporate-orange: var(--brand-secondary, #ff851b);
   --corporate-dark: #172b21;
   --corporate-muted: #68756d;
 
@@ -169,3 +169,17 @@
 }
 
 /* END CORPORATE LAYOUT */
+.og-corporate-main .about-brand-card {
+  background: #faf6ea;
+  border-inline-start: 4px solid var(--corporate-orange);
+  overflow-wrap: anywhere;
+}
+.og-corporate-main .about-brand-card h1 { color: var(--corporate-green); font-size:clamp(24px,4vw,38px); margin:8px 0; }
+.corporate-actions { display:flex; flex-wrap:wrap; gap:12px; margin:16px 0; }
+.corporate-actions a {
+  color: var(--corporate-green);
+  padding:12px 16px;
+  border:1px solid currentColor;
+  border-radius:10px;
+  font-weight:700;
+}

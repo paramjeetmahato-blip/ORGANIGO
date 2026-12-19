@@ -1,11 +1,13 @@
+import AboutBrand from "../components/AboutBrand";
 import {useBrand} from "../branding/brand";
 import AboutNav from "./AboutNav";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import "../styles/customer/About.css";
 
 function About() {
   const brand = useBrand();
   const navigate = useNavigate();
+  const corporate = useLocation().pathname.split("/")[1] === "about";
 
   return (
     <div className="about-page">
@@ -26,26 +28,13 @@ function About() {
       <AboutNav />
       <div className="about-detail-content">
 
-        <div className="about-brand-card">
-          <div className="about-brand-icon">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M20 4c-8 0-14 4-14 11a5 5 0 0 0 5 5c7 0 11-6 9-16Z" />
-              <path d="M4 21c3-6 7-9 13-13" />
-            </svg>
-          </div>
-
-          <h2>{brand.name}</h2>
-
-          <p>Freshness Delivered to Your Doorstep.</p>
-        </div>
+        <AboutBrand title={corporate ? "About " + brand.name : undefined} />
 
         <section className="about-section">
           <h3>Who We Are</h3>
 
           <p>
-            {brand.name} is your everyday grocery shopping
-            destination for fresh fruits, vegetables,
-            dairy products, bakery items and daily essentials.
+            {brand.company || brand.name + " is your everyday grocery shopping destination for fresh fruits, vegetables, dairy products, bakery items and daily essentials."}
           </p>
         </section>
 
@@ -74,9 +63,9 @@ function About() {
           <p>Chaibasa, Jharkhand, India.</p>
         </section>
 
-        <div className="about-detail-footer">
-          © {new Date().getFullYear()} {brand.name}. All Rights Reserved.
-        </div>
+        {!corporate && <div className="about-detail-footer">
+          &copy; {new Date().getFullYear()} {brand.name}. {brand.footer}
+        </div>}
 
       </div>
 

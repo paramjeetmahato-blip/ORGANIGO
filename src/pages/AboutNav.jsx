@@ -1,3 +1,4 @@
+import {useBrand} from "../branding/brand";
 import { NavLink, useLocation } from "react-router-dom";
 
 const sections = [
@@ -7,9 +8,10 @@ const sections = [
 ];
 
 export default function AboutNav() {
+  const brand = useBrand();
   const base = useLocation().pathname.startsWith("/account/") ? "/account" : "";
   return (
-    <nav className="about-links" aria-label="About ORGANIGO">
+    <nav className="about-links" aria-label={"About " + brand.name}>
       <NavLink to="/">Shop</NavLink>
       {sections.map(([path, label]) => (
         <NavLink end key={label} to={base + "/about" + path}>{label}</NavLink>

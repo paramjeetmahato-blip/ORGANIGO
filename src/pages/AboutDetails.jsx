@@ -1,7 +1,8 @@
+import AboutBrand from "../components/AboutBrand";
 import {useBrand} from "../branding/brand";
 import Licenses from "../components/Licenses";
 import AboutNav from "./AboutNav";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import "../styles/customer/About.css";
 
 // ======================================
@@ -315,9 +316,11 @@ const aboutContent = {
 function AboutDetails() {
   const brand = useBrand();
   const navigate = useNavigate();
+  const corporate = useLocation().pathname.split("/")[1] === "about";
   const { section } = useParams();
 
-  const content = aboutContent[section];
+  const content = Object.hasOwn(aboutContent, section) ? aboutContent[section] : null;
+  const title = content?.title?.replaceAll("ORGANIGO", () => brand.name);
 
   // PAGE NOT FOUND
   if (!content) {
@@ -326,7 +329,7 @@ function AboutDetails() {
         <div className="about-header">
           <button
             className="about-back"
-            onClick={() => navigate("/account/about")}
+            onClick={() => navigate(corporate ? "/about" : "/account/about")}
             aria-label="Go back"
           >
             &larr;
@@ -337,6 +340,7 @@ function AboutDetails() {
 
         <div className="about-content">
           <p>This page is not available.</p>
+          {corporate && <Link to="/about">Return to About {brand.name}</Link>}
         </div>
       </div>
     );
@@ -355,7 +359,7 @@ function AboutDetails() {
           &larr;
           </button>
 
-        <h1>{content.title?.replaceAll("ORGANIGO",()=>brand.name)}</h1>
+        <h1>{title}</h1>
       </div>
 
       {/* PAGE CONTENT */}
@@ -363,18 +367,7 @@ function AboutDetails() {
       <div className="about-detail-content">
 
         {/* ORGANIGO BRAND CARD */}
-        <div className="about-brand-card">
-          <div className="about-brand-icon">
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M20 4c-8 0-14 4-14 11a5 5 0 0 0 5 5c7 0 11-6 9-16Z" />
-              <path d="M4 21c3-6 7-9 13-13" />
-            </svg>
-          </div>
-
-          <h2>{brand.name}</h2>
-
-          <p>Freshness Delivered to Your Doorstep.</p>
-        </div>
+        <AboutBrand title={corporate ? title : undefined} />
 
         {section === "licenses" && <Licenses />}
         {content.sections.map((item, index) => (
@@ -385,10 +378,17 @@ function AboutDetails() {
           </section>
         ))}
 
+        {corporate && ["careers", "partner"].includes(section) && (
+          <nav className="corporate-actions" aria-label="Next steps">
+            <Link to="/about/contact">Contact information</Link>
+            <Link to="/about">About {brand.name}</Link>
+          </nav>
+        )}
+
         {/* FOOTER */}
-        <div className="about-detail-footer">
-          © {new Date().getFullYear()} {brand.name}. All Rights Reserved.
-        </div>
+        {!corporate && <div className="about-detail-footer">
+          &copy; {new Date().getFullYear()} {brand.name}. {brand.footer}
+        </div>}
 
       </div>
     </div>
