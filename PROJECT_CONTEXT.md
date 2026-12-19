@@ -76,3 +76,7 @@ Central default tagline now reads Picked Fresh. Made Yours.
 ## Account layout refresh
 
 Phone actions stack. Desktop separates the sidebar from content. Cart retry moves below account content.
+
+## Customer OTP
+
+Demo requires an isolated testing database, non-production runtime and opt-in. Use the demo customer action.

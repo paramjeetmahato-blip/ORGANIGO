@@ -60,3 +60,7 @@ Verify testing API returns the approved tagline after deployment. Trademark clea
 ## Account layout refresh
 
 Verify saved address edit and WhatsApp request with a test customer. Final warning positioning still needs visual confirmation.
+
+## Customer OTP
+
+Local isolated demo port 4340 is temporary. Verify SMS delivery separately before launch.

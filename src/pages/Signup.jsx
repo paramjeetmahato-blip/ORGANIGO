@@ -94,8 +94,8 @@ function Signup() {
 
     setMessage("");
 
-    if (!/^\d{6}$/.test(otp)) {
-      setMessage("Enter a valid 6-digit OTP.");
+    if (!/^\d{4}$/.test(otp)) {
+      setMessage("Enter a valid 4-digit OTP.");
       return;
     }
 
@@ -236,12 +236,12 @@ function Signup() {
 
             <input
               type="text"
-              placeholder="Enter 6-digit OTP"
+              placeholder="Enter 4-digit OTP"
               value={otp}
               onChange={(e) =>
-                setOtp(e.target.value.replace(/\D/g, "").slice(0, 6))
+                setOtp(e.target.value.replace(/\D/g, "").slice(0, 4))
               }
-              maxLength={6}
+              maxLength={4}
               required
             />
 

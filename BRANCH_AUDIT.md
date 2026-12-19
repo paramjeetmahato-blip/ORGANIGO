@@ -104,3 +104,7 @@ main rollback checkpoint a9ef217.
 ## Account layout refresh
 
 Preserved README b5f85cb. Recovery branch backup/pre-account-a790374.
+
+## Customer OTP
+
+Rollback 753024b. No local environment files included.

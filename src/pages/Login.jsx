@@ -181,8 +181,8 @@ function Login() {
 
     setMessage("");
 
-    if (!/^\d{6}$/.test(otp)) {
-      setMessage("Please enter a valid 6-digit OTP.");
+    if (!/^\d{4}$/.test(otp)) {
+      setMessage("Please enter a valid 4-digit OTP.");
       return;
     }
 
@@ -471,7 +471,7 @@ function Login() {
                 <h2>Verify Mobile Number</h2>
 
                 <p className="auth-subtitle">
-                  {devOtp ? "Enter the test OTP shown below for" : "Enter the 6-digit OTP sent to"}
+                  {devOtp ? "Enter the test OTP shown below for" : "Enter the 4-digit OTP sent to"}
                 </p>
 
                 <div className="auth-phone-display">
@@ -483,7 +483,7 @@ function Login() {
                 </div>
 
                 <form onSubmit={handleVerifyOTP}>
-                  <label htmlFor="login-otp">6-Digit OTP</label>
+                  <label htmlFor="login-otp">4-Digit OTP</label>
 
                   <input
                     id="login-otp"
@@ -495,11 +495,11 @@ function Login() {
                     value={otp}
                     onChange={(e) => {
                       setOtp(
-                        e.target.value.replace(/\D/g, "").slice(0, 6)
+                        e.target.value.replace(/\D/g, "").slice(0, 4)
                       );
                       setMessage("");
                     }}
-                    maxLength={6}
+                    maxLength={4}
                     required
                   />
 

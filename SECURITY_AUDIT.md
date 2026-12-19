@@ -47,3 +47,7 @@ No authorization changes. Published revisions retain precedence.
 ## Account layout refresh
 
 Masked sidebar phone. No access or data mutations changed.
+
+## Customer OTP
+
+Customer login and signup use four digits with lower entropy. Keep strict limits and review before launch. MFA and password reset remain six digits.

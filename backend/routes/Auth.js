@@ -81,6 +81,9 @@ message: "Too many password reset attempts. Try again later.",
 // 2. COMMON HELPERS
 // =====================================
 
+const generateCustomerOTP = () => crypto.randomInt(1000, 10000).toString();
+const validCustomerOTP = value => typeof value === "string" && /^[0-9]{4}$/.test(value);
+
 const generateOTP = () => {
 return crypto.randomInt(100000, 1000000).toString();
 };
@@ -250,7 +253,7 @@ const { name, phone, email, password } = req.body;
     });
   }
 
-  const otp = generateOTP();
+  const otp = generateCustomerOTP();
   const passwordHash = await bcrypt.hash(password, 12);
 
   await SignupOTP.findOneAndUpdate(
@@ -302,7 +305,7 @@ async (req, res) => {
 try {
 const { phone, otp } = req.body;
 
-  if (!validPhone(phone) || !validOTP(otp)) {
+  if (!validPhone(phone) || !validCustomerOTP(otp)) {
     return res.status(400).json({
       success: false,
       message: "Invalid phone number or OTP.",
@@ -349,8 +352,9 @@ const { phone, otp } = req.body;
   }
 
   if (!compareOTP(otp, pending.otpHash)) {
-    pending.otpAttempts += 1;
-    await pending.save();
+    await SignupOTP.updateOne({
+      _id: pending._id, otpHash: pending.otpHash, otpAttempts: { $lt: 5 }
+    }, { $inc: { otpAttempts: 1 } });
 
     return res.status(400).json({
       success: false,
@@ -526,18 +530,23 @@ async function sandboxOtp(res, step, phone, id, otp) {
       if (user && (user.role !== "customer" || !user.isActive || user.testerInvite !== id)) {
         return res.status(403).json({ message: "Use the original browser for this number or choose a different test number." });
       }
-      const code = generateOTP();
+      const code = generateCustomerOTP();
       await SignupOTP.findOneAndUpdate(filter, { $set: {
         otpHash: hashOTP(code), otpAttempts: 0, otpLastSentAt: new Date(),
         otpExpiresAt: new Date(Date.now() + 300000)
       } }, { upsert: true, runValidators: true });
       return res.json({ success: true, devOtp: code, message: "Use the test OTP below." });
     }
-    if (step !== "verify" || !validOTP(otp)) return denyTester(res);
+    if (step !== "verify" || !validCustomerOTP(otp)) return denyTester(res);
     const pending = await SignupOTP.findOneAndDelete({
-      ...filter, otpHash: hashOTP(otp), otpExpiresAt: { $gt: new Date() }
+      ...filter, otpAttempts: { $lt: 5 }, otpHash: hashOTP(otp), otpExpiresAt: { $gt: new Date() }
     });
-    if (!pending) return res.status(400).json({ message: "Incorrect or expired test OTP." });
+    if (!pending) {
+      await SignupOTP.updateOne({
+        ...filter, otpHash: { $ne: hashOTP(otp) }, otpAttempts: { $lt: 5 }, otpExpiresAt: { $gt: new Date() }
+      }, { $inc: { otpAttempts: 1 } });
+      return res.status(400).json({ message: "Incorrect, expired or locked test OTP. Request a new code after five attempts." });
+    }
     return finishTesterLogin(res, phone, id, true);
   } catch {
     return res.status(503).json({ message: "Test service unavailable. Please try again." });
@@ -617,7 +626,7 @@ const { phone } = req.body;
     });
   }
 
-  const otp = generateOTP();
+  const otp = generateCustomerOTP();
 
   await SignupOTP.findOneAndUpdate(
     { phone },
@@ -675,7 +684,7 @@ async (req, res) => {
 try {
 const { phone, otp } = req.body;
 
-  if (!validCustomerLoginPhone(phone) || !validOTP(otp)) {
+  if (!validCustomerLoginPhone(phone) || !validCustomerOTP(otp)) {
     return res.status(400).json({
       success: false,
       message: "Invalid phone number or OTP.",
@@ -718,8 +727,9 @@ const { phone, otp } = req.body;
   }
 
   if (!compareOTP(otp, pending.otpHash)) {
-    pending.otpAttempts += 1;
-    await pending.save();
+    await SignupOTP.updateOne({
+      _id: pending._id, otpHash: pending.otpHash, otpAttempts: { $lt: 5 }
+    }, { $inc: { otpAttempts: 1 } });
 
     return res.status(400).json({
       success: false,

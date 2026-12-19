@@ -27,7 +27,7 @@ test("Developer OTP on normal login stays bound to an active sandbox browser", a
   const res = {set(){}, status(n){status=n;return this;}, json(data){return data;}};
   const request = device => handler("/request-customer-login-otp")({body:{phone,device}},res);
   const result = await request(device);
-  assert.match(result.devOtp, /^\d{6}$/);
+  assert.match(result.devOtp, /^\d{4}$/);
   assert.equal(save.mock.calls[0].arguments[0].phone,"sandbox:"+id);
   for (const key of [undefined,"b".repeat(64)]) {
     assert.equal((await request(key)).devOtp,undefined);
@@ -77,7 +77,7 @@ test("public demo OTP isolates each device and ignores supplied phone numbers", 
   User.db.name = "organigo_testing";
   assert.equal((await request("invalid")).devOtp, undefined);
   for (const key of ["a","b","a"])
-    assert.match((await request(key.repeat(64))).devOtp,/^\d{6}$/);
+    assert.match((await request(key.repeat(64))).devOtp,/^\d{4}$/);
   assert.equal(lookups.length,3);
   assert.ok(lookups.every(phone => /^01\d{8}$/.test(phone)));
   assert.equal(lookups[0],lookups[2]);

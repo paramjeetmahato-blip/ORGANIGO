@@ -72,3 +72,7 @@ Build and branding route test passed. New text present in built assets.
 ## Account layout refresh
 
 Fixture checks at 360x800, 390x844 and 1366x768. Build, targeted lint and 17 frontend tests passed.
+
+## Customer OTP
+
+Build, targeted lint and five automated tests passed. Local disposable replica verified demo login, replay rejection and five-failure lockout.

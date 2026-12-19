@@ -94,3 +94,7 @@ Owner selected Picked Fresh. Made Yours.
 ## Account layout refresh
 
 Account and delivery address presentation updated.
+
+## Customer OTP
+
+Four-digit customer sign-in and signup codes.

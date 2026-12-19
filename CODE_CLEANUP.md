@@ -47,3 +47,7 @@ One shared JSON change. No duplicate page literals.
 ## Account layout refresh
 
 Removed redundant address labels, drawer footer and duplicate profile controls.
+
+## Customer OTP
+
+Separate customer code helpers from existing MFA and reset validation.
