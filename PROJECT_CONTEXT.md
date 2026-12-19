@@ -80,3 +80,7 @@ Phone actions stack. Desktop separates the sidebar from content. Cart retry move
 ## Customer OTP
 
 Demo requires an isolated testing database, non-production runtime and opt-in. Use the demo customer action.
+
+## Account and cart navigation
+
+Shared HeaderCart uses a fixed 44px control. Mobile shop retains the floating cart.

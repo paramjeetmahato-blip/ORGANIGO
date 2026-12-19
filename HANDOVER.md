@@ -64,3 +64,7 @@ Verify saved address edit and WhatsApp request with a test customer. Final warni
 ## Customer OTP
 
 Local isolated demo port 4340 is temporary. Verify SMS delivery separately before launch.
+
+## Account and cart navigation
+
+Next check authenticated cart validation and populated order history against testing API. Guest mock showed a validation warning and did not simulate server validation.

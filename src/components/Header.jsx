@@ -6,7 +6,7 @@ import { coverage } from "../utils/deliveryZones";
 import { fetchPublicProducts } from "../services/productApi";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 
 import {
   getUser,
@@ -966,19 +966,21 @@ useEffect(() => {
   // =====================================
 
   if (isAccountPage) {
+    const overview = /^\/account\/?$/.test(location.pathname);
     return <header className="customer-section-bar">
       <div className="section-bar-main">
+        <Link className="account-parent" to={overview ? "/shop" : "/account"}>
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+          {overview ? "Shop" : "My account"}
+        </Link>
         <Link to="/" className="section-logo"><img src={brand.logo} alt={brand.name+" home"}/></Link>
         <Link to="/shop" className="section-shop">Shop</Link>
         {user?.role === "customer" && getToken() && (
           <NotificationCentre audience="customer"/>
         )}
-        <Link to="/cart" className="section-cart">Cart {cartCount>0 && <b>{cartCount}</b>}</Link>
+        <HeaderCart cartCount={cartCount} cartTotal={cartTotal} />
       </div>
-      <nav aria-label="Customer pages">
-        {[["/account","Account"],["/account/orders","Orders"],["/account/addresses","Addresses"],["/account/privacy","Privacy"],["/account/support","Help"]].map(([to,title])=>
-          <NavLink key={to} to={to} end>{title}</NavLink>)}
-      </nav>
+
     </header>;
   }
 

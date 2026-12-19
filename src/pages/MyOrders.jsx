@@ -1,4 +1,4 @@
-import {useBrand} from "../branding/brand";
+
 import { formatCustomerOrderDate as formatDate } from "../utils/formatters.mjs";
 import { optimizedImage, retryOriginal } from "../utils/optimizedImage.mjs";
 import OrderUpdates, { PaymentLine } from "../components/OrderUpdates";
@@ -14,7 +14,7 @@ import "../styles/customer/MyOrders.css";
 const API_URL = `${API_BASE_URL}/api`;
 
 function MyOrders() {
-  const brand = useBrand();
+
   const navigate = useNavigate();
 
   const [orders, setOrders] = useState([]);
@@ -148,7 +148,7 @@ return (
 
           <div className="my-orders-heading">
             <h1>My Orders</h1>
-            <p>View and track all your {brand.name} orders.</p>
+
           </div>
 
           {/* LOADING */}
@@ -176,10 +176,22 @@ return (
           {/* EMPTY ORDERS */}
           {!loading && !error && orders.length === 0 && (
             <div className="empty-orders">
-              <h2>No Orders Yet!</h2>
-              <p>Your grocery orders will appear here.</p>
-
-              <Link to="/" className="shop-btn">
+              <svg className="orders-art" viewBox="0 0 200 156" aria-hidden="true">
+                <circle cx="100" cy="76" r="70" fill="#eff6e8"/>
+                <ellipse cx="100" cy="141" rx="68" ry="6" fill="#dae8d7"/>
+                <path fill="#378256" d="M105 77Q53 70 51 19q29 4 37 33Q79 22 104 6q17 29 1 71"/>
+                <path d="M98 68L67 36m32 30 2-43" stroke="#b8dc92" fill="none" strokeWidth="3"/>
+                <rect x="127" y="12" width="23" height="82" rx="12" transform="rotate(24 138 53)" fill="#f7b353"/>
+                <path d="M135 28l9 10m-16 5 9 10" stroke="#fff0c9" strokeWidth="4"/>
+                <circle cx="70" cy="61" r="20" fill="#ec6747"/>
+                <path fill="#184932" d="M69 48q-18-2-15-14 14 2 15 14"/>
+                <path fill="#24774b" d="M45 61h110l-9 76H54z"/>
+                <path fill="#164931" d="M45 61h19l6 76H54z"/>
+                <path d="M82 75v7a21 21 0 0 0 42 0v-7" stroke="#fff9df" strokeWidth="5" strokeLinecap="round" fill="none"/>
+              </svg>
+              <h2>No orders yet</h2>
+              <p>Once you place an order, you can track it here.</p>
+              <Link to="/shop" className="shop-btn">
                 Start Shopping
               </Link>
             </div>

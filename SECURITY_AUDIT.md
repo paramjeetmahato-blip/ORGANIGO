@@ -51,3 +51,7 @@ Masked sidebar phone. No access or data mutations changed.
 ## Customer OTP
 
 Customer login and signup use four digits with lower entropy. Keep strict limits and review before launch. MFA and password reset remain six digits.
+
+## Account and cart navigation
+
+No changes to auth, API or data. Local fixtures excluded from release.

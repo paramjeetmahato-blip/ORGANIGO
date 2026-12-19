@@ -4,17 +4,17 @@ function HeaderCart({ cartCount, cartTotal }) {
   return (
     <Link
       to="/cart"
-      className={`header-cart ${
+      className={`header-cart compact-basket ${
         cartCount > 0 ? "has-items" : "is-empty"
       }`}
       aria-label={`Cart: ${cartCount} items, total ₹${Number(
         cartTotal || 0
       ).toFixed(0)}`}
     >
-      <span className="header-cart-icon-wrapper">
+      <span className="basket-symbol">
 
         <svg
-          className="header-cart-icon"
+          className="basket-line"
           viewBox="0 0 24 24"
           fill="none"
           stroke="currentColor"
@@ -29,32 +29,13 @@ function HeaderCart({ cartCount, cartTotal }) {
         </svg>
 
         {cartCount > 0 && (
-          <span className="header-cart-badge">
+          <span className="basket-quantity">
             {cartCount > 99 ? "99+" : cartCount}
           </span>
         )}
 
       </span>
 
-      <span className="header-cart-info">
-        <span className="header-cart-label">
-          MY CART
-        </span>
-
-        <span className="header-cart-bottom">
-          <strong className="header-cart-count">
-            {cartCount} {cartCount === 1 ? "Item" : "Items"}
-          </strong>
-
-          <span className="header-cart-divider">|</span>
-
-          <strong className="header-cart-total">
-            ₹{Number(cartTotal || 0).toFixed(0)}
-          </strong>
-        </span>
-      </span>
-
-      <span className="header-cart-arrow">›</span>
     </Link>
   );
 }

@@ -108,3 +108,7 @@ Preserved README b5f85cb. Recovery branch backup/pre-account-a790374.
 ## Customer OTP
 
 Rollback 753024b. No local environment files included.
+
+## Account and cart navigation
+
+Main checkpoint 056818b, local backup/pre-account-menu-056818b. UI only.

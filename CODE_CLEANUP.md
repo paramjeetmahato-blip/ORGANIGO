@@ -51,3 +51,7 @@ Removed redundant address labels, drawer footer and duplicate profile controls.
 ## Customer OTP
 
 Separate customer code helpers from existing MFA and reset validation.
+
+## Account and cart navigation
+
+Removed repeated support hero, duplicate mobile tabs and expanded header cart text. No files deleted.

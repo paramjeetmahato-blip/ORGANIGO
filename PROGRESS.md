@@ -76,3 +76,7 @@ Fixture checks at 360x800, 390x844 and 1366x768. Build, targeted lint and 17 fro
 ## Customer OTP
 
 Build, targeted lint and five automated tests passed. Local disposable replica verified demo login, replay rejection and five-failure lockout.
+
+## Account and cart navigation
+
+Build, changed JSX lint and 17 frontend tests passed. Checked 360/390 mobile and 1366 desktop with fixtures.

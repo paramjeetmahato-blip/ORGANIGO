@@ -53,6 +53,10 @@ function HeaderAccount({
       return;
     }
 
+    if (window.matchMedia("(max-width: 680px)").matches) {
+      navigate("/account");
+      return;
+    }
     setAccountOpen((previous) => !previous);
   };
 

@@ -98,3 +98,7 @@ Account and delivery address presentation updated.
 ## Customer OTP
 
 Four-digit customer sign-in and signup codes.
+
+## Account and cart navigation
+
+Account navigation, chat placement and compact cart updated. Next verify authenticated cart sync.

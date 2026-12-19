@@ -210,74 +210,14 @@ function HelpSupport() {
       <header className="help-header">
 
         <div>
-          <span className="help-header-label">CUSTOMER CARE</span>
+
           <h1>Help & Support</h1>
         </div>
       </header>
 
       <main className="help-container">
-        <BrandContacts />
-        <section className="help-hero">
-          <div className="help-hero-content">
-            <span className="help-eyebrow">
-              {brand.name} CUSTOMER SUPPORT
-            </span>
-
-            <h2>
-              How can we <span>help you?</span>
-            </h2>
-
-            <p>
-              Find answers, manage your orders and get information about your
-              {brand.name} shopping experience.
-            </p>
-
-            <div className="help-search">
-              <HelpIcon name="search" size={21} />
-
-              <input
-                type="search"
-                placeholder="Search questions, orders, delivery..."
-                value={search}
-                onChange={(event) => {
-                  setSearch(event.target.value);
-                  setOpenFaq(null);
-                }}
-                aria-label="Search frequently asked questions"
-              />
-
-              {search && (
-                <button
-                  type="button"
-                  className="help-search-clear"
-                  onClick={() => {
-                    setSearch("");
-                    setOpenFaq(null);
-                  }}
-                  aria-label="Clear search"
-                >
-                  <HelpIcon name="close" size={17} />
-                </button>
-              )}
-            </div>
-
-            <div className="help-hero-note">
-              <span className="help-online-dot" />
-              Here to make your shopping experience easier
-            </div>
-          </div>
-
-          <div className="help-hero-visual" aria-hidden="true">
-            <div className="help-visual-circle">
-              <HelpIcon name="message" size={57} />
-            </div>
-            <span className="help-visual-badge">
-              <HelpIcon name="check" size={17} />
-            </span>
-          </div>
-        </section>
-
         <SupportChat />
+        <BrandContacts />
 
         <section className="help-section">
           <div className="help-section-heading">
@@ -315,7 +255,7 @@ function HelpSupport() {
         <section className="help-section help-faq-section">
           <div className="help-section-heading">
             <div>
-              <span className="help-section-label">HELP CENTRE</span>
+
               <h2>Frequently Asked Questions</h2>
               <p>Quick answers to common questions.</p>
             </div>
@@ -324,6 +264,36 @@ function HelpSupport() {
               {filteredFaqs.length} ARTICLES
             </span>
           </div>
+            <div className="help-search">
+              <HelpIcon name="search" size={21} />
+
+              <input
+                type="search"
+                placeholder="Search frequently asked questions"
+                value={search}
+                onChange={(event) => {
+                  setSearch(event.target.value);
+                  setOpenFaq(null);
+                }}
+                aria-label="Search frequently asked questions"
+              />
+
+              {search && (
+                <button
+                  type="button"
+                  className="help-search-clear"
+                  onClick={() => {
+                    setSearch("");
+                    setOpenFaq(null);
+                  }}
+                  aria-label="Clear search"
+                >
+                  <HelpIcon name="close" size={17} />
+                </button>
+              )}
+            </div>
+
+
 
           <div className="help-faq-list">
             {filteredFaqs.length > 0 ? (
