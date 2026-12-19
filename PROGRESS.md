@@ -64,3 +64,7 @@ Login build and targeted lint passed. Visual checks at 360x800 and 1366x768. Car
 Desktop landing and phone login loaded all nine images. Replaced a shop Market source after fallback.
 
 Brand copy review at 2ee924f. Replaced two hardcoded delivery slogans with labels. Keep existing configurable branding pending original copy approval.
+
+## 2026-12-19 Tagline
+
+Build and branding route test passed. New text present in built assets.

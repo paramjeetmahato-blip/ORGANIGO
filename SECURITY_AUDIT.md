@@ -39,3 +39,7 @@ Login presentation only. No OTP or API permission changes.
 Presentation images only. Existing referrer policy retained. No changes to store inventory.
 
 Brand copy review at 2ee924f. Replaced two hardcoded delivery slogans with labels. Keep existing configurable branding pending original copy approval.
+
+## 2026-12-19 Tagline
+
+No authorization changes. Published revisions retain precedence.

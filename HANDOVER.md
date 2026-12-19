@@ -52,3 +52,7 @@ Next check OTP and profile steps on a signed testing device and signed-in checko
 Keep configured tagline pending distinct wording. Check signed-in chat and checkout next.
 
 Brand copy review at 2ee924f. Replaced two hardcoded delivery slogans with labels. Keep existing configurable branding pending original copy approval.
+
+## 2026-12-19 Tagline
+
+Verify testing API returns the approved tagline after deployment. Trademark clearance remains separate.

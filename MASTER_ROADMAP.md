@@ -86,3 +86,7 @@ Responsive login and compact mobile cart complete for testing.
 Separate editorial photography for landing, login and shopping.
 
 Brand copy review at 2ee924f. Replaced two hardcoded delivery slogans with labels. Keep existing configurable branding pending original copy approval.
+
+## 2026-12-19 Tagline
+
+Owner selected Picked Fresh. Made Yours.

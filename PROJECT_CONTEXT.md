@@ -68,3 +68,7 @@ Photo references on Unsplash by placement.
 - cards https://unsplash.com/photos/a-basket-of-vegetables-woJMyVXl0kU https://unsplash.com/photos/indian-thali-meal-with-curry-9iDRF3gVngk https://unsplash.com/photos/spices-and-flour-mixed-in-a-white-bowl-JZpzDAVNzaE
 
 Brand copy review at 2ee924f. Replaced two hardcoded delivery slogans with labels. Keep existing configurable branding pending original copy approval.
+
+## 2026-12-19 Tagline
+
+Central default tagline now reads Picked Fresh. Made Yours.
