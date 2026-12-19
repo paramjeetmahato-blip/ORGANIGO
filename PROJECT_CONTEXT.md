@@ -66,3 +66,5 @@ Photo references on Unsplash by placement.
 - landing https://unsplash.com/photos/basket-of-fresh-vegetables-in-a-wooden-cart-A_TL6HVZTyY https://unsplash.com/photos/indian-thali-with-dal-and-rice-wl8CclyVOVY https://unsplash.com/photos/a-variety-of-spices-on-display-in-bowls-nhC6EpmDkgY
 - shop https://unsplash.com/photos/green-and-red-vegetable-on-brown-woven-basket-vO1h-ZUlSKM https://unsplash.com/photos/south-indian-thali-meal-with-curry-A1Jlbgd9cdg https://unsplash.com/photos/spices-and-grains-displayed-at-a-market-with-price-tags-VfG92IONHgc
 - cards https://unsplash.com/photos/a-basket-of-vegetables-woJMyVXl0kU https://unsplash.com/photos/indian-thali-meal-with-curry-9iDRF3gVngk https://unsplash.com/photos/spices-and-flour-mixed-in-a-white-bowl-JZpzDAVNzaE
+
+Brand copy review at 2ee924f. Replaced two hardcoded delivery slogans with labels. Keep existing configurable branding pending original copy approval.

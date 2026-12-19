@@ -94,3 +94,5 @@ main checkpoint 585ac38 before login design.
 ## 2026-12-19 Department photography
 
 main checkpoint 8650f86.
+
+Brand copy review at 2ee924f. Replaced two hardcoded delivery slogans with labels. Keep existing configurable branding pending original copy approval.

@@ -9,7 +9,7 @@ function AboutOrganigo({ owner }) {
 
         <h1>ORGANIGO</h1>
 
-        <p>Freshness Delivered to Your Doorstep.</p>
+        <p>Company information</p>
 
         <span className="about-version-badge">
           Version 1.0.0

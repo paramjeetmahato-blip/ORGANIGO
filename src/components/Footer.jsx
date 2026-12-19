@@ -131,7 +131,7 @@ function Footer() {
   <details className="og-mobile-footer-details">
 
     <summary>
-      <span>Freshness delivered — {brand.name}</span>
+      <span>Help and information</span>
       <span className="og-mobile-expand-icon" />
     </summary>
 

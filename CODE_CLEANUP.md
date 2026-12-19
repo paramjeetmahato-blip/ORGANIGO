@@ -37,3 +37,5 @@ Removed redundant Home and Header mounts behind login and static badge markup.
 ## 2026-12-19 Department photography
 
 Shared image component now selects by page. No asset deletion.
+
+Brand copy review at 2ee924f. Replaced two hardcoded delivery slogans with labels. Keep existing configurable branding pending original copy approval.
