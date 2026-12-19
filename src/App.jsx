@@ -253,7 +253,7 @@ function App() {
                           <div className="organigo-account-placeholder">
                             <h1>Offers & Coupons</h1>
                             <p>
-                              Exciting offers are coming soon to ORGANIGO.
+                              No offers are available right now.
                             </p>
                           </div>
                         }

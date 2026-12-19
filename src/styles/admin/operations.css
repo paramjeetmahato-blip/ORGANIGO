@@ -101,3 +101,149 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* OPERATIONS DASHBOARD V2 START */
+
+.ops {
+  display: grid;
+  gap: 22px;
+  width: 100%;
+  min-width: 0;
+}
+
+.ops > header {
+  padding: clamp(20px, 3vw, 36px);
+  border-radius: 18px;
+  background: linear-gradient(120deg, #103e2b, #16823b);
+  color: white;
+  overflow-wrap: anywhere;
+}
+
+.ops > header h1 {
+  font-size: clamp(24px, 3vw, 38px);
+  margin: 12px 0;
+}
+
+.ops > header p {
+  line-height: 1.6;
+}
+
+.ops .ops-zone {
+  display: inline-block;
+  max-width: 100%;
+  margin: 8px 0;
+  white-space: normal;
+}
+
+.ops .ops-stats {
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+  gap: 14px;
+}
+
+.ops .ops-stats button {
+  min-height: 112px;
+  padding: 20px;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px #173b2410;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.ops .ops-stats button:hover {
+  border-color: #16823b;
+  box-shadow: 0 6px 20px #173b2418;
+}
+
+.ops .ops-module-grid {
+  display: grid;
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 14px;
+}
+
+.ops .ops-module-card {
+  min-width: 0;
+  min-height: 135px;
+  padding: 20px;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+
+.ops .ops-panels > article {
+  min-width: 0;
+  border-radius: 14px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #dce7df;
+}
+
+.ops .ops-line > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ops .ops-line > span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.ops .ba-summary {
+  grid-template-columns:
+    repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+}
+
+.ops .ba-card:last-child {
+  grid-column: auto;
+}
+
+.ops button:focus-visible {
+  outline: 3px solid #ff8a00;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .ops {
+    gap: 16px;
+  }
+
+  .ops > header {
+    padding: 20px 16px;
+  }
+
+  .ops .ops-stats {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 10px;
+  }
+
+  .ops .ops-stats button {
+    padding: 12px;
+    min-height: 100px;
+  }
+
+  .ops .ops-module-grid,
+  .ops .ops-panels,
+  .ops .ba-summary {
+    grid-template-columns: minmax(0,1fr);
+  }
+
+  .ops .ops-module-card {
+    min-height: 110px;
+    padding: 16px;
+  }
+
+  .ops .ops-panels > article {
+    padding: 14px;
+  }
+
+  .ops .ops-stages button {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 360px) {
+  .ops .ops-stats {
+    grid-template-columns: minmax(0,1fr);
+  }
+}
+
+/* OPERATIONS DASHBOARD V2 END */

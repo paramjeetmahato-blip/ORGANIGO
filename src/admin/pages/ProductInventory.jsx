@@ -1,3 +1,4 @@
+import AdvancedProductConfig from "../components/AdvancedProductConfig";
 import { useRequestIdentity } from "../hooks/useRequestIdentity";
 import { formatFixedPrice as formatPrice } from "../../utils/formatters.mjs";
 import { matchPhoto, inventoryMatch } from "../../utils/productPhotos.mjs";
@@ -1391,7 +1392,16 @@ function BranchProducts({
             </div>
           )}
 
+
+          {canManageProducts && (
+            <AdvancedProductConfig
+              key={branchId + ":" + (editingId || "new")}
+              branchId={branchId}
+            />
+          )}
+
           {/* PRODUCT FLAGS */}
+
 
           <h3 className="pi-form-section-title">Product Labels</h3>
 

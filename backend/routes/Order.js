@@ -1,6 +1,26 @@
 const express = require("express");
 const router = express.Router();
+const { serializeRiderOrder } = require("../utils/riderOrderPrivacy");
+const { createNotification } = require("../utils/notificationService");
+
+async function sendOrderUpdate(order, recipientId, title, event, category = "ORDER") {
+  if (!recipientId || !order?.orderId) return;
+  try {
+    await createNotification({
+      recipientId, category, title, message: "Order " + order.orderId + " - " + title,
+      referenceId: order.orderId, eventKey: [order.orderId,event,order.__v].join(":"),
+      branchId: order.store?.branchId, organizationId: order.store?.organizationId
+    });
+  } catch {
+    console.warn("Order notification could not be saved.");
+  }
+}
 const payments = require("../config/payments");
+const { validateTransition } = require("../utils/orderWorkflow");
+
+const {
+  validateRiderAction
+} = require("../utils/riderWorkflow");
 const mongoose = require("mongoose");
 
 const Product = require("../models/Product");
@@ -466,6 +486,15 @@ router.patch(
         });
       }
 
+      const previousStatus = order.status;
+
+      validateTransition({
+        currentStatus: previousStatus,
+        nextStatus: "Cancelled",
+        role: req.user.role,
+        onlinePayment: order.paymentMethod === payments.online
+      });
+
       order.status = "Cancelled";
       order.cancelledAt = new Date();
 
@@ -480,7 +509,7 @@ router.patch(
         updatedAt: new Date(),
       });
 
-      await cancelWithStock(order, cancellableStatuses);
+      await cancelWithStock(order, [previousStatus]);
 
       res.status(200).json({
         success: true,
@@ -489,6 +518,13 @@ router.patch(
       });
 
     } catch (error) {
+      if ([400,403,409].includes(error.status)) {
+        return res.status(error.status).json({
+          success: false,
+          message: error.message
+        });
+      }
+
       console.error("Cancel Order Error:", error);
 
       res.status(500).json({
@@ -511,7 +547,7 @@ router.get(
     try {
       const stores = await getAuthorizedStores(
         req.user,
-        "MANAGE_ORDERS",
+        "MANAGE_DELIVERY",
         { allowSuperAdmin: true }
       );
 
@@ -615,10 +651,12 @@ router.patch(
         });
       }
 
-      if (["Cancelled", "Delivered", payments.waiting].includes(order.status)) {
+      // RIDER_ASSIGNMENT_SECURITY_V1
+
+      if (order.status !== "Packed") {
         return res.status(400).json({
           success: false,
-          message: "Cannot assign a rider to this order.",
+          message: "Order must be packed before rider assignment.",
         });
       }
 
@@ -635,7 +673,7 @@ router.patch(
       const authorizedStore = await assertStoreAccess(
         req.user,
         order.store.branchId,
-        "MANAGE_ORDERS"
+        "MANAGE_DELIVERY"
       );
 
       if (
@@ -660,27 +698,108 @@ router.patch(
         });
       }
 
-      order.riderId = rider._id;
-      order.riderName = rider.name;
-      order.riderPhone = rider.phone;
-      order.riderAssignedAt = new Date();
+      if (
+        order.paymentMethod === payments.online &&
+        (
+          order.paymentStatus !== "Paid" ||
+          !order.paidAt
+        )
+      ) {
+        return res.status(409).json({
+          success: false,
+          message: "Verified payment is required."
+        });
+      }
 
-      order.statusHistory.push({
-        status: order.status,
-        message: `Delivery assigned to ${rider.name}.`,
-        updatedAt: new Date(),
-      });
+      if (order.riderId) {
+        return res.status(409).json({
+          success: false,
+          message: "A rider is already assigned."
+        });
+      }
 
-      await order.save();
+      const assignedAt = new Date();
 
+      const filter = {
+        _id: order._id,
+        status: "Packed",
+        riderId: null,
+        __v: order.__v,
+        "store.branchId": order.store.branchId,
+        "store.organizationId": order.store.organizationId
+      };
+
+      if (order.paymentMethod === payments.online) {
+        filter.paymentMethod = payments.online;
+        filter.paymentStatus = "Paid";
+        filter.paidAt = { $ne: null };
+      } else {
+        filter.paymentMethod = order.paymentMethod;
+      }
+
+      const assignedOrder = await Order.findOneAndUpdate(
+        filter,
+        {
+          $set: {
+            riderId: rider._id,
+            riderName: rider.name,
+            riderPhone: rider.phone,
+            riderAssignedAt: assignedAt,
+
+            // RIDER_ASSIGNMENT_WORKFLOW_V2
+
+            riderAssignmentStatus: "ASSIGNED",
+            riderAcceptedAt: null,
+            riderRejectedAt: null,
+            riderRejectionReason: "",
+            riderPickedUpAt: null,
+            riderCompletedAt: null,
+
+            riderLocation: {
+              latitude: null,
+              longitude: null,
+              updatedAt: null
+            }
+          },
+          $inc: { __v: 1 },
+          $push: {
+            statusHistory: {
+              status: "Packed",
+              message: `Delivery assigned to ${rider.name}.`,
+              updatedAt: assignedAt
+            },
+
+            riderAssignmentHistory: {
+              riderId: rider._id,
+              status: "ASSIGNED",
+              actorId: req.user.userId,
+              reason: "",
+              updatedAt: assignedAt
+            }
+          }
+        },
+        {
+          returnDocument: "after",
+          runValidators: true
+        }
+      );
+
+      if (!assignedOrder) {
+        return res.status(409).json({
+          success: false,
+          message: "Order changed. Refresh before assigning."
+        });
+      }
+
+      await sendOrderUpdate(assignedOrder, rider._id, "New pickup request", "assigned", "DELIVERY");
       res.status(200).json({
         success: true,
         message: "Rider assigned successfully!",
-        order,
+        order: assignedOrder,
       });
 
     } catch (error) {
-      if (error.status === 403 || error.status === 400) {
+      if ([400,403,409].includes(error.status)) {
         return res.status(error.status).json({
           success: false,
           message: error.message,
@@ -707,22 +826,249 @@ router.get(
   authorize("rider"),
   async (req, res) => {
     try {
-      const orders = await Order.find({
-        riderId: req.user.userId,
-      }).sort({ createdAt: -1 });
+      // RIDER_ORDER_PRIVACY_V1
 
-      res.status(200).json({
+      res.set("Cache-Control", "no-store");
+
+
+
+      const profile = await RiderProfile.findOne({
+        userId: req.user.userId,
+        accountStatus: "ACTIVE"
+      });
+
+      if (
+        !profile ||
+        !profile.branchId ||
+        !profile.organizationId
+      ) {
+        return res.status(403).json({
+          success: false,
+          message: "Active rider profile required."
+        });
+      }
+
+      const records = await Order.find({
+        riderId: req.user.userId,
+        "store.branchId": profile.branchId,
+        "store.organizationId": profile.organizationId,
+        status: {
+          $in: [
+            "Packed",
+            "Out for Delivery",
+            "Delivered"
+          ]
+        },
+        riderAssignmentStatus: {
+          $nin: [
+            "REJECTED",
+            "REVOKED",
+            "FAILED",
+            "UNASSIGNED"
+          ]
+        }
+      })
+      .sort({ createdAt: -1 })
+      .lean();
+
+      const orders = records
+        .filter(order => sameStore(order, profile))
+        .map(serializeRiderOrder)
+        .filter(Boolean);
+
+      return res.status(200).json({
         success: true,
         totalOrders: orders.length,
-        orders,
+        orders
       });
 
     } catch (error) {
-      console.error("Rider Orders Error:", error);
+      console.error("Rider Orders Error:", error.name);
 
-      res.status(500).json({
+      return res.status(500).json({
         success: false,
-        message: "Unable to fetch assigned orders.",
+        message: "Unable to fetch assigned orders."
+      });
+    }
+  }
+);
+
+// =================================
+// RIDER_ACCEPT_REJECT_V1
+// =================================
+
+router.patch(
+  "/rider/:orderId/assignment",
+  protect,
+  authorize("rider"),
+  async (req, res) => {
+    try {
+      res.set("Cache-Control", "no-store");
+
+      const { action, reason = "" } = req.body || {};
+
+      if (!["ACCEPT", "REJECT"].includes(action)) {
+        return res.status(400).json({
+          success: false,
+          message: "Invalid assignment action."
+        });
+      }
+
+      const actorId = req.user.userId;
+
+      const order = await Order.findOne({
+        orderId: req.params.orderId,
+        riderId: actorId
+      });
+
+      if (!order) {
+        return res.status(404).json({
+          success: false,
+          message: "Assigned order not found."
+        });
+      }
+
+      const profile = await RiderProfile.findOne({
+        userId: actorId,
+        accountStatus: "ACTIVE"
+      });
+
+      if (!profile || !sameStore(order, profile)) {
+        return res.status(403).json({
+          success: false,
+          message: "Active store assignment required."
+        });
+      }
+
+      if (
+        action === "ACCEPT" &&
+        profile.dutyStatus !== "ONLINE"
+      ) {
+        return res.status(409).json({
+          success: false,
+          message: "Go online before accepting a delivery."
+        });
+      }
+
+      if (
+        order.paymentMethod === payments.online &&
+        (
+          order.paymentStatus !== "Paid" ||
+          !order.paidAt
+        )
+      ) {
+        return res.status(409).json({
+          success: false,
+          message: "Verified payment is required."
+        });
+      }
+
+      const nextStatus =
+        action === "ACCEPT" ? "ACCEPTED" : "REJECTED";
+
+      const validated = validateRiderAction({
+        order,
+        actorId,
+        role: req.user.role,
+        nextStatus,
+        reason
+      });
+
+      const now = new Date();
+
+      const filter = {
+        _id: order._id,
+        riderId: actorId,
+        status: "Packed",
+        __v: order.__v,
+        "store.branchId": order.store.branchId,
+        "store.organizationId": order.store.organizationId,
+        paymentMethod: order.paymentMethod
+      };
+
+      if (order.riderAssignmentStatus == null) {
+        filter.riderAssignmentStatus = null;
+      } else {
+        filter.riderAssignmentStatus =
+          order.riderAssignmentStatus;
+      }
+
+      if (order.paymentMethod === payments.online) {
+        filter.paymentStatus = "Paid";
+        filter.paidAt = { $ne: null };
+      }
+
+      const changes = {
+        riderAssignmentStatus: nextStatus
+      };
+
+      if (nextStatus === "ACCEPTED") {
+        changes.riderAcceptedAt = now;
+      } else {
+        Object.assign(changes, { riderId: null, riderName: "", riderPhone: "", riderAssignedAt: null, riderLocation: null });
+        changes.riderRejectedAt = now;
+        changes.riderRejectionReason = validated.reason;
+      }
+
+      const result = await Order.findOneAndUpdate(
+        filter,
+        {
+          $set: changes,
+          $inc: { __v: 1 },
+          $push: {
+            riderAssignmentHistory: {
+              riderId: actorId,
+              actorId,
+              status: nextStatus,
+              reason: nextStatus === "REJECTED"
+                ? validated.reason
+                : "",
+              updatedAt: now
+            },
+            statusHistory: {
+              status: "Packed",
+              message: nextStatus === "ACCEPTED"
+                ? "Delivery request accepted."
+                : "Delivery request declined.",
+              updatedAt: now
+            }
+          }
+        },
+        {
+          returnDocument: "after",
+          runValidators: true
+        }
+      );
+
+      if (!result) {
+        return res.status(409).json({
+          success: false,
+          message: "Assignment changed. Please refresh."
+        });
+      }
+
+      return res.status(200).json({
+        success: true,
+        message: nextStatus === "ACCEPTED"
+          ? "Delivery accepted successfully."
+          : "Delivery rejected successfully.",
+        orderId: result.orderId,
+        riderAssignmentStatus: result.riderAssignmentStatus
+      });
+
+    } catch (error) {
+      if ([400, 403, 409].includes(error.status)) {
+        return res.status(error.status).json({
+          success: false,
+          message: error.message
+        });
+      }
+
+      console.error("Rider Assignment Error:", error.name);
+
+      return res.status(500).json({
+        success: false,
+        message: "Unable to update delivery assignment."
       });
     }
   }
@@ -785,6 +1131,70 @@ router.patch(
         });
       }
 
+      // RIDER_PICKUP_SECURITY_V1
+
+      res.set("Cache-Control", "no-store");
+
+      const profile = await RiderProfile.findOne({
+        userId: req.user.userId,
+        accountStatus: "ACTIVE"
+      });
+
+      if (!profile || !sameStore(order, profile)) {
+        return res.status(403).json({
+          success: false,
+          message: "Active store assignment required."
+        });
+      }
+
+      if (
+        status === "Out for Delivery" &&
+        profile.dutyStatus !== "ONLINE"
+      ) {
+        return res.status(409).json({
+          success: false,
+          message: "Go online before confirming pickup."
+        });
+      }
+
+      const assignmentStatus =
+        status === "Out for Delivery"
+          ? "PICKED_UP"
+          : "COMPLETED";
+
+      validateRiderAction({
+        order,
+        actorId: req.user.userId,
+        role: req.user.role,
+        nextStatus: assignmentStatus
+      });
+
+      const actionTime = new Date();
+
+      const assignmentChanges = {
+        riderAssignmentStatus: assignmentStatus
+      };
+
+      if (assignmentStatus === "PICKED_UP") {
+        assignmentChanges.riderPickedUpAt = actionTime;
+      } else {
+        assignmentChanges.riderCompletedAt = actionTime;
+      }
+
+      const previousStatus = order.status;
+
+      validateTransition({
+        currentStatus: previousStatus,
+        nextStatus: status,
+        role: req.user.role,
+        riderAssigned:
+          String(order.riderId) === String(req.user.userId),
+        onlinePayment: order.paymentMethod === payments.online,
+        paymentVerified:
+          order.paymentStatus === "Paid" &&
+          Boolean(order.paidAt)
+      });
+
       order.status = status;
 
       order.statusHistory.push({
@@ -796,16 +1206,76 @@ router.patch(
         updatedAt: new Date(),
       });
 
-      await order.save();
+      const result = await Order.updateOne(
+        {
+          _id: order._id,
+          riderId: req.user.userId,
+          status: previousStatus,
+          __v: order.__v,
+          riderAssignmentStatus:
+            order.riderAssignmentStatus ?? null,
+          "store.branchId": order.store.branchId,
+          "store.organizationId": order.store.organizationId,
+          paymentMethod: order.paymentMethod,
+          ...(order.paymentMethod === payments.online
+            ? {
+                paymentStatus: "Paid",
+                paidAt: { $ne: null }
+              }
+            : {})
+        },
+        {
+          $set: {
+            status,
+            ...assignmentChanges
+          },
+          $inc: { __v: 1 },
+          $push: {
+            statusHistory: order.statusHistory.at(-1),
+            riderAssignmentHistory: {
+              riderId: req.user.userId,
+              actorId: req.user.userId,
+              status: assignmentStatus,
+              reason: "",
+              updatedAt: actionTime
+            }
+          }
+        },
+        { runValidators: true }
+      );
 
+      if (result.modifiedCount !== 1) {
+        return res.status(409).json({
+          success: false,
+          message: "Order changed. Please refresh."
+        });
+      }
+
+      const freshOrder = await Order.findOne({
+        _id: order._id,
+        riderId: req.user.userId
+      });
+
+      res.set("Cache-Control", "no-store");
+      if (!freshOrder || !sameStore(freshOrder, profile)) {
+        return res.status(409).json({success:false, message:"Refresh assignments."});
+      }
+      await sendOrderUpdate(freshOrder, freshOrder.userId, status, status);
       res.status(200).json({
         success: true,
         message: "Delivery status updated successfully!",
-        order,
+        order: serializeRiderOrder(freshOrder),
       });
 
     } catch (error) {
-      console.error("Rider Status Error:", error);
+      if ([400,403,409].includes(error.status)) {
+        return res.status(error.status).json({
+          success: false,
+          message: error.message
+        });
+      }
+
+      console.error("Rider Status Error:", error.name);
 
       res.status(500).json({
         success: false,
@@ -825,64 +1295,132 @@ router.patch(
   authorize("rider"),
   async (req, res) => {
     try {
-      const { latitude, longitude } = req.body;
+      // RIDER_GPS_SECURITY_V1
 
-      const lat = Number(latitude);
-      const lng = Number(longitude);
+      res.set("Cache-Control", "no-store");
+
+      const { latitude, longitude } = req.body || {};
 
       if (
-        !Number.isFinite(lat) ||
-        !Number.isFinite(lng) ||
-        lat < -90 ||
-        lat > 90 ||
-        lng < -180 ||
-        lng > 180
+        typeof latitude !== "number" ||
+        typeof longitude !== "number" ||
+        !Number.isFinite(latitude) ||
+        !Number.isFinite(longitude) ||
+        latitude < -90 ||
+        latitude > 90 ||
+        longitude < -180 ||
+        longitude > 180
       ) {
         return res.status(400).json({
           success: false,
-          message: "Please provide valid GPS coordinates.",
+          message: "Please provide valid GPS coordinates."
         });
       }
 
+      const actorId = req.user.userId;
+
       const order = await Order.findOne({
         orderId: req.params.orderId,
-        riderId: req.user.userId,
+        riderId: actorId
       });
 
       if (!order) {
         return res.status(404).json({
           success: false,
-          message: "Assigned order not found.",
+          message: "Assigned order not found."
         });
       }
 
-      if (order.status !== "Out for Delivery") {
-        return res.status(400).json({
+      const profile = await RiderProfile.findOne({
+        userId: actorId,
+        accountStatus: "ACTIVE"
+      });
+
+      if (!profile || !sameStore(order, profile)) {
+        return res.status(403).json({
           success: false,
-          message: "GPS updates are allowed during delivery only.",
+          message: "Active store assignment required."
         });
       }
 
-      order.riderLocation = {
-        latitude: lat,
-        longitude: lng,
-        updatedAt: new Date(),
+      if (
+        order.status !== "Out for Delivery" ||
+        (
+          order.riderAssignmentStatus != null &&
+          order.riderAssignmentStatus !== "PICKED_UP"
+        )
+      ) {
+        return res.status(409).json({
+          success: false,
+          message: "GPS updates require an active delivery."
+        });
+      }
+
+      if (
+        order.paymentMethod === payments.online &&
+        (
+          order.paymentStatus !== "Paid" ||
+          !order.paidAt
+        )
+      ) {
+        return res.status(409).json({
+          success: false,
+          message: "Verified payment is required."
+        });
+      }
+
+      const riderLocation = {
+        latitude,
+        longitude,
+        updatedAt: new Date()
       };
 
-      await order.save();
+      const result = await Order.updateOne(
+        {
+          _id: order._id,
+          riderId: actorId,
+          status: "Out for Delivery",
+          __v: order.__v,
+          riderAssignmentStatus:
+            order.riderAssignmentStatus ?? null,
+          "store.branchId": order.store.branchId,
+          "store.organizationId": order.store.organizationId,
+          paymentMethod: order.paymentMethod,
+          ...(order.paymentMethod === payments.online
+            ? {
+                paymentStatus: "Paid",
+                paidAt: { $ne: null }
+              }
+            : {})
+        },
+        {
+          $set: { riderLocation },
+          $inc: { __v: 1 }
+        },
+        {
+          runValidators: true
+        }
+      );
 
-      res.status(200).json({
+      if (result.modifiedCount !== 1) {
+        return res.status(409).json({
+          success: false,
+          message: "Delivery changed. Please refresh."
+        });
+      }
+
+      return res.status(200).json({
         success: true,
         message: "Rider location updated successfully.",
-        riderLocation: order.riderLocation,
+        riderLocation
       });
 
     } catch (error) {
-      console.error("Rider Location Error:", error);
+      console.error("Rider Location Error:", error.name);
 
-      res.status(500).json({
+      return res.status(500).json({
         success: false,
-        message: "Unable to update rider location.",
+        message: "Unable to update rider location."
       });
     }
   }
@@ -986,7 +1524,7 @@ router.patch(
         const store = await assertStoreAccess(
           req.user,
           updatedOrder.store?.branchId,
-          "MANAGE_ORDERS"
+          status === "Packed" ? "MANAGE_PACKING" : "MANAGE_ORDERS"
         );
 
         if (String(store.organizationId) !==
@@ -997,6 +1535,19 @@ router.patch(
           });
         }
       }
+
+      const previousStatus = updatedOrder.status;
+
+      validateTransition({
+        currentStatus: previousStatus,
+        nextStatus: status,
+        role: req.user.role,
+        riderAssigned: Boolean(updatedOrder.riderId),
+        onlinePayment: updatedOrder.paymentMethod === payments.online,
+        paymentVerified:
+          updatedOrder.paymentStatus === "Paid" &&
+          Boolean(updatedOrder.paidAt)
+      });
 
       updatedOrder.status = status;
 
@@ -1011,17 +1562,44 @@ router.patch(
         updatedAt: new Date(),
       });
 
-      if(status==="Cancelled") await cancelWithStock(updatedOrder);
-      else await updatedOrder.save();
+      if (status === "Cancelled") {
+        await cancelWithStock(updatedOrder, [previousStatus]);
+      } else {
+        const result = await Order.updateOne(
+          {
+            _id: updatedOrder._id,
+            status: previousStatus,
+            __v: updatedOrder.__v
+          },
+          {
+            $set: { status },
+            $inc: { __v: 1 },
+            $push: {
+              statusHistory: updatedOrder.statusHistory.at(-1)
+            }
+          },
+          { runValidators: true }
+        );
+
+        if (result.modifiedCount !== 1) {
+          return res.status(409).json({
+            success: false,
+            message: "Order changed. Please refresh."
+          });
+        }
+      }
+
+      const freshOrder = await Order.findById(updatedOrder._id);
+      if (freshOrder) await sendOrderUpdate(freshOrder, freshOrder.userId, freshOrder.status, freshOrder.status);
 
       res.status(200).json({
         success: true,
         message: "Order status updated successfully!",
-        order: updatedOrder,
+        order: freshOrder,
       });
 
     } catch (error) {
-      if ([400,403].includes(error.status)) {
+      if ([400,403,409].includes(error.status)) {
         return res.status(error.status).json({
           success:false,message:error.message,
         });

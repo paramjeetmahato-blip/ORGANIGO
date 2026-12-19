@@ -33,6 +33,34 @@ const bulkPriceTierSchema = new mongoose.Schema(
 
 const variantSchema = new mongoose.Schema(
   {
+    packQuantity: {
+      type: Number,
+      min: 0.001,
+      max: 1000000,
+    },
+    packUnit: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      maxlength: 40,
+    },
+    baseQuantity: {
+      type: Number,
+      min: 0.001,
+      max: 1000000000,
+    },
+    packagingType: {
+      type: String,
+      trim: true,
+      maxlength: 80,
+    },
+    packagingChargePaise: {
+      type: Number,
+      default: 0,
+      min: 0,
+      validate: Number.isSafeInteger,
+    },
+
     name: {
       type: String,
       required: true,
@@ -92,8 +120,111 @@ const variantSchema = new mongoose.Schema(
 // MAIN PRODUCT SCHEMA
 // =====================================
 
+
+const preparationOptionSchema = new mongoose.Schema({
+  name: {
+    type: String,
+    required: true,
+    trim: true,
+    maxlength: 80,
+  },
+
+  code: {
+    type: String,
+    required: true,
+    trim: true,
+    uppercase: true,
+    maxlength: 40,
+  },
+
+  chargePaise: {
+    type: Number,
+    default: 0,
+    min: 0,
+    validate: Number.isSafeInteger,
+  },
+
+  chargeBasis: {
+    type: String,
+    enum: ["PER_PACK", "PER_KG", "PER_PIECE"],
+    default: "PER_PACK",
+  },
+
+  preparationTimeMinutes: {
+    type: Number,
+    default: 0,
+    min: 0,
+    max: 1440,
+    validate: Number.isSafeInteger,
+  },
+
+  isActive: {
+    type: Boolean,
+    default: true,
+  },
+});
+
+const advancedProductSchema = new mongoose.Schema({
+  enabled: {
+    type: Boolean,
+    default: false,
+  },
+
+  inventoryMode: {
+    type: String,
+    enum: ["PACK", "SHARED", "VARIANT"],
+    default: "PACK",
+  },
+
+  baseStockUnit: {
+    type: String,
+    enum: ["GRAM", "MILLILITRE", "PIECE"],
+    default: "PIECE",
+  },
+
+  preparationEnabled: {
+    type: Boolean,
+    default: false,
+  },
+
+  weightBasis: {
+    type: String,
+    enum: ["BEFORE_PREPARATION", "AFTER_PREPARATION"],
+    default: "BEFORE_PREPARATION",
+  },
+
+  preparationOptions: {
+    type: [preparationOptionSchema],
+    default: [],
+    validate: {
+      validator: options =>
+        options.length <= 30 &&
+        new Set(options.map(o => o.code)).size === options.length,
+      message: "Invalid or duplicate preparation options.",
+    },
+  },
+
+  bulkEnabled: {
+    type: Boolean,
+    default: false,
+  },
+
+  minimumMarginBps: {
+    type: Number,
+    default: 0,
+    min: 0,
+    max: 9999,
+    validate: Number.isSafeInteger,
+  },
+}, { _id: false });
+
 const productSchema = new mongoose.Schema(
   {
+    advanced: {
+      type: advancedProductSchema,
+      default: () => ({}),
+    },
+
     catalogBranch: { type: mongoose.Schema.Types.ObjectId, ref: "Branch", immutable: true, index: true },
     // BASIC INFORMATION
 

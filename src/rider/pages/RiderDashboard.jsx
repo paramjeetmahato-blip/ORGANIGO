@@ -3,7 +3,8 @@ import OrderUpdates, { PaymentLine } from "../../components/OrderUpdates";
 import { useRef } from "react";
 import RiderEarnings from "../components/RiderEarnings";
 import RiderHelp from "../components/RiderHelp";
-import { getToken, clearSession } from "../../utils/auth";
+import { getToken, getUser, clearSession } from "../../utils/auth";
+import NotificationCentre from "../../components/notifications/NotificationCentre";
 import {riderPages} from "../../admin/routes.mjs";
 import { useNavigate, useLocation, Navigate } from "react-router-dom";
 import API_BASE_URL from "../../services/api";
@@ -17,6 +18,7 @@ const API_URL = `${API_BASE_URL}/api`;
 
 function RiderDashboard() {
   const navigate = useNavigate();
+  const [declining, setDeclining] = useState("");
   const page=useLocation().pathname.split("/").slice(2).join("/").replace(/\/+$/,"");
   const section=page.split("/")[0]||"dashboard";
   const [profile, setProfile] = useState(null);
@@ -180,19 +182,20 @@ function RiderDashboard() {
     return () => clearTimeout(timer);
   }, [fetchOrders]);
 
-  const updateStatus = async (orderId, status) => {
+  const updateStatus = async (orderId, status, reason = "") => {
+    const assignment = ["ACCEPT","REJECT"].includes(status);
     try {
       setUpdatingOrder(orderId);
 
       const response = await fetch(
-        `${API_URL}/orders/rider/${orderId}/status`,
+        `${API_URL}/orders/rider/${encodeURIComponent(orderId)}/${assignment ? "assignment" : "status"}`,
         {
           method: "PATCH",
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify({ status }),
+          body: JSON.stringify(assignment ? {action:status, reason} : {status}),
         }
       );
 
@@ -202,7 +205,7 @@ function RiderDashboard() {
         throw new Error(data.message || "Unable to update order.");
       }
 
-      alert("Order status updated successfully!");
+      setDeclining("");
       await fetchOrders();
     } catch (err) {
       alert(err.message);
@@ -310,6 +313,9 @@ function RiderDashboard() {
         </div>
 
         <div className="rd-header-actions">
+          {token && getUser()?.role === "rider" && (
+            <NotificationCentre audience="rider"/>
+          )}
           <button
             className={"rd-duty " +
               (profile?.dutyStatus === "ONLINE" ? "online" : "offline")}
@@ -482,26 +488,12 @@ function RiderDashboard() {
 
               <div style={styles.divider} />
 
-              {order.store?.name && <p><strong>Pickup</strong> · {order.store.name} · {order.store.address}</p>}
-              <h4>Customer Details</h4>
-
-              <p>
-                <strong>Name:</strong>{" "}
-                {order.customer?.name || order.customerName || order.name || "Customer"}
-              </p>
-
-              <p>
-                <strong>Phone:</strong>{" "}
-                {order.customer?.phone || order.phone || order.customerPhone || "N/A"}
-              </p>
-
-              <p>
-                <strong>Address:</strong>{" "}
-                {order.customer?.address || order.address || order.deliveryAddress || "N/A"}
-              </p>
-
-              <div style={styles.divider} />
-
+              {order.store?.name && <p><strong>Pickup</strong> {order.store.name} {order.store.address}</p>}
+              {order.status === "Out for Delivery" && order.customer && <>
+                <h4>Customer Details</h4>
+                <p>{order.customer.name}</p><p>{order.customer.phone}</p><p>{order.customer.address}</p>
+              </>}
+              {order.items?.length > 0 && <>
               <h4>Order Items</h4>
 
               {(order.items || order.orderItems || []).map(
@@ -517,12 +509,13 @@ function RiderDashboard() {
 
               <div style={styles.divider} />
 
-              <div style={styles.payment}>
+              </>}
+              {order.total != null && <div style={styles.payment}>
                 <strong>Total Amount</strong>
                 <strong>
                   ₹{order.totalAmount ?? order.total ?? 0}
                 </strong>
-              </div>
+              </div>}
 
               <PaymentLine order={order} />
 
@@ -530,7 +523,19 @@ function RiderDashboard() {
                 {!["Delivered", "Cancelled"].includes(order.status) && Number.isFinite(order.location?.latitude) && Number.isFinite(order.location?.longitude) && (
                   <a className="rider-directions" href={`https://www.google.com/maps/dir/?api=1&destination=${order.location.latitude},${order.location.longitude}`} target="_blank" rel="noopener noreferrer">Get directions</a>
                 )}
-                {order.status === "Packed" && (
+                {order.status === "Packed" && order.riderAssignmentStatus === "ASSIGNED" && <>
+                  <button style={styles.primaryButton} disabled={isUpdating} onClick={()=>updateStatus(orderId,"ACCEPT")}>Accept pickup</button>
+                  <button style={styles.locationButton} disabled={isUpdating} onClick={()=>setDeclining(declining===orderId ? "" : orderId)}>{declining===orderId ? "Cancel" : "Reject"}</button>
+                  {declining===orderId && <form onSubmit={event=>{
+                    event.preventDefault();
+                    const reason = event.currentTarget.elements.reason.value.trim();
+                    if (reason) updateStatus(orderId,"REJECT",reason);
+                  }}>
+                    <label>Reason for rejecting<input required maxLength={300} name="reason" /></label>
+                    <button disabled={isUpdating} type="submit">Confirm rejection</button>
+                  </form>}
+                </>}
+                {order.status === "Packed" && order.riderAssignmentStatus === "ACCEPTED" && (
                     <button
                       style={styles.primaryButton}
                       disabled={isUpdating}

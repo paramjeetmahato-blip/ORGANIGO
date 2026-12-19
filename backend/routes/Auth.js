@@ -803,7 +803,9 @@ const { name, verificationToken } = req.body;
   let verified;
 
   try {
-    verified = jwt.verify(verificationToken, JWT_SECRET);
+    verified = jwt.verify(verificationToken, JWT_SECRET, {
+      algorithms: ["HS256"],
+    });
   } catch {
     return res.status(401).json({
       success: false,
@@ -1117,7 +1119,9 @@ const { phone, password, verificationToken } = req.body;
   let verified;
 
   try {
-    verified = jwt.verify(verificationToken, JWT_SECRET);
+    verified = jwt.verify(verificationToken, JWT_SECRET, {
+      algorithms: ["HS256"],
+    });
   } catch {
     return res.status(401).json({
       success: false,

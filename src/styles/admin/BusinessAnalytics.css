@@ -1,0 +1,157 @@
+/* BUSINESS ANALYTICS START */
+
+.ba-section {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.ba-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.ba-heading h2 {
+  font-size: clamp(22px, 2.5vw, 30px);
+  margin: 5px 0;
+  color: var(--ink);
+}
+
+.ba-heading p,
+.ba-card p {
+  color: var(--hint);
+  font-size: 13px;
+  margin: 4px 0;
+}
+
+.ba-period {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 5px;
+  background: #fff;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+}
+
+.ba-period button {
+  border: 0;
+  border-radius: 7px;
+  padding: 10px 14px;
+  background: transparent;
+  color: var(--hint);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ba-period button[aria-pressed="true"] {
+  background: #16823b;
+  color: #fff;
+}
+
+.ba-summary,
+.ba-grid {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.ba-summary {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.ba-summary > div,
+.ba-card {
+  min-width: 0;
+  background: #fff;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+  padding: 20px;
+  box-shadow: 0 4px 18px #18352a08;
+}
+
+.ba-summary span {
+  display: block;
+  color: var(--hint);
+  font-size: 13px;
+}
+
+.ba-summary strong {
+  display: block;
+  margin-top: 8px;
+  color: var(--ink);
+  font-size: clamp(22px, 2.5vw, 30px);
+  overflow-wrap: anywhere;
+}
+
+.ba-grid {
+  grid-template-columns:
+    minmax(0, 1.6fr) minmax(0, 1fr);
+}
+
+.ba-card h3 {
+  margin: 0;
+  font-size: 17px;
+  color: var(--ink);
+}
+
+.ba-chart {
+  width: 100%;
+  min-width: 0;
+  height: 290px;
+  margin-top: 20px;
+}
+
+.ba-empty {
+  display: grid;
+  place-items: center;
+  min-height: 180px;
+  height: 100%;
+  text-align: center;
+  padding: 20px;
+  color: var(--hint);
+  background: #f8faf9;
+  border: 1px dashed var(--edge);
+  border-radius: 10px;
+}
+
+.ba-card:last-child {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 900px) {
+  .ba-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .ba-summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .ba-card,
+  .ba-summary > div {
+    padding: 14px;
+  }
+
+  .ba-chart {
+    height: 250px;
+  }
+
+  .ba-period {
+    width: 100%;
+  }
+
+  .ba-period button {
+    flex: 1;
+    min-height: 44px;
+    padding: 8px;
+  }
+}
+
+/* BUSINESS ANALYTICS END */

@@ -208,6 +208,95 @@ const orderSchema = new mongoose.Schema(
       default: null,
     },
 
+    // RIDER ASSIGNMENT WORKFLOW
+
+    riderAssignmentStatus: {
+      type: String,
+      enum: [
+        "UNASSIGNED",
+        "ASSIGNED",
+        "ACCEPTED",
+        "REJECTED",
+        "PICKED_UP",
+        "COMPLETED",
+        "FAILED",
+        "REVOKED"
+      ],
+      default: undefined,
+    },
+
+    riderAcceptedAt: {
+      type: Date,
+      default: null,
+    },
+
+    riderRejectedAt: {
+      type: Date,
+      default: null,
+    },
+
+    riderRejectionReason: {
+      type: String,
+      trim: true,
+      maxlength: 300,
+      default: "",
+    },
+
+    riderPickedUpAt: {
+      type: Date,
+      default: null,
+    },
+
+    riderCompletedAt: {
+      type: Date,
+      default: null,
+    },
+
+    riderAssignmentHistory: {
+      type: [
+        {
+          riderId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            required: true,
+          },
+
+          status: {
+            type: String,
+            enum: [
+              "ASSIGNED",
+              "ACCEPTED",
+              "REJECTED",
+              "PICKED_UP",
+              "COMPLETED",
+              "FAILED",
+              "REVOKED"
+            ],
+            required: true,
+          },
+
+          actorId: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "User",
+            default: null,
+          },
+
+          reason: {
+            type: String,
+            trim: true,
+            maxlength: 300,
+            default: "",
+          },
+
+          updatedAt: {
+            type: Date,
+            default: Date.now,
+          },
+        }
+      ],
+      default: [],
+    },
+
     // RIDER LIVE LOCATION
     riderLocation: {
       type: riderLocationSchema,

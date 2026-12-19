@@ -1,7 +1,7 @@
 import {useEffect,useState} from "react";
 import {getToken} from "../../utils/auth";
 import API from "../../services/api";
-import "./BrandManagement.css";
+import "../../styles/admin/BrandManagement.css";
 
 const groups = [
   ["Identity",{name:"Brand name",tagline:"Tagline",logo:"Logo",favicon:"Browser icon",primary:"Primary colour",secondary:"Accent colour"}],

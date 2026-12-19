@@ -1,4 +1,8 @@
 const paths = {
+  search:"M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16M17 17l4 4",
+  close:"M6 6l12 12M18 6L6 18",
+  bell:"M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4",
+  chevron:"M9 5l7 7-7 7",
   sales:"M3 3v18h18M7 16v-5M12 16V7M17 16V4",
   accounts:"M5 3h14v18H5zM8 7h8M8 11h8M8 15h3M14 15h2",
   packing:"M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7 4.5l10 5",

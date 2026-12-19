@@ -1,0 +1,143 @@
+/* ORGANIGO ORDER WORKFLOW */
+
+.co-workflow {
+  padding: 16px;
+  margin-top: 14px;
+  background: #f8faf9;
+  border: 1px solid #e0e9e3;
+  border-radius: 14px;
+  min-width: 0;
+}
+
+.co-workflow-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+  color: #183b2b;
+}
+
+.co-payment-badge {
+  padding: 6px 10px;
+  background: #e8edf1;
+  color: #344454;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.co-action-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.co-action {
+  min-height: 42px;
+  padding: 10px 16px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity .15s, box-shadow .15s;
+}
+
+.co-action.confirm {
+  background: #16823b;
+  color: #fff;
+}
+
+.co-action.pack {
+  background: #ffb44c;
+  color: #382000;
+}
+
+.co-action.cancel {
+  background: #fff;
+  color: #b42318;
+  border-color: #f0c5c2;
+}
+
+.co-action:hover:not(:disabled) {
+  box-shadow: 0 3px 10px #00000012;
+}
+
+.co-action:focus-visible {
+  outline: 3px solid #75a9df;
+  outline-offset: 3px;
+}
+
+.co-action:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.co-action-note {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #edf1ef;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.co-action-note.waiting {
+  background: #fff4d2;
+  color: #815400;
+}
+
+.co-action-note.dispatch {
+  background: #e7f1ff;
+  color: #1855a0;
+}
+
+.co-action-note.transit {
+  background: #f0eaff;
+  color: #6542a6;
+}
+
+.co-action-note.completed {
+  background: #e1f5e7;
+  color: #166534;
+}
+
+.co-action-note.cancelled {
+  background: #fde8e7;
+  color: #a92323;
+}
+
+@media (max-width: 600px) {
+  .co-workflow {
+    padding: 12px;
+  }
+
+  .co-action-buttons {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .co-action {
+    width: 100%;
+    min-height: 46px;
+  }
+
+  .co-action-note {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .co-action {
+    transition: none;
+  }
+}

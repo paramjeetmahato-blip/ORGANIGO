@@ -1,6 +1,7 @@
 import { formatOrderDate as formatDate } from "../../utils/formatters.mjs";
 import { formatGroupedPrice as formatPrice } from "../../utils/formatters.mjs";
 import { useMemo, useState } from "react";
+import "../../styles/admin/CustomerOrderActions.css";
 
 // =========================================
 // HELPERS
@@ -432,6 +433,7 @@ function CustomerOrders({
           <option value="All">All Status</option>
           <option value="Order Placed">Order Placed</option>
           <option value="Processing">Processing</option>
+          <option value="Awaiting Payment">Awaiting Payment</option>
           <option value="Confirmed">Confirmed</option>
           <option value="Packed">Packed</option>
           <option value="Out for Delivery">Out for Delivery</option>
@@ -506,9 +508,37 @@ function CustomerOrders({
               String(rider.organizationId) === String(order.store.organizationId)
             );
 
-            const isFinalStatus = ["delivered", "cancelled", "awaiting payment"].includes(
-              normalizeStatus(order.status)
-            );
+            // ORDER_ACTIONS_V1
+
+            const currentStatus = normalizeStatus(order.status);
+
+            const isCOD =
+              order.paymentMethod === "Cash on Delivery";
+
+            const paymentReady =
+              isCOD || order.paymentStatus === "Paid";
+
+            const canConfirm =
+              canManageOrders &&
+              currentStatus === "order placed" &&
+              paymentReady;
+
+            const canPack =
+              canManageOrders &&
+              currentStatus === "confirmed" &&
+              paymentReady;
+
+            const canCancel =
+              canManageOrders &&
+              isCOD &&
+              ["order placed", "confirmed", "packed"]
+                .includes(currentStatus);
+
+            const assignmentAvailable =
+              canAssignRider &&
+              currentStatus === "packed" &&
+              !order.riderId &&
+              paymentReady;
 
             return (
               <article
@@ -586,19 +616,20 @@ function CustomerOrders({
                   )}
 
                   <label htmlFor={`rider-${order.orderId}`}>
-                    Assign or Change Rider
+                    Assign Delivery Rider
                   </label>
 
                   <select
                     id={`rider-${order.orderId}`}
                     value={order.riderId || ""}
                     disabled={
-                      !canAssignRider ||
+                      !assignmentAvailable ||
                       ridersLoading ||
-                      assigningOrder === order.orderId ||
-                      isFinalStatus
+                      assigningOrder === order.orderId
                     }
                     onChange={(e) =>
+                      assignmentAvailable &&
+                      e.target.value &&
                       assignRider(order.orderId, e.target.value)
                     }
                   >
@@ -621,7 +652,7 @@ function CustomerOrders({
                     <small>Assigning rider...</small>
                   )}
 
-                  {canAssignRider && !ridersLoading && storeRiders.length === 0 && (
+                  {assignmentAvailable && !ridersLoading && storeRiders.length === 0 && (
                     <small>
                       No approved rider is available in this order's store.
                     </small>
@@ -630,27 +661,105 @@ function CustomerOrders({
 
                 {/* STATUS CONTROL */}
 
-                <div className="co-status-control">
-                  <label htmlFor={`status-${order.orderId}`}>
-                    Update Order Status
-                  </label>
+                <div className="co-workflow">
 
-                  <select
-                    disabled={isFinalStatus || !canManageOrders}
-                    id={`status-${order.orderId}`}
-                    value={order.status || "Order Placed"}
-                    onChange={(e) =>
-                      canManageOrders && updateOrderStatus(order.orderId, e.target.value)
-                    }
-                  >
-                    {order.status==="Awaiting Payment" && <option>Awaiting Payment</option>}
-                    <option>Order Placed</option>
-                    <option>Confirmed</option>
-                    <option>Packed</option>
-                    <option>Out for Delivery</option>
-                    <option>Delivered</option>
-                    {order.paymentMethod!=="Cashfree Sandbox" && <option>Cancelled</option>}
-                  </select>
+                  <div className="co-workflow-heading">
+                    <strong>Order Actions</strong>
+
+                    <span className="co-payment-badge">
+                      {order.paymentStatus || "Payment status unavailable"}
+                    </span>
+                  </div>
+
+                  <div className="co-action-buttons">
+
+                    {canConfirm && (
+                      <button
+                        type="button"
+                        className="co-action confirm"
+                        disabled={ordersLoading}
+                        onClick={() =>
+                          updateOrderStatus(order.orderId, "Confirmed")
+                        }
+                      >
+                        Confirm Order
+                      </button>
+                    )}
+
+                    {canPack && (
+                      <button
+                        type="button"
+                        className="co-action pack"
+                        disabled={ordersLoading}
+                        onClick={() =>
+                          updateOrderStatus(order.orderId, "Packed")
+                        }
+                      >
+                        Mark as Packed
+                      </button>
+                    )}
+
+                    {canCancel && (
+                      <button
+                        type="button"
+                        className="co-action cancel"
+                        disabled={ordersLoading}
+                        onClick={() => {
+                          if (window.confirm("Cancel this order?")) {
+                            updateOrderStatus(order.orderId, "Cancelled");
+                          }
+                        }}
+                      >
+                        Cancel Order
+                      </button>
+                    )}
+
+                    {currentStatus === "awaiting payment" && (
+                      <span className="co-action-note waiting">
+                        Waiting for payment verification
+                      </span>
+                    )}
+
+                    {currentStatus === "packed" && !order.riderId && (
+                      <span className="co-action-note dispatch">
+                        Ready for rider assignment
+                      </span>
+                    )}
+
+                    {currentStatus === "packed" && order.riderId && (
+                      <span className="co-action-note dispatch">
+                        Waiting for rider pickup
+                      </span>
+                    )}
+
+                    {currentStatus === "out for delivery" && (
+                      <span className="co-action-note transit">
+                        Delivery in progress
+                      </span>
+                    )}
+
+                    {currentStatus === "delivered" && (
+                      <span className="co-action-note completed">
+                        Successfully delivered
+                      </span>
+                    )}
+
+                    {currentStatus === "cancelled" && (
+                      <span className="co-action-note cancelled">
+                        Order cancelled
+                      </span>
+                    )}
+
+                    {!canConfirm &&
+                     !canPack &&
+                     !canCancel &&
+                     ["order placed", "confirmed"].includes(currentStatus) && (
+                      <span className="co-action-note">
+                        No available action for your access
+                      </span>
+                    )}
+
+                  </div>
                 </div>
 
                 <div className="co-order-footer">

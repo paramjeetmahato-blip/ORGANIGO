@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import API from "../services/api";
 import defaults from "../../backend/config/brandDefaults.json";
 import { BrandContext } from "./brand";
-import "./brand.css";
+import "../styles/common/brand.css";
 
 export default function BrandProvider({children}) {
   const [brand,setBrand] = useState(defaults);

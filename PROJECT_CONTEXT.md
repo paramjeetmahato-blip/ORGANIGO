@@ -44,3 +44,8 @@ Next verify releases by commit and continue Day 3. Check git log -1 for current 
 ## 2026-12-19 | Testing URL update
 
 /shop, /fresh, /food and /market use the same Home component. Root query links remain supported.
+
+
+## 2026-12-19 | Customer and operations integration
+
+Desktop guest welcome and direct mobile shopping share Fresh, Food and Market navigation. CustomerTheme.css scopes forms, cards and accessible focus. NotificationCentre uses authenticated requests. Pickup requires acceptance.

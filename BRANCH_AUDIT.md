@@ -77,3 +77,8 @@ Next verify releases by commit and continue Day 3. Check git log -1 for current 
 ## 2026-12-19 | Testing URL update
 
 Approved testing release from main. Local backup backup/pre-shop-urls-fec9555. Prior testing baseline 9eea217.
+
+
+## 2026-12-19 | Customer and operations integration
+
+Retained ee913af database network fix. Local backup/pre-rider-ee913af and verified dec19-work-recovery.zip preserve desktop and design changes. Adapted services and shopping steps into a single landing page.

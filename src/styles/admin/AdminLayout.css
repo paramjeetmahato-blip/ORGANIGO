@@ -1,0 +1,139 @@
+/* ADMIN NAVIGATION V2 START */
+
+.studio .st-nav-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0 14px;
+  border-bottom: 1px solid var(--edge);
+}
+
+.studio .st-nav-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px;
+  background: #f4f7f5;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  min-width: 0;
+  flex: 1;
+}
+
+.studio .st-nav-search svg {
+  width: 16px;
+  color: var(--hint);
+}
+
+.studio .st-nav-search input {
+  width: 100%;
+  min-width: 0;
+  height: 42px;
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.studio .st-collapse,
+.studio .st-mobile-close {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  flex-shrink: 0;
+  border: 1px solid var(--edge);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.studio .st-mobile-close {
+  display: none;
+}
+
+.studio .st-search-empty {
+  padding: 20px 10px;
+  font-size: 13px;
+}
+
+.studio .st-rail nav button span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.studio .st-rail nav button:hover {
+  background: #edf6ef;
+}
+
+@media (min-width: 991px) {
+
+  .admin-layout.studio.st-compact {
+    --admin-sidebar: 78px;
+  }
+
+  .studio.st-compact .st-rail {
+    padding: 0 10px 14px;
+  }
+
+  .studio.st-compact .st-logo img {
+    width: 56px;
+  }
+
+  .studio.st-compact .st-nav-search,
+  .studio.st-compact .st-rail nav small,
+  .studio.st-compact .st-rail nav button span,
+  .studio.st-compact .st-account > div > div {
+    display: none;
+  }
+
+  .studio.st-compact .st-nav-tools {
+    justify-content: center;
+  }
+
+  .studio.st-compact .st-rail nav button {
+    justify-content: center;
+    padding: 12px 8px;
+  }
+
+  .studio.st-compact .st-rail nav button::after {
+    display: none;
+  }
+
+  .studio.st-compact .st-account > div {
+    justify-content: center;
+    padding: 12px 0;
+  }
+
+  .studio.st-compact .st-account button {
+    font-size: 0;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .studio.st-compact .st-account button svg {
+    width: 22px;
+  }
+}
+
+@media (max-width: 990px) {
+
+  .studio .st-collapse {
+    display: none;
+  }
+
+  .studio .st-mobile-close {
+    display: grid;
+  }
+
+  .studio .st-nav-search input {
+    font-size: 16px;
+  }
+
+  .studio .st-rail {
+    padding-bottom: max(20px, env(safe-area-inset-bottom));
+  }
+}
+
+/* ADMIN NAVIGATION V2 END */

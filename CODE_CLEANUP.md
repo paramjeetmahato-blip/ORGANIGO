@@ -20,3 +20,8 @@ Next verify releases by commit and continue Day 3. Check git log -1 for current 
 ## 2026-12-19 | Testing URL update
 
 Shared department and isShop helpers replace root-only checks. No files removed.
+
+
+## 2026-12-19 | Customer and operations integration
+
+Moved BrandManagement and brand CSS into admin and common styles after checking imports. Reused storefront components. Merged duplicated landing content. Removed unused exception bindings, deferred initial notification refresh and corrected account placement. No business records changed.

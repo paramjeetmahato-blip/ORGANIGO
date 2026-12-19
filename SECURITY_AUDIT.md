@@ -20,3 +20,8 @@ Next verify releases by commit and continue Day 3. Check git log -1 for current 
 ## 2026-12-19 | Testing URL update
 
 Explicit public storefront rewrites only. No API or permission change.
+
+
+## 2026-12-19 | Customer and operations integration
+
+JWT algorithm restricted. Rider read and status responses use privacy serializer and branch checks. Declines release assignment with audit history. Scoped notification API. No fixture or DB changes deployed. Test real role separation, notification delivery and payment callbacks before launch.

@@ -19,32 +19,46 @@ const { protect, authorize } = require("../middleware/auth");
 
 const isValidId = (id) => mongoose.Types.ObjectId.isValid(id);
 
+
 const sendError = (res, error, fallbackMessage) => {
-console.error("PRODUCT API ERROR:", error);
+  console.error("PRODUCT API ERROR:", {
+    name: error.name,
+    code: error.code,
+    status: error.status || error.statusCode,
+  });
 
-if (
-error.name === "ValidationError" ||
-error.name === "CastError" ||
-error.statusCode === 400 ||
-error.name === "Error"
-) {
-return res.status(400).json({
-success: false,
-message: error.message,
-});
-}
+  if (error.code === 11000) {
+    return res.status(409).json({
+      success: false,
+      message: "Duplicate product information.",
+    });
+  }
 
-if (error.code === 11000) {
-return res.status(409).json({
-success: false,
-message: "Duplicate product information.",
-});
-}
+  if (error.status === 403 || error.statusCode === 403) {
+    return res.status(403).json({
+      success: false,
+      message: "Access denied.",
+    });
+  }
 
-return res.status(500).json({
-success: false,
-message: fallbackMessage,
-});
+  if (error.statusCode === 400) {
+    return res.status(400).json({
+      success: false,
+      message: error.message,
+    });
+  }
+
+  if (["ValidationError", "CastError"].includes(error.name)) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid product information.",
+    });
+  }
+
+  return res.status(500).json({
+    success: false,
+    message: fallbackMessage,
+  });
 };
 
 const throwValidationError = (message) => {
@@ -526,6 +540,84 @@ async function catalogAccess(req,res,next) {
     res.status(error.status || 500).json({message:"Store catalogue unavailable."});
   }
 }
+
+
+const {
+  validateVariant,
+} = require("../utils/advancedProductValidation");
+
+router.post(
+  "/admin/validate-variant",
+  protect,
+  authorize("admin"),
+  catalogAccess,
+  async (req, res) => {
+    res.set("Cache-Control", "no-store");
+
+    const body = req.body;
+
+    if (
+      !body ||
+      typeof body !== "object" ||
+      Array.isArray(body) ||
+      !["GRAM", "MILLILITRE", "PIECE"].includes(body.baseStockUnit)
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid product configuration.",
+      });
+    }
+
+    try {
+      const variant = validateVariant(
+        body.variant,
+        body.baseStockUnit
+      );
+
+      return res.status(200).json({
+        success: true,
+        message: "Product variant validated.",
+        variant,
+      });
+    } catch {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid variant, price or stock configuration.",
+      });
+    }
+  }
+);
+
+
+const {
+  validateProductConfiguration,
+} = require("../utils/productConfiguration");
+
+router.post(
+  "/admin/validate-configuration",
+  protect,
+  authorize("admin"),
+  catalogAccess,
+  async (req, res) => {
+    res.set("Cache-Control", "no-store");
+
+    try {
+      const configuration =
+        validateProductConfiguration(req.body);
+
+      return res.status(200).json({
+        success: true,
+        message: "Product configuration validated.",
+        configuration,
+      });
+    } catch {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid advanced product configuration.",
+      });
+    }
+  }
+);
 
 const scope=req=>({branchId:req.branch._id,organizationId:req.branch.organizationId,variantId:null});
 async function saveListing(req,data,id) {

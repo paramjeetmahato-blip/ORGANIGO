@@ -1,3 +1,4 @@
+:root{--forest:#194C32;--cream:#FAFAF7;--paper:#FFFFFF;--sage:#E4EDDD;--ink:#17251C;--muted:#66736B;--shop-font:Inter,"Segoe UI",Arial,sans-serif}
 .brand-contacts {display:flex;gap:12px 20px;flex-wrap:wrap;padding:16px 0;align-items:center;font-size:14px;overflow-wrap:anywhere}
 .brand-contacts a {color:var(--brand-primary);text-decoration:underline}
 .customer-layout .customer-section-bar .section-cart,

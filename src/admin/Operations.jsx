@@ -1,4 +1,4 @@
-import {useEffect,useState} from "react";
+import {useEffect,useState,lazy,Suspense} from "react";
 import {money,paymentState} from "./utils/store";
 import {summarizeOrders} from "./utils/orderSummary.mjs";
 import {workspaceAccess} from "./utils/workspaceAccess.mjs";
@@ -6,6 +6,10 @@ import {managementModeLabel} from "./utils/storeManagement.mjs";
 import API from "../services/api";
 import {getToken} from "../utils/auth";
 import "../styles/admin/operations.css";
+
+const BusinessAnalytics = lazy(
+  () => import("./components/BusinessAnalytics")
+);
 
 const stages = [
   "Order Placed",
@@ -263,6 +267,23 @@ export default function Operations({
           </button>
         )}
     </div>
+
+    {access.orders && (
+      <Suspense fallback={
+        <div className="st-panel" role="status">
+          Loading store analytics...
+        </div>
+      }>
+        <BusinessAnalytics
+          orders={visibleOrders}
+          loading={loading}
+          error={error}
+          showSales={access.sales}
+          showPayments={access.accounts}
+          showStores={false}
+        />
+      </Suspense>
+    )}
 
     <div className="ops-panels">
 

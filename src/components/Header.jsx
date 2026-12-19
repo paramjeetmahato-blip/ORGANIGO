@@ -23,6 +23,7 @@ import HeaderLocation from "./Header/HeaderLocation";
 import HeaderSearch from "./Header/HeaderSearch";
 import HeaderCart from "./Header/HeaderCart";
 import HeaderAccount from "./Header/HeaderAccount";
+import NotificationCentre from "./notifications/NotificationCentre";
 import LocationModal from "./Header/LocationModal";
 
 import getAccurateLocation from "./Header/getAccurateLocation";
@@ -969,6 +970,9 @@ useEffect(() => {
       <div className="section-bar-main">
         <Link to="/" className="section-logo"><img src={brand.logo} alt={brand.name+" home"}/></Link>
         <Link to="/" className="section-shop">Shop</Link>
+        {user?.role === "customer" && getToken() && (
+          <NotificationCentre audience="customer"/>
+        )}
         <Link to="/cart" className="section-cart">Cart {cartCount>0 && <b>{cartCount}</b>}</Link>
       </div>
       <nav aria-label="Customer pages">
@@ -1015,6 +1019,11 @@ useEffect(() => {
           cartTotal={cartTotal}
         />
 
+        <div className="customer-header-actions">
+          {user?.role === "customer" && getToken() && (
+            <NotificationCentre audience="customer"/>
+          )}
+
         <HeaderAccount
           user={user}
           accountOpen={accountOpen}
@@ -1022,6 +1031,8 @@ useEffect(() => {
           accountRef={accountRef}
           onLogout={handleLogout}
         />
+
+        </div>
 
         <LocationModal
           locationOpen={locationOpen}

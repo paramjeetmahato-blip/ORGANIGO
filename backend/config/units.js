@@ -12,6 +12,9 @@ const UNIT_CONFIG = {
     baseUnit: "GRAM",
     units: {
       GRAM: 1,
+      MG: 0.001,
+      QUINTAL: 100000,
+      TONNE: 1000000,
       KG: 1000,
       KILOGRAM: 1000,
     },
@@ -32,6 +35,9 @@ const UNIT_CONFIG = {
     baseUnit: "PIECE",
     units: {
       PIECE: 1,
+      DOZEN: 12,
+      HALF_DOZEN: 6,
+      PAIR: 2,
       PCS: 1,
       UNIT: 1,
     },
@@ -44,6 +50,16 @@ const UNIT_CONFIG = {
 
 const UNIT_ALIASES = {
   G: "GRAM",
+  MILLIGRAM: "MG",
+  MILLIGRAMS: "MG",
+  QUINTALS: "QUINTAL",
+  TONNES: "TONNE",
+  DZ: "DOZEN",
+  DOZ: "DOZEN",
+  DOZENS: "DOZEN",
+  "HALF DOZEN": "HALF_DOZEN",
+  "HALF-DOZEN": "HALF_DOZEN",
+  PAIRS: "PAIR",
   GM: "GRAM",
   GRAMS: "GRAM",
 

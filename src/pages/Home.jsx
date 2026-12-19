@@ -627,10 +627,15 @@ function Home() {
 
   const published = useMemo(() => {
     const byId = new Map(categoryInfo.filter(item => !item.parentCategory).map(item => [String(item._id), item]));
+    const children = new Map(categoryInfo.filter(item => item.parentCategory).map(item => [String(item._id), normalizeCategory(item.name)]));
     return products.filter(product => product.isActive !== false).map(product => {
       const category = byId.get(String(product.categoryId?._id || product.categoryId));
       const sourceCategory = normalizeCategory(category?.name || product.category);
-      return { ...product, sourceCategory, category: shopCategory(sourceCategory) };
+      const child = children.get(String(product.subCategoryId?._id || product.subCategoryId));
+      const group = sourceCategory === PRODUCE ? child : sourceCategory;
+      const aisle = ["Fruits","Vegetables","Fresh Fruits","Fresh Vegetables"].includes(group)
+        ? group.replace(/^Fresh /,"") : shopCategory(sourceCategory);
+      return { ...product, aisle, category: shopCategory(sourceCategory) };
     });
   }, [products, categoryInfo]);
 
@@ -715,10 +720,9 @@ function Home() {
     const children = categoryInfo.filter(item => item.isActive !== false && ids.has(String(item.parentCategory?._id || item.parentCategory)));
     if (selectedCategory !== PRODUCE) return children;
     const groups = ["Fruits","Vegetables"].filter(name =>
-      !children.some(child => normalizeCategory(child.name) === "Fresh " + name) &&
-      availableProducts.some(product => product.sourceCategory.endsWith(name) && product.sourceCategory !== PRODUCE)
+      availableProducts.some(product => product.aisle === name)
     ).map(name => ({_id:"group-"+name,name,image:CATEGORY_IMAGES[name]}));
-    return [...groups, ...children];
+    return [...groups, ...children.filter(child => !groups.some(group => normalizeCategory(child.name) === "Fresh " + group.name))];
   }, [categoryInfo, selectedCategory, availableProducts, serviceMenu, service]);
 
   const effectiveSubcategory = subcategories.some(
@@ -745,7 +749,7 @@ function Home() {
           : product.category === selectedCategory);
 
       const matchesSubcategory = effectiveSubcategory.startsWith("group-")
-        ? product.sourceCategory !== PRODUCE && product.sourceCategory.endsWith(effectiveSubcategory.slice(6))
+        ? product.aisle === effectiveSubcategory.slice(6)
         : !effectiveSubcategory || String(product.subCategoryId?._id || product.subCategoryId) === effectiveSubcategory;
       return (query || !seller || (product.isPartner && product.storeId === seller)) && matchesSearch && matchesCategory && matchesSubcategory;
     });
@@ -913,6 +917,7 @@ function Home() {
           </h3>
 
           {typeof product.description === "string" && product.description.trim() && <p className="catalog-card-description">{product.description}</p>}
+          {storefront && <span className="shop-stock">{stock <= 3 ? `Only ${stock} left` : "In stock"}</span>}
           <p className="product-unit">
             {product.quantity}
             {product.storeName && <small className="seller-label">{product.storeName}</small>}
@@ -1028,8 +1033,10 @@ function Home() {
   const partners = partnerStores(availableProducts);
   const modeLink = department("/", mode).to;
   const groups = new Map();
-  if (overview) for (const product of filteredProducts)
-    if (!groups.has(product.category) || !groups.get(product.category).image) groups.set(product.category, product);
+  if (overview) for (const product of filteredProducts) {
+    const name = product.aisle;
+    if (!groups.get(name)?.image) groups.set(name, product);
+  }
   const hasArea = overview && Boolean(readLocation());
   const heading = {Fresh:"Fruit & vegetables", Food:"Lunch & tiffin", Market:"Groceries & home care"}[mode];
   const alternatives = overview && !loading && !error
@@ -1060,7 +1067,7 @@ function Home() {
             <div>
               <small>{brand.name} &nbsp; / &nbsp; {mode}</small>
               <h1>{heading}</h1>
-              <p>{modes.find(item=>item.name === mode).description}</p>
+              <p>{{Fresh:"Pick whole produce or explore ready-to-use cuts.",Food:"Find meals for your lunch break or school day.",Market:"Restock your kitchen and everyday essentials."}[mode]}</p>
               {groups.size > 0 && <button type="button" onClick={chooseLocation}>{hasArea ? "Change location" : "Set delivery location"} <span aria-hidden="true">&rarr;</span></button>}
             </div>
             <DepartmentPhoto name={mode} width={1200} desktop priority />
@@ -1072,7 +1079,7 @@ function Home() {
           </nav>}
           {!loading && !error && groups.size > 0 && <section className="shop-aisles" id="shop-categories">
             <h2>Shop by category</h2>
-            <div>{[...groups].map(([name, sample]) => <button key={name} type="button" onClick={() => selectCategory(name)}>
+            <div>{[...groups].map(([name, sample]) => <button key={name} type="button" onClick={() => selectCategory(sample.category, sample.category !== name ? "group-"+name : "")}>
               <CatalogPhoto category={name} photos={tileNames.includes(name) ? [] : [sample.image,...(Array.isArray(sample.images) ? sample.images : [])]} />
               <span>{name}</span>
             </button>)}</div>
@@ -1390,7 +1397,7 @@ function Home() {
                   )}
                 </div>
               ) : (
-                overview ? <section className="shop-availability" aria-live="polite">
+                overview ? <><section className="shop-availability" aria-live="polite">
                   <div>
                     <h2>{seller ? "No items from this store" : hasArea ? "No items in "+mode+" here yet" : "Where should we deliver?"}</h2>
                     <p>{seller ? "See other stores in your area." : hasArea ? "Try another delivery address or check back later." : "Select your area to see local stock and prices."}</p>
@@ -1398,7 +1405,11 @@ function Home() {
                   {seller ? <Link to={modeLink}>All stores &rarr;</Link> :
                     <button type="button" onClick={chooseLocation}>{hasArea ? "Change location" : "Choose location"} &rarr;</button>}
                   {alternatives.map(item=><Link key={item.name} to={item.to}>Shop {item.name} &rarr;</Link>)}
-                </section> :
+                </section>
+                <nav className="shop-assist" aria-label="Shopping help">
+                  <Link to="/about/delivery">Delivery information <span aria-hidden="true">&rarr;</span></Link>
+                  <Link to="/about/help">Help &amp; support <span aria-hidden="true">&rarr;</span></Link>
+                </nav></> :
                 <div className="organigo-empty-state" role="status">
                   {browsingMenu ? <div className="empty-selection" aria-hidden="true">
                     {effectiveSubcategory ? <CategoryPhoto item={subcategories.find(item => String(item._id) === effectiveSubcategory)}

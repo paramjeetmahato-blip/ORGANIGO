@@ -1,0 +1,73 @@
+/* Customer surfaces only. Leave admin and rider workspaces independent. */
+#root :is(.customer-layout,.auth-page,.og-corporate-layout,.tester-access){
+  --customer-line:#dfe7df;
+  --customer-radius:14px;
+  --corporate-dark:var(--ink);
+  --corporate-muted:var(--muted);
+  font-family:var(--shop-font);
+  color:var(--ink);
+  accent-color:var(--brand-primary);
+}
+#root :is(.customer-layout,.og-corporate-layout,.auth-page,.tester-access) :is(a,button,input,select,textarea):focus-visible{
+  outline:3px solid var(--brand-secondary);
+  outline-offset:3px;
+}
+#root :is(.customer-layout,.og-corporate-layout) :is(.organigo-account-page,.addresses-page,.my-orders-page,.tracking-page,.account-privacy-page,.help-page,.cart-shell,.og-corporate-main){
+  background:var(--cream);
+}
+#root :is(.customer-layout,.og-corporate-layout,.auth-page) :is(.account-profile-card,.account-menu-card,.account-edit-section,.organigo-account-sidebar,.organigo-address-card,.order-card,.tracking-card,.help-category-card,.help-policy-card,.product-delivery-card,.cart-products-card,.cart-bill-card,.cart-policy-card,.cart-donation-card,.cart-tip-card,.about-section,.auth-card){
+  border-radius:var(--customer-radius);
+  border:1px solid var(--customer-line);
+  box-shadow:0 3px 12px #194c3206;
+}
+#root .customer-layout :is(.account-menu-card,.order-card,.cart-products-card,.cart-bill-card,.tracking-card,.account-edit-section,.organigo-account-sidebar){
+  background:var(--paper);
+  color:var(--ink);
+}
+#root .customer-layout :is(.account-section-heading,.my-orders-heading,.cart-stage-heading,.my-addresses-section-heading,.tracking-heading,.similar-products-heading,.help-section-heading,.account-privacy-header) :is(h1,h2,h3),
+#root .og-corporate-layout .about-section h2,
+#root .auth-page .login-title{
+  color:var(--forest);
+  font-weight:750;
+  letter-spacing:-.035em;
+  line-height:1.22;
+}
+#root .customer-layout .account-menu-icon{color:var(--forest);background:var(--sage);border-radius:10px}
+#root .customer-layout .account-menu-arrow{color:var(--brand-primary)}
+#root .customer-layout .organigo-account-nav a[aria-current="page"]{
+  background:var(--sage);
+  color:var(--forest);
+  box-shadow:inset 3px 0 var(--brand-secondary);
+}
+#root :is(.customer-layout,.auth-page,.tester-access) :is(.account-save-button,.cart-primary-button,.cart-proceed-button,.track-btn,.shop-btn,.auth-primary-button,.product-message-home,.organigo-address-gps-button):not(:disabled){
+  background:var(--brand-primary);
+  color:var(--paper);
+  border-radius:9px;
+  font-weight:700;
+  min-height:44px;
+  box-shadow:none;
+}
+#root :is(.customer-layout,.og-corporate-layout) :is(.about-section,.help-faq-answer,.cart-policy-card,.account-delete-card,.product-delivery-card) p{
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+#root .customer-layout :is(.account-profile-form,.organigo-address-section,.support-chat) :is(input:not([type=checkbox],[type=radio]),textarea){
+  font:inherit;
+  min-height:44px;
+  border:1px solid #c8d7cb;
+  border-radius:9px;
+  background:white;
+  color:var(--ink);
+}
+@media(hover:hover){
+  #root .customer-layout :is(.help-category-card,.account-menu-card,.similar-product-card):hover{
+    border-color:var(--brand-primary);
+    box-shadow:0 4px 14px #194c3210;
+  }
+}
+@media(max-width:760px){
+  #root :is(.customer-layout,.auth-page,.og-corporate-layout){--customer-radius:11px}
+  #root .customer-layout :is(.account-menu-card,.account-edit-button,.help-faq-question,.organigo-account-nav a,.account-cancel-button,.order-btn){min-height:44px}
+  #root .customer-layout :is(.account-menu-content,.help-contact-content,.my-orders-container,.tracking-container,.organigo-account-content,.product-page-container){min-width:0;overflow-wrap:anywhere}
+  #root .customer-layout :is(.account-profile-form,.support-chat,.organigo-address-section) :is(input,textarea){font-size:16px}
+}

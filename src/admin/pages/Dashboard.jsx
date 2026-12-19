@@ -1,3 +1,8 @@
+import { lazy, Suspense } from "react";
+
+const BusinessAnalytics = lazy(
+  () => import("../components/BusinessAnalytics")
+);
 import Icon from "../components/Icon";
 import { money, paymentState } from "../utils/store";
 
@@ -30,6 +35,18 @@ export default function Dashboard({currentUser, orders, ordersLoading, ordersErr
         <span><i><Icon name={icon}/></i>{label}</span>
         <strong>{ordersError || ordersLoading?"—":value}</strong><small>{ordersError || ordersLoading?"":note}</small>
       </button>)}</div>
+
+    <Suspense fallback={
+      <section className="st-panel" role="status">
+        Loading business analytics...
+      </section>
+    }>
+      <BusinessAnalytics
+      orders={orders}
+      loading={ordersLoading}
+      error={ordersError}
+    />
+    </Suspense>
     <section className="st-panel">
       <div className="st-head"><h2>Store performance</h2>
         <button className="st-link" onClick={()=>onChangeTab("store-admins")}>Stores &amp; admins <Icon name="arrow"/></button>

@@ -33,3 +33,8 @@ Next verify releases by commit and continue Day 3. Check git log -1 for current 
 ## 2026-12-19 | Testing URL update
 
 Verify direct links on organigo-testing.vercel.app after automatic main build. Stocked checkout still pending.
+
+
+## 2026-12-19 | Customer and operations integration
+
+Use main from ee913af plus this change. Owner requested local and hosted testing. Verify Vercel and Render SHA. Original desktop checkout contains uncommitted work and must be reconciled before pulling. Verify signed-in account screens, rider acceptance through completion, notifications and replica flows next.
