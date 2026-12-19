@@ -100,3 +100,7 @@ Single-column phone entry with optional brand photo. OTP steps omit the photo.
 ## Storefront login dialog
 
 Native dialog over shop at 840px and above. Compact screens retain one full-page login. Shop origin travels in route state.
+
+## Phone field focus
+
+Login phone wrapper owns focus styling.

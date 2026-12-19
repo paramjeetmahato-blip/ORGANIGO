@@ -118,3 +118,7 @@ Compact customer sign-in screen completed.
 ## Storefront login dialog
 
 Responsive sign-in now uses a shop backdrop and mobile service photography.
+
+## Phone field focus
+
+Phone entry focus polished.

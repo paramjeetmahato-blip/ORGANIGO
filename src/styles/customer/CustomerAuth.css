@@ -1152,3 +1152,9 @@ body:has(.customer-login-dialog[open]) {overflow:hidden}
 @media(max-height:575px) {
  #root .customer-login-dialog .signin-cover {display:none}
 }
+
+#root .customer-signin .phone-input-wrapper:focus-within {
+  border-color:var(--brand-primary,#16823b);
+  outline:2px solid var(--brand-primary,#16823b);
+  outline-offset:-2px;
+}

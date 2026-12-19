@@ -96,3 +96,7 @@ Build, login ESLint, 17 frontend tests and 360x800 and 1366x768 phone-entry insp
 ## Storefront login dialog
 
 Checked desktop 1366x768, Escape to shop, Account reopen and 360x800 mobile entry. Build, changed-file lint, 17 frontend tests passed.
+
+## Phone field focus
+
+Build and 17 tests passed. Single focus outline verified at 360px and desktop.

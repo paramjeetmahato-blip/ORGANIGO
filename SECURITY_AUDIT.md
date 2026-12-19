@@ -71,3 +71,7 @@ No changes to authentication logic or demo access.
 ## Storefront login dialog
 
 Only shopping routes may be selected as background. Auth checks unchanged.
+
+## Phone field focus
+
+CSS only, keyboard focus retained.

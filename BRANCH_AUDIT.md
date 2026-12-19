@@ -128,3 +128,7 @@ Rollback checkpoint 4074e0f on main.
 ## Storefront login dialog
 
 Rollback checkpoint dfb98eb on main.
+
+## Phone field focus
+
+Rollback 3ba24b4.

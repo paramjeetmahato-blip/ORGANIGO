@@ -84,3 +84,7 @@ Next verify OTP and profile screens on small phones.
 ## Storefront login dialog
 
 Next verify OTP, profile completion and checkout return on testing.
+
+## Phone field focus
+
+Next check small-screen OTP and profile steps.

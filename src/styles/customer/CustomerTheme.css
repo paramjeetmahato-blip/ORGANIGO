@@ -8,7 +8,7 @@
   color:var(--ink);
   accent-color:var(--brand-primary);
 }
-#root :is(.customer-layout,.og-corporate-layout,.auth-page,.tester-access) :is(a,button,input,select,textarea):focus-visible{
+#root :is(.customer-layout,.og-corporate-layout,.auth-page,.tester-access) :is(a,button,input,select,textarea):focus-visible:not(:where(.customer-signin .phone-input-wrapper input)){
   outline:3px solid var(--brand-secondary);
   outline-offset:3px;
 }
