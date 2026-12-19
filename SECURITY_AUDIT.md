@@ -67,3 +67,7 @@ Branding role, invalid image host, stale writes, quota and legacy restore tested
 ## Compact login
 
 No changes to authentication logic or demo access.
+
+## Storefront login dialog
+
+Only shopping routes may be selected as background. Auth checks unchanged.

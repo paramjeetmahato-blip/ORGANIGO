@@ -80,3 +80,7 @@ Next verify a real approved upload and rollback on testing. No business data use
 ## Compact login
 
 Next verify OTP and profile screens on small phones.
+
+## Storefront login dialog
+
+Next verify OTP, profile completion and checkout return on testing.

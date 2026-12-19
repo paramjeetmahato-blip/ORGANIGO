@@ -114,3 +114,7 @@ Storefront photos and About shopping guide added.
 ## Compact login
 
 Compact customer sign-in screen completed.
+
+## Storefront login dialog
+
+Responsive sign-in now uses a shop backdrop and mobile service photography.

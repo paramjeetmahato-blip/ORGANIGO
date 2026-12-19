@@ -1,4 +1,5 @@
-import { lazy, Suspense } from "react";
+import { isShop } from "./utils/entry.mjs";
+import { lazy, Suspense, useSyncExternalStore } from "react";
 
 import {
   BrowserRouter,
@@ -142,13 +143,21 @@ function HomeRedirect() {
   return <Navigate to={{ pathname: "/", search, hash }} replace state={state} />;
 }
 
-function App() {
-  return (
-    <BrowserRouter>
-      <CartProvider>
-        <CheckoutProvider>
-          <Suspense fallback={<PageLoader />}>
-            <Routes>
+const loginScreen = window.matchMedia("(min-width: 840px)");
+function subscribeLoginScreen(update) {
+  loginScreen.addEventListener("change", update);
+  return () => loginScreen.removeEventListener("change", update);
+}
+
+function ApplicationRoutes() {
+  const location = useLocation();
+  const desktop = useSyncExternalStore(subscribeLoginScreen, () => loginScreen.matches);
+  const login = /^\/login\/?$/i.test(location.pathname);
+  const origin = location.state?.shopOrigin;
+  const background = login && desktop &&
+    (origin && isShop(origin.pathname) ? origin : {pathname:"/shop", search:"", hash:"", state:null, key:"login-shop"});
+  return <>
+            <Routes location={background || location}>
               {["super-admin","store-admin","franchise","partner"].map(role=><Route key={role} path={"/"+role+"/login"} element={<AdminLogin/>}/>)}
               <Route path="/home" element={<HomeRedirect />} />
 
@@ -176,7 +185,7 @@ function App() {
 
               {/* CUSTOMER LOGIN */}
 
-              <Route path="/login" element={<Login />} />
+              <Route path="/login" element={null} />
 
               {/* CORPORATE WEBSITE */}
 
@@ -303,6 +312,17 @@ function App() {
               </Route>
 
             </Routes>
+    {login && <Suspense fallback={<PageLoader />}><Login overlay={Boolean(background)} /></Suspense>}
+  </>;
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <CartProvider>
+        <CheckoutProvider>
+          <Suspense fallback={<PageLoader />}>
+            <ApplicationRoutes />
           </Suspense>
         </CheckoutProvider>
       </CartProvider>

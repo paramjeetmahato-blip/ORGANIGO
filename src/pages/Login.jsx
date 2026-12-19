@@ -1,6 +1,6 @@
 import {useBrand} from "../branding/brand";
 import API_BASE_URL from "../services/api";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useLayoutEffect } from "react";
 import { saveSession, clearSession } from "../utils/auth";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import "../styles/customer/CustomerAuth.css";
@@ -31,7 +31,13 @@ function testerDetails(share) {
   }
 }
 
-function Login() {
+function Login({overlay = false}) {
+  const dialog = useRef(null);
+  useLayoutEffect(() => {
+    const element = dialog.current;
+    element.showModal();
+    return () => element.close();
+  }, []);
   const brand = useBrand();
   const navigate = useNavigate();
   const location = useLocation();
@@ -108,7 +114,8 @@ function Login() {
     const redirectPath = location.state?.from || "/";
 
     setTimeout(() => {
-      navigate(redirectPath, { replace: true });
+      if (location.state?.shopOrigin) navigate(-1);
+      else navigate(redirectPath, { replace: true });
     }, 700);
   };
 
@@ -368,6 +375,12 @@ function Login() {
   // =====================================
 
   return (
+    <dialog ref={dialog} aria-label="Customer login"
+      className={overlay ? "customer-login-dialog over-shop" : "customer-login-dialog"}
+      onCancel={event => {
+        event.preventDefault();
+        dialog.current.querySelector(".auth-back-button")?.click();
+      }}>
     <div className="auth-page customer-signin">
       <div className="auth-container">
 
@@ -383,7 +396,8 @@ function Login() {
             aria-label="Go back"
             onClick={() => {
               if (step === "login") {
-                navigate("/");
+                if (location.state?.shopOrigin) navigate(-1);
+                else navigate("/shop", {replace:true});
               } else if (step === "profile") {
                 backToPhone();
               } else {
@@ -395,8 +409,14 @@ function Login() {
           </button>
 
           {step === "login" && !owner && !invite && (
-            <div className="signin-cover">
-              <DepartmentPhoto collection="login" name="Fresh" width={900} priority/>
+            <div className="signin-cover" aria-hidden="true">
+              <DepartmentPhoto collection="cards" name="Food" width={320}/>
+              <DepartmentPhoto collection="login" name="Fresh" width={560} priority/>
+              <img src="/services/grocery.jpg" alt="" />
+              <img src="/services/fresh-cut.jpg" alt="" />
+              <img src="/services/school-tiffin.jpg" alt="" />
+              <img src="/categories/meals.jpg" alt="" />
+              <img src="/services/salads-juices.jpg" alt="" />
             </div>
           )}
           <div className="login-panel">
@@ -412,7 +432,8 @@ function Login() {
             )}
             {!invite && !owner && step === "login" && (
               <>
-                <h1 className="login-title">Log in or sign up</h1>
+                <h1 className="login-title">{brand.tagline}</h1>
+                <p className="signin-action">Log in or sign up</p>
                 {!share && <p className="signin-guide">We&rsquo;ll send a 4-digit code to your mobile.</p>}
                 {share && <p className="auth-subtitle">Test login - your OTP will appear here</p>}
 
@@ -617,6 +638,7 @@ function Login() {
         </div>
       </div>
     </div>
+    </dialog>
   );
 }
 

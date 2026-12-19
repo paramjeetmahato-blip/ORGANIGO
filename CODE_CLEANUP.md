@@ -67,3 +67,7 @@ Reused existing DepartmentPhoto, Brand Management and About components. Replaced
 ## Compact login
 
 Removed split panel caption and associated CSS.
+
+## Storefront login dialog
+
+Scoped fixed position fix and disabled login entry animation to avoid clipping. No files deleted.

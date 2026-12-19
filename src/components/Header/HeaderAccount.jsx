@@ -1,5 +1,5 @@
 import {useBrand} from "../../branding/brand";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import "../../styles/header/HeaderAccount.css";
 
 const menuItems = [
@@ -44,12 +44,13 @@ function HeaderAccount({
 }) {
   const brand = useBrand();
   const navigate = useNavigate();
+  const shopOrigin = useLocation();
 
   const closeAccount = () => setAccountOpen(false);
 
   const toggleAccount = () => {
     if (!user) {
-      navigate("/login");
+      navigate("/login", {state:{shopOrigin}});
       return;
     }
 
@@ -183,6 +184,7 @@ function HeaderAccount({
 
       <Link
         to={user ? "/account" : "/login"}
+        state={user ? undefined : {shopOrigin}}
         className="header-login"
         onClick={(event) => {
           if (user) {

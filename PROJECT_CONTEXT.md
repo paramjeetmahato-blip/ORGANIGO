@@ -96,3 +96,7 @@ Five optional Cloudinary photo fields use existing brand revisions. Empty fields
 ## Compact login
 
 Single-column phone entry with optional brand photo. OTP steps omit the photo.
+
+## Storefront login dialog
+
+Native dialog over shop at 840px and above. Compact screens retain one full-page login. Shop origin travels in route state.
