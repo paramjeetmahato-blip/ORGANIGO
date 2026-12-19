@@ -132,7 +132,7 @@ function AccountLayout() {
   };
 
   return (
-    <section className={overview ? "organigo-account-page account-overview" : "organigo-account-page"}>
+    <section ref={content} className={overview ? "organigo-account-page account-overview" : "organigo-account-page"}>
       <div className="organigo-account-layout">
 
 
@@ -175,7 +175,7 @@ function AccountLayout() {
           </div>
         </aside>}
 
-        <main ref={content} key={pathname} className="organigo-account-content">
+        <main key={pathname} className="organigo-account-content">
           <Outlet />
         </main>
       </div>

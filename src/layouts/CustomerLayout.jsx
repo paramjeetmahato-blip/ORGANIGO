@@ -65,7 +65,7 @@ function CustomerLayout() {
       <div className="customer-layout is-cart-open">
         {!hideHeader && (
           <div className="customer-main-header">
-            <Header />
+            <Header key={isAccountPage ? "account" : "shop"} />
           </div>
         )}
 
@@ -86,7 +86,7 @@ function CustomerLayout() {
             location.pathname === "/addresses" ? "addresses-page-header" : ""
           }`}
         >
-          <Header />
+          <Header key={isAccountPage ? "account" : "shop"} />
         </div>
       )}
 

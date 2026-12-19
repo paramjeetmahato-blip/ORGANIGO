@@ -84,3 +84,7 @@ Demo requires an isolated testing database, non-production runtime and opt-in. U
 ## Account and cart navigation
 
 Shared HeaderCart uses a fixed 44px control. Mobile shop retains the floating cart.
+
+## Shared desktop header and storefront photography
+
+Desktop account search submits to Shop via router state. Compact account header through 680px.

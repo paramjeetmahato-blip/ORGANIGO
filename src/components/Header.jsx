@@ -5,7 +5,7 @@ import {readLocation as getSavedLocation,writeLocation} from "../utils/customerL
 import { coverage } from "../utils/deliveryZones";
 import { fetchPublicProducts } from "../services/productApi";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 
 import {
@@ -104,12 +104,24 @@ function hasValidCoordinates(location) {
 // HEADER COMPONENT
 // =====================================
 
+const compactScreen = window.matchMedia("(max-width: 680px)");
+function watchScreen(update) {
+  compactScreen.addEventListener("change", update);
+  return () => compactScreen.removeEventListener("change", update);
+}
+
 function Header() {
   const brand = useBrand();
   const navigate = useNavigate();
   const location = useLocation();
   const isAccountPage = location.pathname.startsWith("/account") ||
     ["/my-orders","/addresses","/support"].includes(location.pathname);
+  const narrow = useSyncExternalStore(watchScreen, () => compactScreen.matches);
+  const compactAccount = isAccountPage && narrow;
+  const shopHeader = isShop(location.pathname) || isAccountPage;
+  const searchShop = query => {
+    if (query.trim()) navigate("/shop", {state: {accountQuery:query.trim()}});
+  };
   const accountRef = useRef(null);
   const recognitionRef = useRef(null);
 
@@ -126,7 +138,7 @@ function Header() {
   // SEARCH
   // =====================================
 
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(location.state?.accountQuery || "");
   const [isListening, setIsListening] = useState(false);
   const [searchProducts, setSearchProducts] = useState([]);
 
@@ -214,7 +226,7 @@ function Header() {
   // =====================================
 
   useEffect(() => {
-    if (locationOpen && !isAccountPage) {
+    if (locationOpen && !compactAccount) {
       document.body.classList.add("organigo-location-modal-open");
       document.body.style.overflow = "hidden";
     } else {
@@ -226,7 +238,7 @@ function Header() {
       document.body.classList.remove("organigo-location-modal-open");
       document.body.style.overflow = "";
     };
-  }, [locationOpen,isAccountPage]);
+  }, [locationOpen,compactAccount]);
 
   // =====================================
   // LOCATION STATES
@@ -477,6 +489,7 @@ useEffect(() => {
       const spokenText = event.results[0][0].transcript.trim();
 
       setSearchQuery(spokenText);
+      if (isAccountPage) return searchShop(spokenText);
 
       window.dispatchEvent(
         new CustomEvent("organigoSearch", {
@@ -965,7 +978,7 @@ useEffect(() => {
   // HEADER UI
   // =====================================
 
-  if (isAccountPage) {
+  if (compactAccount) {
     const overview = /^\/account\/?$/.test(location.pathname);
     return <header className="customer-section-bar">
       <div className="section-bar-main">
@@ -985,10 +998,10 @@ useEffect(() => {
   }
 
   return (
-    <header className={isShop(location.pathname) ? "Organigo-header shop-header" : "Organigo-header"}>
+    <header className={shopHeader ? "Organigo-header shop-header" : "Organigo-header"}>
 
       <HeaderBanner
-        visible={appBannerVisible && !isShop(location.pathname)}
+        visible={appBannerVisible && !shopHeader}
         onClose={closeAppBanner}
       />
 
@@ -997,7 +1010,7 @@ useEffect(() => {
         <HeaderLogo />
 
         <HeaderLocation
-          storefront={isShop(location.pathname)}
+          storefront={shopHeader}
           expanded={locationOpen}
           selectedLocation={selectedLocation}
           deliveryText={deliveryText}
@@ -1007,9 +1020,10 @@ useEffect(() => {
 
         <HeaderSearch
           key={location.pathname}
-          storefront={isShop(location.pathname)}
+          storefront={shopHeader}
           searchQuery={searchQuery}
           products={searchProducts}
+          onSubmitQuery={isAccountPage ? searchShop : undefined}
           onSearch={handleSearch}
           onClear={clearSearch}
           isListening={isListening}

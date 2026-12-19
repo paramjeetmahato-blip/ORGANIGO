@@ -18,7 +18,6 @@ const topics = [
 ];
 
 function SupportChat() {
-  const brand=useBrand();
   const [live,setLive]=useState(false);
   const [messages, setMessages] = useState([]);
   const log = useRef(null);
@@ -36,7 +35,7 @@ function SupportChat() {
 
   return (
     <section className="support-chat" aria-label="Customer support">
-      <h2>Chat with {brand.name}</h2>
+
       <div className="care-modes">
         <button aria-pressed={!live} onClick={()=>setLive(false)}>Quick answers</button>
         <button aria-pressed={live} onClick={()=>setLive(true)}>Live chat</button>
@@ -222,9 +221,9 @@ function HelpSupport() {
         <section className="help-section">
           <div className="help-section-heading">
             <div>
-              <span className="help-section-label">QUICK ASSISTANCE</span>
-              <h2>What do you need help with?</h2>
-              <p>Choose a category to find relevant information.</p>
+
+              <h2>Help by topic</h2>
+
             </div>
           </div>
 

@@ -52,15 +52,13 @@ export default function Landing(){
       <section className="welcome-feature">
         <div>
           <small>{brand.tagline}</small>
-          <h1>Freshness for<br/><em>every day<span>.</span></em></h1>
+          <h1>From the market<br/><em>to your kitchen<span>.</span></em></h1>
           <p>From crisp vegetables for your sabzi to a ready lunch or a pantry refill, explore what’s in your neighbourhood.</p>
           <Link className="welcome-cta" to="/shop">Start Shopping &rarr;</Link>
           <a href="#departments">Explore Services &darr;</a>
         </div>
         <div className="welcome-art">
           <DepartmentPhoto collection="landing" name="Fresh" width={1100} priority />
-          <DepartmentPhoto collection="landing" name="Food" width={600} priority />
-          <DepartmentPhoto collection="landing" name="Market" width={600} priority />
         </div>
       </section>
       <h2 id="departments">Our services</h2>

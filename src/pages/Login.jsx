@@ -395,12 +395,8 @@ function Login() {
           </button>
 
           <div className="login-intro">
+            <DepartmentPhoto collection="login" name="Fresh" width={1080} priority/>
             <h1>{brand.tagline}</h1>
-            <div className="signin-market">
-              {["Fresh","Food","Market"].map(name=>
-                <div key={name}><DepartmentPhoto collection="login" name={name} width={400} priority/><span>{name}</span></div>
-              )}
-            </div>
           </div>
           <div className="login-panel">
             <div className="auth-brand"><img src={brand.logo} alt={brand.name}/></div>

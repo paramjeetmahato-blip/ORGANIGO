@@ -68,3 +68,7 @@ Local isolated demo port 4340 is temporary. Verify SMS delivery separately befor
 ## Account and cart navigation
 
 Next check authenticated cart validation and populated order history against testing API. Guest mock showed a validation warning and did not simulate server validation.
+
+## Shared desktop header and storefront photography
+
+Next test account back and forward scroll with populated orders and authenticated cart API.

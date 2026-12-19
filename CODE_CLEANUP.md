@@ -55,3 +55,7 @@ Separate customer code helpers from existing MFA and reset validation.
 ## Account and cart navigation
 
 Removed repeated support hero, duplicate mobile tabs and expanded header cart text. No files deleted.
+
+## Shared desktop header and storefront photography
+
+Removed duplicate chat title, multi-photo login arches and landing collage. No files deleted.

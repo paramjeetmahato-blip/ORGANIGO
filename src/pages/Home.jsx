@@ -414,7 +414,7 @@ function Home() {
   const selectedSubcategory = storefront
     ? params.get("subcategory") || ""
     : previewBrowse.subcategory;
-  const [searchQuery, setSearchQuery] = useState("");
+  const [searchQuery, setSearchQuery] = useState(location.state?.accountQuery || "");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [paused, setPaused] = useState(false);

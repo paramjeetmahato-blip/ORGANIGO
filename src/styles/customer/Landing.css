@@ -11,15 +11,15 @@
 .welcome-feature{display:grid;grid-template-columns:46% 54%;align-items:center;margin:38px 0 44px}
 .welcome-feature small{display:flex;align-items:center;gap:12px;text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:750}
 .welcome-feature small:before{content:"";background:var(--brand-secondary);width:34px;height:3px}
-.welcome-feature h1{font-size:clamp(56px,5.8vw,84px);line-height:1.01;letter-spacing:-.065em;margin:24px 0 18px}
-.welcome-feature em{font:italic 1.1em/1 Georgia,serif;color:var(--brand-primary)}
+.welcome-feature h1{font-size:clamp(42px,4.25vw,69px);line-height:1.01;letter-spacing:-.065em;margin:24px 0 18px}
+.welcome-feature em{font:italic 1.03em/1.15 Georgia,serif;color:var(--brand-primary)}
 .welcome-feature em span{color:var(--brand-secondary)}
 .welcome-store p{color:#46584b;margin:8px 0;font-weight:400}
 .welcome-feature p{font-size:18px;max-width:430px;margin:0 28px 30px 0}
 .welcome-feature .welcome-cta{margin-right:26px;padding:15px 24px;background:var(--brand-primary)}
-.welcome-art{height:clamp(380px,32vw,480px);display:grid;grid-template-columns:60% 1fr;grid-template-rows:1fr 1fr;gap:10px;overflow:hidden;border-radius:16px}
-.welcome-art picture{min-height:0;min-width:0;background:var(--sage)}
-.welcome-art picture:first-child{grid-row:span 2}
+.welcome-art{height:clamp(380px,32vw,480px);display:flex;overflow:hidden;border-radius:16px}
+.welcome-art picture{width:100%;height:100%;background:var(--sage)}
+
 .welcome-art img{width:100%;height:100%;object-fit:cover}
 .welcome-store h2,.welcome-store h3{margin:0;font-size:30px;letter-spacing:-.04em}
 .welcome-choices,.welcome-info{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:16px 0}

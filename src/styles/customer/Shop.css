@@ -18,7 +18,7 @@
 .shop-editorial p{margin:0;font-size:16px;line-height:1.5;color:#fff9ef}
 .shop-editorial button,.shop-availability button,.shop-availability a{font:inherit;font-weight:700;font-size:14px;border:0;border-radius:8px;cursor:pointer;padding:13px 21px}
 .shop-editorial button{margin-top:18px;background:#fff7e5;color:#143b2b}
-.shop-editorial picture{width:49%;position:relative;overflow:hidden;border-left:4px solid var(--brand-secondary)}
+.shop-editorial picture{width:49%;position:relative;overflow:hidden;border:0}
 .shop-editorial img{position:absolute;inset:0}
 .shop-v2 .shop-availability{margin:24px 0;display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:28px 32px;background:var(--sage);border-radius:12px;color:#133e2c}
 .shop-availability div{flex:1;min-width:min(245px,100%)}
@@ -119,10 +119,21 @@
  .shop-front.shop-v2 #shop-products{padding-inline:0}
  .shop-front.shop-v2 #shop-products .organigo-product-grid[data-size]{grid-template-columns:repeat(auto-fit,minmax(min(192px,100%),1fr));align-items:stretch}
  .shop-front.shop-v2 #shop-products .organigo-product-grid:is([data-size="1"],[data-size="2"],[data-size="3"],[data-size="4"]){grid-template-columns:repeat(auto-fill,minmax(196px,1fr))}
- .shop-front.shop-v2 #shop-products .product-image-box{aspect-ratio:1.5}
- .shop-front.shop-v2 #shop-products .product-image-box img{max-height:158px}
+ .shop-front.shop-v2 #shop-products .product-image-box{aspect-ratio:1.24}
+ .shop-front.shop-v2 #shop-products .product-image-box img{max-height:none}
  .shop-v2 .shop-list-controls>div{display:flex;align-items:baseline;gap:12px}
  .shop-front.shop-v2 .shop-list-controls h2{margin:0}
  .shop-v2 .shop-aisles{margin:16px 0}
  .shop-front.shop-v2 .shop-list-controls{margin:12px 0}
+}
+
+.shop-front.shop-v2 #shop-products .product-details {display:flex;flex-direction:column;flex:1;padding:12px;gap:6px}
+.shop-front.shop-v2 #shop-products .product-details h3 {font-size:16px;line-height:1.3;margin:0;min-height:2.6em}
+.shop-front.shop-v2 #shop-products .product-bottom {margin-top:auto;align-items:center;gap:4px}
+.shop-front.shop-v2 #shop-products .product-unit {font-size:14px;color:#526355;margin:0 0 6px}
+.shop-front.shop-v2 #shop-products .product-add-button {border-radius:9px;min-height:44px}
+.shop-front.shop-v2 #shop-products .product-image-box {overflow:hidden;background:#f7f8f3}
+@media(max-width:520px){
+ .shop-front.shop-v2 #shop-products .product-details {padding:10px}
+ .shop-front.shop-v2 #shop-products .product-details h3 {font-size:14px}
 }

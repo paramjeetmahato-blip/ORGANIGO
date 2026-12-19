@@ -80,3 +80,7 @@ Build, targeted lint and five automated tests passed. Local disposable replica v
 ## Account and cart navigation
 
 Build, changed JSX lint and 17 frontend tests passed. Checked 360/390 mobile and 1366 desktop with fixtures.
+
+## Shared desktop header and storefront photography
+
+Build, changed JSX lint and 17 frontend tests passed. Verified 1366 desktop support search, landing, login, 390 login and 360 fixture products.

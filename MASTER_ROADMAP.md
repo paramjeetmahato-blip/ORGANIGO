@@ -102,3 +102,7 @@ Four-digit customer sign-in and signup codes.
 ## Account and cart navigation
 
 Account navigation, chat placement and compact cart updated. Next verify authenticated cart sync.
+
+## Shared desktop header and storefront photography
+
+Desktop account shares shop navigation. Updated storefront, landing and sign-in layouts.

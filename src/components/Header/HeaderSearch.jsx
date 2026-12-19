@@ -5,6 +5,7 @@ function HeaderSearch({
   storefront,
   searchQuery,
   onSearch,
+  onSubmitQuery,
   onClear,
   isListening,
   onVoiceSearch,
@@ -93,6 +94,7 @@ function HeaderSearch({
             }
             if (storefront && event.key === "Enter" && !event.nativeEvent.isComposing) {
               event.preventDefault();
+              if (onSubmitQuery) return onSubmitQuery(searchQuery);
               input.current.blur();
               document.getElementById("shop-products")?.scrollIntoView({ block: "start" });
             }

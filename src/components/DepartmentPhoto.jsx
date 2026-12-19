@@ -1,9 +1,9 @@
 import { useState } from "react";
 
 const photos = {
-  login: {Fresh: "1624668430039-0175a0fbf006", Food: "1742281257707-0c7f7e5ca9c6", Market: "1740501813766-067394db5b64"},
-  landing: {Fresh: "1755572244975-185f5eab8542", Food: "1789991894901-440c1f00edb3", Market: "1707037420546-5810b4f79cff"},
-  shop: {Fresh: "1609126986933-e3c84f19d49c", Food: "1789993494855-1f89bb27fecb", Market: "1767327142231-ae442ca63fe2"},
+  login: {Fresh: "1540420773420-3366772f4999"},
+  landing: {Fresh: "1542838132-92c53300491e"},
+  shop: {Fresh: "1610348725531-843dff563e2c", Food: "1565557623262-b51c2513a641", Market: "1543168256-418811576931"},
   cards: {Fresh: "1657288089316-c0350003ca49", Food: "1789994405563-b372d9a270c2", Market: "1767514562412-91a63641cde1"}
 };
 const backups = {Fresh:"fresh-cut",Food:"school-tiffin",Market:"grocery"};

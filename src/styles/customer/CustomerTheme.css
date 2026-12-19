@@ -88,7 +88,7 @@
 #root .organigo-account-menu small {display:block;font-size:13px;font-weight:400;color:#57675c;margin-top:3px;line-height:1.4;white-space:normal}
 #root .organigo-account-menu .account-menu-icon {background:#f2f6ee;color:var(--brand-primary);width:40px;min-width:40px;height:40px;border-radius:12px;margin:0}
 #root :is(.organigo-account-drawer,.organigo-account-sidebar) .organigo-account-logout {width:100%;margin:12px 0 0;min-height:44px;background:white;color:#a43d2b;border:1px solid #eddeda}
-#root .customer-section-bar .section-bar-main {max-width:1240px}
+#root .customer-section-bar .section-bar-main {max-width:none;padding-inline:clamp(16px,2.4vw,46px)}
 #root .customer-section-bar .section-logo {display:flex;min-width:0;align-items:center}
 #root .section-logo img {max-width:100%;object-fit:contain}
 #root .basket-progress {display:flex;gap:6px;list-style:none;padding:12px 16px;background:white;margin:0;border-bottom:1px solid #e5ebe5}
@@ -208,4 +208,29 @@
   #root .profile-overview .customer-shortcuts strong {font-size:16px}
   #root .profile-overview .customer-shortcuts small {display:block;font-size:13px;color:#53685b;margin-top:4px}
   #root .profile-overview .customer-shortcuts a::after {content:"";width:7px;height:7px;border:solid #607368;border-width:1.5px 1.5px 0 0;transform:rotate(45deg);margin-left:auto}
+}
+
+#root .customer-section-bar .nc-bell {width:44px;height:44px;border-radius:12px;box-sizing:border-box}
+#root .organigo-account-page {overflow-y:auto;overscroll-behavior:contain}
+#root .organigo-account-page .organigo-account-layout,
+#root .organigo-account-page .organigo-account-content {
+  height:auto;overflow:visible;flex:0 0 auto;max-height:none;
+}
+#root .organigo-account-page:not(.account-overview) .organigo-account-layout {
+  grid-template-rows:auto;align-items:start;margin-block:0;
+}
+#root .organigo-account-content .help-page {padding:0;border:none;background:transparent}
+#root .help-page .support-chat {padding:18px 22px;background:white}
+#root .help-page .help-section {margin-top:24px}
+#root .help-page .help-category-card {padding:14px;min-height:74px;box-shadow:none}
+@media(min-width:681px){
+  #root .organigo-account-page:not(.account-overview) .organigo-account-layout {
+    max-width:1380px;grid-template-columns:clamp(238px,21vw,294px) minmax(0,1fr);gap:clamp(22px,3vw,50px);
+  }
+  #root .organigo-account-page .organigo-account-sidebar {position:sticky;top:0;max-height:calc(100dvh - 110px)}
+  #root .help-page .help-category-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:680px){
+  #root .help-page .support-chat {padding:0;border:0}
+  #root .customer-section-bar .section-bar-main {padding-inline:12px}
 }

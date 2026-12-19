@@ -112,3 +112,7 @@ Rollback 753024b. No local environment files included.
 ## Account and cart navigation
 
 Main checkpoint 056818b, local backup/pre-account-menu-056818b. UI only.
+
+## Shared desktop header and storefront photography
+
+Main checkpoint 112c10b, backup/pre-polish-112c10b.

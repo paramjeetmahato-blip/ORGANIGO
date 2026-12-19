@@ -55,3 +55,7 @@ Customer login and signup use four digits with lower entropy. Keep strict limits
 ## Account and cart navigation
 
 No changes to auth, API or data. Local fixtures excluded from release.
+
+## Shared desktop header and storefront photography
+
+Presentation only. No change to OTP, permissions or database. Remote photos use no-referrer and service fallback.
