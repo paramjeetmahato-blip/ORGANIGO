@@ -134,3 +134,7 @@ Mobile account location and search added.
 ## Mobile cart and profile
 
 Mobile shopping cart entry consolidated.
+
+## Delivery location
+
+Address editor refreshed. Live Google activation pending.

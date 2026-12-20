@@ -1,3 +1,4 @@
+import {lookupPin} from "../services/maps";
 import { isShop } from "../utils/entry.mjs";
 import {useBrand} from "../branding/brand";
 import { openWhatsAppMessage } from "../utils/whatsapp.mjs";
@@ -866,20 +867,7 @@ useEffect(() => {
     let fullAddress = "Address could not be identified";
 
     try {
-      const params = new URLSearchParams({
-        format: "jsonv2",
-        lat: String(latitude),
-        lon: String(longitude),
-        addressdetails: "1",
-      });
-
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?${params}`
-      );
-
-      if (response.ok) {
-        const data = await response.json();
-
+      const data = await lookupPin(latitude,longitude);
         if (data.display_name) {
           fullAddress = data.display_name;
 
@@ -896,7 +884,6 @@ useEffect(() => {
             .filter(Boolean)
             .join(", ") || "Current GPS Location";
         }
-      }
     } catch (error) {
       console.error("GPS Reverse Geocoding Error:", error);
     }

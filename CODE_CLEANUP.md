@@ -87,3 +87,7 @@ Shared location dialog across headers and simplified order rows.
 ## Mobile cart and profile
 
 Removed mobile header cart and aligned floating cart breakpoint.
+
+## Delivery location
+
+Shared reverse geocoding across header and address editor. Kept legacy map for fallback.

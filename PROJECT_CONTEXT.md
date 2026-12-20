@@ -116,3 +116,7 @@ Expandable order summaries with product thumbnails. Desktop shopping header pres
 ## Mobile cart and profile
 
 Through 680px the shop shows a floating cart with items. Product detail returns to shop. Desktop keeps its cart.
+
+## Delivery location
+
+Optional VITE_GOOGLE_MAPS_API_KEY selects Google Maps JavaScript, Places API (New) and Geocoding API. Configure VITE_GOOGLE_MAP_ID for a custom map. No key retains Leaflet and existing search.

@@ -100,3 +100,7 @@ Next verify real customer bill, tracking and location selection.
 ## Mobile cart and profile
 
 Next check real add to cart through payment selection on testing without placing an order.
+
+## Delivery location
+
+Continue fallback mode until owner sets up Google Cloud. Next verify device GPS, address save and checkout return on testing.

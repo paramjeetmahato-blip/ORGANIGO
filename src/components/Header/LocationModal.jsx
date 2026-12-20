@@ -1,3 +1,4 @@
+import PlaceSearch from "./PlaceSearch";
 import {useBrand} from "../../branding/brand";
 import { Link } from "react-router-dom";
 
@@ -70,7 +71,7 @@ function LocationModal({
             </h2>
 
             <p>
-              Choose where you want your order delivered.
+              Check what is available at your address.
             </p>
           </div>
 
@@ -83,12 +84,13 @@ function LocationModal({
 
         {/* ADDRESS SEARCH */}
 
+        <PlaceSearch onSelect={onSelectAddress}>
         <div className="location-search-box">
           <LocationIcon />
 
           <input
             type="text"
-            id="organigo-location-search"
+            aria-label="Search area, city or PIN code" id="organigo-location-search"
             name="deliveryLocation"
             placeholder="Search area, city or PIN code"
             disabled={locationLoading}
@@ -111,6 +113,7 @@ function LocationModal({
           )}
         </div>
 
+        </PlaceSearch>
         {searchingArea && <p className="location-loading" role="status">Searching addresses…</p>}
         {!locationLoading && !searchingArea && locationMessage && (
           <div className="location-error" role="alert">

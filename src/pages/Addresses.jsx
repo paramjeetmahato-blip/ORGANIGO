@@ -1,3 +1,6 @@
+import {lookupPin,mapsEnabled} from "../services/maps";
+import PlaceSearch from "../components/Header/PlaceSearch";
+import GooglePin from "../components/Header/GooglePin";
 import {useBrand} from "../branding/brand";
 import { openWhatsAppMessage } from "../utils/whatsapp.mjs";
 import { coverage } from "../utils/deliveryZones";
@@ -154,18 +157,12 @@ function Addresses() {
 
   const reverseGeocode = async (latitude, longitude) => {
     const currentRequest = ++requestId.current;
+    setLocationAddress("Checking your pin...");
+    const original = form;
+    setMessage("");
 
     try {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${latitude}&lon=${longitude}`
-      );
-
-      if (!response.ok) {
-        throw new Error("Address lookup failed.");
-      }
-
-      const data = await response.json();
-
+      const data = await lookupPin(latitude,longitude);
       if (currentRequest !== requestId.current) return;
 
       const address = data.address || {};
@@ -182,6 +179,9 @@ function Addresses() {
         address.suburb ||
         address.neighbourhood ||
         address.residential ||
+        address.quarter ||
+        address.hamlet ||
+        address.city_district ||
         address.village ||
         "";
 
@@ -189,20 +189,18 @@ function Addresses() {
 
       setForm((previous) => ({
         ...previous,
-        houseNo: address.house_number || previous.houseNo,
-        area: detectedArea || previous.area,
-        landmark:
-          address.amenity ||
-          address.building ||
-          previous.landmark,
-        city: detectedCity || previous.city,
-        state: address.state || previous.state,
-        pincode: address.postcode || previous.pincode,
+        houseNo: previous.houseNo || address.house_number || "",
+        area: previous.area !== original.area ? previous.area : (detectedArea || ""),
+        landmark: previous.landmark || address.amenity || address.building || "",
+        city: previous.city !== original.city ? previous.city : (detectedCity || ""),
+        state: previous.state !== original.state ? previous.state : (address.state || ""),
+        pincode: previous.pincode !== original.pincode ? previous.pincode : (address.postcode || ""),
         latitude,
         longitude,
       }));
     } catch {
       if(currentRequest!==requestId.current) return;
+      setLocationAddress("Pin selected. Check the details below.");
       setMessage(
         "Location detected. Please enter your address details manually."
       );
@@ -651,6 +649,7 @@ function Addresses() {
   // =====================================
 
   if (showForm) {
+    const pinProps={...mapLocation,onLocationChange:handleMapLocationChange};
     return createPortal(
       <div className="organigo-add-address-page" data-expanded={largeMap}>
 
@@ -658,16 +657,17 @@ function Addresses() {
 
           <button
             type="button"
-            className="organigo-add-address-back"
+            aria-label="Close address form" className="organigo-add-address-back"
             onClick={closeForm}
           >
-            BACK
+            &larr;
           </button>
 
           <div className="organigo-address-search-wrapper">
 
+            <PlaceSearch onSelect={handleSelectSearchResult}>
             <input
-              type="search"
+              aria-label="Search area or street" type="search"
               value={searchQuery}
               onChange={(event) =>
                 {setSearchResults([]); setSearchLoading(false); setSearchQuery(event.target.value);}
@@ -676,6 +676,7 @@ function Addresses() {
               autoComplete="off"
             />
 
+            </PlaceSearch>
             {searchLoading && (
               <span>Searching...</span>
             )}
@@ -709,11 +710,7 @@ function Addresses() {
             {largeMap ? "Show address form" : "Expand map"}
           </button>
           <span className="pin-help">Tap the map or drag the pin</span>
-          <MapPicker
-            latitude={mapLocation.latitude}
-            longitude={mapLocation.longitude}
-            onLocationChange={handleMapLocationChange}
-          />
+          {mapsEnabled ? <GooglePin {...pinProps} fallback={<MapPicker {...pinProps}/>}/> : <MapPicker {...pinProps}/>}
 
           <button
             type="button"
@@ -744,7 +741,7 @@ function Addresses() {
                 (label) => (
                   <button
                     type="button"
-                    key={label}
+                    aria-pressed={form.label===label} key={label}
                     className={`organigo-address-label-option ${
                       form.label === label ? "active" : ""
                     }`}
@@ -807,34 +804,27 @@ function Addresses() {
                   "Select your delivery location on the map"}
               </strong>
 
-              {form.latitude !== null &&
-                form.longitude !== null && (
-                  <small>
-                    Latitude: {Number(form.latitude).toFixed(6)}
-                    <br />
-                    Longitude: {Number(form.longitude).toFixed(6)}
-                  </small>
-                )}
-
+              {form.latitude != null && form.longitude != null && <small>Check that the pin is at your entrance.</small>}
             </div>
 
           </section>
 
           <section className="organigo-address-section">
 
-            <h3>Enter complete address</h3>
+            <h3>Address details</h3>
 
             <p className="organigo-address-form-hint">
-              Add your accurate address to help our delivery partner find you.
+              Check the area and PIN code before saving.
             </p>
 
             <div className="organigo-address-field">
 
-              <input
+              <label htmlFor="delivery-houseNo">Flat, house or building</label>
+              <input id="delivery-houseNo" autoComplete="address-line1"
                 name="houseNo"
                 value={form.houseNo}
                 onChange={handleChange}
-                placeholder="Flat / House no / Building name *"
+                placeholder="Flat 2B, building name"
                 required
               />
 
@@ -842,22 +832,24 @@ function Addresses() {
 
             <div className="organigo-address-field">
 
-              <input
+              <label htmlFor="delivery-floor">Floor (optional)</label>
+              <input id="delivery-floor" autoComplete="off"
                 name="floor"
                 value={form.floor}
                 onChange={handleChange}
-                placeholder="Floor (optional)"
+                placeholder="Ground floor"
               />
 
             </div>
 
             <div className="organigo-address-field">
 
-              <input
+              <label htmlFor="delivery-area">Area or locality</label>
+              <input id="delivery-area" autoComplete="address-line2"
                 name="area"
                 value={form.area}
                 onChange={handleChange}
-                placeholder="Area / Sector / Locality *"
+                placeholder="Street, colony or sector"
                 required
               />
 
@@ -865,11 +857,12 @@ function Addresses() {
 
             <div className="organigo-address-field">
 
-              <input
+              <label htmlFor="delivery-landmark">Landmark (optional)</label>
+              <input id="delivery-landmark" autoComplete="off"
                 name="landmark"
                 value={form.landmark}
                 onChange={handleChange}
-                placeholder="Nearby landmark (optional)"
+                placeholder="Near a school or shop"
               />
 
             </div>
@@ -878,7 +871,8 @@ function Addresses() {
 
               <div className="organigo-address-field">
 
-                <input
+                <label htmlFor="delivery-city">City</label>
+              <input id="delivery-city" autoComplete="address-level2"
                   name="city"
                   value={form.city}
                   onChange={handleChange}
@@ -890,7 +884,8 @@ function Addresses() {
 
               <div className="organigo-address-field">
 
-                <input
+                <label htmlFor="delivery-state">State</label>
+              <input id="delivery-state" autoComplete="address-level1"
                   name="state"
                   value={form.state}
                   onChange={handleChange}
@@ -902,14 +897,15 @@ function Addresses() {
 
               <div className="organigo-address-field">
 
-                <input
+                <label htmlFor="delivery-pincode">PIN code</label>
+              <input id="delivery-pincode" autoComplete="postal-code"
                   name="pincode"
                   type="text"
                   inputMode="numeric"
-                  maxLength="6"
+                  pattern="[0-9]{6}" maxLength="6"
                   value={form.pincode}
                   onChange={handleChange}
-                  placeholder="PIN Code"
+                  placeholder="6 digits"
                   required
                 />
 
@@ -922,7 +918,7 @@ function Addresses() {
           <section className="organigo-address-section">
 
             <h3>
-              Who should we contact for this delivery?
+              Delivery contact
             </h3>
 
             <div className="organigo-address-choice">
@@ -957,15 +953,16 @@ function Addresses() {
 
           <section className="organigo-address-section">
 
-            <h3>Enter your details for seamless delivery experience</h3>
+            <h3>Contact details</h3>
 
             <div className="organigo-address-field address-field-clear">
 
-              <input
+              <label htmlFor="delivery-fullName">Recipient name</label>
+              <input id="delivery-fullName" autoComplete="name"
                 name="fullName"
                 value={form.fullName}
                 onChange={handleChange}
-                placeholder="Your name *"
+                placeholder="Full name"
                 required
               />
 
@@ -989,14 +986,15 @@ function Addresses() {
 
             <div className="organigo-address-field address-field-clear">
 
-              <input
+              <label htmlFor="delivery-phone">Phone (optional)</label>
+              <input id="delivery-phone" autoComplete="tel-national"
                 name="phone"
                 type="tel"
                 inputMode="numeric"
-                maxLength="10"
+                pattern="[0-9]{10}" maxLength="10"
                 value={form.phone}
                 onChange={handleChange}
-                placeholder="Your phone number (optional)"
+                placeholder="10 digits"
               />
 
               {form.phone && (

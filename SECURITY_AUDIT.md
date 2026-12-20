@@ -87,3 +87,7 @@ No backend or payment state changes. Fixtures excluded.
 ## Mobile cart and profile
 
 Profile summary masks phone. Checkout and access controls unchanged.
+
+## Delivery location
+
+Use separate browser keys restricted by website and API. No credentials committed. No billing activation. Coordinates checked before reverse lookup.

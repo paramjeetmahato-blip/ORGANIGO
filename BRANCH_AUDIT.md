@@ -144,3 +144,7 @@ Rollback checkpoint c78434c on main.
 ## Mobile cart and profile
 
 Rollback checkpoint 8f44129.
+
+## Delivery location
+
+Backup backup/location-3875d61 on main before address changes.

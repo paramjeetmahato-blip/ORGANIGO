@@ -1436,3 +1436,32 @@
     .organigo-address-map-area .pin-help { display:none; }
   }
 }
+
+.place-widget,.place-widget gmp-place-autocomplete{display:block;width:100%;color-scheme:light;min-height:46px}
+.organigo-add-address-page .organigo-add-address-back{width:44px;height:44px;font-size:22px;padding:0;border:0;background:#f1f6ef;color:#194c32}
+.organigo-add-address-page .organigo-address-field label{display:block;color:#273d30;font-size:13px;font-weight:600;margin:0 0 6px}
+.organigo-add-address-page .organigo-address-field input{background:#fff;border:1px solid #cddbd1;border-radius:10px;height:46px;box-sizing:border-box}
+.organigo-add-address-page .organigo-address-field input:focus{outline:2px solid var(--brand-primary,#16823b);outline-offset:1px;box-shadow:none}
+.organigo-add-address-page .address-clear-button{top:calc(50% + 11px)}
+.organigo-add-address-page .organigo-address-choice button{min-height:44px;border-radius:10px}
+.organigo-add-address-page .organigo-address-choice button.active{background:#eaf5ea;color:#145332;border:1px solid #368255;box-shadow:none}
+.organigo-add-address-page .organigo-address-next button{background:var(--brand-primary,#16823b);border-radius:12px;box-shadow:none;font-size:16px}
+.organigo-add-address-page .organigo-selected-location{background:#f1f7ee;border:0;padding:14px;border-radius:12px;overflow-wrap:anywhere}
+.organigo-add-address-page .organigo-selected-location small{display:block;margin-top:6px;color:#486150}
+.organigo-add-address-page .organigo-add-address-content h3{color:#193c2b;font-size:17px;letter-spacing:-.3px}
+@media(min-width:768px){
+ .organigo-add-address-page .organigo-address-section:has(.organigo-address-field){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:14px}
+ .organigo-add-address-page .organigo-address-section > :is(h3,p,.organigo-address-location-row){grid-column:1/-1}
+ .organigo-add-address-page .organigo-address-field{min-width:0}
+}
+@media(max-width:767px){
+ .organigo-add-address-page[data-expanded="false"]{grid-template-rows:64px min(34dvh,320px) minmax(0,1fr) auto}
+ .organigo-add-address-page .organigo-address-choice:has(.organigo-address-label-option){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+ .organigo-add-address-page .organigo-address-choice .organigo-address-label-option{display:flex;flex-direction:column;padding:8px 2px;gap:4px;font-size:13px;min-width:0;width:100%}
+ .organigo-add-address-page .organigo-address-next{padding:10px 16px calc(10px + env(safe-area-inset-bottom));min-height:0}
+ .organigo-add-address-page .organigo-address-next button{min-height:48px}
+ .organigo-add-address-page .organigo-address-search-wrapper{min-width:0}
+}
+@media(max-width:767px) and (max-height:560px){
+ .organigo-add-address-page[data-expanded="false"]:has(form input:focus){grid-template-rows:56px 0 minmax(0,1fr) auto}
+}
