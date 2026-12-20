@@ -130,3 +130,7 @@ Distinct staff sign-in pages added across six routes.
 ## Account header and orders
 
 Mobile account location and search added.
+
+## Mobile cart and profile
+
+Mobile shopping cart entry consolidated.

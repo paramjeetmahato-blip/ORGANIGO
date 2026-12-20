@@ -108,3 +108,7 @@ Build, changed JSX lint and 17 frontend tests passed. Six role headings and page
 ## Account header and orders
 
 Build and 17 tests passed. Local fixtures checked at 360 and 390 pixels.
+
+## Mobile cart and profile
+
+17 tests, changed JSX lint and build passed. Isolated layout checks at 360, 680 and 1366px.

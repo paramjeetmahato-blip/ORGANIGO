@@ -83,3 +83,7 @@ Replaced src/styles/rider/RiderLogin.css with src/styles/common/WorkspaceLogin.c
 ## Account header and orders
 
 Shared location dialog across headers and simplified order rows.
+
+## Mobile cart and profile
+
+Removed mobile header cart and aligned floating cart breakpoint.

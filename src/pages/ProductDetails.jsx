@@ -570,9 +570,9 @@ function ProductDetails() {
 
               <button
                 className="product-go-cart"
-                onClick={() => navigate("/cart")}
+                onClick={() => navigate(window.matchMedia("(max-width: 680px)").matches ? "/shop" : "/cart")}
               >
-                View Cart →
+                <span className="detail-cart-label">View cart</span><span className="detail-shop-label">Back to shop</span>
               </button>
 
             </div>

@@ -140,3 +140,7 @@ Rollback checkpoint 670c1d0 on main.
 ## Account header and orders
 
 Rollback checkpoint c78434c on main.
+
+## Mobile cart and profile
+
+Rollback checkpoint 8f44129.

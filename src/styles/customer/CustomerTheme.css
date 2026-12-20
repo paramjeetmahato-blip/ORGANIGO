@@ -246,3 +246,25 @@
 .account-find input{min-width:0;flex:1;font-size:16px;padding:10px;border:1px solid #cad8cd;border-radius:9px}
 .account-find button{background:var(--brand-primary,#16823b);color:white;border:none;border-radius:9px;padding:0 14px;min-height:44px}
 #root .account-tools button.delivery-choice{text-align:left;justify-items:start;padding-left:4px}
+@media(max-width:680px){
+ #root .customer-section-bar .account-tools{padding:8px 10px 8px 6px;gap:4px}
+ #root .customer-section-bar .account-tools .nc-bell{background:none;border:0;box-shadow:none}
+ #root .account-tools .delivery-choice :is(strong,span){text-align:left;width:100%}
+ #root .account-tools .delivery-choice strong{font-size:17px}
+ #root .profile-overview .account-profile-card{display:flex;flex-direction:row;align-items:center;gap:8px;padding:16px 12px;background:#edf5eb;border-radius:14px}
+ #root .profile-overview .account-profile-main{flex:1;min-width:0;gap:10px}
+ #root .profile-overview .account-profile-info{min-width:0}
+ #root .profile-overview .account-profile-info h2{font-size:18px;margin:0 0 4px;overflow-wrap:anywhere}
+ #root .profile-overview :is(.account-welcome-label,.account-verified,.account-email){display:none}
+ #root .profile-overview .account-phone{font-size:12px;color:#486052;margin:0}
+ #root .profile-overview .account-edit-button{width:auto;min-width:0;flex:none;margin:0;padding:0 6px;color:#135d35;font-size:13px;border:0;background:none;box-shadow:none}
+ #root .profile-overview .customer-shortcuts{border-radius:14px;overflow:hidden;border:1px solid #e4ebe4}
+ #root .profile-overview .customer-shortcuts a{padding:14px 12px;border-radius:0;border:0;border-bottom:1px solid #edf1ee}
+ #root .profile-overview .customer-shortcuts a:last-child{border:0}
+ #root .profile-overview .account-menu-card .account-menu-arrow{background:none;color:#526b5c;transform:none}
+ #root .profile-overview .account-menu-arrow svg{color:inherit;stroke:currentColor}
+ #root .organigo-floating-cart{bottom:calc(14px + env(safe-area-inset-bottom));border-radius:24px;padding:7px 15px 7px 9px;min-height:48px;gap:12px}
+ #root .organigo-floating-cart .floating-cart-button{border-left:1px solid #ffffff55;padding-left:12px}
+ #root .organigo-floating-cart .floating-cart-icon{border-radius:50%}
+ #root .organigo-home:has(~ .organigo-floating-cart){padding-bottom:80px}
+}

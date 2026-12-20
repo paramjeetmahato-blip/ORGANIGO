@@ -327,7 +327,7 @@ function Account() {
 
               <div className="account-phone">
                 <AccountIcon name="phone" />
-                <span>{user.phone || "Mobile number not available"}</span>
+                <span>{user.phone ? "Mobile ending in " + String(user.phone).slice(-4) : "Mobile number not available"}</span>
                 {user.phone && (
                   <span className="account-verified">
                     <AccountIcon name="check" />

@@ -1185,4 +1185,8 @@
     width: 145px;
   }
 
+}.detail-shop-label{display:none}
+@media(max-width:680px){
+ .detail-cart-label{display:none}
+ .detail-shop-label{display:inline}
 }

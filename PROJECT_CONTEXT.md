@@ -112,3 +112,7 @@ WorkspaceLogin selects role artwork by path. Customer sign-in stays separate.
 ## Account header and orders
 
 Expandable order summaries with product thumbnails. Desktop shopping header preserved.
+
+## Mobile cart and profile
+
+Through 680px the shop shows a floating cart with items. Product detail returns to shop. Desktop keeps its cart.

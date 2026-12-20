@@ -83,3 +83,7 @@ UI only. Role checks, rider password and admin Authenticator flow unchanged.
 ## Account header and orders
 
 No backend or payment state changes. Fixtures excluded.
+
+## Mobile cart and profile
+
+Profile summary masks phone. Checkout and access controls unchanged.
