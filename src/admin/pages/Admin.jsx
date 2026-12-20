@@ -295,13 +295,7 @@ function Panel({
     finally { setSettingsBusy(false); }
   };
 
-  const openHubMap = () => {
-    window.open(
-      `https://www.google.com/maps?q=${deliverySettings.latitude},${deliverySettings.longitude}`,
-      "_blank",
-      "noopener,noreferrer"
-    );
-  };
+
 
   // ===========================================
   // ORDERS STATE
@@ -736,7 +730,6 @@ function Panel({
           handleDeliveryChange={handleDeliveryChange}
           saveDeliverySettings={saveDeliverySettings}
           settingsMessage={settingsBusy?"Saving...":settingsMessage}
-          openHubMap={openHubMap}
         />
         {currentUser?.role==="superadmin" && <StoreCommerce/>}
         </>

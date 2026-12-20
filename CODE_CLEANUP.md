@@ -91,3 +91,7 @@ Removed mobile header cart and aligned floating cart breakpoint.
 ## Delivery location
 
 Shared reverse geocoding across header and address editor. Kept legacy map for fallback.
+
+## Shared map access
+
+Replaced duplicated map links and removed obsolete hub handler.

@@ -1,3 +1,4 @@
+import MapAccess from "../../components/MapAccess";
 import PlaceSearch from "./PlaceSearch";
 import {useBrand} from "../../branding/brand";
 import { Link } from "react-router-dom";
@@ -173,6 +174,7 @@ function LocationModal({
             <strong>Currently selected location</strong>
 
             <p>{selectedLocation.name}</p>
+            <MapAccess point={selectedLocation}/>
 
             <small>
               {selectedLocation.available === true

@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from "react";
 import {mapsLibrary} from "../../services/maps";
 
 export default function GooglePin({latitude,longitude,onLocationChange, fallback}) {
+  const editable=Boolean(onLocationChange);
   const host=useRef(null);
   const api=useRef(null);
   const update=useRef(onLocationChange);
@@ -23,11 +24,11 @@ export default function GooglePin({latitude,longitude,onLocationChange, fallback
     Promise.all([mapsLibrary("maps"),mapsLibrary("marker")]).then(([{Map},{AdvancedMarkerElement}])=>{
       if(!active || !host.current)return;
       const map=new Map(host.current,{center:point.current,zoom:17,mapId:import.meta.env.VITE_GOOGLE_MAP_ID || "DEMO_MAP_ID",
-        streetViewControl:false,mapTypeControl:false,fullscreenControl:false,gestureHandling:"greedy"});
-      const marker=new AdvancedMarkerElement({map,position:point.current,gmpDraggable:true,title:"Delivery pin"});
+        streetViewControl:false,mapTypeControl:false,fullscreenControl:false,gestureHandling:editable?"greedy":"cooperative"});
+      const marker=new AdvancedMarkerElement({map,position:point.current,gmpDraggable:editable,title:editable?"Delivery pin":"Map location"});
       api.current={map,marker};
       const select=({latLng})=>{if(latLng)update.current({latitude:latLng.lat(),longitude:latLng.lng()})};
-      listeners.push(map.addListener("click",select),marker.addListener("dragend",select));
+      if(editable) listeners.push(map.addListener("click",select),marker.addListener("dragend",select));
     }).catch(fail);
     return ()=>{
       active=false;
@@ -36,7 +37,7 @@ export default function GooglePin({latitude,longitude,onLocationChange, fallback
       if(api.current)api.current.marker.map=null;
       api.current=null;
     };
-  },[]);
+  },[editable]);
   if(failed)return fallback;
   return <section className="organigo-map-section"><div className="organigo-map-picker">
     <div ref={host} className="organigo-map-canvas" aria-label="Delivery pin map"/>

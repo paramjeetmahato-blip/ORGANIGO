@@ -1,3 +1,4 @@
+import MapAccess from "../components/MapAccess";
 import {lookupPin,mapsEnabled} from "../services/maps";
 import PlaceSearch from "../components/Header/PlaceSearch";
 import GooglePin from "../components/Header/GooglePin";
@@ -805,6 +806,7 @@ function Addresses() {
               </strong>
 
               {form.latitude != null && form.longitude != null && <small>Check that the pin is at your entrance.</small>}
+              <MapAccess point={form}/>
             </div>
 
           </section>
@@ -1139,6 +1141,7 @@ function Addresses() {
 
                   </div>
 
+                  <MapAccess point={address}/>
                   <p className="organigo-address-fullname">
                     {address.fullName}
                   </p>

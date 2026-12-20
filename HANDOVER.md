@@ -104,3 +104,7 @@ Next check real add to cart through payment selection on testing without placing
 ## Delivery location
 
 Continue fallback mode until owner sets up Google Cloud. Next verify device GPS, address save and checkout return on testing.
+
+## Shared map access
+
+Configure restricted browser key after Google Cloud account setup and billing approval. Test checkout, tracking and staff access.

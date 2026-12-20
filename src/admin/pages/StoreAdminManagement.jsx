@@ -1,3 +1,4 @@
+import MapAccess from "../../components/MapAccess";
 import { useEffect, useState, useCallback } from "react";
 import API_BASE_URL from "../../services/api";
 import { getToken } from "../../utils/auth";
@@ -53,6 +54,7 @@ export default function StoreAdminManagement() {
   const [employeeRoles, setEmployeeRoles] = useState([]);
   const [availablePermissions, setAvailablePermissions] = useState([]);
   const [form, setForm] = useState(initialForm);
+  const [pickup,setPickup]=useState(null);
   const [mode, setMode] = useState("");
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
@@ -111,6 +113,7 @@ export default function StoreAdminManagement() {
       !!form.branchId && !existingMembership);
 
   function openForm(nextMode, branchId) {
+    setPickup(null);
     const secret = nextMode === "create" ? Array.from(crypto.getRandomValues(new Uint8Array(32)),
       byte => "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"[byte & 31]).join("") : "";
     setForm({
@@ -497,11 +500,12 @@ export default function StoreAdminManagement() {
           <h2>{zoneStore.branchName} · {zoneStore.address?.city}</h2>
           <p className="sam-note">Enter the pickup pin. Enabling delivery activates online selling for this business and lists stocked items within this radius. Existing orders are unaffected.</p>
           <div className="sam-fields">
-            <label>Latitude<input type="number" name="latitude" step="any" min="-90" max="90" defaultValue={zoneStore.location?.latitude} required /></label>
-            <label>Longitude<input type="number" name="longitude" step="any" min="-180" max="180" defaultValue={zoneStore.location?.longitude} required /></label>
+            <label>Latitude<input type="number" name="latitude" step="any" min="-90" max="90" onChange={e=>setPickup({...zoneStore.location,...pickup,latitude:e.target.value})} defaultValue={zoneStore.location?.latitude} required /></label>
+            <label>Longitude<input type="number" name="longitude" step="any" min="-180" max="180" onChange={e=>setPickup({...zoneStore.location,...pickup,longitude:e.target.value})} defaultValue={zoneStore.location?.longitude} required /></label>
             <label>Radius (km)<input type="number" name="radius" min="0.1" max="100" step="0.1" defaultValue={zoneStore.deliveryRadiusKm} required /></label>
           </div>
-          <label><input type="checkbox" name="enabled" defaultChecked={zoneStore.marketplaceEnabled} style={{width:"auto"}} /> Enable marketplace delivery</label>
+          <MapAccess point={pickup || zoneStore.location}>Check pickup pin on Google Maps</MapAccess>
+            <label><input type="checkbox" name="enabled" defaultChecked={zoneStore.marketplaceEnabled} style={{width:"auto"}} /> Enable marketplace delivery</label>
           <div className="sam-actions"><button type="button" disabled={busy} onClick={()=>setMode("")}>Cancel</button>
             <button className="sam-primary" disabled={busy}>Save delivery zone</button></div>
         </form>

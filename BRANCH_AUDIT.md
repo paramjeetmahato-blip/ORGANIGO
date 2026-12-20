@@ -148,3 +148,7 @@ Rollback checkpoint 8f44129.
 ## Delivery location
 
 Backup backup/location-3875d61 on main before address changes.
+
+## Shared map access
+
+Backup backup/maps-f605ced.

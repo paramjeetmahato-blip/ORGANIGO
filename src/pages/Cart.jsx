@@ -1,3 +1,4 @@
+import MapAccess from "../components/MapAccess";
 import {useBrand} from "../branding/brand";
 import { formatCartPrice as formatPrice } from "../utils/formatters.mjs";
 import {readLocation as getCustomerLocation,writeLocation} from "../utils/customerLocation";
@@ -1188,6 +1189,7 @@ function Cart() {
                 </strong>
 
                 <p>{getFullAddress(selectedAddress)}</p>
+                <MapAccess point={selectedAddress}/>
 
                 <span>
                   {selectedAddress.fullName}
@@ -1256,6 +1258,7 @@ function Cart() {
                 {selectedAddress?.label || "Address"} —{" "}
                 {getFullAddress(selectedAddress)}
               </p>
+              <MapAccess point={selectedAddress}/>
 
               <button
                 type="button"

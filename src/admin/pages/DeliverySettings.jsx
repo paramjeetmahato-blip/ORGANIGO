@@ -1,10 +1,10 @@
+import MapAccess from "../../components/MapAccess";
 function DeliverySettings({
   disabled,
   deliverySettings,
   handleDeliveryChange,
   saveDeliverySettings,
   settingsMessage,
-  openHubMap,
 }) {
   return (
     <section className="delivery-settings-container">
@@ -167,12 +167,7 @@ function DeliverySettings({
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={openHubMap}
-            className="view-hub-map-btn"
-          >
-            View on Google Maps </button>
+          <MapAccess point={deliverySettings}>View on Google Maps</MapAccess>
         </div>
 
         {/* SUCCESS MESSAGE */}

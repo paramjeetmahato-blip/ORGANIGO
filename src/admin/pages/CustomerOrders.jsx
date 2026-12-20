@@ -1,3 +1,5 @@
+import {mapUrl} from "../../utils/mapUrl.mjs";
+import MapAccess from "../../components/MapAccess";
 import { formatOrderDate as formatDate } from "../../utils/formatters.mjs";
 import { formatGroupedPrice as formatPrice } from "../../utils/formatters.mjs";
 import { useMemo, useState } from "react";
@@ -27,15 +29,7 @@ function OrderDetailsModal({ order, onClose }) {
   const items = order.items || [];
   const history = order.statusHistory || [];
 
-  const hasLocation =
-    location.latitude != null &&
-    location.longitude != null;
-
-  const mapLink =
-    order.mapLink ||
-    (hasLocation
-      ? `https://www.google.com/maps?q=${location.latitude},${location.longitude}`
-      : "");
+  const hasLocation = Boolean(mapUrl(location));
 
   return (
     <div className="co-modal-overlay" onClick={onClose}>
@@ -110,14 +104,7 @@ function OrderDetailsModal({ order, onClose }) {
               <p>Latitude: {location.latitude}</p>
               <p>Longitude: {location.longitude}</p>
 
-              <a
-                href={mapLink}
-                target="_blank"
-                rel="noreferrer"
-                className="co-map-link"
-              >
-                Open Customer Location in Google Maps
-              </a>
+              <MapAccess point={location}>Open customer location in Google Maps</MapAccess>
             </>
           ) : (
             <p>Customer has not shared GPS location.</p>

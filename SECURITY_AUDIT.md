@@ -91,3 +91,7 @@ Profile summary masks phone. Checkout and access controls unchanged.
 ## Delivery location
 
 Use separate browser keys restricted by website and API. No credentials committed. No billing activation. Coordinates checked before reverse lookup.
+
+## Shared map access
+
+Validated coordinates only. External URLs exclude personal contact details. Existing tracking visibility conditions retained.

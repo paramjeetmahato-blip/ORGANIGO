@@ -1,3 +1,4 @@
+import MapAccess from "../components/MapAccess";
 import {useBrand} from "../branding/brand";
 import { formatTrackingDate as formatDate } from "../utils/formatters.mjs";
 import { optimizedImage } from "../utils/optimizedImage.mjs";
@@ -403,9 +404,9 @@ function OrderTracking() {
               <PaymentLine order={order} />
               {order.status === "Out for Delivery" && order.riderLocation?.updatedAt &&
                 Number.isFinite(order.riderLocation.latitude) && Number.isFinite(order.riderLocation.longitude) && (
-                <a target="_blank" rel="noopener noreferrer" href={`https://www.google.com/maps?q=${order.riderLocation.latitude},${order.riderLocation.longitude}`}>
-                  Last rider location · {formatDate(order.riderLocation.updatedAt)}
-                </a>
+                <MapAccess point={order.riderLocation}>
+                  Last rider location &middot; {formatDate(order.riderLocation.updatedAt)}
+                </MapAccess>
               )}
               {isCancelled ? (
                 <div className="tracking-cancelled">

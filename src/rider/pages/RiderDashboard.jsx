@@ -1,3 +1,4 @@
+import MapAccess from "../../components/MapAccess";
 import { formatRiderDate as formatDate } from "../../utils/formatters.mjs";
 import OrderUpdates, { PaymentLine } from "../../components/OrderUpdates";
 import { useRef } from "react";
@@ -521,7 +522,7 @@ function RiderDashboard() {
 
               <div style={styles.actions}>
                 {!["Delivered", "Cancelled"].includes(order.status) && Number.isFinite(order.location?.latitude) && Number.isFinite(order.location?.longitude) && (
-                  <a className="rider-directions" href={`https://www.google.com/maps/dir/?api=1&destination=${order.location.latitude},${order.location.longitude}`} target="_blank" rel="noopener noreferrer">Get directions</a>
+                  <MapAccess point={order.location} directions className="rider-directions">Get directions</MapAccess>
                 )}
                 {order.status === "Packed" && order.riderAssignmentStatus === "ASSIGNED" && <>
                   <button style={styles.primaryButton} disabled={isUpdating} onClick={()=>updateStatus(orderId,"ACCEPT")}>Accept pickup</button>

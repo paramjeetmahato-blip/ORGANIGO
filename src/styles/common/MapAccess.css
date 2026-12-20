@@ -1,0 +1,6 @@
+.map-access{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;min-width:0;max-width:100%}
+.map-access>a,.map-access>button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;font-size:14px;line-height:1.4;font-weight:600}
+.map-access>a:not(.rider-directions){color:var(--brand-primary,#126238);text-decoration:underline;text-underline-offset:3px}
+.map-access>a svg{flex:none}
+.map-access>button{background:white;color:#194c32;border:1px solid #cddecf;border-radius:9px;padding:6px 10px;cursor:pointer}
+.map-access .organigo-map-section,.map-access .organigo-map-picker,.map-access .organigo-map-canvas{width:100%;height:clamp(220px,33vh,350px);border-radius:12px;overflow:hidden}

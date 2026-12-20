@@ -116,3 +116,7 @@ Build and 17 tests passed. Local fixtures checked at 360 and 390 pixels.
 ## Delivery location
 
 Build, changed file lint, 17 frontend tests and mock geocoder checks passed. Isolated built preview at 360, 390 and 1366 px. Fallback pin populated city, state and PIN. Initial Vite fixture import failed. Real GPS, save and Google services unverified.
+
+## Shared map access
+
+Build, changed files lint and 19 tests passed. Live Google integration unverified.

@@ -138,3 +138,7 @@ Mobile shopping cart entry consolidated.
 ## Delivery location
 
 Address editor refreshed. Live Google activation pending.
+
+## Shared map access
+
+Shared map access across customer, rider and operations pages.
