@@ -136,3 +136,7 @@ Rollback 3ba24b4.
 ## Staff sign-in pages
 
 Rollback checkpoint 670c1d0 on main.
+
+## Account header and orders
+
+Rollback checkpoint c78434c on main.

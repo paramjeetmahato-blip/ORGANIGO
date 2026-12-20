@@ -108,3 +108,7 @@ Login phone wrapper owns focus styling.
 ## Staff sign-in pages
 
 WorkspaceLogin selects role artwork by path. Customer sign-in stays separate.
+
+## Account header and orders
+
+Expandable order summaries with product thumbnails. Desktop shopping header preserved.

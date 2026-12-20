@@ -104,3 +104,7 @@ Build and 17 tests passed. Single focus outline verified at 360px and desktop.
 ## Staff sign-in pages
 
 Build, changed JSX lint and 17 frontend tests passed. Six role headings and page widths checked at 360x800 and 1366x768.
+
+## Account header and orders
+
+Build and 17 tests passed. Local fixtures checked at 360 and 390 pixels.

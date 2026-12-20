@@ -126,3 +126,7 @@ Phone entry focus polished.
 ## Staff sign-in pages
 
 Distinct staff sign-in pages added across six routes.
+
+## Account header and orders
+
+Mobile account location and search added.

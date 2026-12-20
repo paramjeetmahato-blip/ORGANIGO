@@ -209,95 +209,30 @@ return (
               ].includes(order.status);
 
               return (
-                <div className="order-card" key={order._id}>
-
-                  {/* ORDER HEADER */}
-                  <div className="order-top">
-                    <div>
-                      <div className="order-id">
-                        {order.deliveryCount>1 && <div>Delivery {order.deliveryIndex} of {order.deliveryCount} · {order.store?.name}</div>}
-                        Order ID: {order.orderId}
-                      </div>
-
-                      <div className="order-date">
-                        {formatDate(
-                          order.orderDate || order.createdAt
-                        )}
-                      </div>
+                <article className="receipt" key={order._id}>
+                  <details open={canCancel || order.paymentMethod==="Cashfree Sandbox"}>
+                    <summary>
+                      <span className="receipt-line">
+                        <span aria-hidden="true" className={isCancelled?"void":""}>{isCancelled?"×":order.status==="Delivered"?"✓":"…"} </span>
+                        <span><strong>{order.status}</strong><small>₹{Number(order.total || 0).toLocaleString("en-IN",{maximumFractionDigits:2})} · {formatDate(order.orderDate || order.createdAt)}</small></span>
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                      </span>
+                      <span className="receipt-strip">
+                        {(order.items||[]).slice(0,4).map((item,i)=>item.image ?
+                          <img key={i} src={optimizedImage(item.image,"thumbnail")} alt={item.name} loading="lazy" onError={e=>retryOriginal(e,item.image)}/> :
+                          <span key={i}>{item.name}</span>)}
+                        {order.items?.length>4 && <b>+{order.items.length-4}</b>}
+                      </span>
+                    </summary>
+                    <div className="receipt-info">
+                      {order.deliveryCount>1 && <div>Delivery {order.deliveryIndex} of {order.deliveryCount} · {order.store?.name}</div>}
+                      Order ID: {order.orderId}
                     </div>
-
-                    <span
-                      className={`order-status ${
-                        isCancelled ? "cancelled" : ""
-                      }`}
-                    >
-                      {order.status}
-                    </span>
-                  </div>
-
                   <PaymentLine order={order} />
                   {order.paymentMethod==="Cashfree Sandbox" &&
                     <SandboxPayment order={order} refresh={fetchOrders}/>}
-                  {/* ORDER PRODUCTS */}
-                  <div className="order-products">
-                    {(order.items || []).map((item, index) => (
-                      <div
-                        className="order-product"
-                        key={index}
-                      >
-                        {item.image ? (
-                          <img
-                            src={optimizedImage(item.image, "thumbnail")}
-                          onError={event=>retryOriginal(event,item.image)}
-                            loading="lazy"
-                            decoding="async"
-                            alt={item.name}
-                          />
-                        ) : (
-                          <div
-                            style={{
-                              width: 55,
-                              height: 55,
-                              background: "#f0f4f0",
-                              borderRadius: 9,
-                              display: "grid",
-                              placeItems: "center",
-                            }}
-                          >
-                            🥬
-                          </div>
-                        )}
-
-                        <div>
-                          <div className="order-product-name">
-                            {item.name}
-                          </div>
-
-                          <div className="order-product-info">
-                            {item.unit} × {item.quantity}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* ORDER FOOTER */}
-                  <div className="order-bottom">
-                    <div>
-                      <div
-                        style={{
-                          fontSize: 12,
-                          color: "#888",
-                        }}
-                      >
-                        Total Amount
-                      </div>
-
-                      <div className="order-total">
-                        ₹{Number(order.total || 0).toFixed(2)}
-                      </div>
-                    </div>
-
+                  {(order.items||[]).map((item,i)=><div key={i} className="receipt-item"><strong>{item.name}</strong><span>{item.unit} × {item.quantity}</span></div>)}
+                  <div>
                     <div className="order-actions">
 
                       <button type="button" className="order-btn track-btn" onClick={()=>downloadBill(order)}>Download bill (PDF)</button>
@@ -305,7 +240,7 @@ return (
                         className="order-btn track-btn"
                         onClick={() => trackOrder(order)}
                       >
-                        📦 Track Order
+                        {isCancelled || order.status==="Delivered" ? "View order" : "Track order"}
                       </button>
 
                       {/* CANCEL ORDER */}
@@ -342,7 +277,8 @@ return (
                     </p>
                   )}
 
-                </div>
+                  </details>
+                </article>
               );
             })}
 

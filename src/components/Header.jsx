@@ -117,6 +117,7 @@ function Header() {
   const isAccountPage = location.pathname.startsWith("/account") ||
     ["/my-orders","/addresses","/support"].includes(location.pathname);
   const narrow = useSyncExternalStore(watchScreen, () => compactScreen.matches);
+  const [finding,setFinding]=useState(false);
   const compactAccount = isAccountPage && narrow;
   const shopHeader = isShop(location.pathname) || isAccountPage;
   const searchShop = query => {
@@ -226,7 +227,7 @@ function Header() {
   // =====================================
 
   useEffect(() => {
-    if (locationOpen && !compactAccount) {
+    if (locationOpen) {
       document.body.classList.add("organigo-location-modal-open");
       document.body.style.overflow = "hidden";
     } else {
@@ -238,7 +239,7 @@ function Header() {
       document.body.classList.remove("organigo-location-modal-open");
       document.body.style.overflow = "";
     };
-  }, [locationOpen,compactAccount]);
+  }, [locationOpen]);
 
   // =====================================
   // LOCATION STATES
@@ -978,22 +979,55 @@ useEffect(() => {
   // HEADER UI
   // =====================================
 
+  const locationDialog = (
+        <LocationModal
+          locationOpen={locationOpen}
+          onClose={() => setLocationOpen(false)}
+          locationQuery={locationQuery}
+          setLocationQuery={value => {
+            setLocationMessage("");
+            setLocationResults([]);
+            setSearchingArea(value.trim().length >= 2);
+            setLocationQuery(value);
+          }}
+          searchingArea={searchingArea}
+          locationLoading={locationLoading}
+          locationMessage={locationMessage}
+          locationResults={locationResults}
+          onSelectAddress={selectAddress}
+          onUseCurrentLocation={useCurrentLocation}
+          selectedLocation={selectedLocation}
+          user={user}
+          addressesLoading={addressesLoading}
+          savedAddresses={savedAddresses}
+          selectedAddressId={selectedAddressId}
+          onSelectSavedAddress={selectSavedAddress}
+          selectingAddressId={selectingAddressId}
+          onRequestAddress={requestAddressOnWhatsApp}
+        />
+  );
   if (compactAccount) {
     const overview = /^\/account\/?$/.test(location.pathname);
     return <header className="customer-section-bar">
-      <div className="section-bar-main">
-        <Link className="account-parent" to={overview ? "/shop" : "/account"}>
-          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
-          {overview ? "Shop" : "My account"}
+      <div className="section-bar-main account-tools">
+        <Link aria-label={overview ? "Shop" : "My account"} to={overview ? "/shop" : "/account"}>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
         </Link>
-        <Link to="/" className="section-logo"><img src={brand.logo} alt={brand.name+" home"}/></Link>
-        <Link to="/shop" className="section-shop">Shop</Link>
-        {user?.role === "customer" && getToken() && (
-          <NotificationCentre audience="customer"/>
-        )}
-        <HeaderCart cartCount={cartCount} cartTotal={cartTotal} />
+        <button className="delivery-choice" onClick={openLocationModal} aria-expanded={locationOpen}>
+          <strong>{deliveryText}</strong>
+          <span>{selectedLocation?.fullAddress || selectedLocation?.name || "Choose delivery address"}</span>
+        </button>
+        <button aria-label="Search products" onClick={()=>setFinding(!finding)} aria-expanded={finding}>
+          <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        </button>
+        {overview && user?.role==="customer" && getToken() && <NotificationCentre audience="customer"/>}
+        {(overview || cartCount>0) && <HeaderCart cartCount={cartCount} cartTotal={cartTotal}/>}
       </div>
-
+      {finding && <form className="account-find" role="search" onSubmit={e=>{e.preventDefault();searchShop(searchQuery)}}>
+        <input autoFocus type="search" aria-label="Search products" placeholder="Search groceries" value={searchQuery} onChange={e=>setSearchQuery(e.target.value)} onKeyDown={e=>{if(e.key==="Escape")setFinding(false)}}/>
+        <button disabled={!searchQuery.trim()}>Search</button>
+      </form>}
+      {locationDialog}
     </header>;
   }
 
@@ -1050,31 +1084,7 @@ useEffect(() => {
 
         </div>
 
-        <LocationModal
-          locationOpen={locationOpen}
-          onClose={() => setLocationOpen(false)}
-          locationQuery={locationQuery}
-          setLocationQuery={value => {
-            setLocationMessage("");
-            setLocationResults([]);
-            setSearchingArea(value.trim().length >= 2);
-            setLocationQuery(value);
-          }}
-          searchingArea={searchingArea}
-          locationLoading={locationLoading}
-          locationMessage={locationMessage}
-          locationResults={locationResults}
-          onSelectAddress={selectAddress}
-          onUseCurrentLocation={useCurrentLocation}
-          selectedLocation={selectedLocation}
-          user={user}
-          addressesLoading={addressesLoading}
-          savedAddresses={savedAddresses}
-          selectedAddressId={selectedAddressId}
-          onSelectSavedAddress={selectSavedAddress}
-          selectingAddressId={selectingAddressId}
-          onRequestAddress={requestAddressOnWhatsApp}
-        />
+        {locationDialog}
 
       </div>
     </header>

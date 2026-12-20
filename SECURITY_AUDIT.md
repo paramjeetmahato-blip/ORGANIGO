@@ -79,3 +79,7 @@ CSS only, keyboard focus retained.
 ## Staff sign-in pages
 
 UI only. Role checks, rider password and admin Authenticator flow unchanged.
+
+## Account header and orders
+
+No backend or payment state changes. Fixtures excluded.

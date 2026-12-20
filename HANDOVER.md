@@ -92,3 +92,7 @@ Next check small-screen OTP and profile steps.
 ## Staff sign-in pages
 
 Next check authenticated redirects and MFA on testing with authorized staff accounts.
+
+## Account header and orders
+
+Next verify real customer bill, tracking and location selection.
