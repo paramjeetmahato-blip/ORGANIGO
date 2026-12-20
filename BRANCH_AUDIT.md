@@ -132,3 +132,7 @@ Rollback checkpoint dfb98eb on main.
 ## Phone field focus
 
 Rollback 3ba24b4.
+
+## Staff sign-in pages
+
+Rollback checkpoint 670c1d0 on main.

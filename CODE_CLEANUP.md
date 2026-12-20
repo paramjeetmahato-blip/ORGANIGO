@@ -75,3 +75,7 @@ Scoped fixed position fix and disabled login entry animation to avoid clipping. 
 ## Phone field focus
 
 Excluded the inner login phone input from duplicate orange focus styling.
+
+## Staff sign-in pages
+
+Replaced src/styles/rider/RiderLogin.css with src/styles/common/WorkspaceLogin.css and removed old admin theme after checking references. Signup styles retained.

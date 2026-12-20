@@ -88,3 +88,7 @@ Next verify OTP, profile completion and checkout return on testing.
 ## Phone field focus
 
 Next check small-screen OTP and profile steps.
+
+## Staff sign-in pages
+
+Next check authenticated redirects and MFA on testing with authorized staff accounts.

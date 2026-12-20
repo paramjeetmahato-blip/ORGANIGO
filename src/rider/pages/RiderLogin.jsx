@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import API_BASE_URL from "../../services/api";
 import { saveSession } from "../../utils/auth";
-import "../../styles/rider/RiderLogin.css";
+import WorkspaceLogin from "../../components/WorkspaceLogin";
 
 function RiderLogin() {
   const navigate = useNavigate();
@@ -67,44 +67,10 @@ function RiderLogin() {
   };
 
   return (
-    <main className="rider-login-page">
-
-      <section className="rider-login-brand">
-        <img src="/organigo-final.png" alt="ORGANIGO" />
-
-        <span className="rider-login-badge">
-          DELIVERY PARTNER PORTAL
-        </span>
-
-        <h1>Deliver happiness.<br />Every day.</h1>
-
-        <p>
-          Manage your deliveries, track your orders
-          and stay connected with ORGANIGO.
-        </p>
-
-        <div className="rider-login-brand-footer">
-          ORGANIGO Delivery Network
-        </div>
-      </section>
-
-      <section className="rider-login-panel">
-        <form
-          className="rider-login-form"
-          onSubmit={handleLogin}
-        >
-          <span className="rider-login-label">
-            PARTNER ACCESS
-          </span>
-
-          <h2>Welcome back</h2>
-
-          <p className="rider-login-description">
-            Sign in to your delivery partner account.
-          </p>
-
+    <WorkspaceLogin>
+      <form onSubmit={handleLogin}>
           {error && (
-            <div className="rider-login-error" role="alert">
+            <div className="portal-notice" role="alert">
               {error}
             </div>
           )}
@@ -113,7 +79,7 @@ function RiderLogin() {
             Mobile number
           </label>
 
-          <div className="rider-login-phone">
+          <div className="login-input-wrapper">
             <span>+91</span>
 
             <input
@@ -137,7 +103,7 @@ function RiderLogin() {
             Password
           </label>
 
-          <div className="rider-login-password">
+          <div className="login-input-wrapper">
             <input
               id="rider-password"
               type={showPassword ? "text" : "password"}
@@ -159,24 +125,20 @@ function RiderLogin() {
 
           <button
             type="submit"
-            className="rider-login-submit"
+            className="login-submit-btn"
             disabled={loading}
           >
-            {loading ? "Signing in..." : "Sign in"}
+            {loading ? "Signing in..." : "Sign in as rider"}
           </button>
 
-          <div className="rider-login-support">
+          <div className="portal-note">
             Unable to access your account?
             <br />
             Contact your store administrator.
           </div>
 
-          <div className="rider-login-copyright">
-            © {new Date().getFullYear()} ORGANIGO
-          </div>
-        </form>
-      </section>
-    </main>
+      </form>
+    </WorkspaceLogin>
   );
 }
 

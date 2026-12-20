@@ -122,3 +122,7 @@ Responsive sign-in now uses a shop backdrop and mobile service photography.
 ## Phone field focus
 
 Phone entry focus polished.
+
+## Staff sign-in pages
+
+Distinct staff sign-in pages added across six routes.

@@ -1,0 +1,46 @@
+/* Staff access. Each route supplies its own accent and background. */
+.workspace-entry, .workspace-entry * {box-sizing:border-box}
+.workspace-entry {
+  min-height:100dvh; display:grid; place-items:center; padding:32px 20px;
+  font:16px/1.45 Inter,"Segoe UI",sans-serif; color:#182723; background:var(--wash);
+}
+.workspace-entry > section {
+  width:min(100%,468px); min-width:0; background:white; padding:30px 34px 24px;
+  border-radius:20px; box-shadow:0 14px 48px #1327200e;
+}
+.workspace-entry header {display:flex; align-items:center; justify-content:space-between; gap:16px}
+.workspace-entry header img {display:block; width:clamp(114px,34vw,148px); height:48px; object-fit:contain}
+.workspace-entry header span {font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.09em; text-align:right; color:var(--portal)}
+.workspace-entry .portal-intro {display:flex; gap:16px; align-items:flex-start; margin:30px 0 24px}
+.workspace-entry .portal-intro svg {flex:none; width:56px; height:56px; padding:12px; border-radius:16px; background:var(--wash); color:var(--portal)}
+.workspace-entry h1 {font-size:clamp(23px,4vw,28px); margin:0; line-height:1.16; letter-spacing:-.035em; color:var(--portal)}
+.workspace-entry p, .workspace-entry .portal-note {margin:7px 0 0; font-size:14px; color:#56635f; line-height:1.5}
+.workspace-entry .portal-steps {display:flex; list-style:none; padding:0; margin:0 0 20px; gap:6px}
+.workspace-entry .portal-steps li {flex:1; padding:0 0 9px; border-bottom:3px solid #e6eae9; font-size:13px; font-weight:600; color:#606c67}
+.workspace-entry .portal-steps [aria-current] {border-color:currentColor; color:var(--portal)}
+.workspace-entry form {display:grid; grid-template-columns:minmax(0,1fr); gap:8px; margin-top:18px}
+.workspace-entry label {font-size:14px; font-weight:600; margin-top:5px}
+.workspace-entry .login-input-wrapper {
+  display:flex; align-items:center; padding:0 14px; gap:12px; min-height:52px;
+  background:#fff; border:1px solid #c8d2ce; border-radius:10px;
+}
+.workspace-entry .login-input-wrapper:focus-within {outline:2px solid var(--portal); outline-offset:-2px}
+.workspace-entry .login-input-wrapper input {border:0; outline:none; font:inherit; background:transparent; padding:0; height:48px; width:100%; min-width:0; color:inherit}
+.workspace-entry .login-input-wrapper span {border-right:1px solid #dce3df; padding-right:12px; font-size:15px; font-weight:600}
+.workspace-entry button, .workspace-entry a {font:inherit; font-weight:650; color:var(--portal); cursor:pointer}
+.workspace-entry button {background:none; border:0; min-height:44px; padding:0; font-size:14px}
+.workspace-entry :is(button,a):focus-visible {outline:2px solid var(--portal); outline-offset:3px}
+.workspace-entry .login-submit-btn {background:var(--portal); color:white; border-radius:10px; margin-top:12px; min-height:50px; font-size:16px}
+.workspace-entry .login-submit-btn:hover {filter:brightness(.93)}
+.workspace-entry button:disabled {opacity:.65; cursor:wait}
+.workspace-entry .portal-notice {padding:12px; background:var(--wash); color:var(--portal); border-radius:8px; overflow-wrap:anywhere}
+.workspace-entry footer, .workspace-entry .portal-note {text-align:center; font-size:13px; color:#52615c}
+.workspace-entry footer {border-top:1px solid #e6ebe8; margin-top:24px; padding-top:18px}
+.workspace-entry footer a {text-underline-offset:3px}
+@media(max-width:520px) {
+  .workspace-entry {padding:0; background:white; align-items:start; border-top:6px solid var(--portal)}
+  .workspace-entry > section {padding:24px 22px; box-shadow:none; border-radius:0}
+  .workspace-entry .portal-intro {flex-direction:column; margin:32px 0 26px; gap:14px}
+  .workspace-entry header span {max-width:125px; font-size:10px}
+  .workspace-entry .portal-steps li {font-size:12px}
+}

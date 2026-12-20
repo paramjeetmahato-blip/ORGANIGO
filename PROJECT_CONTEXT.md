@@ -104,3 +104,7 @@ Native dialog over shop at 840px and above. Compact screens retain one full-page
 ## Phone field focus
 
 Login phone wrapper owns focus styling.
+
+## Staff sign-in pages
+
+WorkspaceLogin selects role artwork by path. Customer sign-in stays separate.

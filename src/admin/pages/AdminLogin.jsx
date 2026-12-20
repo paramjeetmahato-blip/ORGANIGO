@@ -2,8 +2,8 @@ import OwnerSetup from "./OwnerSetup";
 import API_BASE_URL from "../../services/api";
 import { useState } from "react";
 import { saveSession } from "../../utils/auth";
-import { useLocation, useNavigate, Link } from "react-router-dom";
-import "../../styles/common/Auth.css";
+import { useLocation, useNavigate } from "react-router-dom";
+import WorkspaceLogin from "../../components/WorkspaceLogin";
 
 const API_URL = `${API_BASE_URL}/api/auth`;
 
@@ -165,294 +165,161 @@ function AdminSignIn() {
   };
 
   return (
-    <div className="organigo-login-page">
+    <WorkspaceLogin>
+      <ol className="portal-steps" aria-label="Sign-in progress">
+        {["phone","otp","password"].map((key,index) =>
+          <li key={key} aria-current={step === key ? "step" : undefined}>
+            {index + 1}. {["Mobile","Verify","Password"][index]}
+          </li>
+        )}
+      </ol>
+      {step === "otp" && <p>Enter the current 6-digit code from Google Authenticator.</p>}
+      {/* PHONE STEP */}
+      {step === "phone" && (
 
-      {/* BACKGROUND DECORATION */}
-      <div className="login-decoration login-decoration-one"></div>
-      <div className="login-decoration login-decoration-two"></div>
+        <form onSubmit={requestOTP} className="login-form">
 
-      <div className="login-main-card">
+          <label htmlFor="portal-phone">Mobile Number</label>
 
-        {/* LEFT BRANDING PANEL */}
-        <div className="login-brand-panel">
+          <div className="login-input-wrapper">
 
-          <Link to="/" className="login-brand-logo">
-            <img src="/organigo-final.png" alt="ORGANIGO" style={{ width: "min(100%, 260px)", height: "auto", background: "#fff", borderRadius: 8 }} />
-          </Link>
+            <span className="country-code">+91</span>
 
-          <div className="brand-content">
-
-            <span className="brand-small-label">
-              MANAGEMENT PORTAL
-            </span>
-
-            <h1>
-              Manage your
-              <br />
-              business with
-              <br />
-              <span>confidence.</span>
-            </h1>
-
-            <p>
-              Welcome to your ORGANIGO control center.
-              Manage products, orders, customers and
-              delivery operations from one place.
-            </p>
-
-            <div className="brand-features">
-
-              <div className="brand-feature">
-                <span>✓</span>
-                Secure Admin Access
-              </div>
-
-              <div className="brand-feature">
-                <span>✓</span>
-                Smart Business Management
-              </div>
-
-              <div className="brand-feature">
-                <span>✓</span>
-                Real-time Operations
-              </div>
-
-            </div>
+            <input
+              type="tel" inputMode="numeric" maxLength={10}
+              placeholder="Enter mobile number"
+              id="portal-phone" autoComplete="username"
+              value={phone}
+              onChange={(e) =>
+                setPhone(
+                  e.target.value.replace(/\D/g, "").slice(0, 10)
+                )
+              }
+              required
+            />
 
           </div>
 
-          <div className="brand-footer">
-            <span>GROW SMART. DELIVER FRESH.</span>
-            <span>© 2026 ORGANIGO</span>
+          <button
+            type="submit"
+            className="login-submit-btn"
+            disabled={loading}
+          >
+            {loading ? "Checking account..." : "Continue"}
+          </button>
+
+        </form>
+
+      )}
+
+      {/* OTP STEP */}
+      {step === "otp" && (
+
+        <form onSubmit={verifyOTP} className="login-form">
+
+          <label htmlFor="portal-otp">Authenticator code</label>
+
+          <div className="login-input-wrapper otp-input-wrapper">
+            <input
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              placeholder="Enter 6-digit code"
+              id="portal-otp" autoComplete="one-time-code"
+              value={otp}
+              onChange={(e) =>
+                setOtp(
+                  e.target.value.replace(/\D/g, "").slice(0, 6)
+                )
+              }
+              required
+            />
           </div>
 
-        </div>
+          <p className="otp-phone-text">
+            Verification for +91 {cleanPhone}
+          </p>
 
-        {/* RIGHT LOGIN PANEL */}
-        <div className="login-form-panel">
+          <button
+            type="submit"
+            className="login-submit-btn"
+            disabled={loading}
+          >
+            {loading ? "Verifying..." : "Verify code"}
+          </button>
 
-          <div className="login-mobile-logo">
-            <img src="/organigo-final.png" alt="ORGANIGO" style={{ width: "min(100%, 220px)", height: "auto" }} />
-          </div>
+          <button
+            type="button"
+            className="login-back-btn"
+            onClick={() => {
+              setStep("phone");
+              setOtp("");
+              setMessage("");
+            }}
+          >
+            ← Change mobile number
+          </button>
 
-          <div className="login-form-content">
+        </form>
 
-            <div className="login-security-badge">
-              <span className="security-dot"></span>
-              SECURE ADMIN PORTAL
-            </div>
+      )}
 
-            <h2>
-              {step === "phone" && ({"/franchise/login":"Franchise login","/partner/login":"Partner login","/store-admin/login":"Store Admin login","/super-admin/login":"Super Admin login"}[location.pathname] || "Welcome back!")}
-              {step === "otp" && "Google Authenticator"}
-              {step === "password" && "Almost there!"}
-            </h2>
+      {/* PASSWORD STEP */}
+      {step === "password" && (
 
-            <p className="login-description">
-              {step === "phone" &&
-                "Use your registered mobile number, Google Authenticator and password."}
+        <form onSubmit={handleLogin} className="login-form">
 
-              {step === "otp" &&
-                "Open Google Authenticator and enter the current 6-digit code for this admin account."}
+          <label htmlFor="portal-password">Password</label>
 
-              {step === "password" &&
-                "Authenticator verified. Enter your password."}
-            </p>
+          <div className="login-input-wrapper">
 
-            {/* STEP INDICATOR */}
-            <div className="login-progress">
+            <input
+              type={showPassword ? "text" : "password"}
+              placeholder="Enter your password"
+              id="portal-password" autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+            />
 
-              <div className={`progress-step ${step === "phone" || step === "otp" || step === "password" ? "active" : ""}`}>
-                <span>1</span>
-                <small>Mobile</small>
-              </div>
-
-              <div className={`progress-line ${step !== "phone" ? "completed" : ""}`}></div>
-
-              <div className={`progress-step ${step === "otp" || step === "password" ? "active" : ""}`}>
-                <span>2</span>
-                <small>Verify</small>
-              </div>
-
-              <div className={`progress-line ${step === "password" ? "completed" : ""}`}></div>
-
-              <div className={`progress-step ${step === "password" ? "active" : ""}`}>
-                <span>3</span>
-                <small>Login</small>
-              </div>
-
-            </div>
-
-            {/* PHONE STEP */}
-            {step === "phone" && (
-
-              <form onSubmit={requestOTP} className="login-form">
-
-                <label>Mobile Number</label>
-
-                <div className="login-input-wrapper">
-
-                  <span className="country-code">🇮🇳 +91</span>
-
-                  <input
-                    type="tel"
-                    placeholder="Enter mobile number"
-                    value={phone}
-                    onChange={(e) =>
-                      setPhone(
-                        e.target.value.replace(/\D/g, "").slice(0, 10)
-                      )
-                    }
-                    required
-                  />
-
-                </div>
-
-                <button
-                  type="submit"
-                  className="login-submit-btn"
-                  disabled={loading}
-                >
-                  {loading ? "Checking account..." : "Continue"}
-                  {!loading && <span>→</span>}
-                </button>
-
-              </form>
-
-            )}
-
-            {/* OTP STEP */}
-            {step === "otp" && (
-
-              <form onSubmit={verifyOTP} className="login-form">
-
-                <label>Authenticator code</label>
-
-                <div className="login-input-wrapper otp-input-wrapper">
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={6}
-                    placeholder="Enter 6-digit code"
-                    value={otp}
-                    onChange={(e) =>
-                      setOtp(
-                        e.target.value.replace(/\D/g, "").slice(0, 6)
-                      )
-                    }
-                    required
-                  />
-                </div>
-
-                <p className="otp-phone-text">
-                  Verification for +91 {cleanPhone}
-                </p>
-
-                <button
-                  type="submit"
-                  className="login-submit-btn"
-                  disabled={loading}
-                >
-                  {loading ? "Verifying..." : "Verify code"}
-                  {!loading && <span>→</span>}
-                </button>
-
-                <button
-                  type="button"
-                  className="login-back-btn"
-                  onClick={() => {
-                    setStep("phone");
-                    setOtp("");
-                    setMessage("");
-                  }}
-                >
-                  ← Change mobile number
-                </button>
-
-              </form>
-
-            )}
-
-            {/* PASSWORD STEP */}
-            {step === "password" && (
-
-              <form onSubmit={handleLogin} className="login-form">
-
-                <label>Admin Password</label>
-
-                <div className="login-input-wrapper">
-
-                  <input
-                    type={showPassword ? "text" : "password"}
-                    placeholder="Enter your password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                  />
-
-                  <button
-                    type="button"
-                    className="password-toggle"
-                    onClick={() => setShowPassword(!showPassword)}
-                  >
-                    {showPassword ? "Hide" : "Show"}
-                  </button>
-
-                </div>
-
-                <button
-                  type="submit"
-                  className="login-submit-btn"
-                  disabled={loading}
-                >
-                  {loading ? "Logging in..." : "Login to Dashboard"}
-                  {!loading && <span>→</span>}
-                </button>
-
-                <button
-                  type="button"
-                  className="login-back-btn"
-                  onClick={() => {
-                    setStep("phone");
-                    setPassword("");
-                    setOtp("");
-                    setVerificationToken("");
-                    setMessage("");
-                  }}
-                >
-                  ← Start again
-                </button>
-
-              </form>
-
-            )}
-
-            {message && (
-              <div className={`auth-message ${message.toLowerCase().includes("failed") || message.toLowerCase().includes("valid") || message.toLowerCase().includes("required") ? "error" : "success"}`}>
-                {message}
-              </div>
-            )}
+            <button
+              type="button"
+              className="portal-reveal" aria-label={showPassword ? "Hide password" : "Show password"}
+              onClick={() => setShowPassword(!showPassword)}
+            >
+              {showPassword ? "Hide" : "Show"}
+            </button>
 
           </div>
 
-          <div className="login-bottom">
+          <button
+            type="submit"
+            className="login-submit-btn"
+            disabled={loading}
+          >
+            {loading ? "Logging in..." : "Login to Dashboard"}
+          </button>
 
-            <div className="login-protected">
-              <span>🔒</span>
-              Protected Admin Access
-            </div>
+          <button
+            type="button"
+            className="login-back-btn"
+            onClick={() => {
+              setStep("phone");
+              setPassword("");
+              setOtp("");
+              setVerificationToken("");
+              setMessage("");
+            }}
+          >
+            ← Start again
+          </button>
 
-            <Link to="/" className="login-back-website">
-              ← Back to Website
-            </Link>
+        </form>
 
-          </div>
+      )}
 
-        </div>
-
-      </div>
-
-    </div>
+      {message && <p className="portal-notice" role="status">{message}</p>}
+    </WorkspaceLogin>
   );
 }
 
