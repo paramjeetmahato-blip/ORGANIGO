@@ -505,7 +505,7 @@ const commerce=require("../config/commerce");
 const master = await Product.find({
 isActive: true,
 })
-.select("-purchasePrice -variants.purchasePrice -sellerId -supplierName -licenceType -licenceNumber")
+.select("-requestedBranch -reviewedBy -reviewState -purchasePrice -variants.purchasePrice -sellerId -supplierName -licenceType -licenceNumber")
 .sort({ createdAt: -1 });
 const market=require("../config/marketplace");
 res.set("Cache-Control","private, no-store");
@@ -620,7 +620,7 @@ router.post(
 );
 
 const scope=req=>({branchId:req.branch._id,organizationId:req.branch.organizationId,variantId:null});
-async function saveListing(req,data,id) {
+async function upload(data) {
   if (
     isCloudConfigured() &&
     Array.isArray(data.images) &&
@@ -630,13 +630,24 @@ async function saveListing(req,data,id) {
     data.image = data.images[0] || "";
   }
 
+}
+const master=require("./masterCatalog");
+master.register(router,{Product,protect,authorize,buildProductData,upload,sendError});
+
+async function saveListing(req,data,id) {
   if (data.pricingMode!=="single" || !Number.isSafeInteger(data.stock) || data.price<=0)
     throwValidationError("Use a single pack with a positive price and whole pack count.");
+  if (!id) {
+    if(!data.categoryId || !data.unit || data.variants.length || data.bulkPriceTiers.length)
+      throwValidationError("Choose a category and one pack size.");
+    Object.assign(data,master.metadata(req.body));
+    await upload(data);
+  }
   return mongoose.connection.transaction(async session=>{
     const product=id
       ? await Product.findOneAndUpdate({_id:id,catalogBranch:req.branch._id,isActive:true},
           {$set:data},{session,new:true,runValidators:true})
-      : (await Product.create([{...data,catalogBranch:req.branch._id}],{session}))[0];
+      : (await Product.create([{...data,requestedBranch:req.branch._id,reviewState:"PENDING",isActive:false,stock:0,purchasePrice:0}],{session}))[0];
     if (!product) throwValidationError("Product unavailable.");
     const filter={...scope(req),productId:product._id};
     const inventory=id ? await Inventory.findOne(filter).session(session)
@@ -662,18 +673,20 @@ authorize("admin"), catalogAccess,
 async (req, res) => {
 try {
 const products = await Product.find({
-catalogBranch:req.branch._id,
-isActive: true,
+$or:[{catalogBranch:req.branch._id,isActive:true},{requestedBranch:req.branch._id,reviewState:{$in:["PENDING","REJECTED","APPROVED","DISABLED"]}}],
 }).sort({ createdAt: -1 });
 
   const stock=await Inventory.find({...scope(req),productId:{$in:products.map(p=>p._id)}}).lean();
   const byId=new Map(stock.map(row=>[String(row.productId),row]));
+  const rates=await Price.find({...scope(req),productId:{$in:products.map(p=>p._id)}}).select("+purchasePaise").lean();
+  const prices=new Map(rates.map(row=>[String(row.productId),row]));
   res.status(200).json({
     success: true,
     count: products.length,
     products:products.map(p=>{
       const row=byId.get(String(p._id));
-      return {...p.toObject(),stock:row?.quantityOnHand??0,stockVersion:row?.updatedAt?.getTime()};
+      const rate=prices.get(String(p._id));
+      return {...p.toObject(),...(rate?{price:rate.sellingPaise/100,purchasePrice:rate.purchasePaise/100,originalPrice:rate.mrpPaise/100,storeEnabled:rate.isActive && row?.isActive}:{}),stock:row?.quantityOnHand??0,stockVersion:row?.updatedAt?.getTime()};
     }),
   });
 } catch (error) {
@@ -805,7 +818,7 @@ const productData = await buildProductData(req.body);
 
   res.status(201).json({
     success: true,
-    message: "Product added successfully.",
+    message: "Sent to Super Admin for approval. Your stock and price are saved.",
     product,
   });
 } catch (error) {
@@ -842,7 +855,7 @@ message: "Invalid product ID.",
   }
 
   const updateData = await buildProductData(
-    req.body,
+    {price:req.body.price,purchasePrice:req.body.purchasePrice,originalPrice:req.body.originalPrice,stock:req.body.stock},
     existingProduct
   );
 

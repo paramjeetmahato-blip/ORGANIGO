@@ -225,6 +225,11 @@ const productSchema = new mongoose.Schema(
       default: () => ({}),
     },
 
+    reviewState:{type:String,enum:["PENDING","APPROVED","REJECTED","DISABLED"],index:true},
+    requestedBranch:{type:mongoose.Schema.Types.ObjectId,ref:"Branch",immutable:true,index:true},
+    reviewedBy:{type:mongoose.Schema.Types.ObjectId,ref:"User"},
+    brand:{type:String,trim:true,maxlength:80},
+    gstRate:{type:Number,min:0,max:100},
     catalogBranch: { type: mongoose.Schema.Types.ObjectId, ref: "Branch", immutable: true, index: true },
     // BASIC INFORMATION
 

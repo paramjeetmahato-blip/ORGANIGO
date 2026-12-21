@@ -95,3 +95,7 @@ Shared reverse geocoding across header and address editor. Kept legacy map for f
 ## Shared map access
 
 Replaced duplicated map links and removed obsolete hub handler.
+
+## Master catalogue and inventory (2026-12-21)
+
+Reused product forms, shared stock editor and customer grid. No files deleted. New requests replace direct store publication.

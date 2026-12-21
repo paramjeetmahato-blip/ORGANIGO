@@ -108,3 +108,7 @@ Continue fallback mode until owner sets up Google Cloud. Next verify device GPS,
 ## Shared map access
 
 Configure restricted browser key after Google Cloud account setup and billing approval. Test checkout, tracking and staff access.
+
+## Master catalogue and inventory (2026-12-21)
+
+Check the authenticated forms and configured image provider before launch. No live samples inserted. GST is metadata only. Continue with shared raw stock and cutting.

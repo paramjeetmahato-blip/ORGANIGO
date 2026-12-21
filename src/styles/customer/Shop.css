@@ -139,3 +139,8 @@
  .shop-front.shop-v2 #shop-products .product-details {padding:10px}
  .shop-front.shop-v2 #shop-products .product-details h3 {font-size:14px}
 }
+
+.shop-v2 .market-row{margin:0 0 28px;min-width:0;width:100%}
+.shop-v2 .market-row-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.shop-v2 .market-row-title h3{font-size:clamp(18px,2vw,23px);letter-spacing:-.5px;color:#194c32;margin:0}
+.shop-v2 .market-row-title button{background:none;border:0;font-weight:650;color:var(--brand-primary,#16823b);min-height:44px;cursor:pointer}

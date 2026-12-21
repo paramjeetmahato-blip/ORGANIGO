@@ -124,3 +124,7 @@ Optional VITE_GOOGLE_MAPS_API_KEY selects Google Maps JavaScript, Places API (Ne
 ## Shared map access
 
 MapAccess uses Google Maps URLs without credentials and on-demand embedded previews when configured.
+
+## Master catalogue and inventory (2026-12-21)
+
+Super Admin reviews /super-admin/catalog. Store requests hold inactive master records with branch-specific inventory and rates. Existing listings retain their ownership.

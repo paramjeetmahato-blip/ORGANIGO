@@ -574,6 +574,7 @@ function Home() {
       window.addEventListener("organigoLocationUpdated", handleLocation);
     }
 
+    const refreshTimer=storefront ? window.setInterval(refreshOnReturn,60000) : null;
     const handleSearch = (event) => {
       setSearchQuery(String(event.detail || ""));
       changeBrowse(service, "All", "", true);
@@ -599,6 +600,7 @@ function Home() {
     );
 
     return () => {
+      window.clearInterval(refreshTimer);
       window.removeEventListener("storage", handleStorage);
       document.removeEventListener("visibilitychange", refreshOnReturn);
       window.removeEventListener("focus", refreshOnReturn);
@@ -735,6 +737,7 @@ function Home() {
     const matches = availableProducts.filter((product) => {
       const matchesSearch =
         !query ||
+        String(product.brand || "").toLowerCase().includes(query) ||
         String(product.name || "")
           .toLowerCase()
           .includes(query) ||
@@ -1032,9 +1035,12 @@ function Home() {
   const chooseLocation = () => window.dispatchEvent(new Event("organigoChooseDelivery"));
   const partners = partnerStores(availableProducts);
   const modeLink = department("/", mode).to;
+  const shelves = new Map();
   const groups = new Map();
   if (overview) for (const product of filteredProducts) {
-    const name = product.aisle;
+    const name = product.aisle || product.category;
+    if(!shelves.has(name)) shelves.set(name,[]);
+    shelves.get(name).push(product);
     if (!groups.get(name)?.image) groups.set(name, product);
   }
   const hasArea = overview && Boolean(readLocation());
@@ -1392,7 +1398,18 @@ function Home() {
                 {storefront && searchQuery.trim() && filteredProducts.length > 0 && sortControl}
               </div>}
 
-              {filteredProducts.length > 0 ? (
+              {overview && !sort && shelves.size>0 ? [...shelves].map(([name,items])=>{
+                const sample=items[0];
+                return <section className="market-row" key={name}>
+                  <div className="market-row-title">
+                    <h3>{["Fruits","Vegetables"].includes(name)?"Fresh "+name.toLowerCase():name}</h3>
+                    {!seller && items.length>6 && <button type="button" onClick={()=>selectCategory(sample.category,sample.category!==name?"group-"+name:"")}>See all ({items.length}) &rarr;</button>}
+                  </div>
+                  <div className="organigo-product-grid" data-size={items.length}>
+                    {(seller?items:items.slice(0,6)).map(renderProductCard)}
+                  </div>
+                </section>;
+              }) : filteredProducts.length > 0 ? (
                 <div className="organigo-product-grid" data-size={filteredProducts.length}>
                   {filteredProducts.map(
                     renderProductCard

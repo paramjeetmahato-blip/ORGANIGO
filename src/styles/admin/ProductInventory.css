@@ -732,3 +732,9 @@
   .pi-photo>div:last-child {flex:1 1 165px}
   .pi-photo-buttons button {min-height:44px;padding:8px 10px}
 }
+
+.catalog-identity{border:0;min-width:0;padding:0;margin:0}
+.product-inventory .review-state{display:block;font-size:11px;letter-spacing:.03em;color:#286044;margin-top:5px}
+.product-inventory .pi-table-actions{flex-wrap:wrap;gap:6px}
+.product-inventory .pi-table-actions .st-btn{text-transform:capitalize;min-height:40px}
+.product-inventory .pi-table-actions small{max-width:120px;white-space:normal}

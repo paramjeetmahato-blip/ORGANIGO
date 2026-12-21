@@ -13,6 +13,7 @@ const paths = {
   orders:"M5 7h14l2 14H3zM9 10V6a3 3 0 0 1 6 0v4",
   payments:"M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12a2 2 0 0 0 2 2h15V8M20 12h-5v4h5",
   inventory:"M12 2l9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5",
+  master:"M3 4h18v16H3zM3 9h18M9 9v11",
   "product-images":"M3 3h18v18H3zM7 8a2 2 0 1 0 4 0 2 2 0 1 0-4 0M3 17l5-5 4 4 4-5 5 6",
   branding:"M4 20h4L20 8l-4-4L4 16zM13 7l4 4",
   categories:"M3 3h8l10 10-8 8L3 11zM7 7h.3",

@@ -120,3 +120,7 @@ Build, changed file lint, 17 frontend tests and mock geocoder checks passed. Iso
 ## Shared map access
 
 Build, changed files lint and 19 tests passed. Live Google integration unverified.
+
+## Master catalogue and inventory (2026-12-21)
+
+Production build and changed frontend lint passed. Five isolated MongoDB tests passed including review, visibility, pricing, COD rollback and cancellation.

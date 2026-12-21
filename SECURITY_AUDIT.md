@@ -95,3 +95,7 @@ Use separate browser keys restricted by website and API. No credentials committe
 ## Shared map access
 
 Validated coordinates only. External URLs exclude personal contact details. Existing tracking visibility conditions retained.
+
+## Master catalogue and inventory (2026-12-21)
+
+Review requires superadmin and current timestamp. Branch permissions guard rates. Tested rejected self-approval, restore and unauthorized store reads. No live payment changes.

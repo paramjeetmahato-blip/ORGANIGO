@@ -123,9 +123,10 @@ router.put("/:id/settings",run(async req=>{
 }));
 
 const {assertStoreAccess}=require("../middleware/storeAccess");
-router.use("/:id/rates",authorize("admin"),async (req,res,next)=>{
+router.use("/:id/rates",authorize("admin","superadmin"),async (req,res,next)=>{
   try {
-    await assertStoreAccess(req.user,req.params.id,"MANAGE_INVENTORY");
+    if(req.user.role==="superadmin" && /^\/overview\/?$/i.test(req.path))return res.sendStatus(403);
+    await assertStoreAccess(req.user,req.params.id,"MANAGE_INVENTORY",{allowSuperAdmin:true});
     next();
   } catch(error) { res.status(error.status || 500).json({message:"Store inventory unavailable."}); }
 });
@@ -168,7 +169,7 @@ async function stockRecords(req,session=null){
 }
 function snapshot(price,stock){
   return {purchasePaise:price?.purchasePaise??0,mrpPaise:price?.mrpPaise??0,sellingPaise:price?.sellingPaise??0,
-    quantity:stock?.quantityOnHand??0,revision:[price?.updatedAt?.getTime(),stock?.updatedAt?.getTime(),stock?.quantityOnHand].join("/")};
+    enabled:stock?.isActive!==false && price?.isActive!==false,quantity:stock?.quantityOnHand??0,revision:[price?.updatedAt?.getTime(),stock?.updatedAt?.getTime(),stock?.quantityOnHand].join("/")};
 }
 router.get("/:id/rates/:product",run(async req=>{
   const {price,stock}=await stockRecords(req);
@@ -183,11 +184,13 @@ router.put("/:id/rates/:product",run(async req=>{
     const before=snapshot(price,stock);
     check(revision===before.revision,"Stock or price changed. Reload before saving.");
     const actor=req.user.userId;
+    const enabled=req.body.enabled??before.enabled;
+    check(typeof enabled==="boolean","Invalid availability.");
     const rate=price||new Price(filter);
-    rate.set({purchasePaise,mrpPaise,sellingPaise,updatedBy:actor,isActive:true});
+    rate.set({purchasePaise,mrpPaise,sellingPaise,updatedBy:actor,isActive:enabled});
     await rate.save({session});
     const inventory=stock||new Inventory({...filter,stockUnit:"PIECE"});
-    inventory.set({quantityOnHand:quantity,isActive:true});
+    inventory.set({quantityOnHand:quantity,isActive:enabled,updatedBy:actor});
     await inventory.save({session});
     const after=snapshot(rate,inventory);
     await History.create([{scope:shop.scope,productId:filter.productId,actor,before,after}],{session});

@@ -587,6 +587,7 @@ function Panel({
     ...(isSuperAdmin ? [
       { id: "support", label: "Customer support", group: "Operations" },
       { id: "branding", label: "Brand management", group: "Platform settings" },
+      { id:"master", label:"Master catalogue", group:"Catalogue" },
       { id: "categories", label: "Website categories" },
       { id: "product-images", label: "Product image library" },
       { id: "delivery", label: "Delivery Settings", group: "Settings" }
@@ -752,6 +753,7 @@ function Panel({
 
       {activeTab === "support" && isSuperAdmin && <SupportInbox />}
       {activeTab === "branding" && isSuperAdmin && <BrandManagement />}
+      {activeTab === "master" && isSuperAdmin && <ProductInventory master canManageProducts/>}
       {activeTab === "product-images" && isSuperAdmin && (
         <ProductImageLibrary />
       )}

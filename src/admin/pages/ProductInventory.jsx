@@ -2,7 +2,7 @@ import AdvancedProductConfig from "../components/AdvancedProductConfig";
 import { useRequestIdentity } from "../hooks/useRequestIdentity";
 import { formatFixedPrice as formatPrice } from "../../utils/formatters.mjs";
 import { matchPhoto, inventoryMatch } from "../../utils/productPhotos.mjs";
-import { SharedStock } from "./StoreCommerce";
+import { SharedStock, MasterRates } from "./StoreCommerce";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { notifyCatalogChange, serviceFor } from "../../utils/storeCatalog";
@@ -18,7 +18,7 @@ import { compressProductImage } from "../../utils/compressProductImage";
 const API_URL = `${API_BASE_URL}/api`;
 
 const initialForm = {
-  name: "",
+  name: "",brand:"",gstRate:"",
   description: "",
   sku:"", barcode:"", hsn:"",
   supplierName: "",
@@ -70,6 +70,7 @@ const calculateProfit = (purchase, selling) => {
 
 function ProductInventory({stores, selected, select, ...props}) {
   const branchId = stores?.find(store=>store._id===selected)?._id || stores?.[0]?._id;
+  if(props.master)return <BranchProducts branchId="master" {...props}/>;
   if (!branchId) return <p>No store assigned.</p>;
   return <div className="st-stack">
     {stores.length>1 && <label className="st-panel store-commerce">Store
@@ -83,7 +84,7 @@ function ProductInventory({stores, selected, select, ...props}) {
 }
 
 function BranchProducts({
-    branchId,startAdd,service,onChangeTab,
+    branchId,startAdd,service,onChangeTab,master=false,
     canManageProducts = false
   }) {
   const [showForm,setShowForm] = useState(startAdd && canManageProducts);
@@ -92,6 +93,7 @@ function BranchProducts({
   const [stockFilter,setStockFilter] = useState("");
   const [imageBusy,setImageBusy] = useState(false);
   const token = getToken();
+  const endpoint=API_URL+"/products"+(master?"/master":"");
 
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -297,7 +299,7 @@ function BranchProducts({
 
   const fetchProducts = useCallback(async () => {
     try {
-      const response = await fetch(`${API_URL}/products/admin/all`, {
+      const response = await fetch(endpoint+(master?"/all":"/admin/all"), {
         headers: {
           Authorization: `Bearer ${token}`, "X-Store-Id": branchId,
         },
@@ -314,7 +316,7 @@ function BranchProducts({
       console.error("Product Fetch Error:", err);
       setError(err.message);
     }
-  }, [token, branchId]);
+  }, [token, branchId,endpoint,master]);
 
   // =====================================
   // FETCH CATEGORIES
@@ -622,8 +624,8 @@ function BranchProducts({
 
       const response = await fetch(
         editingId
-          ? `${API_URL}/products/${editingId}`
-          : `${API_URL}/products`,
+          ? endpoint+"/"+editingId
+          : endpoint,
         {
           method: editingId ? "PUT" : "POST",
 
@@ -648,9 +650,7 @@ function BranchProducts({
 
       notifyCatalogChange();
       setSuccess(
-        editingId
-          ? "Product updated successfully!"
-          : "Product added successfully!"
+        data.message
       );
 
       resetForm();
@@ -671,6 +671,22 @@ function BranchProducts({
   // =====================================
   // EDIT PRODUCT
   // =====================================
+
+  async function review(product,action){
+    if(!master || saving)return;
+    setSaving(true);setError("");setSuccess("");
+    try{
+      const response=await fetch(endpoint+"/"+product._id+"/review",{
+        method:"PATCH",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
+        body:JSON.stringify({action,updatedAt:product.updatedAt})
+      });
+      const data=await response.json();
+      if(!response.ok)throw new Error(data.message || "Unable to review product.");
+      notifyCatalogChange();
+      await fetchProducts();
+      setSuccess("Catalogue status updated.");
+    }catch(err){setError(err.message)}finally{setSaving(false)}
+  }
 
   const handleEdit = (product) => {
     if (!canManageProducts) return;
@@ -764,15 +780,21 @@ function BranchProducts({
   // =====================================
 
   const filteredProducts = useMemo(() => {
-    return products.filter(product => inventoryMatch(product, search, stockFilter)
+    return products.filter(product => inventoryMatch(product, search, master ? "" : stockFilter)
+      && (!master || !stockFilter || product.reviewState === stockFilter)
       && (filterType === "all" || product.productType === filterType));
-  }, [products, search, filterType, stockFilter]);
+  }, [products, search, filterType, stockFilter, master]);
 
   // =====================================
   // SUMMARY
   // =====================================
 
-  const counters = [
+  const counters = master ? [
+    ["", "All products", products.length],
+    ...["Pending","Approved","Disabled","Rejected"].map(title => [
+      title.toUpperCase(), title, products.filter(p => p.reviewState === title.toUpperCase()).length
+    ])
+  ] : [
     ["", "All products", products.length],
     ["low", "Low stock (5 or fewer)", products.filter(p=>Number(p.stock||0)<=5).length],
     ["empty", "Out of stock", products.filter(p=>!Number(p.stock)).length],
@@ -787,14 +809,15 @@ function BranchProducts({
       <div className="pi-header">
         <div>
 
-          <h1>{showForm ? editingId ? "Edit product" : "Add product" : "Products"}</h1>
-          <p>{showForm ? "Choose a category, set the price and enter available stock." : "Manage products, pricing and stock."}</p>
+          <h1>{master ? "Master catalogue" : showForm ? editingId ? "Edit product" : "Add product" : "Products"}</h1>
+          <p>{master ? "Review requests and manage shared photos and packs. Set each store’s price and stock separately." :
+            "Use a shared product or request approval for a new pack."}</p>
         </div>
         {showForm ? <button className="st-btn" disabled={saving || imageBusy} onClick={()=>{resetForm();setGroup("");setShowForm(false);if(startAdd) onChangeTab("inventory");setError("");}}>Back to products</button> :
           <button className="st-primary"
     disabled={!canManageProducts}
-    onClick={()=>{setSuccess("");onChangeTab("add");}}>
-    + Add product
+    onClick={()=>{setSuccess("");if(master)setShowForm(true);else onChangeTab("add");}}>
+    {master?"+ Add master product":"+ Request product"}
   </button>}
       </div>
 
@@ -812,11 +835,17 @@ function BranchProducts({
         </button>)}
       </div>}
 
+      {master && !showForm && <MasterRates key={products.map(p=>p.updatedAt).join()}/>}
       {showForm && <div className="pi-card">
         <form onSubmit={handleSubmit}>
           <div className="st-head"><h2>{group || "Product details"}</h2>
             {group && <button className="st-link" type="button" onClick={()=>setGroup("")}>All services</button>}</div>
           {!loading && !choices.length && <p role="alert">Ask your Super Admin to add an active website category.</p>}
+          {(!editingId || master) && <div className="pi-form-grid">
+            <label className="pi-field">Brand (optional)<input name="brand" value={form.brand||""} maxLength={80} onChange={handleChange}/></label>
+            <label className="pi-field">GST % (optional)<input name="gstRate" type="number" min="0" max="100" step="0.01" value={form.gstRate??""} onChange={handleChange}/></label>
+          </div>}
+          <fieldset className="catalog-identity" disabled={!master && !!editingId}>
           {/* BASIC DETAILS */}
 
 
@@ -1031,7 +1060,7 @@ function BranchProducts({
             <label>Pricing Mode</label>
 
             <select
-              name="pricingMode"
+              disabled name="pricingMode"
               value={form.pricingMode}
               onChange={handleChange}
             >
@@ -1041,7 +1070,8 @@ function BranchProducts({
           </div>
 
           </div>
-          <h3 className="pi-form-section-title">Price &amp; stock</h3>
+          </fieldset>
+          <h3 className="pi-form-section-title">{master?"Reference price and pack":"Price & stock"}</h3>
 
           {form.pricingMode !== "variants" && (
             <>
@@ -1052,7 +1082,7 @@ function BranchProducts({
 
                   <input
                     type="number"
-                    name="purchasePrice"
+                    disabled={master} name="purchasePrice"
                     min="0"
                     step="0.01"
                     value={form.purchasePrice}
@@ -1094,7 +1124,7 @@ function BranchProducts({
                   <label>Unit</label><datalist id="pack-units">{["1 kg","500 g","250 g","1 pc","1 bunch","250 ml","1 L","1 box"].map(u=><option key={u}>{u}</option>)}</datalist>
 
                   <input
-                    name="unit" list="pack-units" required
+                    readOnly={Boolean(editingId)} name="unit" list="pack-units" required
                     value={form.unit}
                     onChange={handleChange}
                     placeholder="Example: 1 kg"
@@ -1106,7 +1136,7 @@ function BranchProducts({
 
                   <input
                     type="number"
-                    name="stock"
+                    disabled={master} name="stock"
                     min="0"
                     value={form.stock}
                     onChange={handleChange}
@@ -1321,7 +1351,7 @@ function BranchProducts({
                     </div>
 
                     <div className="pi-field">
-                      <label>Selling Price (₹) *</label>
+                      <label>{master?"Reference price":"Selling price"} (₹) *</label>
 
                       <input
                         type="number"
@@ -1393,7 +1423,7 @@ function BranchProducts({
           )}
 
 
-          {canManageProducts && (
+          {!master && canManageProducts && (
             <AdvancedProductConfig
               key={branchId + ":" + (editingId || "new")}
               branchId={branchId}
@@ -1463,10 +1493,10 @@ function BranchProducts({
                 ? "Saving..."
                 : editingId
                 ? "Update Product"
-                : "Save Product"}
+                : master ? "Save master product" : "Submit for approval"}
             </button>
 
-            {!editingId && <button type="submit" value="again" className="st-btn" disabled={saving || imageBusy}>Save &amp; add another</button>}
+            {!editingId && <button type="submit" value="again" className="st-btn" disabled={saving || imageBusy}>{master?"Save & add another":"Request & add another"}</button>}
             {editingId && (
               <button
                 type="button"
@@ -1539,8 +1569,8 @@ function BranchProducts({
                   <th>Category</th>
                   <th>Type</th>
                   <th>Pricing</th>
-                  <th>Selling Price</th>
-                  <th>Stock</th>
+                  <th>{master ? "Reference price" : "Selling Price"}</th>
+                  <th>{master ? "Review" : "Stock"}</th>
                   <th>Actions</th>
                 </tr>
               </thead>
@@ -1562,7 +1592,11 @@ function BranchProducts({
                             </div>
                         )}
 
-                        <strong>{product.name}</strong>
+                        <div><strong>{product.name}</strong>
+                          {product.reviewState && <small className="review-state">{product.reviewState} · {product.unit}</small>}
+                          {product.storeEnabled===false && <small>Paused at this store</small>}
+                          {master && product.requestedBranch?.branchName && <small>{product.requestedBranch.branchName}</small>}
+                        </div>
                       </div>
                     </td>
 
@@ -1583,36 +1617,22 @@ function BranchProducts({
                     <td>
                       <span
                         className={
-                          Number(product.stock || 0) <= 5
+                          !master && Number(product.stock || 0) <= 5
                             ? "pi-stock-low"
                             : "pi-stock-normal"
                         }
                       >
-                        {product.stock}
+                        {master ? product.reviewState : product.stock}
                       </span>
                     </td>
 
                     <td>
                       <div className="pi-table-actions">
-
-                        <button
-                          type="button"
-                          className="pi-edit-btn"
-                          disabled={!canManageProducts}
-                          onClick={() => handleEdit(product)}
-                        >
-                          Edit
-                        </button>
-
-                        <button
-                          type="button"
-                          className="pi-delete-btn"
-                          disabled={!canManageProducts}
-                          onClick={() => handleDelete(product)}
-                        >
-                          Delete
-                        </button>
-
+                        {(master || !product.reviewState) && <button type="button" className="pi-edit-btn" disabled={!canManageProducts || saving} onClick={()=>handleEdit(product)}>Edit</button>}
+                        {master ? (product.reviewState==="PENDING"?["approve","reject"]:product.reviewState==="APPROVED"?["disable"]:product.reviewState==="DISABLED"?["enable"]:[]).map(action=>
+                          <button key={action} type="button" className="st-btn" disabled={saving} onClick={()=>review(product,action)}>{action}</button>
+                        ) : product.reviewState ? <small>{product.reviewState==="APPROVED"?"Edit in Shared product":"Super Admin review"}</small> :
+                          <button type="button" className="pi-delete-btn" disabled={!canManageProducts} onClick={()=>handleDelete(product)}>Delete</button>}
                       </div>
                     </td>
 

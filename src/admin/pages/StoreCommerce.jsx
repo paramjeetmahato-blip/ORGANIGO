@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import {notifyCatalogChange} from "../../utils/storeCatalog";
 import API from "../../services/api";
 import { getToken } from "../../utils/auth";
 import "../../styles/admin/StoreCommerce.css";
@@ -33,10 +34,12 @@ function Editor({path,labels,title}){
       const v=fields.get(key);
       body[key]=key==="coupon"?v:key==="quantity"?Number(v):Math.round(Number(v)*100);
     }
+    if(labels===prices) body.enabled=fields.has("enabled");
     setSaving(true);
     try{
       const result=await request(path,body);
       setData(result);
+      if(labels===prices)notifyCatalogChange();
       setMessage("Saved successfully.");
       if(result.rules) setData(await request(path));
     }catch(err){setMessage(err.message)}
@@ -50,6 +53,7 @@ function Editor({path,labels,title}){
           required={key!=="coupon"} maxLength={24} defaultValue={["coupon","quantity"].includes(key)?values[key]:values[key]/100}
           onChange={()=>setMessage("")}/>
       </label>)}</div>
+      {labels===prices && <label><input type="checkbox" name="enabled" defaultChecked={values.enabled!==false} disabled={saving}/> Available for sale at this store</label>}
       <button className="st-btn" disabled={saving}>{saving?"Saving…":"Save "+title.toLowerCase()}</button></>}
     <p role="status">{message}</p>
     {data?.changes?.length>0 && <details><summary>Recent changes</summary>
@@ -79,6 +83,29 @@ export function SharedStock({branchId}){
     </select></label>
     {product && <Editor key={product} path={path+"/"+product} labels={prices} title="Price and stock"/>}
   </details>;
+}
+
+export function MasterRates(){
+  const [stores,setStores]=useState([]);
+  const [id,select]=useState("");
+  const [error,setError]=useState("");
+  useEffect(()=>{
+    const controller=new AbortController();
+    request("commerce/stores",null,controller.signal)
+      .then(data=>setStores(data.stores.filter(s=>s.id!=="default")))
+      .catch(e=>{if(!controller.signal.aborted)setError(e.message)});
+    return ()=>controller.abort();
+  },[]);
+  return <section className="st-panel store-commerce">
+    <label>Store pricing and availability
+      <select value={id} onChange={e=>select(e.target.value)}>
+        <option value="">Select a store</option>
+        {stores.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}
+      </select>
+    </label>
+    {error && <p role="alert">{error}</p>}
+    {id && <SharedStock key={id} branchId={id}/>}
+  </section>;
 }
 
 export default function StoreCommerce(){
