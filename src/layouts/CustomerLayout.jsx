@@ -59,7 +59,7 @@ function CustomerLayout() {
     location.pathname.startsWith("/checkout") ||
     location.pathname.startsWith("/about");
 
-  if (showLanding(location,seen,Boolean(getToken()))) return <Landing />;
+  if (location.pathname === "/welcome" || showLanding(location,seen,Boolean(getToken()))) return <Landing />;
 
   // Cart drawer over Home
   if (isCartPage) {

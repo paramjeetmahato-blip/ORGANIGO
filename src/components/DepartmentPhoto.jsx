@@ -21,7 +21,7 @@ export default function DepartmentPhoto({name, collection="shop", width=320, pri
   const backup = backups[name];
   const original =
     "https://images.unsplash.com/photo-"+photo+"?auto=format&fit=crop&w="+width+"&q=84";
-  const src = [custom, original].find(url => url && !failed.includes(url)) || "/services/"+(collection === "landing" ? "grocery" : backup)+".jpg";
+  const src = [custom, collection === "landing" && "/services/table.jpg", original].find(url => url && !failed.includes(url)) || "/services/"+(collection === "landing" ? "grocery" : backup)+".jpg";
   return <picture className="department-photo">
     {desktop && <source media="(max-width:760px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" />}
     <img src={src} alt="" decoding="async" referrerPolicy="no-referrer"

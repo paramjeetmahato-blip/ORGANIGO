@@ -57,3 +57,10 @@
  .welcome-store footer{flex-wrap:wrap;gap:16px}
  .welcome-store footer span{width:100%}
 }
+
+.welcome-feature{background:#eaf3e5;border-radius:24px;overflow:hidden}
+.welcome-feature>div{padding:clamp(24px,3vw,52px)}
+.welcome-feature .welcome-art{height:100%;min-height:410px;border-radius:0}
+.welcome-art picture{position:relative}
+.welcome-art img{position:absolute;inset:0}
+@media(max-width:900px){.welcome-feature .welcome-art{min-height:0;height:clamp(190px,57vw,340px)}.welcome-feature{gap:0}.welcome-feature>div{padding:22px}}

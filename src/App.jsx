@@ -205,7 +205,7 @@ function ApplicationRoutes() {
               <Route element={<CustomerLayout />}>
                 <Route element={<LazyOutlet />}>
 
-                  {["/", "/shop", "/fresh", "/kitchen", "/mart", "/food", "/market"].map(path =>
+                  {["/", "/welcome", "/shop", "/fresh", "/kitchen", "/mart", "/food", "/market"].map(path =>
                     <Route key={path} path={path} element={<Home />} />
                   )}
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useBrand } from "../branding/brand";
-import BrandContacts from "../branding/BrandContacts";
+import Footer from "../components/Footer";
 import DepartmentPhoto from "../components/DepartmentPhoto";
 import { modes } from "../utils/entry.mjs";
 import { fetchPublicProducts } from "../services/productApi";
@@ -39,7 +39,7 @@ export default function Landing(){
   },[]);
   const status=pattern=>stock===null ? "Check availability" :
     stock.some(p=>pattern.test(p.category)) ? "View selection" : "Currently unavailable";
-  return <div className="welcome-store">
+  return <><div className="welcome-store">
     <header>
       <img src={brand.logo} alt={brand.name} />
       <nav aria-label="Main"><a href="#departments">Our Services</a>
@@ -52,16 +52,16 @@ export default function Landing(){
       <section className="welcome-feature">
         <div>
           <small>{brand.tagline}</small>
-          <h1>From the market<br/><em>to your kitchen<span>.</span></em></h1>
+          <h1>Fresh picks.<br/><em>Ready meals<span>.</span></em></h1>
           <p>From crisp vegetables for your sabzi to a ready lunch or a pantry refill, explore what’s in your neighbourhood.</p>
           <Link className="welcome-cta" to="/shop">Start Shopping &rarr;</Link>
           <a href="#departments">Explore Services &darr;</a>
         </div>
-        <Link to="/fresh" aria-label="Browse fresh produce" className="welcome-art">
+        <Link to="/shop" aria-label="Browse all departments" className="welcome-art">
           <DepartmentPhoto collection="landing" name="Fresh" width={1100} priority />
         </Link>
       </section>
-      <h2 id="departments">Our services</h2>
+      <h2 id="departments">Shop by department</h2>
       <nav className="welcome-choices" aria-label="Browse departments">
         {modes.map((mode,i)=><Link key={mode.name} to={mode.to}>
           <div><h3>{mode.name} &rarr;</h3><p>{[
@@ -82,11 +82,8 @@ export default function Landing(){
           <Link to="/kitchen">{status(/lunch|tiffin/i)} &rarr;</Link></div>
         <div><h2>Why {brand.name}?</h2><p>Compare pack sizes and prices, save your addresses and track orders in one place.</p></div>
         <div><h2>Delivery coverage</h2><p>{area}</p><Link to="/shop">Check my area &rarr;</Link></div>
-        <div><h2>Customer support</h2><Link to="/about/help">Get help with an order &rarr;</Link><BrandContacts /></div>
+        <div><h2>Customer support</h2><Link to="/about/help">Get help with an order &rarr;</Link></div>
       </section>
     </main>
-    <footer><span>&copy; {new Date().getFullYear()} {brand.name}. {brand.footer}</span>
-      <Link to="/about/delivery">Delivery</Link><Link to="/about/privacy">Privacy</Link>
-      <Link to="/about/contact">Contact</Link></footer>
-  </div>;
+  </div><Footer landing /></>;
 }
