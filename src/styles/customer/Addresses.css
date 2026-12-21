@@ -1194,7 +1194,7 @@
 }
 
 .organigo-address-choice .organigo-address-label-option:focus-visible {
-  outline: 2px solid var(--org-orange);
+  outline: 2px solid var(--brand-primary,#16823b);
   outline-offset: 3px;
 }
 

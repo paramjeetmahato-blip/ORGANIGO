@@ -150,3 +150,11 @@ Single-pack approval and location-based shelves implemented. Pending linked raw 
 ## Fresh packs (2026-12-21)
 
 Whole, peeled, sliced, diced, chopped and grated packs now share store gram stock. Future work includes actual waste records, expiry and recipes.
+
+## Responsive catalogue review (2026-12-21)
+
+Responsive category and catalogue screens ready for local design review. Check real staff accounts before release.
+
+### Customer preview (21 Dec 2026)
+
+First guest root visit now shows the landing page on mobile and desktop. Repeat visits open shopping. Direct shop and product links stay accessible. Reviewed 17 isolated listings across 12 categories, including two gram-based products. Test charges are local only.

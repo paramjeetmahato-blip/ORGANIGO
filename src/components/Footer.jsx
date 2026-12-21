@@ -111,6 +111,11 @@ function Footer() {
     });
   };
 
+  const departments=<nav className="footer-departments" aria-label="Shop departments">
+    <Link to="/fresh" onClick={scrollToTop}>Fresh</Link>
+    <Link to="/food" onClick={scrollToTop}>Food</Link>
+    <Link to="/market" onClick={scrollToTop}>Market</Link>
+  </nav>;
   return (
     <footer className="organigo-footer">
       {/* MOBILE BRAND FOOTER */}
@@ -128,6 +133,12 @@ function Footer() {
 
   </div>
 
+  {departments}
+  <nav className="footer-help" aria-label="Customer care">
+    <Link to="/about/delivery">Delivery</Link>
+    <Link to="/about/help">Get help</Link>
+    <Link to="/about/privacy">Privacy</Link>
+  </nav>
   <details className="og-mobile-footer-details">
 
     <summary>
@@ -173,7 +184,7 @@ function Footer() {
       </div>
 
       <div className="og-mobile-footer-copyright">
-        © {new Date().getFullYear()} {brand.name}.
+          &copy; {new Date().getFullYear()} {brand.name}.
         {brand.footer}
       </div>
 
@@ -187,6 +198,7 @@ function Footer() {
 
         {/* MAIN FOOTER LINKS */}
 
+        {departments}
         <div className="og-footer-main">
 
           {/* USEFUL LINKS */}
@@ -297,7 +309,7 @@ function Footer() {
         <div className="og-footer-bottom">
 
           <p>
-            © {new Date().getFullYear()} {brand.name}.
+              &copy; {new Date().getFullYear()} {brand.name}.
             {brand.footer}
           </p>
 

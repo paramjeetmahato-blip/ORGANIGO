@@ -1,3 +1,7 @@
+import {modeFor} from "./entry.mjs";
+export function shelfFor(name="") {
+  return modeFor(name,serviceFor(name));
+}
 export function serviceFor(category) {
   const key = category.toLowerCase().replace(/[-_]+/g, " ");
   if (/\btiffins?\b/.test(key)) return "School Tiffin";

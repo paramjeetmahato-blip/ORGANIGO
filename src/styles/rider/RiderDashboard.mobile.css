@@ -86,3 +86,22 @@
     min-width: 0;
   }
 }
+
+@media(max-width:767px){
+ .rider-dashboard .rider-header {gap:10px!important;margin:0 0 14px!important}
+ .rider-dashboard .rider-header p {display:none}
+ .rider-dashboard .rd-eyebrow {font-size:11px;letter-spacing:1px;text-transform:uppercase}
+ .rider-dashboard .rd-header-actions {display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:7px}
+ .rider-dashboard .rd-header-actions button {padding:8px!important;font-size:13px!important}
+ .rider-dashboard .rd-welcome {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:16px;gap:14px;margin:12px 0;border-radius:14px;overflow-wrap:anywhere}
+ .rider-dashboard .rd-welcome :is(h2,h3) {font-size:17px;line-height:1.3;margin:6px 0}
+ .rider-dashboard .rd-welcome small {font-size:10px;letter-spacing:.6px}
+ .rider-dashboard .rider-tabs {gap:4px;margin:14px 0}
+ .rider-dashboard .rider-tabs button {font-size:12px;padding:8px 4px}
+ .rider-dashboard .rider-order-grid>* {min-width:0;overflow-wrap:anywhere}
+ .rider-dashboard .rd-mobile-nav {padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:40}
+ .rider-dashboard .rd-mobile-nav button {min-width:0;min-height:48px;font-size:clamp(11px,3.2vw,13px)}
+ .rider-dashboard .rd-mobile-nav button.selected {box-shadow:inset 0 3px #16823b}
+ .rider-dashboard .rd-profile-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow-wrap:anywhere}
+ .rider-dashboard .rd-profile-grid>div {padding:10px;min-width:0}
+}

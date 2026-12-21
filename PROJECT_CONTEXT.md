@@ -132,3 +132,11 @@ Super Admin reviews /super-admin/catalog. Store requests hold inactive master re
 ## Fresh packs (2026-12-21)
 
 StorePrice holds options with unique IDs. Cart uses these IDs. Orders retain parent, net and raw grams, preparation time and cutting fee. Estimated trim uses yield rounded up to whole raw grams.
+
+## Responsive catalogue review (2026-12-21)
+
+Department filters use category names and shared shopping rules. Existing database categories remain authoritative.
+
+### Customer preview (21 Dec 2026)
+
+First guest root visit now shows the landing page on mobile and desktop. Repeat visits open shopping. Direct shop and product links stay accessible. Reviewed 17 isolated listings across 12 categories, including two gram-based products. Test charges are local only.

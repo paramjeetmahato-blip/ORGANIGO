@@ -9,7 +9,7 @@
   accent-color:var(--brand-primary);
 }
 #root :is(.customer-layout,.og-corporate-layout,.auth-page,.tester-access) :is(a,button,input,select,textarea):focus-visible:not(:where(.customer-signin .phone-input-wrapper input)){
-  outline:3px solid var(--brand-secondary);
+  outline:2px solid var(--brand-primary,#16823b);
   outline-offset:3px;
 }
 #root :is(.customer-layout,.og-corporate-layout) :is(.organigo-account-page,.addresses-page,.my-orders-page,.tracking-page,.account-privacy-page,.help-page,.cart-shell,.og-corporate-main){

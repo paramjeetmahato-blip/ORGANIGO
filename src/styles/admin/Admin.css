@@ -1485,7 +1485,7 @@
 .admin-layout button:focus-visible,
 .admin-layout input:focus-visible,
 .admin-layout select:focus-visible {
-  outline: 2px solid var(--orange);
+  outline: 2px solid var(--brand-primary,#16823b);
   outline-offset: 3px;
 }
 

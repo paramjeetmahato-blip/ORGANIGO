@@ -1,6 +1,7 @@
 import AdvancedProductConfig from "../components/AdvancedProductConfig";
 import { useRequestIdentity } from "../hooks/useRequestIdentity";
 import { formatFixedPrice as formatPrice } from "../../utils/formatters.mjs";
+import {shelfFor} from "../../utils/storeCatalog";
 import { matchPhoto, inventoryMatch } from "../../utils/productPhotos.mjs";
 import { SharedStock, MasterRates } from "./StoreCommerce";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -78,7 +79,7 @@ function ProductInventory({stores, selected, select, ...props}) {
         {stores.map(store=><option value={store._id} key={store._id}>{store.branchName} - {store.branchCode}</option>)}
       </select>
     </label>}
-    {!props.startAdd && <SharedStock key={branchId} branchId={branchId}/>}
+    {!props.startAdd && <SharedStock key={"stock-"+branchId} branchId={branchId}/>}
     <BranchProducts key={branchId} branchId={branchId} {...props}/>
   </div>;
 }
@@ -90,6 +91,7 @@ function BranchProducts({
   const [showForm,setShowForm] = useState(startAdd && canManageProducts);
   const [advanced,setAdvanced] = useState(false);
   const [group,setGroup] = useState(service);
+  const [department,setDepartment]=useState("All");
   const [stockFilter,setStockFilter] = useState("");
   const [imageBusy,setImageBusy] = useState(false);
   const token = getToken();
@@ -287,7 +289,7 @@ function BranchProducts({
     return categories
       .filter(
         (item) =>
-          getParentId(item) === form.categoryId &&
+          form.categoryId && getParentId(item) === form.categoryId &&
           item.isActive
       )
       .sort((a, b) => a.name.localeCompare(b.name));
@@ -780,25 +782,26 @@ function BranchProducts({
   // =====================================
 
   const filteredProducts = useMemo(() => {
-    return products.filter(product => inventoryMatch(product, search, master ? "" : stockFilter)
+    return products.filter(product => (department==="All" || shelfFor(product.category)===department) && inventoryMatch(product, search, master ? "" : stockFilter)
       && (!master || !stockFilter || product.reviewState === stockFilter)
       && (filterType === "all" || product.productType === filterType));
-  }, [products, search, filterType, stockFilter, master]);
+  }, [products, search, filterType, stockFilter, master, department]);
 
   // =====================================
   // SUMMARY
   // =====================================
 
+  const scopedProducts=department==="All"?products:products.filter(p=>shelfFor(p.category)===department);
   const counters = master ? [
-    ["", "All products", products.length],
+    ["", "All products", scopedProducts.length],
     ...["Pending","Approved","Disabled","Rejected"].map(title => [
-      title.toUpperCase(), title, products.filter(p => p.reviewState === title.toUpperCase()).length
+      title.toUpperCase(), title, scopedProducts.filter(p => p.reviewState === title.toUpperCase()).length
     ])
   ] : [
-    ["", "All products", products.length],
-    ["low", "Low stock (5 or fewer)", products.filter(p=>Number(p.stock||0)<=5).length],
-    ["empty", "Out of stock", products.filter(p=>!Number(p.stock)).length],
-    ["missing", "Missing photo", products.filter(p=>!p.image).length],
+    ["", "All products", scopedProducts.length],
+    ["low", "Low stock (5 or fewer)", scopedProducts.filter(p=>Number(p.stock||0)<=5).length],
+    ["empty", "Out of stock", scopedProducts.filter(p=>!Number(p.stock)).length],
+    ["missing", "Missing photo", scopedProducts.filter(p=>!p.image).length],
   ];
 
   return (
@@ -828,6 +831,10 @@ function BranchProducts({
 
       {/* SUMMARY */}
 
+      {!showForm && <div className="catalog-tabs" aria-label="Filter products">
+        {["All","Fresh","Food","Market"].map(name=><button key={name} type="button" aria-pressed={department===name}
+          onClick={()=>setDepartment(name)}>{name}</button>)}
+      </div>}
       {!showForm && <div className="pi-summary-grid pi-inventory-counts">
         {counters.map(([key,title,count])=><button key={title} className="pi-summary-card"
           aria-pressed={stockFilter===key} onClick={()=>{setStockFilter(key);setSearch("");setFilterType("all")}}>
@@ -835,7 +842,8 @@ function BranchProducts({
         </button>)}
       </div>}
 
-      {master && !showForm && <MasterRates key={products.map(p=>p.updatedAt).join()}/>}
+      {master && !showForm && <details className="catalog-defaults"><summary>Set store pricing &amp; stock</summary>
+        <MasterRates key={products.map(p=>p.updatedAt).join()}/></details>}
       {showForm && <div className="pi-card">
         <form onSubmit={handleSubmit}>
           <div className="st-head"><h2>{group || "Product details"}</h2>
@@ -876,11 +884,12 @@ function BranchProducts({
               >
                 <option value="">Select Category</option>
 
-                {choices.map((category) => (
-                  <option key={category._id} value={category._id}>
-                    {category.name}
-                  </option>
-                ))}
+                {["Fresh","Food","Market"].map(name=>{
+                  const rows=choices.filter(category=>shelfFor(category.name)===name);
+                  return rows.length>0 && <optgroup key={name} label={name}>
+                    {rows.map(category=><option key={category._id} value={category._id}>{category.name}</option>)}
+                  </optgroup>;
+                })}
               </select>
             </div>
 
@@ -1517,7 +1526,7 @@ function BranchProducts({
         <div className="pi-section-heading">
           <div>
             <h2>{counters.find(([key])=>key===stockFilter)?.[1]} ({filteredProducts.length})</h2>
-            <p>View and manage your product inventory.</p>
+            <p>{department==="All"?"All departments":department}</p>
           </div>
 
           <button
@@ -1612,7 +1621,7 @@ function BranchProducts({
                       {product.pricingMode || "Single"}
                     </td>
 
-                    <td>{formatPrice(product.price)}</td>
+                    <td><span className="mobile-sort">{master?"Reference ":"Price "}</span>{formatPrice(product.price)}</td>
 
                     <td>
                       <span

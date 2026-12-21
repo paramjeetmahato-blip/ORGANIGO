@@ -1,0 +1,72 @@
+
+.studio .catalog-title,.studio .catalog-tabs,.studio .owner-shortcuts {display:flex;align-items:center;gap:8px}
+.studio .catalog-title {justify-content:space-between;flex-wrap:wrap}
+.studio .catalog-title h1 {font-size:clamp(22px,3vw,30px);margin:0;color:#194c32}
+.studio .catalog-title p {font-size:14px;color:#56685c;margin:5px 0}
+.studio .catalog-tabs,.studio .owner-shortcuts {background:#e9f0e9;border-radius:12px;padding:4px;gap:3px;margin:14px 0}
+.studio :is(.catalog-tabs,.owner-shortcuts) button {flex:1;min-width:0;min-height:42px;padding:4px;background:none;border:0;border-radius:9px;font:inherit;font-weight:650;color:#345244;cursor:pointer;font-size:14px}
+.studio .catalog-tabs button[aria-pressed=true],.studio .owner-shortcuts button {background:white;color:#126239;box-shadow:0 1px 4px #19351c15}
+.studio :is(.catalog-tabs,.owner-shortcuts) button:hover {background:#dbe9d8}
+.studio .catalog-search {width:100%;border:1px solid #cedbd3;border-radius:9px;padding:12px;font-size:16px;margin-bottom:14px}
+.studio .catalog-defaults {background:white;border:1px solid #dfe8df;border-radius:12px;padding:14px;margin:12px 0}
+.studio .catalog-defaults summary {font-weight:650;color:#194c32;cursor:pointer}
+.studio .category-form-card {scroll-margin-top:84px}
+.studio .mobile-sort {display:none}
+.studio .workspace-shortcuts {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:10px;margin-top:16px}
+.studio .employee-workspace-home .workspace-shortcuts button {display:flex;justify-content:space-between;align-items:center;background:#f5f9f4;color:#194c32;border:1px solid #dce8dc;border-radius:10px;padding:14px;text-align:left;min-height:54px;margin:0}
+.studio .workspace-shortcuts button:after {content:"\203a";font-size:20px}
+@media(max-width:850px){
+ .studio .st-page {min-width:0;padding-inline:12px}
+ .studio .st-bar {gap:6px;padding-inline:10px}
+ .studio .st-bar>a {display:none}
+ .studio .st-bar>strong {min-width:0;line-height:1.25}
+ .studio .st-bar .st-primary {white-space:nowrap;padding:8px;font-size:12px}
+ .studio :is(.sam-heading,.sam-actions) {flex-wrap:wrap;max-width:100%;min-width:0}
+ .studio .sam-heading {display:grid;grid-template-columns:minmax(0,1fr)}
+ .studio .sam-actions>* {white-space:normal;max-width:100%}
+ .studio .st-footer {gap:12px;flex-wrap:wrap;padding:14px}
+ .studio .category-management {gap:8px;padding:0}
+ .studio .category-card-heading p,.studio .pi-section-heading p,.studio .catalog-title p {display:none}
+ .studio :is(.category-card-heading,.pi-section-heading,.catalog-title) {display:flex;flex-direction:row;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+ .studio .category-page-header h1,.studio .product-inventory h1 {font-size:21px}
+ .studio .catalog-title .category-save-btn {width:auto;padding:10px 12px;font-size:13px}
+ .studio :is(.category-list-card,.pi-card,.category-form-card) {padding:12px;min-width:0}
+ .studio :is(.category-table-wrapper,.pi-table-wrapper) {overflow:visible;border:none}
+ .studio :is(table.pi-table,table.category-table),.studio :is(.pi-table,.category-table) tbody {display:block;width:100%;min-width:0!important}
+ .studio :is(.pi-table,.category-table) thead {display:none}
+ .studio :is(.pi-table,.category-table) tbody tr {display:flex;align-items:center;flex-wrap:wrap;gap:5px 12px;padding:14px 0;border-top:1px solid #dce6de}
+ .studio :is(.pi-table,.category-table) tbody tr td {display:block;min-width:0;width:auto;border:0;background:none;padding:0;white-space:normal;font-size:13px;overflow-wrap:anywhere}
+ .studio :is(.pi-table,.category-table) tr td:is(:first-child,:last-child) {flex-basis:100%}
+ .studio :is(.category-actions,.pi-table-actions) {display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+ .studio :is(.category-actions,.pi-table-actions) button {min-height:42px;flex:1;font-size:13px;padding:7px;text-transform:capitalize}
+ .studio :is(.category-name-cell,.pi-product-cell,.pi-product-cell>div) {min-width:0;white-space:normal}
+ .studio .pi-product-cell small {display:block}
+ .studio .category-table .category-main-row td:nth-child(3),.studio .pi-table tr td:nth-child(4) {display:none}
+ .studio .mobile-sort {display:inline;color:#66736b}
+ .studio .product-inventory .pi-inventory-counts {display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+ .studio .pi-inventory-counts button.pi-summary-card {display:flex;flex-direction:row;align-items:center;gap:6px;min-height:42px;flex:1 0 auto;justify-content:center;padding:7px 9px;border-radius:9px}
+ .studio .pi-inventory-counts button.pi-summary-card :is(span,strong) {font-size:13px;margin:0}
+ .studio .pi-inventory-counts button[aria-pressed=true] {background:#e4eddd}
+ .studio .pi-toolbar {display:grid;grid-template-columns:minmax(0,1fr)}
+ .studio .pi-toolbar>* {width:100%;min-width:0}
+ .studio .owner-shortcuts {margin:0 0 14px}
+}
+
+.studio .sam-page {grid-template-columns:minmax(0,1fr);min-width:0}
+.studio .sam-page>* {min-width:0}
+@media(max-width:760px){
+ .studio .product-inventory .pi-header {display:flex;flex-direction:row;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+ .studio .product-inventory .pi-header p {display:none}
+ .studio .product-inventory .pi-header button {width:auto;padding:8px 10px;min-height:44px;font-size:13px}
+ .studio .product-inventory .pi-table .pi-product-cell {gap:10px}
+ .studio .product-inventory .pi-table .pi-product-cell img {width:56px;height:56px;object-fit:contain;padding:0}
+ .studio .pi-card .pi-section-heading {margin-bottom:10px}
+ .studio .category-list-card .category-name-cell strong,.studio .pi-product-cell strong {font-size:15px}
+ .studio .sam-page .sam-actions button {min-height:44px}
+}
+
+@media(max-width:760px){
+  .studio .pil-page {grid-template-columns:minmax(0,1fr)}
+  .studio .pil-page :is(section,div,input,button,select) {min-width:0;max-width:100%}
+  .studio .pil-page .pil-heading {gap:10px}
+}

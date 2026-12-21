@@ -103,3 +103,7 @@ Review requires superadmin and current timestamp. Branch permissions guard rates
 ## Fresh packs (2026-12-21)
 
 Server validates quantities, costs and store scope. Reprices against saved options and checks combined stock. Tests use temporary local data only.
+
+## Responsive catalogue review (2026-12-21)
+
+Product form and approval checks used disposable local inventory only. No Atlas changes or auth changes.

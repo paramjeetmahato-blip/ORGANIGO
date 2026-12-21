@@ -103,3 +103,7 @@ Reused product forms, shared stock editor and customer grid. No files deleted. N
 ## Fresh packs (2026-12-21)
 
 Reused existing price editor, listing, cart, order and stock transaction. No deleted files or automatic inventory conversions.
+
+## Responsive catalogue review (2026-12-21)
+
+Shared department mapping and responsive admin styles across category and product lists.

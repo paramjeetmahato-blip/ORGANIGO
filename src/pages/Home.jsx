@@ -920,9 +920,12 @@ function Home() {
           </h3>
 
           {typeof product.description === "string" && product.description.trim() && <p className="catalog-card-description">{product.description}</p>}
-          {storefront && <span className="shop-stock">{stock <= 3 ? `Only ${stock} left` : "In stock"}</span>}
+          {storefront && <span className="shop-stock" data-low={stock<=3}>{stock <= 3 ? `Only ${stock} left` : "In stock"}</span>}
           <p className="product-unit">
             {product.quantity}
+            {product.packs?.some(option => option.cuttingPaise > 0) && <small className="cut-note">
+              Cutting from &#8377;{Math.min(...product.packs.filter(option => option.cuttingPaise > 0).map(option => option.cuttingPaise)) / 100} per pack
+            </small>}
             {product.storeName && <small className="seller-label">{product.storeName}</small>}
           </p>
 
@@ -1047,8 +1050,10 @@ function Home() {
     shelves.get(name).push(product);
     if (!groups.get(name)?.image) groups.set(name, product);
   }
+  const featured = filteredProducts.find(item => item.image && item.stock > 0 && item.isSpecial)
+    || [...groups.values()].find(item => item.image && item.stock > 0);
   const hasArea = overview && Boolean(readLocation());
-  const heading = {Fresh:"Fruit & vegetables", Food:"Lunch & tiffin", Market:"Groceries & home care"}[mode];
+  const heading = {Fresh:"Fruit & vegetables", Food:"Meals & tiffin", Market:"Groceries & home care"}[mode];
   const alternatives = overview && !loading && !error
     ? modes.filter(item => item.name !== mode && published.some(p =>
       p.stock > 0 && modeFor(p.category, serviceFor(p.category)) === item.name)) : [];
@@ -1077,12 +1082,16 @@ function Home() {
             <div>
               <small>{brand.name} &nbsp; / &nbsp; {mode}</small>
               <h1>{heading}</h1>
-              <p>{{Fresh:"Pick whole produce or explore ready-to-use cuts.",Food:"Find meals for your lunch break or school day.",Market:"Restock your kitchen and everyday essentials."}[mode]}</p>
+              <p>{{Fresh:"Pick whole produce or explore ready-to-use cuts.",Food:"Browse lunch plates, kitchen meals and school tiffins.",Market:"Restock your kitchen and everyday essentials."}[mode]}</p>
               {groups.size > 0 && <button type="button" onClick={chooseLocation}>{hasArea ? "Change location" : "Set delivery location"} <span aria-hidden="true">&rarr;</span></button>}
             </div>
-            <a className="shop-photo-link" href={groups.size ? "#shop-categories" : "#shop-products"} aria-label={"Explore " + mode}>
-              <DepartmentPhoto name={mode} width={1200} desktop priority />
-            </a>
+            {featured ? <Link className="shop-photo-link shop-highlight" aria-label={"View " + featured.name} to={`/product/${featured.id}`} state={{product:featured}}>
+              <SafeImage src={featured.image} extras={featured.images} alt="" />
+              <span>View product &rarr;</span>
+
+            </Link> : <a className="shop-photo-link" href="#shop-products" aria-label={"Explore " + mode}>
+              <DepartmentPhoto name={mode} width={1200} priority />
+            </a>}
           </section>
           {!loading && !error && partners.size > 0 && <nav className="shop-partners" aria-label="Partner stores">
             <strong>Partner stores</strong>
@@ -1314,7 +1323,7 @@ function Home() {
         >
           {overview && !loading && !error && filteredProducts.length>0 &&
             <div className="shop-list-controls">
-              <div><h2>{mode === "Food" ? "Lunch & tiffin" : mode === "Fresh" ? "Fresh picks" : "Groceries & essentials"}</h2>
+              <div><h2>{mode === "Food" ? "Meals & tiffin" : mode === "Fresh" ? "Fresh picks" : "Groceries & essentials"}</h2>
                 <small aria-live="polite">{filteredProducts.length} in stock</small></div>
               {sortControl}
             </div>}

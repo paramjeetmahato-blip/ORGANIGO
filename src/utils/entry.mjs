@@ -1,5 +1,5 @@
-export function showLanding(location, desktop, authenticated) {
-  return desktop && !authenticated && location.pathname === "/" &&
+export function showLanding(location, seen, authenticated) {
+  return !seen && !authenticated && location.pathname === "/" &&
     !location.search && !location.hash && !location.state && location.key === "default";
 }
 
@@ -19,8 +19,8 @@ export function isShop(path) {
 }
 
 export function modeFor(category, service) {
-  if (service === "School Tiffin" || /\b(lunch|tiffins?|meals?|restaurant|kitchen meals)\b/i.test(category)) return "Food";
-  if (service !== "Grocery" || /^(fruits?(&| and | & )vegetables?|fruits?|vegetables?|custom cutting)$/i.test(category)) return "Fresh";
+  if (/^food$/i.test(category) || service === "School Tiffin" || /\b(lunch|tiffins?|meals?|restaurants?|kitchen meals)\b/i.test(category)) return "Food";
+  if (/^(fresh|fresh fruits?|fresh vegetables?|fresh juices?|juices)$/i.test(category) || service !== "Grocery" || /^(fruits?(&| and | & )vegetables?|fruits?|vegetables?|custom cutting)$/i.test(category)) return "Fresh";
   return "Market";
 }
 

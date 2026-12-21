@@ -157,7 +157,8 @@ export async function createProductImageVariants(file) {
 // Existing upload compatibility.
 export async function compressProductImage(file) {
   return withDecodedImage(file, async image => {
-    for (const size of [800, 640, 480]) {
+    const longest = Math.max(image.naturalWidth, image.naturalHeight);
+    for (const size of new Set([800, 640, 480].map(limit => Math.min(limit, longest)))) {
       const result = await optimize(image, {
         size,
         targetBytes: 120 * 1024

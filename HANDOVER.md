@@ -116,3 +116,11 @@ Check the authenticated forms and configured image provider before launch. No li
 ## Fresh packs (2026-12-21)
 
 Use Shared product on an approved listing with empty stock and no prior pack orders. Switching to grams is permanent. Confirm mobile layout and real store configuration before launch. Contribution excludes overhead, taxes and delivery.
+
+## Responsive catalogue review (2026-12-21)
+
+Review 360, 390 and 1440 px captures. Check custom category names before installing any starter categories. Some staff responses were simulated.
+
+### Customer preview (21 Dec 2026)
+
+First guest root visit now shows the landing page on mobile and desktop. Repeat visits open shopping. Direct shop and product links stay accessible. Reviewed 17 isolated listings across 12 categories, including two gram-based products. Test charges are local only.

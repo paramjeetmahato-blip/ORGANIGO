@@ -3,7 +3,7 @@
 .rider-tabs button { border:1px solid #d6e4da; background:white; color:#245436; padding:12px 18px; border-radius:10px; font:inherit; cursor:pointer; }
 .rider-tabs button[aria-pressed="true"] { background:#16823b; color:white; border-color:#16823b; }
 .rider-directions { display:block; text-align:center; padding:12px; border:1px solid #16823b; color:#16823b; border-radius:8px; text-decoration:none; font-weight:600; }
-.rider-dashboard button:focus-visible,.rider-dashboard a:focus-visible { outline:3px solid #ff8a00; outline-offset:2px; }
+.rider-dashboard button:focus-visible,.rider-dashboard a:focus-visible { outline:2px solid var(--brand-primary,#16823b); outline-offset:2px; }
 .rider-dashboard button:disabled { opacity:.6; cursor:wait; }
 
 

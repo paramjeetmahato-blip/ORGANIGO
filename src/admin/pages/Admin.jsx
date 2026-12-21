@@ -12,6 +12,7 @@ import { useState, useEffect, useCallback } from "react";
 import Operations from "../Operations";
 import { showOperations } from "../utils/workspaceAccess.mjs";
 import Workspace from "../Workspace";
+import "../../styles/admin/MobileWorkspace.css";
 import {
   canAccessTab,
   hasPermission,
@@ -627,8 +628,7 @@ function Panel({
           <section className="employee-workspace-home">
             <h1>{roleLabel(employeeRole)} Workspace</h1>
             <p>Welcome, {currentUser.name}.</p>
-            <p>Assigned store: {stores?.[0]?.branchName}</p>
-            <p>Select an available department from the menu.</p>
+            <div className="workspace-shortcuts">
 
             {menuItems.filter(item =>
               !["dashboard","about"].includes(item.id)
@@ -639,6 +639,7 @@ function Panel({
               </button>
             ))}
 
+            </div>
             {!menuItems.some(item =>
               !["dashboard","about"].includes(item.id)
             ) && <p>
@@ -651,6 +652,10 @@ function Panel({
         canViewOperations && (
         <Operations permissions={permissions} orders={orders} stores={stores} partner={partner} franchise={franchise} refresh={fetchOrders} onChangeTab={changeTab} loading={ordersLoading} error={ordersError}/>
       )}
+      {activeTab === "dashboard" && isSuperAdmin && <nav className="owner-shortcuts" aria-label="Shop management">
+        {[["categories","Categories"],["master","Catalogue"],["store-admins","Stores"]].map(([key,label])=>
+          <button key={key} onClick={()=>changeTab(key)}>{label}</button>)}
+      </nav>}
       {activeTab === "dashboard" && isSuperAdmin && (
         <Dashboard
           currentUser={currentUser}

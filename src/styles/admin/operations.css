@@ -197,7 +197,7 @@
 }
 
 .ops button:focus-visible {
-  outline: 3px solid #ff8a00;
+  outline: 2px solid var(--brand-primary,#16823b);
   outline-offset: 3px;
 }
 

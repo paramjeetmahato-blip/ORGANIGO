@@ -1,3 +1,4 @@
+import {shelfFor} from "../../utils/storeCatalog";
 import { categoryMaster } from "../../utils/categoryMaster";
 import { notifyCatalogChange } from "../../utils/storeCatalog";
 import React, { useEffect, useState, useCallback, useMemo } from "react";
@@ -58,6 +59,9 @@ function CategoryManagement() {
   };
 
   const [form, setForm] = useState(initialForm);
+  const [department,setDepartment]=useState("All");
+  const [query,setQuery]=useState("");
+  const [open,setOpen]=useState(false);
   const [editingId, setEditingId] = useState(null);
   const [imagePreview, setImagePreview] = useState("");
 
@@ -251,7 +255,7 @@ function CategoryManagement() {
 
   const resetForm = () => {
     setForm(initialForm);
-    setEditingId(null);
+    setEditingId(null);setOpen(false);
     setImagePreview("");
   };
 
@@ -372,7 +376,8 @@ function CategoryManagement() {
   // =====================================
 
   const handleEdit = (category) => {
-    setEditingId(category._id);
+    setOpen(true);setEditingId(category._id);
+    requestAnimationFrame(()=>document.querySelector(".category-form-card")?.scrollIntoView({block:"start"}));
 
     setForm({
       name: category.name || "",
@@ -452,6 +457,10 @@ function CategoryManagement() {
   // CATEGORY ROW
   // =====================================
 
+  const matches = item => item.name.toLowerCase().includes(query.trim().toLowerCase());
+  const visible=categoryTree.mainCategories.filter(item =>
+    (department==="All" || shelfFor(item.name)===department) && (matches(item)||item.children.some(matches)));
+  const detached=categoryTree.unassignedCategories.filter(item=>department==="All"&&matches(item));
   const renderCategoryRow = (category, isSubCategory = false) => {
     return (
       <tr
@@ -469,7 +478,7 @@ function CategoryManagement() {
             }`}
           >
             {isSubCategory && (
-              <span className="category-tree-line">└──</span>
+              <span className="category-tree-line" aria-hidden="true">&rsaquo;</span>
             )}
 
             {category.image ? (
@@ -479,7 +488,7 @@ function CategoryManagement() {
               />
             ) : (
               <div className="category-placeholder">
-                {isSubCategory ? "📁" : "📂"}
+                {category.name.slice(0,1)}
               </div>
             )}
 
@@ -489,7 +498,7 @@ function CategoryManagement() {
 
         <td>
           <span className="category-type-badge">
-            {isSubCategory ? "Subcategory" : "Main Category"}
+            {isSubCategory ? "Subcategory" : shelfFor(category.name)}
           </span>
         </td>
 
@@ -501,7 +510,7 @@ function CategoryManagement() {
             : "—"}
         </td>
 
-        <td>{category.sortOrder ?? 0}</td>
+        <td><span className="mobile-sort">Order </span>{category.sortOrder ?? 0}</td>
 
         <td>
           <span
@@ -545,26 +554,15 @@ function CategoryManagement() {
 
       {/* HEADER */}
 
-      <div className="category-page-header">
-        <div>
-          <span className="category-eyebrow">
-            ORGANIGO MANAGEMENT
-          </span>
-
-          <h1>Category Management</h1>
-
-          <p>
-            Manage your product categories and subcategories.
-          </p>
-        </div>
-
-        <div className="category-total">
-          <button type="button" className="category-save-btn" disabled={saving || loading} onClick={installDefaults}>{saving ? "Working..." : "Install Default Categories"}</button>
-          <strong>{categories.length}</strong>
-          <span>Total Categories</span>
-        </div>
+      <div className="catalog-title">
+        <div><h1>Categories</h1><p>Organise your storefront by department.</p></div>
+        <button type="button" className="category-save-btn" disabled={saving} onClick={()=>{resetForm();setOpen(!open)}}>
+          {open?"Close form":"+ Add category"}</button>
       </div>
-
+      <div className="catalog-tabs" aria-label="Filter categories">
+        {["All","Fresh","Food","Market"].map(name=><button key={name} type="button" aria-pressed={department===name}
+          onClick={()=>setDepartment(name)}>{name}</button>)}
+      </div>
       {/* MESSAGES */}
 
       {error && (
@@ -581,7 +579,7 @@ function CategoryManagement() {
 
       {/* CATEGORY FORM */}
 
-      <div className="category-form-card">
+      {open && <div className="category-form-card">
         <div className="category-card-heading">
           <div>
             <h2>
@@ -605,11 +603,16 @@ function CategoryManagement() {
                 name="name"
                 value={form.name}
                 onChange={handleChange}
+                list="category-suggestions"
                 placeholder="Example: Fruits"
                 required
               />
             </div>
 
+            <datalist id="category-suggestions">
+              {[...new Set(categoryMaster.map(row=>row[0]))].filter(name=>department==="All" || shelfFor(name)===department)
+                .map(name=><option key={name} value={name}/>)}
+            </datalist>
             <div className="category-field">
               <label>Parent Category</label>
 
@@ -628,6 +631,7 @@ function CategoryManagement() {
                     </option>
                   ))}
               </select>
+              {form.name.trim() && <small>Storefront · {shelfFor(categoryTree.mainCategories.find(p=>p._id===form.parentCategory)?.name || form.name.trim())}</small>}
             </div>
 
             <div className="category-field">
@@ -703,16 +707,16 @@ function CategoryManagement() {
             )}
           </div>
         </form>
-      </div>
+      </div>}
 
       {/* CATEGORY TREE LIST */}
 
       <div className="category-list-card">
         <div className="category-card-heading">
           <div>
-            <h2>All Categories</h2>
+            <h2>{department==="All"?"All categories":department} ({visible.length+detached.length})</h2>
             <p>
-              Main categories and their subcategories.
+              Subcategories follow their parent department.
             </p>
           </div>
 
@@ -726,15 +730,16 @@ function CategoryManagement() {
           </button>
         </div>
 
+        <input type="search" className="catalog-search" value={query} onChange={e=>setQuery(e.target.value)}
+          placeholder="Search categories and subcategories" aria-label="Search categories"/>
         {loading ? (
           <div className="category-empty">
             Loading categories...
           </div>
-        ) : categories.length === 0 ? (
+        ) : !visible.length && !detached.length ? (
           <div className="category-empty">
-            <span>📂</span>
             <h3>No Categories Found</h3>
-            <p>Create your first category above.</p>
+            <p>Change the filter or add a category.</p>
           </div>
         ) : (
           <div className="category-table-wrapper">
@@ -743,7 +748,7 @@ function CategoryManagement() {
               <thead>
                 <tr>
                   <th>Category</th>
-                  <th>Type</th>
+                  <th>Department</th>
                   <th>Parent</th>
                   <th>Sort Order</th>
                   <th>Status</th>
@@ -752,7 +757,7 @@ function CategoryManagement() {
               </thead>
 
               <tbody>
-                {categoryTree.mainCategories.map((mainCategory) => (
+                {visible.map((mainCategory) => (
                   <React.Fragment key={mainCategory._id}>
                     {renderCategoryRow(mainCategory)}
 
@@ -762,7 +767,7 @@ function CategoryManagement() {
                   </React.Fragment>
                 ))}
 
-                {categoryTree.unassignedCategories.map(
+                {detached.map(
                   (category) => renderCategoryRow(category, true)
                 )}
               </tbody>
@@ -772,6 +777,11 @@ function CategoryManagement() {
         )}
       </div>
 
+      <details className="catalog-defaults">
+        <summary>Starter categories</summary>
+        <p>Add missing categories for Fresh, Food and Market. Existing entries are preserved.</p>
+        <button type="button" className="category-save-btn" disabled={saving||loading} onClick={installDefaults}>Install missing categories</button>
+      </details>
     </section>
   );
 }

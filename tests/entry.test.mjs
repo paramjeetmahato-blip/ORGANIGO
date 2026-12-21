@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {department,isShop,showLanding,modes,modeFor,partnerStores} from '../src/utils/entry.mjs';
-test('Desktop guest landing does not intercept shopping, mobile, session or checkout',()=>{
+test('First guest visit shows landing on any screen and preserves deep links',()=>{
   const root={pathname:'/',key:'default'};
-  assert.equal(showLanding(root,true,false),true);
-  assert.equal(showLanding(root,false,false),false);
-  assert.equal(showLanding(root,true,true),false);
+  assert.equal(showLanding(root,true,false),false);
+  assert.equal(showLanding(root,false,false),true);
+  assert.equal(showLanding(root,false,true),false);
   for(const patch of [{pathname:'/cart'},{pathname:'/checkout'},{pathname:'/account'},{key:'returned'},{hash:'#invite'},{state:{openAccountDrawer:true}},...modes.map(m=>({pathname:m.to}))])
-    assert.equal(showLanding({...root,...patch},true,false),false);
+    assert.equal(showLanding({...root,...patch},false,false),false);
 });
 
 test("service links and category mapping",()=>{
@@ -27,4 +27,10 @@ test("service links and category mapping",()=>{
 test("only available partner sellers are listed once",()=>{
   const row={storeId:"one",storeName:"A",stock:1,isPartner:true};
   assert.deepEqual([...partnerStores([row,row,{...row,storeId:"two",stock:0},{...row,storeId:"three",isPartner:false},{...row,storeId:"four",isActive:false}])],[["one","A"]]);
+});
+
+test('Catalogue department names match shopping tabs',()=>{
+  for(const category of ['Lunch','Kitchen Meals','Restaurant Meals','School Tiffin']) assert.equal(modeFor(category,'Grocery'),'Food');
+  for(const category of ['Fresh Fruits','Fresh Vegetables','Fresh Juice']) assert.equal(modeFor(category,'Grocery'),'Fresh');
+  assert.equal(modeFor('Dairy','Grocery'),'Market');
 });

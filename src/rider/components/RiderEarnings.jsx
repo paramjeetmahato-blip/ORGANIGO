@@ -45,7 +45,7 @@ export default function RiderEarnings({
 
         const result = await response.json();
 
-        if (!response.ok || !result.success) {
+        if (!response.ok || !result.success || !result.totals || !result.wallet || !result.rates || !Array.isArray(result.earnings) || !Array.isArray(result.withdrawals)) {
           throw new Error(
             result.message || "Unable to load earnings."
           );

@@ -120,7 +120,7 @@ function Header() {
   const narrow = useSyncExternalStore(watchScreen, () => compactScreen.matches);
   const [finding,setFinding]=useState(false);
   const compactAccount = isAccountPage && narrow;
-  const shopHeader = isShop(location.pathname) || isAccountPage;
+  const shopHeader = isShop(location.pathname) || isAccountPage || location.pathname.startsWith("/product/");
   const searchShop = query => {
     if (query.trim()) navigate("/shop", {state: {accountQuery:query.trim()}});
   };

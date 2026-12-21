@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useState } from "react";
 import API from "../services/api";
 import { Outlet, useLocation } from "react-router-dom";
 
@@ -14,13 +14,15 @@ import Home from "../pages/Home";
 const navigationOverride = import.meta.env.VITE_SHOW_TEST_BOTTOM_NAV;
 const showTestNavigation = navigationOverride === "true";
 
-const desktop = window.matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)");
-function watchDesktop(callback) {
-  desktop.addEventListener("change",callback);
-  return () => desktop.removeEventListener("change",callback);
-}
 function CustomerLayout() {
-  const wide = useSyncExternalStore(watchDesktop,()=>desktop.matches);
+  const [seen] = useState(() => {
+    try { return localStorage.getItem("organigoWelcomeSeen") === "1"; }
+    catch { return false; }
+  });
+  useEffect(() => {
+    try { localStorage.setItem("organigoWelcomeSeen", "1"); }
+    catch { /* Private browsing may block persistent storage. */ }
+  }, []);
   const location = useLocation();
   const isCartPage = location.pathname === "/cart";
 
@@ -57,7 +59,7 @@ function CustomerLayout() {
     location.pathname.startsWith("/checkout") ||
     location.pathname.startsWith("/about");
 
-  if (showLanding(location,wide,Boolean(getToken()))) return <Landing />;
+  if (showLanding(location,seen,Boolean(getToken()))) return <Landing />;
 
   // Cart drawer over Home
   if (isCartPage) {

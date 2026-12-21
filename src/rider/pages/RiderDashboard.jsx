@@ -305,12 +305,12 @@ function RiderDashboard() {
       <header style={styles.header} className="rider-header">
         <div>
           <span className="rd-eyebrow">
-            ORGANIGO DELIVERY NETWORK
+            ORGANIGO Rider
           </span>
           <h1 style={styles.heading}>
             {navigation.find(([key]) => key === section)?.[1]}
           </h1>
-          <p style={styles.subtitle}>Delivery Partner Dashboard</p>
+          <p style={styles.subtitle}>Delivery partner</p>
         </div>
 
         <div className="rd-header-actions">
@@ -330,7 +330,7 @@ function RiderDashboard() {
               profileLoading ? "Loading duty..." :
               !profile ? "Duty unavailable" :
               profile.dutyStatus === "ONLINE" ?
-                "Online - Go Offline" : "Offline - Go Online"}
+                "Online · Go offline" : "Offline · Go online"}
           </button>
 
           <button

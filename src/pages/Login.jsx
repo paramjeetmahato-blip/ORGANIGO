@@ -36,6 +36,7 @@ function Login({overlay = false}) {
   useLayoutEffect(() => {
     const element = dialog.current;
     element.showModal();
+    element.focus({preventScroll:true});
     return () => element.close();
   }, []);
   const brand = useBrand();
