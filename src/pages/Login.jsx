@@ -411,7 +411,7 @@ function Login({overlay = false}) {
 
           {step === "login" && !owner && !invite && (
             <div className="signin-cover" aria-hidden="true">
-              <DepartmentPhoto collection="cards" name="Food" width={320}/>
+              <DepartmentPhoto collection="cards" name="Kitchen" width={320}/>
               <DepartmentPhoto collection="login" name="Fresh" width={560} priority/>
               <img src="/services/grocery.jpg" alt="" />
               <img src="/services/fresh-cut.jpg" alt="" />

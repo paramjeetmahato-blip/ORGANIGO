@@ -55,7 +55,7 @@ function CategoryManagement() {
     description: "",
     image: "",
     parentCategory: "",
-    sortOrder: 0,
+    department:"Auto", homepage:"Both", sortOrder: 0,
   };
 
   const [form, setForm] = useState(initialForm);
@@ -329,7 +329,7 @@ function CategoryManagement() {
         description: form.description.trim(),
         image: form.image,
         parentCategory: form.parentCategory || null,
-        sortOrder: Number(form.sortOrder) || 0,
+        department:form.department, homepage:form.homepage, sortOrder: Number(form.sortOrder) || 0,
       };
 
       const url = editingId
@@ -384,7 +384,7 @@ function CategoryManagement() {
       description: category.description || "",
       image: category.image || "",
       parentCategory: getParentId(category),
-      sortOrder: category.sortOrder ?? 0,
+      department:category.department || "Auto", homepage:category.homepage || "Both", sortOrder: category.sortOrder ?? 0,
     });
 
     setImagePreview(category.image || "");
@@ -459,12 +459,34 @@ function CategoryManagement() {
 
   const matches = item => item.name.toLowerCase().includes(query.trim().toLowerCase());
   const visible=categoryTree.mainCategories.filter(item =>
-    (department==="All" || shelfFor(item.name)===department) && (matches(item)||item.children.some(matches)));
+    (department==="All" || shelfFor(item.name,item.department)===department) && (matches(item)||item.children.some(matches)));
   const detached=categoryTree.unassignedCategories.filter(item=>department==="All"&&matches(item));
+  const canOrder = !saving && !query.trim() && department==="All";
+  async function reorder(from,to) {
+    if(!canOrder || from===to || Math.min(from,to)<0 || Math.max(from,to)>=visible.length)return;
+    const rows=visible.map(({_id,updatedAt})=>({id:_id,updatedAt}));
+    rows.splice(to,0,rows.splice(from,1)[0]);
+    setSaving(true);
+    setError("");
+    try {
+      const response=await fetch(API_URL+"/admin/reorder",{method:"POST",
+        headers:{"Content-Type":"application/json",Authorization:"Bearer "+token},body:JSON.stringify({rows})});
+      if(!response.ok) throw new Error((await response.json()).message);
+      await refreshCategories();
+    }catch(err){setError(err.message)}finally{setSaving(false)}
+  }
   const renderCategoryRow = (category, isSubCategory = false) => {
     return (
       <tr
         key={category._id}
+        draggable={!isSubCategory && canOrder}
+        onDragStart={e=>e.dataTransfer.setData("application/x-organigo-category",category._id)}
+        onDragOver={e=>{if(!isSubCategory && canOrder)e.preventDefault()}}
+        onDrop={e=>{
+          e.preventDefault();
+          const id=e.dataTransfer.getData("application/x-organigo-category");
+          if(!isSubCategory) reorder(visible.findIndex(row=>row._id===id),visible.indexOf(category));
+        }}
         className={
           isSubCategory
             ? "category-subcategory-row"
@@ -498,7 +520,7 @@ function CategoryManagement() {
 
         <td>
           <span className="category-type-badge">
-            {isSubCategory ? "Subcategory" : shelfFor(category.name)}
+            {isSubCategory ? "Subcategory" : shelfFor(category.name,category.department)}
           </span>
         </td>
 
@@ -510,7 +532,12 @@ function CategoryManagement() {
             : "—"}
         </td>
 
-        <td><span className="mobile-sort">Order </span>{category.sortOrder ?? 0}</td>
+        <td><span className="mobile-sort">Order </span>{category.sortOrder ?? 0}
+          {!isSubCategory && canOrder && [-1,1].map(delta=><button key={delta} type="button"
+            className="category-shift" aria-label={`Move ${category.name} ${delta<0?"up":"down"}`}
+            disabled={!visible[visible.indexOf(category)+delta]}
+            onClick={()=>reorder(visible.indexOf(category),visible.indexOf(category)+delta)}>
+            {delta<0?"\u2191":"\u2193"}</button>)}</td>
 
         <td>
           <span
@@ -560,7 +587,7 @@ function CategoryManagement() {
           {open?"Close form":"+ Add category"}</button>
       </div>
       <div className="catalog-tabs" aria-label="Filter categories">
-        {["All","Fresh","Food","Market"].map(name=><button key={name} type="button" aria-pressed={department===name}
+        {["All","Fresh","Kitchen","Mart"].map(name=><button key={name} type="button" aria-pressed={department===name}
           onClick={()=>setDepartment(name)}>{name}</button>)}
       </div>
       {/* MESSAGES */}
@@ -635,6 +662,16 @@ function CategoryManagement() {
             </div>
 
             <div className="category-field">
+              {!form.parentCategory && <>
+                <label htmlFor="category-department">Department</label>
+                <select id="category-department" name="department" value={form.department} onChange={handleChange}>
+                  {["Auto","Fresh","Kitchen","Mart"].map(x=><option key={x}>{x}</option>)}
+                </select>
+                <label htmlFor="category-home">Homepage display</label>
+                <select id="category-home" name="homepage" value={form.homepage} onChange={handleChange}>
+                  {["Both","Mobile","Desktop","Hidden"].map(x=><option key={x}>{x}</option>)}
+                </select>
+              </>}
               <label>Sort Order</label>
 
               <input
@@ -779,7 +816,7 @@ function CategoryManagement() {
 
       <details className="catalog-defaults">
         <summary>Starter categories</summary>
-        <p>Add missing categories for Fresh, Food and Market. Existing entries are preserved.</p>
+        <p>Add missing categories for Fresh, Kitchen and Mart. Existing entries are preserved.</p>
         <button type="button" className="category-save-btn" disabled={saving||loading} onClick={installDefaults}>Install missing categories</button>
       </details>
     </section>

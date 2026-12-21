@@ -270,6 +270,12 @@ router.get(
         Library.countDocuments(),
         Library.countDocuments({ isActive: true })
       ]);
+      const uses=await require("../models/Product").aggregate([
+        {$match:{imageLibraryId:{$in:products.map(p=>p._id)}}},
+        {$group:{_id:"$imageLibraryId",count:{$sum:1}}}
+      ]);
+      const totals=new Map(uses.map(item=>[String(item._id),item.count]));
+      for(const product of products)product.linkedProducts=totals.get(String(product._id))||0;
 
       return res.json({
         success: true,

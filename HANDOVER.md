@@ -124,3 +124,9 @@ Review 360, 390 and 1440 px captures. Check custom category names before install
 ### Customer preview (21 Dec 2026)
 
 First guest root visit now shows the landing page on mobile and desktop. Repeat visits open shopping. Direct shop and product links stay accessible. Reviewed 17 isolated listings across 12 categories, including two gram-based products. Test charges are local only.
+
+## Department rollout - 2026-12-21
+
+Continue on main. Use the existing Nitesh Thakur Store Admin session only after authorised sign-in. Confirm assigned store and inventory permissions, then check duplicates before submitting the 17 demo listings. No test data added to hosted inventory yet. Store requests require Super Admin approval. Recheck location, prices, preparation charges, stock and customer cart on local and testing. Do not overwrite existing fees. Only use disposable fixtures for automated order tests.
+
+Next development: quantity tiers, piece/dozen variants, tax and invoice reconciliation, delivery/packaging rules, targeted coupons and profitability. Pending category scheduling and city rules, image deduplication, historical linking, source rights, crop tools, per-variant gallery, bulk import, changes audit and partner analytics. Finish storefront before CMS, SEO tracking and tickets. Review MASTER_ROADMAP.md.

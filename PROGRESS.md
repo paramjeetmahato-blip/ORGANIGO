@@ -136,3 +136,7 @@ Mobile workspace, rider, shop and footer updated. Build and 20 frontend tests pa
 ### Customer preview (21 Dec 2026)
 
 First guest root visit now shows the landing page on mobile and desktop. Repeat visits open shopping. Direct shop and product links stay accessible. Reviewed 17 isolated listings across 12 categories, including two gram-based products. Test charges are local only.
+
+## Department rollout - 2026-12-21
+
+First pass: role-scoped reorder, category department and homepage display, new tab artwork, SKU fallback, linked image counts and suggested gram packs. Local frontend build, changed-file ESLint, 21 frontend tests and 10 disposable replica tests passed.

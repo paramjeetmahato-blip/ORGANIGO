@@ -113,8 +113,8 @@ function Footer() {
 
   const departments=<nav className="footer-departments" aria-label="Shop departments">
     <Link to="/fresh" onClick={scrollToTop}>Fresh</Link>
-    <Link to="/food" onClick={scrollToTop}>Food</Link>
-    <Link to="/market" onClick={scrollToTop}>Market</Link>
+    <Link to="/kitchen" onClick={scrollToTop}>Kitchen</Link>
+    <Link to="/mart" onClick={scrollToTop}>Mart</Link>
   </nav>;
   return (
     <footer className="organigo-footer">

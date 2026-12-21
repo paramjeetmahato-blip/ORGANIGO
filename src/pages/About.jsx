@@ -38,14 +38,14 @@ function About() {
           <h2>Three ways to shop</h2>
           <section>
             <h3><Link to="/fresh">Fresh &rarr;</Link></h3>
-            <p>Start with fruit for breakfast or vegetables for a family dinner. Compare weights and pack sizes before you choose. For a quicker start in the kitchen, look for prepared cuts, salads or juices when listed. Check the product details to see which preparation options are available.</p>
+            <p>Start with fruit for breakfast or vegetables for a family dinner. Compare weights and pack sizes before you choose. For a quicker start in the kitchen, look for cut or peeled produce when listed. Check the product details to see which preparation options are available.</p>
           </section>
           <section>
-            <h3><Link to="/food">Food &rarr;</Link></h3>
-            <p>On busy mornings, check the local menu for lunch and tiffin options. Read the portion details and what comes with each meal. Menus depend on the kitchens serving your area, so a favourite dish may not be available every day.</p>
+            <h3><Link to="/kitchen">Kitchen &rarr;</Link></h3>
+            <p>On busy mornings, check the local menu for lunch, tiffin, salad and juice options. Read the portion details and what comes with each meal. Menus depend on the kitchens serving your area, so a favourite dish may not be available every day.</p>
           </section>
           <section>
-            <h3><Link to="/market">Market &rarr;</Link></h3>
+            <h3><Link to="/mart">Mart &rarr;</Link></h3>
             <p>Build your pantry around the meals you make most often. Look for staples such as atta, rice, dal and oil, then add household essentials. Compare the pack size as well as the price, especially when shopping for several people.</p>
           </section>
           <h2>From your neighbourhood to your door</h2>

@@ -1,27 +1,32 @@
 export function showLanding(location, seen, authenticated) {
   return !seen && !authenticated && location.pathname === "/" &&
-    !location.search && !location.hash && !location.state && location.key === "default";
+    [...new URLSearchParams(location.search).keys()].every(key => /^(utm_[a-z0-9_]+|srsltid|gclid|gclsrc|fbclid|wbraid|gbraid)$/i.test(key)) && !location.hash && !location.state && location.key === "default";
 }
 
 export const modes = [
-  {name:"Fresh",to:"/fresh",description:"Fruit, vegetables, salads and juices"},
-  {name:"Food",to:"/food",description:"Tiffin and prepared meals"},
-  {name:"Market",to:"/market",description:"Groceries and household essentials"}
+  {name:"Fresh",to:"/fresh",description:"Fruits & Vegetables"},
+  {name:"Kitchen",to:"/kitchen",description:"Freshly Prepared Food"},
+  {name:"Mart",to:"/mart",description:"Everyday Essentials"}
 ];
 
 export function department(path, legacy) {
-  return modes.find(m => m.to === path.toLowerCase().replace(/\/$/, "")) ||
-    modes.find(m => m.name === legacy);
+  const route = path.toLowerCase().replace(/\/$/, "");
+  const canonical = route === "/food" ? "/kitchen" : route === "/market" ? "/mart" : route;
+  const label = legacy === "Food" ? "Kitchen" : legacy === "Market" ? "Mart" : legacy;
+  return modes.find(m => m.to === canonical) || modes.find(m => m.name === label);
 }
 
 export function isShop(path) {
   return /^\/(shop\/?)?$/i.test(path) || Boolean(department(path));
 }
 
-export function modeFor(category, service) {
-  if (/^food$/i.test(category) || service === "School Tiffin" || /\b(lunch|tiffins?|meals?|restaurants?|kitchen meals)\b/i.test(category)) return "Food";
-  if (/^(fresh|fresh fruits?|fresh vegetables?|fresh juices?|juices)$/i.test(category) || service !== "Grocery" || /^(fruits?(&| and | & )vegetables?|fruits?|vegetables?|custom cutting)$/i.test(category)) return "Fresh";
-  return "Market";
+export function modeFor(category, service = "Grocery") {
+  category = String(category ?? "").trim().replace(/[-_]+/g, " ");
+  if (/^(fresh cut|pre cut|cut fruits?|cut vegetables?|peeling)\b/i.test(category)) return "Fresh";
+  if (/^(kitchen|salads? & juices?|(?:fresh |fruit |vegetable )?(?:salads?|juices?))$/i.test(category) || service === "Juices & Beverages") return "Kitchen";
+  if (/^food$/i.test(category) || service === "School Tiffin" || /\b(lunch|tiffins?|meals?|restaurants?|kitchen meals)\b/i.test(category)) return "Kitchen";
+  if (/^(fresh|fresh fruits?|fresh vegetables?)$/i.test(category) || service !== "Grocery" || /^(fruits?(&| and | & )vegetables?|fruits?|vegetables?|custom cutting)$/i.test(category)) return "Fresh";
+  return "Mart";
 }
 
 export function partnerStores(rows) {

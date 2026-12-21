@@ -9,6 +9,18 @@ function metadata(body){
   }
   return {brand:brand.trim(),gstRate};
 }
+function templates(rows){
+  const invalid=()=>{throw Object.assign(new Error("Use distinct cuts and weights from 1 to 25000 g, up to 12 packs."),{statusCode:400})};
+  if(!Array.isArray(rows)||rows.length>12)invalid();
+  const used=new Set();
+  return rows.map(row=>{
+    const {style,grams}=row||{};
+    if(!["Whole","Peeled","Diced","Sliced","Chopped","Grated"].includes(style)||
+        !Number.isSafeInteger(grams)||grams<1||grams>25000||used.has(style+grams))invalid();
+    used.add(style+grams);
+    return {style,grams};
+  });
+}
 function validVersion(value){
   return typeof value==="string" && Number.isFinite(Date.parse(value)) && new Date(value).toISOString()===value;
 }
@@ -38,6 +50,7 @@ function register(router,{Product,protect,authorize,buildProductData,upload,send
     if(!data.categoryId || !data.unit || data.pricingMode!=="single" || data.variants.length || data.bulkPriceTiers.length)
       return res.status(400).json({message:"Select a category and one pack size."});
     Object.assign(data,metadata(req.body),{stock:0,purchasePrice:0});
+    if(req.body.packTemplates!==undefined)data.packTemplates=templates(req.body.packTemplates);
     delete data.isActive;
     await upload(data);
     const product=id ? await Product.findOneAndUpdate({...masterScope,_id:id,updatedAt:req.body.updatedAt},
@@ -59,4 +72,4 @@ function register(router,{Product,protect,authorize,buildProductData,upload,send
     res.json({success:true});
   }));
 }
-module.exports={register,metadata,publication};
+module.exports={register,metadata,publication,templates};

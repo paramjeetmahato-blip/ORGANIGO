@@ -35,6 +35,8 @@ const categorySchema = new mongoose.Schema(
       default: null,
     },
 
+    department: {type:String, enum:["Auto","Fresh","Kitchen","Mart"],default:"Auto"},
+    homepage: {type:String, enum:["Both","Desktop","Mobile","Hidden"],default:"Both"},
     sortOrder: {
       type: Number,
       default: 0,

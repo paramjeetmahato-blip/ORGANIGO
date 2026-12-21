@@ -269,6 +269,8 @@ const productSchema = new mongoose.Schema(
 
     // CATEGORY SYSTEM
 
+    packTemplates: {type:[{_id:false,style:{type:String,required:true},grams:{type:Number,required:true}}],default:[]},
+    imageLibraryId: {type:mongoose.Schema.Types.ObjectId,ref:"ProductImageLibrary",index:true,default:null},
     categoryId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "Category",

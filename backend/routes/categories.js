@@ -8,6 +8,40 @@ require("../models/Product");
 
 const { protect, authorize } = require("../middleware/auth");
 
+function displaySettings(req,res,next) {
+  const {department,homepage,sortOrder}=req.body || {};
+  if ((department!==undefined && !["Auto","Fresh","Kitchen","Mart"].includes(department)) ||
+      (homepage!==undefined && !["Both","Desktop","Mobile","Hidden"].includes(homepage)) ||
+      (sortOrder!==undefined && (!Number.isSafeInteger(sortOrder)||sortOrder<0||sortOrder>1000000))) {
+    return res.status(400).json({message:"Invalid department, homepage visibility or order."});
+  }
+  next();
+}
+
+router.post("/admin/reorder",protect,authorize("superadmin"),async(req,res)=>{
+  const rows=req.body?.rows;
+  if(!Array.isArray(rows)||rows.length<2||rows.length>500||
+     rows.some(r=>!r||typeof r.id!=="string"||!mongoose.isObjectIdOrHexString(r.id)||
+       typeof r.updatedAt!=="string"||!Number.isFinite(Date.parse(r.updatedAt)))||
+     new Set(rows.map(r=>r.id.toLowerCase())).size!==rows.length)
+    return res.status(400).json({message:"Check the category list."});
+  try {
+    await mongoose.connection.transaction(async session=>{
+      const count=await Category.countDocuments({parentCategory:null}).session(session);
+      if(count!==rows.length)throw new Error("stale");
+      const result=await Category.bulkWrite(rows.map((row,index)=>({updateOne:{
+        filter:{_id:row.id,parentCategory:null,updatedAt:new Date(row.updatedAt)},
+        update:{$set:{sortOrder:index+1}}
+      }})),{session});
+      if(result.matchedCount!==count)throw new Error("stale");
+    });
+    res.json({success:true});
+  }catch(error){
+    const stale=error.message==="stale";
+    res.status(stale?409:500).json({message:stale?"List changed. Refresh and try again.":"Order could not be saved."});
+  }
+});
+
 // =====================================
 // CREATE SLUG
 // =====================================
@@ -87,6 +121,7 @@ router.post(
   "/",
   protect,
   authorize("superadmin"),
+  displaySettings,
   async (req, res) => {
     try {
       const {
@@ -149,6 +184,7 @@ router.post(
       }
 
       const category = await Category.create({
+        department:req.body.department, homepage:req.body.homepage,
         name: name.trim(),
         slug,
         description: description || "",
@@ -181,6 +217,7 @@ router.put(
   "/:id",
   protect,
   authorize("superadmin"),
+  displaySettings,
   async (req, res) => {
     try {
       const { id } = req.params;
@@ -243,6 +280,8 @@ router.put(
         category.image = image;
       }
 
+      if (req.body.department!==undefined) category.department=req.body.department;
+      if (req.body.homepage!==undefined) category.homepage=req.body.homepage;
       if (sortOrder !== undefined) {
         category.sortOrder = Number(sortOrder) || 0;
       }

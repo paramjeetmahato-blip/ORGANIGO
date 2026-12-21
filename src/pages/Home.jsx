@@ -425,6 +425,13 @@ function Home() {
   ========================================= */
 
   const [categoryInfo, setCategoryInfo] = useState(() => storefront ? readCategories(API_URL) : []);
+  const [mobile,setMobile]=useState(()=>window.matchMedia("(max-width:760px)").matches);
+  useEffect(()=>{
+    const query=window.matchMedia("(max-width:760px)");
+    const sync=()=>setMobile(query.matches);
+    query.addEventListener("change",sync);
+    return ()=>query.removeEventListener("change",sync);
+  },[]);
   const [catalogVersion, setCatalogVersion] = useState(0);
   const loadProducts = useCallback(() => setCatalogVersion(value => value + 1), []);
 
@@ -505,7 +512,9 @@ function Home() {
 
     const current = department(location.pathname, next.get("mode"));
     if (replaceHistory || category === "All" || !current) next.delete("seller");
-    const pathname = category === "All" ? current?.to || "/shop" : department("/", modeFor(category, nextService)).to;
+    const configured=categoryInfo.find(row=>!row.parentCategory && normalizeCategory(row.name)===category)?.department;
+    const target=department("/",configured) || department("/",modeFor(category,nextService));
+    const pathname = category === "All" ? current?.to || "/shop" : target.to;
     next.delete("mode");
     next.delete("shop");
     const values = [
@@ -527,7 +536,7 @@ function Home() {
         search: search ? "?" + search : ""
       }, { replace: replaceHistory });
     }
-  }, [storefront, location.pathname, location.search, navigate, setPreviewBrowse]);
+  }, [storefront, location.pathname, location.search, navigate, setPreviewBrowse, categoryInfo]);
 
   const selectCategory = (category, subcategory = "") => {
     const next = shopCategory(category);
@@ -637,7 +646,10 @@ function Home() {
       const group = sourceCategory === PRODUCE ? child : sourceCategory;
       const aisle = ["Fruits","Vegetables","Fresh Fruits","Fresh Vegetables"].includes(group)
         ? group.replace(/^Fresh /,"") : shopCategory(sourceCategory);
-      return { ...product, aisle, category: shopCategory(sourceCategory) };
+      return { ...product, aisle, category: shopCategory(sourceCategory),
+        displayOrder:category?.sortOrder ?? 0, homepage:category?.homepage || "Both",
+        shelfPhoto:category?.image, shelf:department("/",category?.department)?.name ||
+          modeFor(sourceCategory,serviceFor(sourceCategory)) };
     });
   }, [products, categoryInfo]);
 
@@ -646,9 +658,11 @@ function Home() {
   const seller = params.get("seller");
   const catalog = useMemo(() => {
     if (!storefront || searchQuery.trim()) return published;
-    if (overview) return published.filter(p => modeFor(p.category, serviceFor(p.category)) === mode);
+    if (overview) return published.filter(p => p.shelf===mode &&
+      (p.homepage==="Both" || p.homepage===(mobile?"Mobile":"Desktop")))
+      .sort((a,b)=>a.displayOrder-b.displayOrder);
     return published.filter(product => serviceFor(product.category) === service);
-  }, [published, service, storefront, searchQuery, overview, mode]);
+  }, [published, service, storefront, searchQuery, overview, mode, mobile]);
 
   const availableProducts = useMemo(() => {
     return catalog.filter(
@@ -1053,10 +1067,10 @@ function Home() {
   const featured = filteredProducts.find(item => item.image && item.stock > 0 && item.isSpecial)
     || [...groups.values()].find(item => item.image && item.stock > 0);
   const hasArea = overview && Boolean(readLocation());
-  const heading = {Fresh:"Fruit & vegetables", Food:"Meals & tiffin", Market:"Groceries & home care"}[mode];
+  const heading = {Fresh:"Fruit & vegetables", Kitchen:"Meals, salads & juices", Mart:"Groceries & home care"}[mode];
   const alternatives = overview && !loading && !error
     ? modes.filter(item => item.name !== mode && published.some(p =>
-      p.stock > 0 && modeFor(p.category, serviceFor(p.category)) === item.name)) : [];
+      p.stock > 0 && p.shelf === item.name && (p.homepage==="Both" || p.homepage===(mobile?"Mobile":"Desktop")))) : [];
   const isBrowsing =
     selectedCategory === "All" &&
     !searchQuery.trim();
@@ -1070,10 +1084,10 @@ function Home() {
       <main className={storefront ? "organigo-home shop-front shop-v2" : "organigo-home"}>
 
         {storefront && <nav className="shop-modes" aria-label="Shopping modes">
-          {modes.map(item => <Link key={item.name} to={item.to}
+          {modes.map(item => <Link key={item.name} to={item.to} data-dept={item.name}
             aria-current={!searchQuery.trim() && item.name === mode ? "page" : undefined}
             onClick={() => { setSort(""); setSearchQuery(""); window.dispatchEvent(new Event("organigoSearchReset")); }}>
-            <DepartmentPhoto name={item.name} width={160} />
+            <DepartmentPhoto name={item.name} collection="tabs" width={200} priority />
             {item.name}
           </Link>)}
         </nav>}
@@ -1082,7 +1096,7 @@ function Home() {
             <div>
               <small>{brand.name} &nbsp; / &nbsp; {mode}</small>
               <h1>{heading}</h1>
-              <p>{{Fresh:"Pick whole produce or explore ready-to-use cuts.",Food:"Browse lunch plates, kitchen meals and school tiffins.",Market:"Restock your kitchen and everyday essentials."}[mode]}</p>
+              <p>{{Fresh:"Pick whole produce or explore ready-to-use cuts.",Kitchen:"Browse lunch plates, tiffins, salads and juices.",Mart:"Restock your kitchen and everyday essentials."}[mode]}</p>
               {groups.size > 0 && <button type="button" onClick={chooseLocation}>{hasArea ? "Change location" : "Set delivery location"} <span aria-hidden="true">&rarr;</span></button>}
             </div>
             {featured ? <Link className="shop-photo-link shop-highlight" aria-label={"View " + featured.name} to={`/product/${featured.id}`} state={{product:featured}}>
@@ -1101,7 +1115,7 @@ function Home() {
           {!loading && !error && groups.size > 0 && <section className="shop-aisles" id="shop-categories">
             <h2>Shop by category</h2>
             <div>{[...groups].map(([name, sample]) => <button key={name} type="button" onClick={() => selectCategory(sample.category, sample.category !== name ? "group-"+name : "")}>
-              <CatalogPhoto category={name} photos={tileNames.includes(name) ? [] : [sample.image,...(Array.isArray(sample.images) ? sample.images : [])]} />
+              <CatalogPhoto category={name} photos={sample.shelfPhoto && !sample.shelfPhoto.startsWith("/categories/") ? [sample.shelfPhoto,sample.image] : tileNames.includes(name) ? [] : [sample.image,...(Array.isArray(sample.images) ? sample.images : [])]} />
               <span>{name}</span>
             </button>)}</div>
           </section>}
@@ -1323,7 +1337,7 @@ function Home() {
         >
           {overview && !loading && !error && filteredProducts.length>0 &&
             <div className="shop-list-controls">
-              <div><h2>{mode === "Food" ? "Meals & tiffin" : mode === "Fresh" ? "Fresh picks" : "Groceries & essentials"}</h2>
+              <div><h2>{mode === "Kitchen" ? "Meals, salads & juices" : mode === "Fresh" ? "Fresh picks" : "Groceries & essentials"}</h2>
                 <small aria-live="polite">{filteredProducts.length} in stock</small></div>
               {sortControl}
             </div>}
@@ -1436,7 +1450,7 @@ function Home() {
                   </div>
                   {seller ? <Link to={modeLink}>All stores &rarr;</Link> :
                     <button type="button" onClick={chooseLocation}>{hasArea ? "Change location" : "Choose location"} &rarr;</button>}
-                  {alternatives.map(item=><Link key={item.name} to={item.to}>Shop {item.name} &rarr;</Link>)}
+                  {alternatives.map(item=><Link key={item.name} to={item.to} data-dept={item.name}>Shop {item.name} &rarr;</Link>)}
                 </section>
                 <nav className="shop-assist" aria-label="Shopping help">
                   <Link to="/about/delivery">Delivery information <span aria-hidden="true">&rarr;</span></Link>

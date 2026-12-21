@@ -158,3 +158,7 @@ Responsive category and catalogue screens ready for local design review. Check r
 ### Customer preview (21 Dec 2026)
 
 First guest root visit now shows the landing page on mobile and desktop. Repeat visits open shopping. Direct shop and product links stay accessible. Reviewed 17 isolated listings across 12 categories, including two gram-based products. Test charges are local only.
+
+## Department rollout - 2026-12-21
+
+Next: store-scoped slab prices and piece/dozen options, GST and HSN inclusive/exclusive rules with invoice tests, packaging, delivery slabs, coupons, redemption limits and margins. Then department reporting and partner/offer filters. Plan Search Console verification, canonical product schema and feed, Merchant Center auto-tagging, consent-aware GTM/GA4 and channel attribution. Never generate srsltid locally. Later: footer/page CMS, media, policy history, order support tickets and operations videos.

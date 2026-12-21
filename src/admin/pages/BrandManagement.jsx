@@ -5,7 +5,7 @@ import "../../styles/admin/BrandManagement.css";
 
 const groups = [
   ["Identity",{name:"Brand name",tagline:"Tagline",logo:"Logo",favicon:"Browser icon",primary:"Primary colour",secondary:"Accent colour"}],
-  ["Website photos (clear to restore default)",{landingPhoto:"Landing page",loginPhoto:"Customer login",freshPhoto:"Fresh",foodPhoto:"Food",marketPhoto:"Market"}],
+  ["Website photos (clear to restore default)",{landingPhoto:"Landing page",loginPhoto:"Customer login",freshPhoto:"Fresh",foodPhoto:"Kitchen",marketPhoto:"Mart"}],
   ["Customer care",{phone:"Phone with country code",whatsapp:"WhatsApp with country code",email:"Support email",hours:"Working hours and time zone"}],
   ["Company and footer",{company:"Company information",footer:"Footer text",instagram:"Instagram",facebook:"Facebook",youtube:"YouTube"}]
 ];

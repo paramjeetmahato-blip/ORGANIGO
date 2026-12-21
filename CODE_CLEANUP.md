@@ -107,3 +107,7 @@ Reused existing price editor, listing, cart, order and stock transaction. No del
 ## Responsive catalogue review (2026-12-21)
 
 Shared department mapping and responsive admin styles across category and product lists.
+
+## Department rollout - 2026-12-21
+
+Keep legacy routes as aliases. Keep photo setting keys to avoid a destructive brand migration. No new parallel login or cart.

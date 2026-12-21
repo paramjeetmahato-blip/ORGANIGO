@@ -19,10 +19,10 @@ test("service links and category mapping",()=>{
   assert.ok(isShop("/shop"));
   assert.equal(isShop("/cart"),false);
   for(const c of ["Fruits & Vegetables","Custom Cutting"]) assert.equal(modeFor(c,"Grocery"),"Fresh");
-  assert.equal(modeFor("Salads","Fresh Cut & Salads"),"Fresh");
-  assert.equal(modeFor("Lunch","Grocery"),"Food");
-  assert.equal(modeFor("School Tiffin","School Tiffin"),"Food");
-  assert.equal(modeFor("Dairy","Grocery"),"Market");
+  assert.equal(modeFor("Salads","Fresh Cut & Salads"),"Kitchen");
+  assert.equal(modeFor("Lunch","Grocery"),"Kitchen");
+  assert.equal(modeFor("School Tiffin","School Tiffin"),"Kitchen");
+  assert.equal(modeFor("Dairy","Grocery"),"Mart");
 });
 test("only available partner sellers are listed once",()=>{
   const row={storeId:"one",storeName:"A",stock:1,isPartner:true};
@@ -30,7 +30,16 @@ test("only available partner sellers are listed once",()=>{
 });
 
 test('Catalogue department names match shopping tabs',()=>{
-  for(const category of ['Lunch','Kitchen Meals','Restaurant Meals','School Tiffin']) assert.equal(modeFor(category,'Grocery'),'Food');
-  for(const category of ['Fresh Fruits','Fresh Vegetables','Fresh Juice']) assert.equal(modeFor(category,'Grocery'),'Fresh');
-  assert.equal(modeFor('Dairy','Grocery'),'Market');
+  for(const category of ['Lunch','Kitchen Meals','Restaurant Meals','School Tiffin']) assert.equal(modeFor(category,'Grocery'),'Kitchen');
+  for(const category of ['Fresh Fruits','Fresh Vegetables']) assert.equal(modeFor(category,'Grocery'),'Fresh');
+  assert.equal(modeFor('Dairy','Grocery'),'Mart');
+});
+
+test("Legacy department URLs, preparation and tracked entry",()=>{
+  for(const [path,label] of [["/food","Kitchen"],["/market/","Mart"]])assert.equal(department(path).name,label);
+  for(const name of ["Salads & Juices","Fresh Juice","Salads","Kitchen"])assert.equal(modeFor(name),"Kitchen");
+  assert.equal(modeFor("Fresh Cut Vegetables"),"Fresh");
+  for(const search of ["?utm_source=instagram&srsltid=test","?gclid=test","?utm_campaign=x&category=Dairy"]){
+    assert.equal(showLanding({pathname:"/",key:"default",search},false,false),!search.includes("category"));
+  }
 });

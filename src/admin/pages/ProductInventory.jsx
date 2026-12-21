@@ -21,7 +21,7 @@ const API_URL = `${API_BASE_URL}/api`;
 const initialForm = {
   name: "",brand:"",gstRate:"",
   description: "",
-  sku:"", barcode:"", hsn:"",
+  packTemplates:[], sku:"", barcode:"", hsn:"",
   supplierName: "",
   licenceType: "",
   licenceNumber: "",
@@ -577,6 +577,8 @@ function BranchProducts({
     const again = e.nativeEvent.submitter?.value === "again";
     const payload = {
       ...form,
+      imageLibraryId: photoMode==="auto" ? libraryMatch?._id || null :
+        photoMode==="saved" ? form.imageLibraryId || null : null,
       image: imagePreview,
       images: gallery,
 
@@ -781,17 +783,22 @@ function BranchProducts({
   // FILTER PRODUCTS
   // =====================================
 
+  const departmentFor=useCallback(product=>{
+    const id=product.categoryId?._id || product.categoryId;
+    const category=categories.find(item=>item._id===id);
+    return shelfFor(category?.name || product.category,category?.department);
+  },[categories]);
   const filteredProducts = useMemo(() => {
-    return products.filter(product => (department==="All" || shelfFor(product.category)===department) && inventoryMatch(product, search, master ? "" : stockFilter)
+    return products.filter(product => (department==="All" || departmentFor(product)===department) && inventoryMatch(product, search, master ? "" : stockFilter)
       && (!master || !stockFilter || product.reviewState === stockFilter)
       && (filterType === "all" || product.productType === filterType));
-  }, [products, search, filterType, stockFilter, master, department]);
+  }, [products, search, filterType, stockFilter, master, department, departmentFor]);
 
   // =====================================
   // SUMMARY
   // =====================================
 
-  const scopedProducts=department==="All"?products:products.filter(p=>shelfFor(p.category)===department);
+  const scopedProducts=department==="All"?products:products.filter(p=>departmentFor(p)===department);
   const counters = master ? [
     ["", "All products", scopedProducts.length],
     ...["Pending","Approved","Disabled","Rejected"].map(title => [
@@ -832,7 +839,7 @@ function BranchProducts({
       {/* SUMMARY */}
 
       {!showForm && <div className="catalog-tabs" aria-label="Filter products">
-        {["All","Fresh","Food","Market"].map(name=><button key={name} type="button" aria-pressed={department===name}
+        {["All","Fresh","Kitchen","Mart"].map(name=><button key={name} type="button" aria-pressed={department===name}
           onClick={()=>setDepartment(name)}>{name}</button>)}
       </div>}
       {!showForm && <div className="pi-summary-grid pi-inventory-counts">
@@ -884,8 +891,8 @@ function BranchProducts({
               >
                 <option value="">Select Category</option>
 
-                {["Fresh","Food","Market"].map(name=>{
-                  const rows=choices.filter(category=>shelfFor(category.name)===name);
+                {["Fresh","Kitchen","Mart"].map(name=>{
+                  const rows=choices.filter(category=>shelfFor(category.name,category.department)===name);
                   return rows.length>0 && <optgroup key={name} label={name}>
                     {rows.map(category=><option key={category._id} value={category._id}>{category.name}</option>)}
                   </optgroup>;
@@ -1008,6 +1015,23 @@ function BranchProducts({
             />
           </div>
 
+          {master && <fieldset className="pack-templates">
+            <legend>Suggested weights and cuts</legend>
+            <p>Starting options for new gram-based listings. Existing store prices and stock stay unchanged.</p>
+            {(form.packTemplates || []).map((row,i)=>{
+              const patch=updates=>setForm(prev=>({...prev,packTemplates:prev.packTemplates.map((r,j)=>i===j?{...r,...updates}:r)}));
+              return <div key={i}>
+                <select aria-label={`Pack ${i+1} preparation`} value={row.style} onChange={e=>patch({style:e.target.value})}>
+                  {["Whole","Peeled","Diced","Sliced","Chopped","Grated"].map(style=><option key={style}>{style}</option>)}
+                </select>
+                <input aria-label={`Pack ${i+1} grams`} type="number" min="1" max="25000" required value={row.grams}
+                  onChange={e=>patch({grams:e.target.value===""?"":Number(e.target.value)})}/> g
+                <button type="button" onClick={()=>setForm(prev=>({...prev,packTemplates:prev.packTemplates.filter((_,j)=>j!==i)}))}>Remove</button>
+              </div>;
+            })}
+            <button type="button" disabled={form.packTemplates?.length>=12} onClick={()=>setForm(prev=>({...prev,
+              packTemplates:[...(prev.packTemplates || []),{style:"Whole",grams:500}]}))}>+ Add pack</button>
+          </fieldset>}
           <h3 className="pi-form-section-title">Product identification</h3>
           {["sku","barcode","hsn"].map(key=><label className="pi-field" key={key}>{key.toUpperCase()}
             <input name={key} value={form[key]||""} maxLength={key==="hsn"?12:80} onChange={handleChange}/>

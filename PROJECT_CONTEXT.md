@@ -140,3 +140,7 @@ Department filters use category names and shared shopping rules. Existing databa
 ### Customer preview (21 Dec 2026)
 
 First guest root visit now shows the landing page on mobile and desktop. Repeat visits open shopping. Direct shop and product links stay accessible. Reviewed 17 isolated listings across 12 categories, including two gram-based products. Test charges are local only.
+
+## Department rollout - 2026-12-21
+
+Fresh covers produce and cutting, Kitchen covers meals, salads and juices, Mart covers groceries. Canonical links /fresh, /kitchen, /mart. Legacy /food and /market URLs and brand photo keys still resolve. Shared basket and checkout. Only the homepage uses device-specific display settings.

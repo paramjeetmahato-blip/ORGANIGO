@@ -1,5 +1,6 @@
 import {modeFor} from "./entry.mjs";
-export function shelfFor(name="") {
+export function shelfFor(name="",configured) {
+  if (["Fresh","Kitchen","Mart"].includes(configured)) return configured;
   return modeFor(name,serviceFor(name));
 }
 export function serviceFor(category) {

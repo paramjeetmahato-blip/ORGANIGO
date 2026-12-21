@@ -18,8 +18,8 @@ const prices={purchasePaise:"Cost ₹",mrpPaise:"MRP ₹",sellingPaise:"Selling 
 
 const blankPack=()=>({style:"Whole",grams:500,yieldPercent:100,basePaise:"",packagingPaise:0,labourPaise:0,feePaise:0,minutes:0});
 
-function PackEditor({values,saving,onSave,cancel}){
-  const [packs,setPacks]=useState(()=>values.packs?.length?values.packs:[blankPack()]);
+function PackEditor({values,saving,onSave,cancel,templates}){
+  const [packs,setPacks]=useState(()=>values.packs?.length?values.packs:templates?.length?templates.map(t=>({...blankPack(),style:t.style,grams:t.grams})):[blankPack()]);
   const [cost,setCost]=useState(values.purchasePaise/100);
   function submit(event){
     event.preventDefault();
@@ -74,7 +74,7 @@ function PackEditor({values,saving,onSave,cancel}){
   </form>;
 }
 
-function Editor({path,labels,title}){
+function Editor({path,labels,title,templates}){
   const [configure,setConfigure]=useState(false);
   const [data,setData]=useState();
   const [message,setMessage]=useState("");
@@ -109,7 +109,7 @@ function Editor({path,labels,title}){
     finally{setSaving(false)}
   }
   if(labels===prices && values && (configure || values.packs?.length))return <>
-    <PackEditor values={values} saving={saving} onSave={persist} cancel={()=>setConfigure(false)}/>
+    <PackEditor templates={templates} values={values} saving={saving} onSave={persist} cancel={()=>setConfigure(false)}/>
     <p role="status">{message}</p>
   </>;
   return <form onSubmit={save}>
@@ -150,7 +150,7 @@ export function SharedStock({branchId}){
       <option value="">Choose a product</option>
       {products.map(p=><option key={p._id} value={p._id}>{p.name} - {p.unit}</option>)}
     </select></label>
-    {product && <Editor key={product} path={path+"/"+product} labels={prices} title="Price and stock"/>}
+    {product && <Editor key={product} templates={products.find(p=>p._id===product)?.packTemplates} path={path+"/"+product} labels={prices} title="Price and stock"/>}
   </details>;
 }
 

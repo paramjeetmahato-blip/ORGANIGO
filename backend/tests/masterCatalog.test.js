@@ -8,6 +8,7 @@ test("Store approval, location filtering and scoped pricing",{skip:!uri},async t
   delete process.env.COMMERCE_BRANCH_ID;
   const express=require("express"),app=express();
   app.use(express.json());
+  app.use("/categories",require("../routes/categories"));
   app.use("/products",require("../routes/products"));
   app.use("/commerce",require("../routes/commerce"));
   const dbName="catalog_"+new mongoose.Types.ObjectId();
@@ -40,7 +41,18 @@ test("Store approval, location filtering and scoped pricing",{skip:!uri},async t
     return data;
   }
   const item={categoryId:category._id,name:"Papaya",unit:"1 kg",images:[],stock:3,price:60,originalPrice:70,purchasePrice:40,isActive:true};
+  const second=(await call("/categories","superadmin","POST",{name:"Lunch",department:"Kitchen",homepage:"Mobile"},201)).category;
+  assert.equal(second.department,"Kitchen");
+  await call("/categories","superadmin","POST",{name:"Bad",homepage:"Never"},400);
+  const rows=[second,category].map(({_id,updatedAt})=>({id:_id,updatedAt}));
+  await call("/categories/admin/reorder","admin","POST",{rows},403);
+  await call("/categories/admin/reorder","superadmin","POST",{rows});
+  await call("/categories/admin/reorder","superadmin","POST",{rows},409);
+  assert.equal((await call("/categories",null)).categories[0].name,"Lunch");
+  await call("/products/master","superadmin","POST",{...item,imageLibraryId:"bad"},400);
+  await call("/products/master","superadmin","POST",{...item,packTemplates:[{style:"Whole",grams:0}]},400);
   const {product}=await call("/products","admin","POST",item,201);
+  assert.match(product.sku,/^ORG-[0-9A-F]{24}$/);
   const visible=async(extra)=> (await call("/products",null,"GET",undefined,200,extra)).products.find(p=>p.name===item.name&&p.stock>0);
   assert.ok(!await visible());
   const review="/products/master/"+product._id+"/review";
@@ -123,4 +135,11 @@ test("Store approval, location filtering and scoped pricing",{skip:!uri},async t
   assert.equal(list.products.length,2);
   await call("/products/master/"+saved.product._id,"superadmin","PUT",{...item,name:"Banana",updatedAt:saved.product.updatedAt});
   await call("/products/master","superadmin","POST",{...item,gstRate:-1},400);
+});
+
+test("Shared pack templates contain no store prices",()=>{
+  const {templates}=require("../routes/masterCatalog");
+  const row={style:"Peeled",grams:250};
+  assert.deepEqual(templates([{...row,price:99}]),[row]);
+  for(const bad of [[row,row],[{...row,grams:1.2}],[{...row,style:"invalid"}],null])assert.throws(()=>templates(bad));
 });

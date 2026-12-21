@@ -306,7 +306,20 @@ data[field] = body[field];
 }
 });
 
-Object.assign(data, buildProductImages(body, existingProduct));
+if (body.imageLibraryId) {
+  if(typeof body.imageLibraryId!=="string" || !isValidId(body.imageLibraryId)) throwValidationError("Invalid photo reference.");
+  const library=await require("../models/ProductImageLibrary").findOne({_id:body.imageLibraryId,isActive:true}).select("images").lean();
+  if(!library?.images?.length) throwValidationError("Select an active library photo.");
+  data.imageLibraryId=library._id;
+  data.images=library.images;
+  data.image=library.images[0];
+} else {
+  Object.assign(data, buildProductImages(body, existingProduct));
+  if(body.imageLibraryId===null || body.image!==undefined || body.images!==undefined)data.imageLibraryId=null;
+}
+if(!existingProduct && !String(data.sku || "").trim()) {
+  data.sku="ORG-"+new mongoose.Types.ObjectId().toString().toUpperCase();
+}
 
 // BASIC INFORMATION
 
@@ -505,11 +518,13 @@ const commerce=require("../config/commerce");
 const master = await Product.find({
 isActive: true,
 })
-.select("-requestedBranch -reviewedBy -reviewState -purchasePrice -variants.purchasePrice -sellerId -supplierName -licenceType -licenceNumber")
+.select("-packTemplates -imageLibraryId -requestedBranch -reviewedBy -reviewState -purchasePrice -variants.purchasePrice -sellerId -supplierName -licenceType -licenceNumber")
 .sort({ createdAt: -1 });
 const market=require("../config/marketplace");
 res.set("Cache-Control","private, no-store");
-const products=await market.catalog(master,await commerce.store(),market.locationFromHeaders(req));
+const disabled=new Set((await Category.find({isActive:false}).select("_id").lean()).map(c=>String(c._id)));
+const active=master.filter(p=>!disabled.has(String(p.categoryId))&&!disabled.has(String(p.subCategoryId)));
+const products=await market.catalog(active,await commerce.store(),market.locationFromHeaders(req));
 
 res.status(200).json({
   success: true,
@@ -621,6 +636,7 @@ router.post(
 
 const scope=req=>({branchId:req.branch._id,organizationId:req.branch.organizationId,variantId:null});
 async function upload(data) {
+  if (data.imageLibraryId) return;
   if (
     isCloudConfigured() &&
     Array.isArray(data.images) &&

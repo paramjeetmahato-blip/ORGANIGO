@@ -107,3 +107,7 @@ Server validates quantities, costs and store scope. Reprices against saved optio
 ## Responsive catalogue review (2026-12-21)
 
 Product form and approval checks used disposable local inventory only. No Atlas changes or auth changes.
+
+## Department rollout - 2026-12-21
+
+Reordering checks Super Admin scope and list versions inside a transaction. Linked images resolve active library entries server-side. Store prices remain separate from shared pack suggestions. Tested cross-store rejection on a local replica.

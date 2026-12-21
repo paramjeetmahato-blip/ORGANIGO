@@ -10,8 +10,8 @@
 .shop-modes picture{width:38px;height:38px;border-radius:50%;overflow:hidden}
 .shop-v2 .department-photo img{width:100%;height:100%;object-fit:cover;display:block}
 .shop-editorial{display:flex;background:var(--forest);color:white;border-radius:12px;overflow:hidden;align-items:stretch;min-height:196px}
-.shop-editorial[data-mode="Food"]{background:#693717}
-.shop-editorial[data-mode="Market"]{background:#233f39}
+.shop-editorial[data-mode="Kitchen"]{background:#693717}
+.shop-editorial[data-mode="Mart"]{background:#233f39}
 .shop-editorial>div{padding:22px 4%;flex:1;align-self:center;overflow-wrap:anywhere}
 .shop-editorial small{color:#ffdf9e;text-transform:uppercase;font-size:12px;font-weight:750;letter-spacing:2px}
 .shop-editorial h1{font:700 clamp(32px,3.1vw,48px)/1.1 var(--shop-font);color:inherit;letter-spacing:-.04em;margin:12px 0}
@@ -153,7 +153,7 @@
 .shop-front.shop-v2 .market-row .organigo-product-card:hover {border-color:#bad2bd}
 @media(max-width:700px){
  .shop-front.shop-v2 .shop-modes a {padding:4px;gap:4px;min-height:70px;border-radius:10px}
- .shop-front.shop-v2 .shop-modes picture {height:42px}
+ .shop-front.shop-v2 .shop-modes picture {height:clamp(64px,19vw,90px)}
  .shop-front.shop-v2 .shop-aisles button :is(img,.catalog-photo) {width:50px;height:50px;padding:0}
  .shop-front.shop-v2 .shop-aisles button {min-height:62px;padding:4px;gap:6px}
  .shop-front.shop-v2 .shop-aisles h2 {font-size:17px}
@@ -176,3 +176,14 @@
 @media(max-width:760px){
  .customer-layout .shop-front.shop-v2{padding-bottom:20px}
 }
+
+.shop-modes a[data-dept]{--dept:var(--brand-primary);--tile:#bce9cd}
+.shop-modes a[data-dept="Kitchen"]{--dept:#a23c08;--tile:#ffdbc4}
+.shop-modes a[data-dept="Mart"]{--dept:#16549a;--tile:#c6e3f9}
+.shop-front .shop-modes a[data-dept][aria-current]{background:var(--dept);border-color:var(--dept);box-shadow:none}
+.shop-modes .tab-still{position:relative;display:block;background:var(--tile)}
+.shop-modes .tab-still:before{content:"";position:absolute;inset:0;margin:auto;height:100%;aspect-ratio:1;background:url('/services/departments.webp') left center/300% 100% no-repeat}
+.shop-modes [data-dept="Kitchen"] .tab-still:before{background-position:center}
+.shop-modes [data-dept="Mart"] .tab-still:before{background-position:right}
+.shop-editorial[data-mode="Mart"]{background:#173f70}
+.welcome-choices a:nth-child(3){background:#e2f0fc}

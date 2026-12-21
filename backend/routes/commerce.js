@@ -155,7 +155,7 @@ router.get("/:id/rates/overview",run(async req=>{
     inventory:rows[0]?.counts[0]||{total:0,empty:0,low:0},alerts:rows[0]?.alerts||[]};
 }));
 router.get("/:id/rates",run(async()=>({
-  products:await Product.find({catalogBranch:null,isActive:true}).select("name unit").sort({name:1})
+  products:await Product.find({catalogBranch:null,isActive:true}).select("name unit packTemplates").sort({name:1})
 })));
 
 async function stockRecords(req,session=null){

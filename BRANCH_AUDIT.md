@@ -164,3 +164,7 @@ Local backup/packs-bfadebb. Keep gram inventory disabled before reverting code. 
 ## Responsive catalogue review (2026-12-21)
 
 Local checkpoint backup/mobile-0f21fcf precedes responsive catalogue work. Pending design review.
+
+## Department rollout - 2026-12-21
+
+Checkpoint backup/catalog-013af72 before department work on main. Temporary QA scripts and user sessions excluded.

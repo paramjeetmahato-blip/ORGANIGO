@@ -65,8 +65,8 @@ export default function Landing(){
       <nav className="welcome-choices" aria-label="Browse departments">
         {modes.map((mode,i)=><Link key={mode.name} to={mode.to}>
           <div><h3>{mode.name} &rarr;</h3><p>{[
-            "Fruit, vegetables, custom cuts, salads and juices",
-            "Lunch and tiffin from our kitchen and partner restaurants",
+            "Fruit, vegetables, custom cuts and peeling",
+            "Lunch, tiffin, salads and juices",
             "Groceries and daily essentials from our stores and partners"
           ][i]}</p></div>
           <DepartmentPhoto collection="cards" name={mode.name} width={320} />
@@ -79,7 +79,7 @@ export default function Landing(){
         <div><h2>Custom cutting</h2><p>Check each pack for the cut, portion and weight before adding it.</p>
           <Link to="/fresh">{status(/custom cutting/i)} &rarr;</Link></div>
         <div><h2>Lunch &amp; tiffin</h2><p>Browse meal options for a school day or a working lunch.</p>
-          <Link to="/food">{status(/lunch|tiffin/i)} &rarr;</Link></div>
+          <Link to="/kitchen">{status(/lunch|tiffin/i)} &rarr;</Link></div>
         <div><h2>Why {brand.name}?</h2><p>Compare pack sizes and prices, save your addresses and track orders in one place.</p></div>
         <div><h2>Delivery coverage</h2><p>{area}</p><Link to="/shop">Check my area &rarr;</Link></div>
         <div><h2>Customer support</h2><Link to="/about/help">Get help with an order &rarr;</Link><BrandContacts /></div>

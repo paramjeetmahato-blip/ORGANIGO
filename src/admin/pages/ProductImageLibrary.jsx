@@ -485,7 +485,7 @@ export default function ProductImageLibrary() {
               <tbody>
                 {visible.map(product => (
                   <tr key={product._id}>
-                    <td><strong>{product.name}</strong></td>
+                    <td><strong>{product.name}</strong><br/><small>{product.linkedProducts ?? 0} linked products</small></td>
                     <td>{(product.aliases || []).join(", ") || "—"}</td>
                     <td>{categories.find(c =>
                       c._id === product.categoryId)?.name || "—"}</td>
