@@ -80,12 +80,12 @@ function ProductInventory({stores, selected, select, ...props}) {
       </select>
     </label>}
     {!props.startAdd && <SharedStock key={"stock-"+branchId} branchId={branchId}/>}
-    <BranchProducts key={branchId} branchId={branchId} {...props}/>
+    <BranchProducts demoStore={stores.find(s=>s._id===branchId)?.branchCode==="CHAIBASA001"} key={branchId} branchId={branchId} {...props}/>
   </div>;
 }
 
 function BranchProducts({
-    branchId,startAdd,service,onChangeTab,master=false,
+    branchId,startAdd,service,onChangeTab,master=false,demoStore=false,
     canManageProducts = false
   }) {
   const [showForm,setShowForm] = useState(startAdd && canManageProducts);
@@ -852,6 +852,9 @@ function BranchProducts({
       {master && !showForm && <details className="catalog-defaults"><summary>Set store pricing &amp; stock</summary>
         <MasterRates key={products.map(p=>p.updatedAt).join()}/></details>}
       {showForm && <div className="pi-card">
+        {demoStore && !master && !editingId && canManageProducts &&
+          ["localhost","127.0.0.1","organigo-testing.vercel.app"].includes(location.hostname) &&
+          <DemoRequests endpoint={endpoint} categories={mainCategories} branchId={branchId} token={token}/>}
         <form onSubmit={handleSubmit}>
           <div className="st-head"><h2>{group || "Product details"}</h2>
             {group && <button className="st-link" type="button" onClick={()=>setGroup("")}>All services</button>}</div>
@@ -1685,3 +1688,55 @@ function BranchProducts({
 }
 
 export default ProductInventory;
+function DemoRequests({endpoint,categories,branchId,token}) {
+  const [rows,setRows]=useState([]);
+  const [results,setResults]=useState({});
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  const submit=async()=>{
+    setBusy(true);
+    setError("");
+    const headers={Authorization:"Bearer "+token,"X-Store-Id":branchId};
+    try {
+      const response=await fetch(endpoint+"/admin/all",{headers,cache:"no-store"});
+      const current=await response.json();
+      if(!response.ok || !Array.isArray(current.products)) throw Error("Cannot verify existing products.");
+      for(const row of rows) {
+        const report=message=>setResults(prev=>({...prev,[row.sku]:message}));
+        if(results[row.sku]==="Submitted") continue;
+        if(current.products.some(p=>p.sku===row.sku || p.name.trim().toLowerCase()===row.name.toLowerCase())) {
+          report("Already listed");
+          continue;
+        }
+        const category=categories.find(c=>c.name===row.category);
+        if(!category){report("Category unavailable");continue;}
+        const payload={...initialForm,...row,categoryId:category._id,images:[row.image],
+          description:"Demo listing for Chaibasa store testing.",originalPrice:row.price,
+          sellerType:"ORGANIGO",sellerId:null};
+        report("Sending…");
+        const saved=await fetch(endpoint,{method:"POST",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify(payload)});
+        const data=await saved.json();
+        if(!saved.ok || !data.success) {
+          report(data.message || "Request failed");
+          if(saved.status!==400) break;
+          continue;
+        }
+        report("Submitted");
+        notifyCatalogChange();
+      }
+    } catch(e) { setError("Stopped. Check the product list before retrying. "+e.message); }
+    finally {setBusy(false);}
+  };
+  return <details style={{padding:"12px 0"}}>
+    <summary style={{cursor:"pointer"}}>Chaibasa demo catalogue</summary>
+    <p>Test prices and pack counts. Existing products are skipped. Approval is required.</p>
+    {!rows.length ? <button type="button" onClick={async()=>setRows((await import("./chaibasaDemo.json")).default)}>Preview sample packs</button> :
+      <><button type="button" disabled={busy || !categories.length} onClick={submit}>{busy?"Submitting…":"Request missing demo packs"}</button>
+      <p role="status">{Object.values(results).filter(s=>s==="Submitted").length} submitted · {rows.length} samples</p>
+      {rows.map(r=><div key={r.sku} style={{display:"flex",alignItems:"center",gap:12,paddingBlock:8,borderBottom:"1px solid #ddd"}}>
+        <img width="56" height="56" style={{objectFit:"contain"}} src={r.image} alt=""/>
+        <div>{r.name} · {r.unit}<br/>{r.category} · ₹{r.price} · {r.stock} packs<br/><strong>{results[r.sku]}</strong></div>
+      </div>)}</>}
+    {error && <p role="alert">{error}</p>}
+  </details>;
+}
