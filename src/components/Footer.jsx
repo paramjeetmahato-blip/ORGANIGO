@@ -122,15 +122,20 @@ function Footer() {
 
 <div className="og-mobile-brand-footer">
 
-  <div className="og-mobile-brand-banner">
-
-    <h2>{brand.tagline}</h2>
-    <img
-      src={brand.logo} loading="lazy"
-      alt={brand.name}
-      className="og-mobile-brand-logo"
-    />
-
+  <div className="market-signature">
+    <div className="signature-title">
+      <h2>{brand.tagline || brand.name}</h2>
+      <svg viewBox="0 0 94 102" aria-hidden="true">
+        <path fill="#194c32" d="M46 33Q14 36 7 8Q36 3 46 33"/>
+        <path fill="#448b48" d="M47 32Q48 3 79 2Q77 29 47 32"/>
+        <circle cx="47" cy="62" r="37" fill="var(--brand-secondary,#ff8a00)"/>
+        <path d="M30 61a18 18 0 0 0 34 0" stroke="#194c32" strokeWidth="4" strokeLinecap="round" fill="none"/>
+      </svg>
+    </div>
+    <div className="signature-actions">
+      <Link to="/shop" onClick={scrollToTop}><img src={brand.logo} alt={brand.name} loading="lazy" /></Link>
+      <button type="button" onClick={scrollToTop}>Back to top <FooterIcon name="top"/></button>
+    </div>
   </div>
 
   {departments}
@@ -142,7 +147,7 @@ function Footer() {
   <details className="og-mobile-footer-details">
 
     <summary>
-      <span>Help and information</span>
+      <span>About, support &amp; policies</span>
       <span className="og-mobile-expand-icon" />
     </summary>
 
