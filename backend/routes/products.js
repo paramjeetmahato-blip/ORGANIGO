@@ -686,7 +686,7 @@ $or:[{catalogBranch:req.branch._id,isActive:true},{requestedBranch:req.branch._i
     products:products.map(p=>{
       const row=byId.get(String(p._id));
       const rate=prices.get(String(p._id));
-      return {...p.toObject(),...(rate?{price:rate.sellingPaise/100,purchasePrice:rate.purchasePaise/100,originalPrice:rate.mrpPaise/100,storeEnabled:rate.isActive && row?.isActive}:{}),stock:row?.quantityOnHand??0,stockVersion:row?.updatedAt?.getTime()};
+      return {...p.toObject(),...(rate?{price:rate.sellingPaise/100,purchasePrice:rate.purchasePaise/100,originalPrice:rate.mrpPaise/100,storeEnabled:rate.isActive && row?.isActive}:{}),stockUnit:row?.stockUnit,stock:row?.quantityOnHand??0,stockVersion:row?.updatedAt?.getTime()};
     }),
   });
 } catch (error) {

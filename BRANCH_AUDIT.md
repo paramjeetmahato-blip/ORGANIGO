@@ -156,3 +156,7 @@ Backup backup/maps-f605ced.
 ## Master catalogue and inventory (2026-12-21)
 
 Base 309a566 on main. Local rollback branch backup/catalog-309a566. No branch merges.
+
+## Fresh packs (2026-12-21)
+
+Local backup/packs-bfadebb. Keep gram inventory disabled before reverting code. Reconcile outstanding orders before rollback.

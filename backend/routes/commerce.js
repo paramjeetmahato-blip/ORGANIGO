@@ -1,3 +1,4 @@
+const fresh=require("../config/freshPacks");
 const market=require("../config/marketplace");
 const router=require("express").Router();
 const mongoose=require("mongoose");
@@ -36,7 +37,7 @@ router.post("/cart/validate",run(async req=>{
   }).select("_id").lean();
 
   return {
-    existingIds:products.map(p=>String(p._id))
+    existingIds:[...products.map(p=>String(p._id)),...(await fresh.lookup(productIds)).keys()]
   };
 }));
 
@@ -49,7 +50,8 @@ async function existingCartItems(items){
     _id:{$in:entries.map(i=>i.productId)}
   }).select("_id").lean();
   const ids=new Set(products.map(p=>String(p._id)));
-  return entries.filter(i=>ids.has(i.productId));
+  const packs=await fresh.lookup(entries.map(i=>i.productId));
+  return entries.filter(i=>ids.has(i.productId)||packs.has(i.productId));
 }
 
 async function current(req){
@@ -164,11 +166,11 @@ async function stockRecords(req,session=null){
   const filter={...shop.filter,productId:product._id};
   const price=await Price.findOne(filter).select("+purchasePaise").session(session);
   const stock=await Inventory.findOne(filter).session(session);
-  check(!stock || stock.stockUnit==="PIECE","Weight inventory requires an explicit pack conversion.");
+  check(!stock || stock.stockUnit==="PIECE" || (stock.stockUnit==="GRAM" && price?.packs?.length),"Weight inventory requires an explicit pack conversion.");
   return {shop,filter,price,stock};
 }
 function snapshot(price,stock){
-  return {purchasePaise:price?.purchasePaise??0,mrpPaise:price?.mrpPaise??0,sellingPaise:price?.sellingPaise??0,
+  return {packs:price?.packs||[],purchasePaise:price?.purchasePaise??0,mrpPaise:price?.mrpPaise??0,sellingPaise:price?.sellingPaise??0,
     enabled:stock?.isActive!==false && price?.isActive!==false,quantity:stock?.quantityOnHand??0,revision:[price?.updatedAt?.getTime(),stock?.updatedAt?.getTime(),stock?.quantityOnHand].join("/")};
 }
 router.get("/:id/rates/:product",run(async req=>{
@@ -187,10 +189,21 @@ router.put("/:id/rates/:product",run(async req=>{
     const enabled=req.body.enabled??before.enabled;
     check(typeof enabled==="boolean","Invalid availability.");
     const rate=price||new Price(filter);
+    const weighed=Boolean(req.body.packs?.length);
+    check(!stock || (stock.stockUnit==="GRAM" ? weighed : !weighed||stock.quantityOnHand===0),
+      "Only empty pack inventory can switch to grams. Gram inventory stays in grams.");
+    if(weighed && stock?.stockUnit==="PIECE"){
+      check(!await require("../models/Order").exists({"store.branchId":filter.branchId,"items.productId":String(filter.productId)}).session(session),
+        "Use a new listing for gram inventory when pack orders already exist.");
+    }
+    if(weighed){
+      rate.packs=fresh.configure(req.body.packs,price?.packs,check);
+      check(sellingPaise===rate.packs[0].basePaise+rate.packs[0].feePaise,"Check the first pack price.");
+    }
     rate.set({purchasePaise,mrpPaise,sellingPaise,updatedBy:actor,isActive:enabled});
     await rate.save({session});
     const inventory=stock||new Inventory({...filter,stockUnit:"PIECE"});
-    inventory.set({quantityOnHand:quantity,isActive:enabled,updatedBy:actor});
+    inventory.set({stockUnit:weighed?"GRAM":"PIECE",quantityOnHand:quantity,isActive:enabled,updatedBy:actor});
     await inventory.save({session});
     const after=snapshot(rate,inventory);
     await History.create([{scope:shop.scope,productId:filter.productId,actor,before,after}],{session});

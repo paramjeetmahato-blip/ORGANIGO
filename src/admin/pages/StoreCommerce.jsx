@@ -16,7 +16,66 @@ const fees={delivery:"Base delivery ₹",perKm:"Per kilometre ₹",freeAbove:"Fr
   handling:"Handling ₹",platform:"Platform fee ₹",gstBps:"GST on fees %",coupon:"Coupon code",discount:"Coupon discount ₹"};
 const prices={purchasePaise:"Cost ₹",mrpPaise:"MRP ₹",sellingPaise:"Selling price ₹",quantity:"Packs available"};
 
+const blankPack=()=>({style:"Whole",grams:500,yieldPercent:100,basePaise:"",packagingPaise:0,labourPaise:0,feePaise:0,minutes:0});
+
+function PackEditor({values,saving,onSave,cancel}){
+  const [packs,setPacks]=useState(()=>values.packs?.length?values.packs:[blankPack()]);
+  const [cost,setCost]=useState(values.purchasePaise/100);
+  function submit(event){
+    event.preventDefault();
+    const form=new FormData(event.currentTarget);
+    const sellingPaise=packs[0].basePaise+packs[0].feePaise;
+    onSave({packs,sellingPaise,mrpPaise:sellingPaise,purchasePaise:Math.round(cost*100),
+      quantity:Number(form.get("quantity")),enabled:form.has("enabled"),revision:values.revision});
+  }
+  return <form onSubmit={submit}>
+    <h3>Whole &amp; fresh cut</h3>
+    <p>All sizes draw from one raw stock. Enter net weights after trimming. Saving switches this listing to grams permanently.</p>
+    <fieldset disabled={saving} className="pack-config">
+      <div className="store-fields">
+        <label>Raw stock (g)<input name="quantity" type="number" required min="0" max="1000000000" defaultValue={values.quantity}/></label>
+        <label>Cost per kg (INR)<input type="number" required min="0" step="0.01" value={cost} onChange={e=>setCost(e.target.value)}/></label>
+      </div>
+      {packs.map((p,i)=>{
+        const update=patch=>setPacks(packs.map((v,j)=>i===j?{...v,...patch}:v));
+        const whole=p.style==="Whole";
+        const raw=Math.ceil(p.grams*100/p.yieldPercent);
+        const total=(Number(p.basePaise)+Number(p.feePaise))/100;
+        const packCost=(raw*cost/1000)+(Number(p.packagingPaise)+Number(p.labourPaise))/100;
+        return <fieldset className="pack-row" key={i}>
+          <legend>Pack {i+1}</legend>
+          <div className="store-fields">
+            <label>Preparation<select value={p.style} onChange={e=>update({style:e.target.value,
+              ...(e.target.value==="Whole"?{feePaise:0,minutes:0,yieldPercent:100}:{})})}>
+              {["Whole","Peeled","Diced","Sliced","Chopped","Grated"].map(v=><option key={v}>{v}</option>)}
+            </select></label>
+            {[["grams","Net weight (g)",1,25000],["basePaise","Pack price (INR)",0.01,1000000],
+              ["packagingPaise","Packaging (INR)",0,1000000],["labourPaise","Labour (INR)",0,1000000],
+              ...whole?[]:[["yieldPercent","Usable yield (%)",1,100],["feePaise","Cutting fee (INR)",0,1000000],["minutes","Prep minutes",0,240]]]
+              .map(([key,label,min,max])=>{
+                const scale=key.endsWith("Paise")?100:1;
+                return <label key={key}>{label}<input type="number" min={min} max={max} required step={1/scale}
+                  value={p[key]===""?"":p[key]/scale}
+                  onChange={e=>update({[key]:e.target.value===""?"":Math.round(Number(e.target.value)*scale)})}/></label>;
+              })}
+          </div>
+          {p.grams>0 && p.yieldPercent>0 && p.basePaise>0 && <p>
+            Customer pays INR {total.toFixed(2)} · Raw {raw} g · Estimated trim {raw-p.grams} g · Direct cost INR {packCost.toFixed(2)}
+            <br/>Contribution INR {(total-packCost).toFixed(2)} ({((total-packCost)*100/total).toFixed(1)}%) before delivery, taxes and overhead.
+          </p>}
+          {packs.length>1 && <button type="button" className="st-link" onClick={()=>setPacks(packs.filter((_,j)=>i!==j))}>Remove pack</button>}
+        </fieldset>;
+      })}
+      {packs.length<12 && <button type="button" className="st-link" onClick={()=>setPacks([...packs,blankPack()])}>+ Add weight or cut</button>}
+      <label><input type="checkbox" name="enabled" defaultChecked={values.enabled}/> Available for sale</label>
+      <button className="st-btn">Save packs and raw stock</button>
+      {!values.packs?.length && <button type="button" className="st-link" onClick={cancel}>Cancel</button>}
+    </fieldset>
+  </form>;
+}
+
 function Editor({path,labels,title}){
+  const [configure,setConfigure]=useState(false);
   const [data,setData]=useState();
   const [message,setMessage]=useState("");
   const [saving,setSaving]=useState(false);
@@ -35,6 +94,10 @@ function Editor({path,labels,title}){
       body[key]=key==="coupon"?v:key==="quantity"?Number(v):Math.round(Number(v)*100);
     }
     if(labels===prices) body.enabled=fields.has("enabled");
+    persist(body);
+  }
+  async function persist(body){
+    setMessage("");
     setSaving(true);
     try{
       const result=await request(path,body);
@@ -45,8 +108,14 @@ function Editor({path,labels,title}){
     }catch(err){setMessage(err.message)}
     finally{setSaving(false)}
   }
+  if(labels===prices && values && (configure || values.packs?.length))return <>
+    <PackEditor values={values} saving={saving} onSave={persist} cancel={()=>setConfigure(false)}/>
+    <p role="status">{message}</p>
+  </>;
   return <form onSubmit={save}>
     <h3>{title}</h3>
+    {labels===prices && values?.quantity===0 && <button type="button" disabled={saving} className="st-link"
+      onClick={()=>setConfigure(true)}>Set up whole &amp; fresh-cut packs</button>}
     {values && <><div className="store-fields">{Object.entries(labels).map(([key,label])=>
       <label key={key}>{label}
         <input disabled={saving} name={key} type={key==="coupon"?"text":"number"} min="0" step={key==="quantity"?1:0.01}

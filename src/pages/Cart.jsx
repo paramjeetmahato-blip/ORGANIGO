@@ -1292,7 +1292,7 @@ function Cart() {
 
             <div className="cart-payment-summary">
               {deliveryGroups}
-              {!split && quote?.rows?.map(item=><div key={item.id} className="cart-bill-row"><span>{item.quantity} × {item.name}</span><strong>{formatPrice(item.quantity*item.price)}</strong></div>)}
+              {!split && quote?.rows?.map(item=><div key={item.id} className="cart-bill-row"><span>{item.quantity} × {item.name}{item.rawProductId && " / "+item.unit}</span><strong>{formatPrice(item.quantity*item.price)}</strong></div>)}
               {billRows}
               <div className="cart-bill-row">
                 <span>Items ({itemCount})</span>

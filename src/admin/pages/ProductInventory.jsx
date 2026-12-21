@@ -1622,7 +1622,7 @@ function BranchProducts({
                             : "pi-stock-normal"
                         }
                       >
-                        {master ? product.reviewState : product.stock}
+                        {master ? product.reviewState : product.stockUnit==="GRAM" ? product.stock+" g" : product.stock}
                       </span>
                     </td>
 

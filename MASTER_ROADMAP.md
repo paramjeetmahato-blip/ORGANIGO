@@ -146,3 +146,7 @@ Shared map access across customer, rider and operations pages.
 ## Master catalogue and inventory (2026-12-21)
 
 Single-pack approval and location-based shelves implemented. Pending linked raw stock, preparation variants, expiry, bulk imports, recipes, subscriptions, reports and homepage controls.
+
+## Fresh packs (2026-12-21)
+
+Whole, peeled, sliced, diced, chopped and grated packs now share store gram stock. Future work includes actual waste records, expiry and recipes.

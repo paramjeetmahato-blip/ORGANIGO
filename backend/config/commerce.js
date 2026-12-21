@@ -1,3 +1,4 @@
+const fresh=require("./freshPacks");
 const mongoose = require("mongoose");
 const Product = require("../models/Product");
 const Price = require("../models/StorePrice");
@@ -65,7 +66,7 @@ async function catalog(products,shop,session=null) {
   const rows=products.map(p=>p.toObject ? p.toObject() : {...p});
   let prices, stocks;
   if(shop.filter){
-    const query={...shop.filter,productId:{$in:rows.map(p=>p._id)},isActive:true};
+    const query={...shop.filter,productId:{$in:rows.map(p=>p.rawProductId||p._id)},isActive:true};
     prices=new Map((await Price.find(query).session(session)).map(p=>[String(p.productId),p]));
     stocks=new Map((await Inventory.find(query).session(session)).map(p=>[String(p.productId),p]));
   }
@@ -73,10 +74,12 @@ async function catalog(products,shop,session=null) {
     if (p.catalogBranch && String(p.catalogBranch)!==String(shop.filter?.branchId)) return [];
     const id=String(p._id);
     if(shop.filter){
-      const rate=prices.get(id), inv=stocks.get(id);
-      if(!rate || !inv || inv.stockUnit!=="PIECE") return [];
-      Object.assign(p,{price:rate.sellingPaise/100,originalPrice:rate.mrpPaise/100,
-        stock:inv.quantityOnHand,variants:[],bulkPriceTiers:[],pricingMode:"single"});
+      const key=String(p.rawProductId||id);
+      const inv=stocks.get(key);
+      const offer=fresh.offer(prices.get(key),inv,p.optionId);
+      if(!offer)return [];
+      if(p.optionId)p.rawAvailable=inv.quantityOnHand;
+      Object.assign(p,{...offer,variants:[],bulkPriceTiers:[],pricingMode:"single"});
     }
     if(p.variants) p.variants=p.variants.map(v=>v._id?{...v,businessId:businessId("variant",v._id)}:v);
     return [{...p,businessId:businessId("product",id),storeId:shop.scope}];
@@ -85,14 +88,21 @@ async function catalog(products,shop,session=null) {
 
 async function lines(items,shop,session=null,strict=true) {
   const entries=normalize(items);
-  const products=await Product.find({_id:{$in:entries.map(i=>i.productId)},isActive:true})
-    .select("name image price originalPrice stock unit sku hsn catalogBranch").session(session);
+  const products=await fresh.products(entries.map(i=>i.productId),session);
+  const used=new Map();
   const lookup=new Map((await catalog(products,shop,session)).map(p=>[String(p._id),p]));
   return entries.map(({productId,quantity})=>{
     const p=lookup.get(productId);
-    const available=Boolean(p && p.stock>=quantity);
+    let available=Boolean(p && !p.packs && p.stock>=quantity);
+    if(p?.rawProductId){
+      const key=String(p.rawProductId);
+      const total=(used.get(key)||0)+p.rawGrams*quantity;
+      used.set(key,total);
+      available=available && total<=p.rawAvailable;
+    }
     if(strict) check(available,(p?.name||"A product")+" is unavailable in this quantity. Update your cart.");
-    return {productId,id:productId,quantity,available,sku:p?.sku,hsn:p?.hsn,stock:p?.stock||0,name:p?.name||"Unavailable product",
+    return {productId,id:productId,quantity,available,...(p?.optionId?{rawProductId:p.rawProductId,rawGrams:p.rawGrams,netGrams:p.netGrams,
+      cuttingPaise:p.cuttingPaise,minutes:p.minutes}:{}),sku:p?.sku,hsn:p?.hsn,stock:p?.stock||0,name:p?.name||"Unavailable product",
       image:p?.image,unit:p?.unit,price:p?.price||0,originalPrice:p?.originalPrice||0};
   });
 }
@@ -145,11 +155,13 @@ async function quote(items,shop,location,extras,session=null) {
 async function moveStock(order,sign,session) {
   const branch=order.store?.branchId;
   for(const item of order.items){
+    const amount=item.quantity*(item.rawProductId?item.rawGrams:1);
+    check(Number.isSafeInteger(amount)&&amount>0&&(!item.rawProductId||branch),"Invalid stock amount.");
     const field=branch?"quantityOnHand":"stock";
     const filter=branch?{branchId:branch,organizationId:order.store.organizationId,
-      productId:item.productId,variantId:null,stockUnit:"PIECE"}:{_id:item.productId};
-    if(sign<0) Object.assign(filter,{isActive:true,[field]:{$gte:item.quantity}});
-    const result=await (branch?Inventory:Product).updateOne(filter,{$inc:{[field]:sign*item.quantity}},{session});
+      productId:item.rawProductId||item.productId,variantId:null,stockUnit:item.rawProductId?"GRAM":"PIECE"}:{_id:item.productId};
+    if(sign<0) Object.assign(filter,{isActive:true,[field]:{$gte:amount}});
+    const result=await (branch?Inventory:Product).updateOne(filter,{$inc:{[field]:sign*amount}},{session});
     check(result.matchedCount,"Stock changed. Refresh your cart.");
   }
 }

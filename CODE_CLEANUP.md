@@ -99,3 +99,7 @@ Replaced duplicated map links and removed obsolete hub handler.
 ## Master catalogue and inventory (2026-12-21)
 
 Reused product forms, shared stock editor and customer grid. No files deleted. New requests replace direct store publication.
+
+## Fresh packs (2026-12-21)
+
+Reused existing price editor, listing, cart, order and stock transaction. No deleted files or automatic inventory conversions.

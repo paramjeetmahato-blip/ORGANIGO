@@ -96,7 +96,10 @@ function ProductDetails() {
     decreaseQuantity,
   } = useCart();
 
-  const [product, setProduct] = useState(null);
+  const [listing, setProduct] = useState(null);
+  const [choice, setChoice] = useState("");
+  const pack=listing?.packs?.find(p=>p.id===choice) || listing?.packs?.[0];
+  const product=useMemo(()=>pack ? normalizeProduct({...listing,...pack,_id:pack.id,productId:pack.id,originalPrice:0}) : listing,[listing,pack]);
 
   const [allProducts, setAllProducts] = useState([]);
 
@@ -208,7 +211,7 @@ function ProductDetails() {
   const similarProducts = useMemo(() => {
     if (!product) return [];
 
-    const currentId = String(product.id);
+    const currentId = String(productId);
 
     const currentCategory = String(
       product.category || ""
@@ -240,7 +243,7 @@ function ProductDetails() {
     );
 
     return [...sameCategory, ...otherProducts].slice(0, 8);
-  }, [product, allProducts]);
+  }, [product, allProducts, productId]);
 
   // =====================================
   // PRODUCT CART QUANTITY
@@ -306,6 +309,7 @@ function ProductDetails() {
   // =====================================
 
   const handleSimilarAdd = (item) => {
+    if(item.packs?.length)return openSimilarProduct(item);
     if (item.stock <= 0) return;
 
     if (getCartQuantity(item) >= item.stock) return;
@@ -467,7 +471,17 @@ function ProductDetails() {
               {product.quantity}
             </p>
 
-            {/* QUALITY */}
+              {pack && <fieldset className="fresh-options">
+                <legend>Choose weight &amp; preparation</legend>
+                {listing.packs.map(option=><label key={option.id}>
+                  <input type="radio" name="pack" checked={pack.id===option.id} onChange={()=>setChoice(option.id)}/>
+                  <span>{option.unit}</span><strong>₹{formatPrice(option.price)}</strong>
+                </label>)}
+                {pack.minutes>0 && <small>Preparation time {pack.minutes} min</small>}
+                {pack.cuttingPaise>0 && <small>Includes ₹{formatPrice(pack.cuttingPaise/100)} cutting per pack</small>}
+              </fieldset>}
+
+              {/* QUALITY */}
 
             <div className="product-detail-rating">
               <span>✓</span>
@@ -799,7 +813,7 @@ function ProductDetails() {
                           >
                             {item.stock <= 0
                               ? "OUT OF STOCK"
-                              : "ADD +"}
+                              : item.packs?.length ? "OPTIONS" : "ADD +"}
                           </button>
 
                         ) : (

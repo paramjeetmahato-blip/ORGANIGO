@@ -1190,3 +1190,10 @@
  .detail-cart-label{display:none}
  .detail-shop-label{display:inline}
 }
+
+.fresh-options {border:0;padding:0;margin:18px 0;min-width:0;display:grid;gap:8px}
+.fresh-options legend {font-size:15px;font-weight:700;padding:0 0 10px}
+.fresh-options label {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;padding:12px;min-height:48px;border:1px solid #dae4dc;border-radius:10px;cursor:pointer;font-size:14px}
+.fresh-options label:has(:checked) {background:#f2f8ee;border-color:var(--brand-primary,#16823b)}
+.fresh-options input {accent-color:var(--brand-primary,#16823b);width:18px;height:18px}
+.fresh-options small {color:#42604d}

@@ -5,7 +5,7 @@ const mongoose = require("mongoose");
 // =====================================
 
 const orderItemSchema = new mongoose.Schema({
-  sku:String, hsn:String,
+  sku:String, hsn:String, rawProductId:mongoose.Schema.Types.ObjectId, rawGrams:Number, netGrams:Number, cuttingPaise:Number, minutes:Number,
   originalPrice: Number,
   productId: {
     type: String,

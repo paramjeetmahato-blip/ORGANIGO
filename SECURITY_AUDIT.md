@@ -99,3 +99,7 @@ Validated coordinates only. External URLs exclude personal contact details. Exis
 ## Master catalogue and inventory (2026-12-21)
 
 Review requires superadmin and current timestamp. Branch permissions guard rates. Tested rejected self-approval, restore and unauthorized store reads. No live payment changes.
+
+## Fresh packs (2026-12-21)
+
+Server validates quantities, costs and store scope. Reprices against saved options and checks combined stock. Tests use temporary local data only.

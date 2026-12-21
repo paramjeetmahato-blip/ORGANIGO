@@ -940,7 +940,11 @@ function Home() {
               )}
             </div>
 
-            {quantity === 0 ? (
+            {product.packs?.length ? (
+              <Link className="product-add-button pack-link" to={`/product/${product.id}`} state={{product}}>
+                Options
+              </Link>
+            ) : quantity === 0 ? (
               <button
                 type="button"
                 className="product-add-button"

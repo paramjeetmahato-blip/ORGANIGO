@@ -4,7 +4,7 @@ const Branch = require("../models/Branch");
 const Organization = require("../models/Organization");
 const Price = require("../models/StorePrice");
 const Inventory = require("../models/Inventory");
-const Product = require("../models/Product");
+const fresh = require("./freshPacks");
 const {calculateDistance} = require("./delivery");
 const {businessId} = require("../utils/businessId");
 const {check} = commerce;
@@ -45,7 +45,12 @@ async function resolve(products,shop,point,quantities,session=null) {
   const settings=await commerce.delivery(shop,session);
   const distance=(lat,lng)=>calculateDistance(lat,lng,point.latitude,point.longitude);
   const mainKm=distance(settings.hubLatitude,settings.hubLongitude);
-  const owners = new Map(products.map(p => [String(p._id), p.catalogBranch]));
+  const byParent=new Map();
+  for(const p of products){
+    const key=String(p.rawProductId||p._id);
+    if(!byParent.has(key))byParent.set(key,[]);
+    byParent.get(key).push(p);
+  }
   const choices=new Map(products.map(p=>[String(p._id),[]]));
   if (!settings.isDeliveryActive) return [];
   if (mainKm<=settings.deliveryRadiusKm) {
@@ -55,26 +60,29 @@ async function resolve(products,shop,point,quantities,session=null) {
   const nearby=branches.map(b=>({...b,km:distance(b.location.latitude,b.location.longitude)}))
     .filter(b=>b.km<=b.deliveryRadiusKm);
   if (nearby.length) {
-    const filter={isActive:true,variantId:null,productId:{$in:products.map(p=>p._id)},
+    const filter={isActive:true,variantId:null,productId:{$in:[...byParent.keys()]},
       branchId:{$in:nearby.map(b=>b._id)}};
     const key=o=>[o.organizationId,o.branchId,o.productId].join("/");
-    const stocks=new Map((await Inventory.find({...filter,stockUnit:"PIECE",quantityOnHand:{$gt:0}})
-      .session(session).lean()).map(s=>[key(s),s.quantityOnHand]));
+    const stocks=new Map((await Inventory.find({...filter,stockUnit:{$in:["PIECE","GRAM"]},quantityOnHand:{$gt:0}})
+      .session(session).lean()).map(s=>[key(s),s]));
     const byBranch=new Map(nearby.map(b=>[String(b._id),b]));
     for (const rate of await Price.find(filter).session(session).lean()) {
       const branch=byBranch.get(String(rate.branchId)),stock=stocks.get(key(rate));
       if (!stock || String(branch.organizationId)!==String(rate.organizationId)) continue;
-      const owner = owners.get(String(rate.productId));
-      if (owner && String(owner) !== String(branch._id)) continue;
-      choices.get(String(rate.productId)).push({scope:businessId("store",branch._id),branch,
-        price:rate.sellingPaise/100,originalPrice:rate.mrpPaise/100,stock,distance:branch.km});
+      for(const p of byParent.get(String(rate.productId))||[]){
+        if(p.catalogBranch && String(p.catalogBranch)!==String(branch._id))continue;
+        const offer=fresh.offer(rate,stock,p.optionId);
+        if(!offer || (quantities.size && offer.packs))continue;
+        choices.get(String(p._id)).push({scope:businessId("store",branch._id),branch,
+          ...offer,offer:p.optionId?{...offer,rawAvailable:stock.quantityOnHand}:offer,distance:branch.km});
+      }
     }
   }
   return products.flatMap(p=>{
     const id=String(p._id);
-    const best=choose(choices.get(id),quantities.get(id)||1);
+    const best=choose(choices.get(id).filter(c=>!quantities.size||!c.product?.packs),quantities.get(id)||1);
     if (!best) return [];
-    const row=best.product || {...(p.toObject?p.toObject():p),price:best.price,originalPrice:best.originalPrice,
+    const row=best.product || {...(p.toObject?p.toObject():p),...best.offer,
       stock:best.stock,variants:[],bulkPriceTiers:[],pricingMode:"single",businessId:businessId("product",id)};
     return [{...row,storeId:best.scope,isPartner:best.branch?.branchType==="PARTNER",storeName:best.branch?.branchName||shop.name,sourceBranch:best.branch?._id}];
   });
@@ -89,14 +97,22 @@ async function selected(items,shop,point,session) {
   const entries=commerce.normalize(items);
   if (!entries.length || !validLocation(point)) return null;
   const quantities=new Map(entries.map(i=>[i.productId,i.quantity]));
-  const products=await Product.find({_id:{$in:[...quantities.keys()]},isActive:true})
-    .select("name image price originalPrice stock unit sku hsn catalogBranch").session(session);
+  const products=await fresh.products([...quantities.keys()],session);
   const result=await resolve(products,shop,point,quantities,session);
   if (!result) return null;
   const lookup=new Map(result.map(p=>[String(p._id),p]));
+  const needed=new Map();
+  for(const {productId,quantity} of entries){
+    const p=lookup.get(productId);
+    if(!p?.rawProductId)continue;
+    const key=p.storeId+"/"+p.rawProductId;
+    needed.set(key,(needed.get(key)||0)+quantity*p.rawGrams);
+  }
   return entries.map(({productId,quantity})=>{
     const product=lookup.get(productId);
-    return {productId,id:productId,quantity,available:!!product,stock:product?.stock||0,
+    const available=!!product && (!product.rawProductId ||
+      needed.get(product.storeId+"/"+product.rawProductId)<=product.rawAvailable);
+    return {productId,id:productId,quantity,available,stock:product?.stock||0,
       name:product?.name||"Unavailable at this address",unit:product?.unit,image:product?.image,
       price:product?.price||0,originalPrice:product?.originalPrice||0,
       storeId:product?.storeId,storeName:product?.storeName,sourceBranch:product?.sourceBranch};
@@ -125,7 +141,7 @@ function combine(groups) {
     check(Number.isSafeInteger(charges[field]),"Invalid checkout amount.");
   }
   const planId=createHash("sha256").update(JSON.stringify(groups.map(g=>[g.store.code,
-    g.rows.map(r=>[r.id,r.quantity,r.price]),g.charges]))).digest("hex");
+    g.rows.map(r=>r.rawProductId?[r.id,r.quantity,r.price,r.rawGrams,r.cuttingPaise,r.minutes]:[r.id,r.quantity,r.price]),g.charges]))).digest("hex");
   return {groups,charges,planId,rows:groups.flatMap(g=>g.rows),distance:Math.max(...groups.map(g=>g.distance)),
     store:groups.length===1?groups[0].store:{name:groups.length+" separate deliveries"}};
 }

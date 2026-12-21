@@ -112,3 +112,7 @@ Configure restricted browser key after Google Cloud account setup and billing ap
 ## Master catalogue and inventory (2026-12-21)
 
 Check the authenticated forms and configured image provider before launch. No live samples inserted. GST is metadata only. Continue with shared raw stock and cutting.
+
+## Fresh packs (2026-12-21)
+
+Use Shared product on an approved listing with empty stock and no prior pack orders. Switching to grams is permanent. Confirm mobile layout and real store configuration before launch. Contribution excludes overhead, taxes and delivery.

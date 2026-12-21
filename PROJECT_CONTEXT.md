@@ -128,3 +128,7 @@ MapAccess uses Google Maps URLs without credentials and on-demand embedded previ
 ## Master catalogue and inventory (2026-12-21)
 
 Super Admin reviews /super-admin/catalog. Store requests hold inactive master records with branch-specific inventory and rates. Existing listings retain their ownership.
+
+## Fresh packs (2026-12-21)
+
+StorePrice holds options with unique IDs. Cart uses these IDs. Orders retain parent, net and raw grams, preparation time and cutting fee. Estimated trim uses yield rounded up to whole raw grams.

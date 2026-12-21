@@ -65,6 +65,60 @@ test("Store approval, location filtering and scoped pricing",{skip:!uri},async t
   const saved=await call("/products/master","superadmin","POST",{...item,name:"Banana",brand:"Orchard",gstRate:0});
   assert.equal(saved.product.stock,0);
   assert.equal(saved.product.brand,"Orchard");
+  const path="/commerce/"+branch._id+"/rates/"+saved.product._id;
+  const packs=[
+    {style:"Whole",grams:500,basePaise:3000,feePaise:0,yieldPercent:100,minutes:0},
+    {style:"Diced",grams:250,basePaise:2500,feePaise:1000,yieldPercent:70,minutes:5}
+  ];
+  const config={revision:(await call(path,"admin")).revision,quantity:1000,purchasePaise:4000,
+    sellingPaise:3000,mrpPaise:3000,enabled:true,packs};
+  await call(path,"admin","PUT",{...config,packs:[packs[0],packs[0]]},400);
+  const snapshot=await call(path,"admin","PUT",config);
+  const banana=(await call("/products")).products.find(p=>p.name==="Banana");
+  assert.deepEqual(banana.packs.map(p=>[p.stock,p.price]),[[2,30],[2,35]]);
+  assert.equal(banana.packs[1].rawGrams,undefined);
+  const items=banana.packs.map(p=>({productId:p.id,quantity:1}));
+  const market=require("../config/marketplace"),commerce=require("../config/commerce");
+  const shop=await commerce.store();
+  const quote=()=>market.quote(items,shop,location);
+  assert.equal((await quote()).charges.subtotal,6500);
+  await assert.rejects(market.quote(items,shop,{latitude:24,longitude:85}));
+  await assert.rejects(market.quote([{productId:saved.product._id,quantity:1}],shop,location));
+  items[1].quantity=2;
+  await assert.rejects(quote());
+  items[1].quantity=1;
+  const plan=await quote();
+  const order=new (require("../models/Order"))({store:plan.store,items:plan.rows});
+  assert.equal(order.items[1].rawGrams,358);
+  const left=async()=> (await call(path,"admin")).quantity;
+  await mongoose.connection.transaction(s=>commerce.moveStock(order,-1,s));
+  assert.equal(await left(),142);
+  await mongoose.connection.transaction(s=>commerce.moveStock(order,1,s));
+  assert.equal(await left(),1000);
+  await call(path,"admin","PUT",{...config,revision:snapshot.revision,packs:[]},400);
+  const customer=await require("../models/User").create({name:"Test Customer",phone:"9000000044",role:"customer",password:"local-fixture-only"});
+  tokens.customer=require("jsonwebtoken").sign({userId:customer.id,role:"customer"},process.env.JWT_SECRET,{expiresIn:"5m"});
+  const initial=await call("/commerce/cart","customer");
+  await call("/commerce/cart","customer","PUT",{items:[items[0],{...items[1],quantity:2}],version:initial.version,scope:initial.scope},400);
+  const cart=await call("/commerce/cart","customer","PUT",{items,version:initial.version,scope:initial.scope});
+  assert.deepEqual(cart.items.map(i=>i.unit),["Whole / 500 g","Diced / 250 g"]);
+  const reviewBody={location,scope:cart.scope,version:cart.version,extras:{}};
+  const preview=await call("/commerce/quote","customer","POST",reviewBody);
+  const req={user:{role:"customer",userId:customer.id,phone:customer.phone},body:{
+    ...reviewBody,items,deliveryAddressType:"gps",customer:{phone:customer.phone,address:"Station Road",city:"Chaibasa",state:"Jharkhand",pincode:"833201"},
+    planId:preview.planId,expectedTotal:preview.charges.total/100}};
+  let result;
+  const res={status(){return this;},json(data){result=data;}};
+  const routes=require("../routes/Order").stack;
+  const handler=(url,method)=>routes.find(l=>l.route?.path===url&&l.route.methods[method]).route.stack.at(-1).handle;
+  await handler("/","post")(req,res);
+  assert.ok(result.success,result.message);
+  assert.equal(await left(),142);
+  const stored=await require("../models/Order").findOne({userId:customer._id});
+  assert.equal(stored.items[1].cuttingPaise,1000);
+  await handler("/my-orders/:orderId/cancel","patch")({...req,params:{orderId:stored.orderId}},res);
+  assert.ok(result.success,result.message);
+  assert.equal(await left(),1000);
   const list=await call("/products/master/all","superadmin");
   assert.equal(list.products.length,2);
   await call("/products/master/"+saved.product._id,"superadmin","PUT",{...item,name:"Banana",updatedAt:saved.product.updatedAt});
