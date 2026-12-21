@@ -854,7 +854,7 @@ function BranchProducts({
       {showForm && <div className="pi-card">
         {demoStore && !master && !editingId && canManageProducts &&
           ["localhost","127.0.0.1","organigo-testing.vercel.app"].includes(location.hostname) &&
-          <DemoRequests endpoint={endpoint} categories={mainCategories} branchId={branchId} token={token}/>}
+          <DemoRequests refresh={fetchProducts} endpoint={endpoint} categories={mainCategories} branchId={branchId} token={token}/>}
         <form onSubmit={handleSubmit}>
           <div className="st-head"><h2>{group || "Product details"}</h2>
             {group && <button className="st-link" type="button" onClick={()=>setGroup("")}>All services</button>}</div>
@@ -1688,7 +1688,7 @@ function BranchProducts({
 }
 
 export default ProductInventory;
-function DemoRequests({endpoint,categories,branchId,token}) {
+function DemoRequests({refresh,endpoint,categories,branchId,token}) {
   const [rows,setRows]=useState([]);
   const [results,setResults]=useState({});
   const [busy,setBusy]=useState(false);
@@ -1725,7 +1725,7 @@ function DemoRequests({endpoint,categories,branchId,token}) {
         notifyCatalogChange();
       }
     } catch(e) { setError("Stopped. Check the product list before retrying. "+e.message); }
-    finally {setBusy(false);}
+    finally { setBusy(false); await refresh(); }
   };
   return <details style={{padding:"12px 0"}}>
     <summary style={{cursor:"pointer"}}>Chaibasa demo catalogue</summary>
