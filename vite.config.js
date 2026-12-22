@@ -8,7 +8,7 @@ export default defineConfig(({command,mode}) => {
   const demo = command === "serve" && mode === "customer-otp";
   const target = demo ? "https://organigo-backend-testing.onrender.com" : "http://localhost:5000";
   return {
-  define: demo ? {"import.meta.env.VITE_API_BASE_URL": JSON.stringify("")} : {},
+  define: demo ? {"import.meta.env.VITE_API_BASE_URL": JSON.stringify(target)} : {},
   plugins: [
     react(),
     !demo && basicSsl(),
