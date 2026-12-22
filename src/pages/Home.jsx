@@ -26,6 +26,7 @@ import "../styles/customer/Storefront.desktop.css";
 import "../styles/customer/Catalog.css";
 import "../styles/customer/CategoryMenu.css";
 import "../styles/customer/Shop.css";
+import "../styles/customer/DepartmentStore.css";
 
 const API_URL = `${API_BASE_URL}/api`;
 
@@ -1101,8 +1102,13 @@ function Home() {
     shelves.get(name).push(product);
     if (!groups.get(name)?.image) groups.set(name, product);
   }
-  const featured = filteredProducts.find(item => item.image && item.stock > 0 && item.isSpecial)
-    || [...groups.values()].find(item => item.image && item.stock > 0);
+  const deal = filteredProducts.reduce((best, item) => {
+    if (!item.isOnOffer || item.packs?.length || getDiscount(item) <= 0) return best;
+    return !best || getDiscount(item) > getDiscount(best) ? item : best;
+  }, null);
+  const featured = deal || filteredProducts.find(item => item.isSpecial && !item.packs?.length)
+    || filteredProducts.find(item => !item.packs?.length);
+  const photo = {Fresh:"produce", Kitchen:"meals", Mart:"market"}[mode];
   const hasArea = overview && Boolean(readLocation());
   const heading = {Fresh:"Fruit & vegetables", Kitchen:"Meals, salads & juices", Mart:"Groceries & home care"}[mode];
   const alternatives = overview && !loading && !error
@@ -1118,7 +1124,7 @@ function Home() {
 
   return (
     <>
-      <main className={storefront ? "organigo-home shop-front shop-v2" : "organigo-home"}>
+      <main data-shelf={storefront ? mode : undefined} className={storefront ? "organigo-home shop-front shop-v2" : "organigo-home"}>
 
         {storefront && browseOnly() && (
           <section className="area-notice" role="status">
@@ -1137,21 +1143,24 @@ function Home() {
           </Link>)}
         </nav>}
         {overview && <>
-          <section className="shop-editorial" data-mode={mode}>
-            <div>
-              <small>{brand.name} &nbsp; / &nbsp; {mode}</small>
-              <h1>{heading}</h1>
-              <p>{{Fresh:"Pick whole produce or explore ready-to-use cuts.",Kitchen:"Browse lunch plates, tiffins, salads and juices.",Mart:"Restock your kitchen and everyday essentials."}[mode]}</p>
-              {groups.size > 0 && <button type="button" onClick={chooseLocation}>{hasArea ? "Change location" : "Set delivery location"} <span aria-hidden="true">&rarr;</span></button>}
+          {!mobile && <section className="department-feature">
+            <img className="department-scene" src={"/categories/" + photo + ".jpg"} alt="" fetchPriority="high" />
+            <div className="department-copy">
+              <span>{brand.name} &nbsp; / &nbsp; {mode}</span>
+              <h1>{deal ? getDiscount(deal) + "% off " + deal.name : heading}</h1>
+              {featured ? <>
+                <p>{!deal && featured.name + " · "}{packLabel(featured.quantity)} &nbsp;
+                  <strong>₹{featured.price}</strong> {deal && <del>₹{deal.oldPrice}</del>}
+                </p>
+                <Link to={"/product/" + featured.id} state={{product:featured}}>
+                  {deal ? "View offer" : "View product"} &rarr;
+                </Link>
+              </> : <>
+                <p>{{Fresh:"Whole fruit, seasonal vegetables and fresh cuts.",Kitchen:"Meals, tiffins and juices for your day.",Mart:"Everyday staples and household essentials."}[mode]}</p>
+                <a href="#shop-products">Explore {mode} &rarr;</a>
+              </>}
             </div>
-            {featured ? <Link className="shop-photo-link shop-highlight" aria-label={"View " + featured.name} to={`/product/${featured.id}`} state={{product:featured}}>
-              <SafeImage src={featured.image} extras={featured.images} alt="" />
-              <span>View product &rarr;</span>
-
-            </Link> : <a className="shop-photo-link" href="#shop-products" aria-label={"Explore " + mode}>
-              <DepartmentPhoto name={mode} width={1200} priority />
-            </a>}
-          </section>
+          </section>}
           {!loading && !error && partners.size > 0 && <nav className="shop-partners" aria-label="Partner stores">
             <strong>Partner stores</strong>
             <Link to={modeLink} aria-current={!seller}>All stores</Link>

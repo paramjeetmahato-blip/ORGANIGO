@@ -1006,10 +1006,9 @@ useEffect(() => {
         <Link aria-label={shopBack ? "Shop" : "My account"} to={shopBack ? "/shop" : location.pathname.startsWith("/track-order/") ? "/account/orders" : "/account"}>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
         </Link>
-        <button className="delivery-choice" onClick={openLocationModal} aria-expanded={locationOpen}>
-          <strong>{selectedLocation ? deliveryText : "Delivery location"}</strong>
-          <span>{selectedLocation?.fullAddress || selectedLocation?.name || "Select your address"}</span>
-        </button>
+        <HeaderLocation storefront expanded={locationOpen}
+          selectedLocation={selectedLocation} deliveryText={deliveryText}
+          displayDistance={displayDistance} onOpen={openLocationModal} />
         <button aria-label="Search products" onClick={()=>setFinding(!finding)} aria-expanded={finding}>
           <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
         </button>
