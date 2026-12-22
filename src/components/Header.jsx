@@ -1,3 +1,4 @@
+import {cityMatches} from "../utils/cityMatches.mjs";
 import {lookupPin} from "../services/maps";
 import { shelfFor } from "../utils/storeCatalog";
 import { department, isShop } from "../utils/entry.mjs";
@@ -678,12 +679,18 @@ useEffect(() => {
     const query = locationQuery.trim();
 
     if (!locationOpen || query.length < 2) return;
+    const local = cityMatches(query);
+    if (local.length) {
+      setLocationResults(local);
+      setSearchingArea(false);
+      if (local.some(place=>place.exact)) return;
+    }
 
     const controller = new AbortController();
 
     const timer = setTimeout(async () => {
       try {
-        setSearchingArea(true);
+        setSearchingArea(!local.length);
         setLocationMessage("");
 
         const referenceLatitude = hasValidCoordinates(selectedLocation)
@@ -705,7 +712,7 @@ useEffect(() => {
 
         const response = await fetch(
           `https://photon.komoot.io/api/?${params}`,
-          { signal: controller.signal }
+          { signal: AbortSignal.any([controller.signal,AbortSignal.timeout(6000)]) }
         );
 
         if (!response.ok) {
@@ -722,7 +729,7 @@ useEffect(() => {
             return (
               properties.countrycode?.toUpperCase() === "IN" &&
               Array.isArray(coordinates) &&
-              coordinates.length >= 2
+              coordinates.length >= 2 && coordinates.slice(0,2).every(Number.isFinite)
             );
           })
           .map((item, index) => {
@@ -797,21 +804,21 @@ useEffect(() => {
           .sort((a, b) => a.distance - b.distance)
           .slice(0, 6);
 
-        setLocationResults(results);
+        if (controller.signal.aborted) return;
+        setLocationResults([...local,...results].slice(0,6));
 
-        if (results.length === 0) {
+        if (!local.length && results.length === 0) {
           setLocationMessage(
             "No matching address found. Try another area or PIN code."
           );
         }
       } catch (error) {
-        if (error.name !== "AbortError") {
-          console.error("Nearby Location Search Error:", error);
+        if (!controller.signal.aborted && !local.length && error.name !== "AbortError") {
 
           setLocationResults([]);
 
           setLocationMessage(
-            "Location search unavailable. Please try again."
+            "Search is offline. Try a city like Chaibasa, use GPS or select a saved address."
           );
         }
       } finally {
@@ -845,7 +852,7 @@ useEffect(() => {
       .join(", ") || place.display_name;
 
     saveLocation({
-      name,
+      name: place.approximate ? place.name + " · City centre" : name,
       fullAddress: place.display_name,
       latitude: Number(place.lat),
       longitude: Number(place.lon),

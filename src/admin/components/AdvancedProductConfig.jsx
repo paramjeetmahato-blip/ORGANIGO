@@ -1,3 +1,4 @@
+import PricePreview from "./PricePreview";
 import { useState } from "react";
 import API_BASE_URL from "../../services/api";
 import { getToken } from "../../utils/auth";
@@ -611,6 +612,7 @@ export default function AdvancedProductConfig({ branchId }) {
 
           <p>Stock weight is measured before cutting or preparation.</p>
 
+          <PricePreview variants={variants} options={preparationEnabled ? preparationOptions : []} bulk={bulkEnabled} />
           <button type="button" className="pi-primary-btn"
             disabled={busy} onClick={validate}>
             {busy ? "Validating..." : "Validate configuration"}
