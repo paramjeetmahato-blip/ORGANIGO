@@ -1,3 +1,4 @@
+import { packLabel } from "../utils/packLabel.mjs";
 import {useBrand} from "../branding/brand";
 import { formatPriceNumber as formatPrice } from "../utils/formatters.mjs";
 import { optimizedImage } from "../utils/optimizedImage.mjs";
@@ -468,7 +469,7 @@ function ProductDetails() {
             <h1>{product.name}</h1>
 
             <p className="product-detail-unit">
-              {product.quantity}
+              {packLabel(product.quantity)}
             </p>
 
               {pack && <fieldset className="fresh-options">

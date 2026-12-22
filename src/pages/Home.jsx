@@ -1,3 +1,4 @@
+import { packLabel } from "../utils/packLabel.mjs";
 import DepartmentPhoto from "../components/DepartmentPhoto";
 import { readLocation } from "../utils/customerLocation";
 import { department, isShop, modes, modeFor, partnerStores } from "../utils/entry.mjs";
@@ -941,8 +942,8 @@ function Home() {
 
           {typeof product.description === "string" && product.description.trim() && <p className="catalog-card-description">{product.description}</p>}
           {storefront && <span className="shop-stock" data-low={stock<=3}>{stock <= 3 ? `Only ${stock} left` : "In stock"}</span>}
-          <p className="product-unit">
-            {product.quantity}
+          <p className="product-unit" style={product.quantity?.includes?.(" | ") ? {whiteSpace:"normal",height:"auto",display:"block",lineHeight:1.45} : undefined}>
+            {packLabel(product.quantity)}
             {product.packs?.some(option => option.cuttingPaise > 0) && <small className="cut-note">
               Cutting from &#8377;{Math.min(...product.packs.filter(option => option.cuttingPaise > 0).map(option => option.cuttingPaise)) / 100} per pack
             </small>}

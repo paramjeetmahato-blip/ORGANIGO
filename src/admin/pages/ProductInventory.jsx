@@ -1713,7 +1713,7 @@ function DemoRequests({refresh,endpoint,categories,branchId,token}) {
         const category=categories.find(c=>c.name===row.category);
         if(!category){report("Category unavailable");continue;}
         const payload={...initialForm,...row,categoryId:category._id,images:[row.image],
-          description:"Demo listing for Chaibasa store testing.",originalPrice:row.price,
+          description:row.description || "Demo listing for Chaibasa store testing.",originalPrice:row.originalPrice ?? row.price,isOnOffer:row.originalPrice>row.price,
           sellerType:"ORGANIGO",sellerId:null};
         report("Sending…");
         const saved=await fetch(endpoint,{method:"POST",headers:{...headers,"Content-Type":"application/json"},body:JSON.stringify(payload)});
@@ -1732,7 +1732,7 @@ function DemoRequests({refresh,endpoint,categories,branchId,token}) {
   return <details style={{padding:"12px 0"}}>
     <summary style={{cursor:"pointer"}}>Chaibasa demo catalogue</summary>
     <p>Test prices and pack counts. Existing products are skipped. Approval is required.</p>
-    {!rows.length ? <button type="button" onClick={async()=>setRows([...(await import("./chaibasaDemo.json")).default,...(await import("./produceDemo.json")).default])}>Preview sample packs</button> :
+    {!rows.length ? <button type="button" onClick={async()=>setRows([...(await import("./chaibasaDemo.json")).default.filter(p=>p.name!=="Apple & banana pack"),...(await import("./produceDemo.json")).default,...(await import("./marketPacks.json")).default])}>Preview sample packs</button> :
       <><button type="button" disabled={busy || !categories.length} onClick={submit}>{busy?"Submitting…":"Request missing demo packs"}</button>
       <p role="status">{Object.values(results).filter(s=>s==="Submitted").length} submitted · {rows.length} samples</p>
       {rows.map(r=><div key={r.sku} style={{display:"flex",alignItems:"center",gap:12,paddingBlock:8,borderBottom:"1px solid #ddd"}}>
@@ -1751,7 +1751,8 @@ const freshSamples=[
   ["Red Onion",24,16,90,["Sliced","Chopped","Diced"]],
   ["Bottle Gourd",25,15,80,["Diced","Chopped","Grated"]],
   ["Okra",36,24,90,["Sliced","Chopped"],false],
-  ["Spinach",30,18,75,["Chopped"],false]
+  ["Spinach",30,18,75,["Chopped"],false],
+  ["Apple",65,42,85,["Sliced","Diced"]]
 ];
 function ProduceSetup({products,token}){
   const [busy,setBusy]=useState(false);

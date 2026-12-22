@@ -1,3 +1,4 @@
+import { packLabel } from "../utils/packLabel.mjs";
 import MapAccess from "../components/MapAccess";
 import {useBrand} from "../branding/brand";
 import { formatCartPrice as formatPrice } from "../utils/formatters.mjs";
@@ -925,8 +926,8 @@ function Cart() {
                     <div className="cart-product-details">
                       <h2>{item.name}</h2>
 
-                      <p className="cart-product-weight">
-                        {item.available===false?"Insufficient stock":item.unit || item.weight || "Available"}
+                      <p className="cart-product-weight" style={{whiteSpace:"normal",height:"auto"}}>
+                        {item.available===false?"Insufficient stock":packLabel(item.unit,item.quantity) || item.weight || "Available"}
                       </p>
 
                       <strong className="cart-product-price">
