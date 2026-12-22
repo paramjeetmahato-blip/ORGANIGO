@@ -107,12 +107,12 @@ async function lines(items,shop,session=null,strict=true) {
   });
 }
 
-const feeKeys=["delivery","perKm","freeAbove","packing","handling","platform","discount","gstBps"];
+const feeKeys=["delivery","perKm","freeAbove","packing","handling","platform","discount","gstBps","firstAbove","firstBps"];
 function policy(data={}) {
   const result={};
   for(const key of feeKeys){
     const n=data[key]??0;
-    check(Number.isSafeInteger(n)&&n>=0&&n<=(key==="gstBps"?10000:10000000),"Invalid "+key);
+    check(Number.isSafeInteger(n)&&n>=0&&n<=(key.endsWith("Bps")?10000:10000000),"Invalid "+key);
     result[key]=n;
   }
   result.coupon=String(data.coupon||"").trim().toUpperCase();
@@ -120,7 +120,7 @@ function policy(data={}) {
   return result;
 }
 const Fees=mongoose.model("StoreFees",new Schema({_id:String,rules:Object},{timestamps:true}));
-function bill(items,rules,distance,extras={}) {
+function bill(items,rules,distance,extras={},firstOrder=false) {
   const f=policy(rules);
   check(items.length && Number.isFinite(distance) && distance>=0,"Invalid delivery distance or empty order.");
   const subtotal=items.reduce((sum,p)=>sum+Math.round(p.price*100)*p.quantity,0);
@@ -129,7 +129,11 @@ function bill(items,rules,distance,extras={}) {
   check(Number.isSafeInteger(tip)&&tip>=0&&tip<=100000&&[0,100].includes(donation),"Invalid tip or donation.");
   const code=String(extras.coupon||"").trim().toUpperCase();
   check(!code || code===f.coupon,"Coupon not valid.");
-  const discount=code?Math.min(f.discount,subtotal):0;
+  const couponDiscount=code?Math.min(f.discount,subtotal):0;
+  const firstBps=firstOrder ? f.firstBps : 0;
+  const welcome=subtotal>f.firstAbove?Math.round(subtotal*firstBps/10000):0;
+  const discount=Math.max(couponDiscount,welcome);
+  const firstApplied=welcome>couponDiscount;
   const delivery=f.freeAbove && subtotal>=f.freeAbove ? 0 : f.delivery+Math.round(f.perKm*distance);
   const {packing,handling,platform,gstBps}=f;
   const fees=delivery+packing+handling+platform;
@@ -137,9 +141,9 @@ function bill(items,rules,distance,extras={}) {
   const gst=Math.round(fees*gstBps/10000);
   const total=subtotal-discount+fees+gst+tip+donation;
   check(Number.isSafeInteger(total)&&total>=0,"Invalid order amount.");
-  return {subtotal,delivery,handling,packing,platform,discount,coupon:code,gstBps,gst,tip,donation,total};
+  return {subtotal,delivery,handling,packing,platform,discount,coupon:firstApplied?"":code,firstApplied,firstBps,firstAbove:f.firstAbove,freeAbove:f.freeAbove,gstBps,gst,tip,donation,total};
 }
-async function quote(items,shop,location,extras,session=null) {
+async function quote(items,shop,location,extras,session=null,firstOrder=false) {
   const settings=await delivery(shop,session);
   const {latitude,longitude}=location||{};
   check(Number.isFinite(latitude)&&Number.isFinite(longitude)&&Math.abs(latitude)<=90&&Math.abs(longitude)<=180,"Select a delivery location.");
@@ -147,7 +151,7 @@ async function quote(items,shop,location,extras,session=null) {
   check(settings.isDeliveryActive && distance<=settings.deliveryRadiusKm,"Delivery unavailable at this location.");
   const rows=await lines(items,shop,session);
   const fees=await Fees.findById(shop.scope).session(session);
-  return {rows,charges:bill(rows,fees?.rules,distance,extras),distance,
+  return {rows,charges:bill(rows,fees?.rules,distance,extras,firstOrder),distance,
     store:{code:shop.scope,name:settings.storeName,address:[settings.address,settings.city,settings.state,settings.pincode].filter(Boolean).join(", "),
       branchId:shop.filter?.branchId,organizationId:shop.filter?.organizationId}};
 }

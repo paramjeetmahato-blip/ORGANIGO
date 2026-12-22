@@ -12,7 +12,7 @@ async function request(path, body, signal){
   if(!res.ok) throw new Error(data.message||"Unable to load store.");
   return data;
 }
-const fees={delivery:"Base delivery ₹",perKm:"Per kilometre ₹",freeAbove:"Free delivery from ₹",packing:"Packing ₹",
+const fees={firstAbove:"First order above (INR)",firstBps:"First order discount (%)",delivery:"Base delivery ₹",perKm:"Per kilometre ₹",freeAbove:"Free delivery from ₹",packing:"Packing ₹",
   handling:"Handling ₹",platform:"Platform fee ₹",gstBps:"GST on fees %",coupon:"Coupon code",discount:"Coupon discount ₹"};
 const prices={purchasePaise:"Cost ₹",mrpPaise:"MRP ₹",sellingPaise:"Selling price ₹",quantity:"Packs available"};
 
@@ -119,8 +119,8 @@ function Editor({path,labels,title,templates}){
       onClick={()=>setConfigure(true)}>Set up whole &amp; fresh-cut packs</button>}
     {values && <><div className="store-fields">{Object.entries(labels).map(([key,label])=>
       <label key={key}>{label}
-        <input disabled={saving} name={key} type={key==="coupon"?"text":"number"} min="0" step={key==="quantity"?1:0.01}
-          required={key!=="coupon"} maxLength={24} defaultValue={["coupon","quantity"].includes(key)?values[key]:values[key]/100}
+        <input disabled={saving} name={key} type={key==="coupon"?"text":"number"} min="0" max={key.endsWith("Bps")?100:undefined} step={key==="quantity"?1:0.01}
+          required={key!=="coupon"} maxLength={24} defaultValue={["coupon","quantity"].includes(key)?values[key]:(values[key]??0)/100}
           onChange={()=>setMessage("")}/>
       </label>)}</div>
       {labels===prices && <label><input type="checkbox" name="enabled" defaultChecked={values.enabled!==false} disabled={saving}/> Available for sale at this store</label>}
@@ -200,7 +200,7 @@ export default function StoreCommerce(){
         {stores.map(s=><option value={s.id} key={s.id}>{s.name}</option>)}
       </select></label>
       <small>{stores.find(s=>s.id===selected)?.scope} · This selection only changes the settings you edit.</small>
-      <p>Use 0 to turn a fee or free delivery threshold off. Product prices include tax. GST here applies to service fees only.</p>
+      <p>First-order savings apply above the selected subtotal on single-store orders. The larger of the coupon and welcome discount applies. Free delivery uses the subtotal before coupons. Use 0 to turn a fee or free delivery threshold off. Product prices include tax. GST here applies to service fees only.</p>
       <Editor key={selected} path={"commerce/"+selected+"/settings"} labels={fees} title="Service charges"/>
     </>}
   </section>;

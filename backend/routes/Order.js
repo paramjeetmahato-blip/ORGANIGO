@@ -286,7 +286,7 @@ router.post("/", protect, authorize("customer"), async (req, res) => {
       const cart=await commerce.Cart.findOne(lookup).session(session);
       commerce.check(cart && cart.items.length && cart.items.length===quantities.size &&
         cart.items.every(i=>quantities.get(String(i.productId))===i.quantity),"Your cart changed. Review your items.");
-      const plan=await require("../config/marketplace").quote(cart.items,shop,orderLocation,req.body.extras,session);
+      const plan=await require("../config/marketplace").quote(cart.items,shop,orderLocation,req.body.extras,session,user._id);
       const split=plan.groups.length>1;
       commerce.check(!online || !split,"Select cash on delivery for multiple stores.");
       commerce.check(req.body.planId===plan.planId ||

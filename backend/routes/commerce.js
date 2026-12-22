@@ -97,7 +97,7 @@ router.put("/cart",customer,run(async req=>{
 router.post("/quote",customer,run(async req=>{
   const {cart,shop}=await current(req);
   check(cart.__v===req.body.version && shop.scope===req.body.scope,"Cart changed. Refresh before ordering.");
-  return market.quote(cart.items,shop,req.body.location,req.body.extras);
+  return market.quote(cart.items,shop,req.body.location,req.body.extras,null,req.user.userId);
 }));
 
 router.use("/stores",authorize("superadmin"));

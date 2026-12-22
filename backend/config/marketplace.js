@@ -146,10 +146,12 @@ function combine(groups) {
     store:groups.length===1?groups[0].store:{name:groups.length+" separate deliveries"}};
 }
 
-async function quote(items,shop,point,extras={},session=null) {
+async function quote(items,shop,point,extras={},session=null,userId=null) {
+  // Use authenticated identity and the checkout transaction, never a flag from the cart.
+  const firstOrder=Boolean(userId) && !await require("../models/Order").exists({userId}).session(session);
   check(validLocation(point),"Choose a valid delivery location.");
   const rows=await selected(items,shop,point,session);
-  if (!rows) return combine([await commerce.quote(items,shop,point,extras,session)]);
+  if (!rows) return combine([await commerce.quote(items,shop,point,extras,session,firstOrder)]);
   const batches=groupLines(rows);
   check(batches.length===1 || !extras?.coupon,"Coupons apply to single-store orders only.");
   const groups=[];
@@ -159,7 +161,7 @@ async function quote(items,shop,point,extras={},session=null) {
     const tip=extras?.tip??0;
     check(Number.isSafeInteger(tip)&&tip>=0&&tip<=100000,"Invalid delivery tip.");
     const share=Math.floor(tip/batches.length)+(index<tip%batches.length?1:0);
-    const group=await commerce.quote(batch,source,point,{...extras,tip:share,donation:index?0:extras?.donation},session);
+    const group=await commerce.quote(batch,source,point,{...extras,tip:share,donation:index?0:extras?.donation},session,firstOrder && batches.length===1);
     groups.push(group);
   }
   return combine(groups);

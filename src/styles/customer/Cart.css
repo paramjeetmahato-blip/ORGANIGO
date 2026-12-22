@@ -1426,3 +1426,6 @@
 .cart-deliveries article b{color:#006439}
 
 .cart-delivery-copy > :is(strong,span){display:block}
+
+.cart-offers{padding:16px;background:#edf8ef;color:#165236;border:1px solid #c9e7ce;border-radius:14px;line-height:1.5}
+.cart-offers p{margin:5px 0 0;font-size:14px}

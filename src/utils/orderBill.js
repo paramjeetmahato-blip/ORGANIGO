@@ -84,7 +84,7 @@ export function downloadBill(order) {
   for(const i of order.items) line(i.name+" "+(i.unit||"")+(i.hsn?" · HSN "+i.hsn:"")+" · "+i.quantity+" × "+money(i.price),money(i.quantity*i.price));
   const bill=order.charges;
   if(bill) for(const [key,label] of Object.entries({subtotal:"Subtotal",delivery:"Delivery",packing:"Packing",handling:"Handling",
-    platform:"Platform fee",discount:"Coupon savings",gst:"GST on fees ("+(bill.gstBps/100)+"%)",tip:"Tip",donation:"Donation"}))
+    platform:"Platform fee",discount:bill.firstApplied?"First order savings":"Coupon savings",gst:"GST on fees ("+(bill.gstBps/100)+"%)",tip:"Tip",donation:"Donation"}))
     if(bill[key] || key==="delivery") line(label,(key==="discount"?"−":"")+money(bill[key]/100));
   line("Order total",money(order.total),true);
   line(order.status+" · Order summary only");

@@ -117,10 +117,11 @@ test("Store approval, location filtering and scoped pricing",{skip:!uri},async t
   const priced=await call("/commerce/quote","customer","POST",{location,scope:bulk.scope,version:bulk.version,extras:{}});
   assert.equal(priced.charges.subtotal,6600);
   const fees="/commerce/"+branch._id+"/settings";
-  await call(fees,"superadmin","PUT",{delivery:2500,freeAbove:6600,coupon:"FRESH10",discount:1000});
+  await call(fees,"superadmin","PUT",{firstBps:2000,firstAbove:6500,delivery:2500,freeAbove:6600,coupon:"FRESH10",discount:1000});
   const discounted=await call("/commerce/quote","customer","POST",{location,scope:bulk.scope,version:bulk.version,extras:{coupon:"fresh10"}});
   assert.equal(discounted.charges.delivery,0);
-  assert.equal(discounted.charges.total,5600);
+  assert.equal(discounted.charges.total,5280);
+  assert.equal(discounted.groups[0].charges.firstApplied,true);
   await call("/commerce/quote","customer","POST",{location,scope:bulk.scope,version:bulk.version,extras:{coupon:"BAD"}},400);
   const cart=await call("/commerce/cart","customer","PUT",{items,version:bulk.version,scope:bulk.scope});
   assert.deepEqual(cart.items.map(i=>i.unit),["Whole / 500 g","Diced / 250 g"]);

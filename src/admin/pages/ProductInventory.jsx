@@ -1747,7 +1747,11 @@ const freshSamples=[
   ["Papaya",35,21,70,["Diced","Sliced"]],
   ["Pineapple",55,34,55,["Diced","Sliced"]],
   ["Potato",20,13,85,["Diced","Sliced","Chopped"]],
-  ["Carrot",32,20,85,["Sliced","Chopped","Grated"]]
+  ["Carrot",32,20,85,["Sliced","Chopped","Grated"]],
+  ["Red Onion",24,16,90,["Sliced","Chopped","Diced"]],
+  ["Bottle Gourd",25,15,80,["Diced","Chopped","Grated"]],
+  ["Okra",36,24,90,["Sliced","Chopped"],false],
+  ["Spinach",30,18,75,["Chopped"],false]
 ];
 function ProduceSetup({products,token}){
   const [busy,setBusy]=useState(false);
@@ -1771,7 +1775,7 @@ function ProduceSetup({products,token}){
       if(!store || !rows.every(r=>r?.requestedBranch?._id===store.id))throw Error("Check store and approvals first.");
       let saved=0;
       for(const [i,row] of rows.entries()){
-        const [,half,cost,yieldPercent,cuts]=freshSamples[i];
+        const [,half,cost,yieldPercent,cuts,peel=true]=freshSamples[i];
         const path=store.id+"/rates/"+row._id;
         const current=await request(path);
         if(current.quantity || current.packs?.length || !current.enabled)continue;
@@ -1779,7 +1783,7 @@ function ProduceSetup({products,token}){
           yieldPercent:style==="Whole"?100:yieldPercent,minutes,bulkMin:3,bulkOffPaise:200});
         const base=Math.ceil(half*50/yieldPercent);
         const packs=[pack("Whole",500,half,0,0),pack("Whole",1000,half*2,0,0),
-          pack("Peeled",250,base,5,3),...cuts.map(c=>pack(c,250,base,10,5))];
+          ...(peel?[pack("Peeled",250,base,5,3)]:[]),...cuts.map(c=>pack(c,250,base,10,5))];
         await request(path,{revision:current.revision,quantity:12000,enabled:true,purchasePaise:cost*200,
           sellingPaise:half*100,mrpPaise:half*100,packs});
         saved++;

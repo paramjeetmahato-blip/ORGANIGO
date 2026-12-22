@@ -72,3 +72,18 @@ test("PDF cross-reference offsets point to each page and image",async()=>{
     assert.ok(pdf.slice(Number(row.slice(0,10))).startsWith((i+1)+" 0 obj"));
   });
 });
+
+test("Welcome discount, coupon priority and free delivery boundaries",()=>{
+  const rules={firstAbove:50000,firstBps:2000,delivery:2500,freeAbove:100000,packing:500,coupon:"SAVE",discount:15000};
+  const total=(price,first=true,extras={})=>bill([{price,quantity:1}],rules,0,extras,first);
+  assert.equal(total(500).discount,0);
+  assert.equal(total(500.01).discount,10000);
+  assert.equal(total(600,true,{coupon:"save"}).discount,15000);
+  assert.equal(total(999.99).delivery,2500);
+  const b=total(1000,true,{coupon:"SAVE"});
+  assert.equal(b.total,80500);
+  assert.equal(b.firstApplied,true);
+  assert.equal(b.coupon,"");
+  assert.equal(total(1000,false,{firstOrder:true}).discount,0);
+  assert.throws(()=>bill([product],{firstBps:10001},0));
+});

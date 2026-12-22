@@ -403,7 +403,7 @@ function Cart() {
   const payableTotal=charges ? charges.total/100 : subtotal;
   const billRows=<>
     {charges ? Object.entries({delivery:"Delivery",packing:"Packing",handling:"Handling",platform:"Platform fee",
-      discount:"Coupon savings",gst:"GST on service charges",tip:"Delivery tip",donation:"Donation"}).map(([key,label])=>
+      discount:quote.groups?.[0]?.charges?.firstApplied?"First order savings":"Coupon savings",gst:"GST on service charges",tip:"Delivery tip",donation:"Donation"}).map(([key,label])=>
         (charges[key]>0 || key==="delivery") && <div key={key} className="cart-bill-row">
           <span>{label}</span><strong>{key==="discount"?"−":""}{charges[key]?formatPrice(charges[key]/100):"Free"}</strong>
         </div>) :
@@ -977,6 +977,7 @@ function Cart() {
 
               </section>
             <section className="cart-side-column">
+              {!split && quote?.groups?.[0]?.charges && <OfferSummary bill={quote.groups[0].charges} coupon={coupon}/>}
               <label className="cart-coupon">Coupon code
                 <input maxLength={24} placeholder="Enter code" value={coupon} onChange={e=>setCoupon(e.target.value.trim().toUpperCase())}/>
               </label>
@@ -1386,3 +1387,15 @@ function Cart() {
 }
 
 export default Cart;
+function OfferSummary({bill,coupon}) {
+  if (!bill.firstBps && !bill.freeAbove && !bill.coupon) return null;
+  return <section className="cart-offers" aria-live="polite">
+    <strong>Offers for this order</strong>
+    {bill.firstBps>0 && <p>{bill.firstBps/100}% off your first order above {formatPrice(bill.firstAbove/100)}.
+      {bill.firstApplied && " Applied automatically."}
+      {coupon && " Only the better discount applies."}</p>}
+    {bill.coupon && <p>{bill.coupon} applied · You save {formatPrice(bill.discount/100)}</p>}
+    {bill.freeAbove>0 && <p>{bill.subtotal>=bill.freeAbove || !bill.delivery ? "Free delivery applied" :
+      "Add "+formatPrice((bill.freeAbove-bill.subtotal)/100)+" for free delivery"}</p>}
+  </section>;
+}
