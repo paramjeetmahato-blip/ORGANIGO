@@ -1,3 +1,4 @@
+import { photoChoices } from "../utils/prepPhotos.mjs";
 import { packLabel } from "../utils/packLabel.mjs";
 import DepartmentPhoto from "../components/DepartmentPhoto";
 import { readLocation } from "../utils/customerLocation";
@@ -379,6 +380,7 @@ function getDiscount(product) {
 ========================================= */
 
 function Home() {
+  const [photoIds, setPhotoIds] = useState({});
   const brand = useBrand();
   const navigate = useNavigate();
   const location = useLocation();
@@ -897,7 +899,12 @@ function Home() {
     });
   };
 
-  const renderProductCard = (product) => {
+  const renderProductCard = (listing) => {
+    const options = photoChoices(listing);
+    const selected = options.find(option => option.id === photoIds[listing.id]) || options[0];
+    const product = selected ? {...listing, image:selected.image, quantity:selected.unit, price:selected.price, oldPrice:0} : listing;
+    const select = id => setPhotoIds(prev => ({...prev,[listing.id]:id}));
+    const detailState = {product:listing, packId:selected?.id};
     const quantity = cartQuantities.get(product.id) || 0;
     const discount = getDiscount(product);
     const stock = Number(product.stock);
@@ -909,8 +916,22 @@ function Home() {
       >
         <Link
           className="product-image-box"
+          onTouchStart={event=>{
+            event.currentTarget.dataset.x = event.touches[0].clientX;
+            event.currentTarget.dataset.y = event.touches[0].clientY;
+          }}
+          onTouchEnd={event=>{
+            const el = event.currentTarget;
+            const dx = event.changedTouches[0].clientX - Number(el.dataset.x);
+            const dy = event.changedTouches[0].clientY - Number(el.dataset.y);
+            if (options.length > 1 && Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)) {
+              el.dataset.swipe = Date.now();
+              select(options[(options.indexOf(selected)+(dx<0?1:-1)+options.length)%options.length].id);
+            }
+          }}
+          onClick={event=>{if(Date.now()-Number(event.currentTarget.dataset.swipe)<350)event.preventDefault()}}
           to={`/product/${product.id}`}
-          state={{ product }}
+          state={detailState}
           aria-label={`View ${product.name}`}
         >
           <SafeImage
@@ -927,6 +948,12 @@ function Home() {
         </Link>
 
         <div className="product-details">
+          {options.length>1 && <div style={{display:"flex",gap:4,overflowX:"auto",maxWidth:"100%",paddingBlock:3}}>
+            {options.map(option=><button type="button" key={option.id}
+              style={{flex:"0 0 36px",height:36,padding:2,borderRadius:9,background:"white",border:option===selected?"2px solid #16823b":"1px solid #dde6df"}}
+              aria-label={option.unit} title={option.unit} aria-pressed={option===selected}
+              onClick={()=>select(option.id)}><img loading="lazy" src={option.image} alt="" style={{width:"100%",height:"100%",objectFit:"contain"}}/></button>)}
+          </div>}
           <span className="product-category">
             {product.category}
           </span>
@@ -934,7 +961,7 @@ function Home() {
           <h3>
             <Link
               to={`/product/${product.id}`}
-              state={{ product }}
+              state={detailState}
             >
               {product.name}
             </Link>
@@ -944,8 +971,8 @@ function Home() {
           {storefront && <span className="shop-stock" data-low={stock<=3}>{stock <= 3 ? `Only ${stock} left` : "In stock"}</span>}
           <p className="product-unit" style={product.quantity?.includes?.(" | ") ? {whiteSpace:"normal",height:"auto",display:"block",lineHeight:1.45} : undefined}>
             {packLabel(product.quantity)}
-            {product.packs?.some(option => option.cuttingPaise > 0) && <small className="cut-note">
-              Cutting from &#8377;{Math.min(...product.packs.filter(option => option.cuttingPaise > 0).map(option => option.cuttingPaise)) / 100} per pack
+            {selected?.cuttingPaise > 0 && <small className="cut-note">
+              Includes &#8377;{selected.cuttingPaise / 100} {selected.unit.startsWith("Peeled") ? "peeling" : "cutting"}
             </small>}
             {product.storeName && <small className="seller-label">{product.storeName}</small>}
           </p>
@@ -965,7 +992,7 @@ function Home() {
             </div>
 
             {product.packs?.length ? (
-              <Link className="product-add-button pack-link" to={`/product/${product.id}`} state={{product}}>
+              <Link className="product-add-button pack-link" to={`/product/${product.id}`} state={detailState}>
                 Options
               </Link>
             ) : quantity === 0 ? (

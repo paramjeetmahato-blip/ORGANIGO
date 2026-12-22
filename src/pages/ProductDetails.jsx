@@ -1,3 +1,4 @@
+import { prepPhoto, photoChoices } from "../utils/prepPhotos.mjs";
 import { packLabel } from "../utils/packLabel.mjs";
 import {useBrand} from "../branding/brand";
 import { formatPriceNumber as formatPrice } from "../utils/formatters.mjs";
@@ -98,9 +99,10 @@ function ProductDetails() {
   } = useCart();
 
   const [listing, setProduct] = useState(null);
-  const [choice, setChoice] = useState("");
+  const [choice, setChoice] = useState(location.state?.packId || "");
+  const photos = photoChoices(listing);
   const pack=listing?.packs?.find(p=>p.id===choice) || listing?.packs?.[0];
-  const product=useMemo(()=>pack ? normalizeProduct({...listing,...pack,_id:pack.id,productId:pack.id,originalPrice:0}) : listing,[listing,pack]);
+  const product=useMemo(()=>pack ? normalizeProduct({...listing,...pack,image:prepPhoto(listing,pack),_id:pack.id,productId:pack.id,originalPrice:0}) : listing,[listing,pack]);
 
   const [allProducts, setAllProducts] = useState([]);
 
@@ -443,7 +445,9 @@ function ProductDetails() {
           {/* PRODUCT IMAGE */}
 
           <ProductImageGallery
-            key={product.id}
+            key={listing.id}
+            options={photos}
+            onSelect={setChoice}
             product={product}
             discount={hasDiscount ? discount : 0}
           />

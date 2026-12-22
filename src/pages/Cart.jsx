@@ -1,3 +1,4 @@
+import { prepPhoto } from "../utils/prepPhotos.mjs";
 import { packLabel } from "../utils/packLabel.mjs";
 import MapAccess from "../components/MapAccess";
 import {useBrand} from "../branding/brand";
@@ -913,8 +914,8 @@ function Cart() {
                     <div className="cart-product-image">
                       {item.image ? (
                         <img
-                          src={optimizedImage(item.image, "thumbnail")}
-                          onError={event=>retryOriginal(event,item.image)}
+                          src={optimizedImage(prepPhoto(item,item), "thumbnail")}
+                          onError={event=>retryOriginal(event,prepPhoto(item,item))}
                           decoding="async"
                           alt={item.name}
                         />

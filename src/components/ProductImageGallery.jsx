@@ -4,9 +4,11 @@ import "../styles/customer/ProductImageGallery.css";
 
 export default function ProductImageGallery({
   product,
+  options = [], onSelect,
   discount = 0
 }) {
-  const images = [...new Set([
+  const linked = options.length > 1;
+  const images = linked ? options.map(option => option.image) : [...new Set([
     product.image,
     ...(Array.isArray(product.images) ? product.images : [])
   ].filter(value => typeof value === "string" && value))]
@@ -22,13 +24,18 @@ export default function ProductImageGallery({
   const touch = useRef(null);
 
   const available = images.filter(src => !failed.includes(src));
-  const index = Math.min(selected, Math.max(0, available.length - 1));
+  const index = linked ? available.indexOf(product.image) : Math.min(selected, Math.max(0, available.length - 1));
+  function selectPhoto(position) {
+    if (linked) onSelect(options.find(option => option.image === available[position]).id);
+    else setSelected(position);
+    setZoom(false);
+  }
   const current = available[index];
 
   function changePhoto(step) {
     if (available.length < 2) return;
 
-    setSelected(
+    selectPhoto(
       (index + step + available.length) % available.length
     );
 
@@ -153,9 +160,9 @@ export default function ProductImageGallery({
             <button type="button"
               key={src}
               className={position === index ? "pig-active" : ""}
-              aria-label={"View photo " + (position + 1)}
+              aria-label={linked ? options.find(option => option.image === src).unit : "View photo " + (position + 1)}
               aria-pressed={position === index}
-              onClick={() => setSelected(position)}>
+              onClick={() => selectPhoto(position)}>
 
               <img src={optimizedImage(src, "thumbnail")}
                 alt=""
