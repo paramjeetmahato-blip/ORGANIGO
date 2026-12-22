@@ -1882,7 +1882,6 @@ body:has(.location-modal-backdrop) .organigo-floating-cart {
 @media (max-width: 650px) {
   body:has(.customer-layout > .shop-front) { min-width: 0; }
   .customer-layout:has(> .shop-front) .Organigo-header .header-container {
-    background: linear-gradient(160deg, #def5df, #f4fbef);
     padding-inline: 12px;
     padding-bottom: 10px;
   }

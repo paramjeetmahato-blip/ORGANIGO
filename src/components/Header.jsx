@@ -1013,7 +1013,7 @@ useEffect(() => {
         <button aria-label="Search products" onClick={()=>setFinding(!finding)} aria-expanded={finding}>
           <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
         </button>
-        {overview && user?.role==="customer" && getToken() && <NotificationCentre audience="customer"/>}
+
 
       </div>
       {finding && <form className="account-find" role="search" onSubmit={e=>{e.preventDefault();searchShop(searchQuery)}}>
@@ -1063,7 +1063,7 @@ useEffect(() => {
         />}
 
         <div className="customer-header-actions">
-          {user?.role === "customer" && getToken() && (
+          {!narrow && user?.role === "customer" && getToken() && (
             <NotificationCentre audience="customer"/>
           )}
 

@@ -1,3 +1,4 @@
+import NotificationCentre from "../components/notifications/NotificationCentre";
 import {useBrand} from "../branding/brand";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
@@ -360,6 +361,8 @@ function Account() {
               </button>
             )}
         </section>
+
+        {!editing && <div className="account-history"><NotificationCentre audience="customer" historyLabel /></div>}
 
         {(editing || message) && <section className="account-edit-section">
           {message && (

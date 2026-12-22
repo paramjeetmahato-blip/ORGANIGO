@@ -5,7 +5,9 @@ import { Outlet, useLocation } from "react-router-dom";
 
 import Landing from "../pages/Landing";
 import {getToken} from "../utils/auth";
-import {showLanding} from "../utils/entry.mjs";
+import getAccurateLocation from "../components/Header/getAccurateLocation";
+import {readLocation, writeLocation} from "../utils/customerLocation";
+import {isShop, showLanding} from "../utils/entry.mjs";
 import Header from "../components/Header";
 import BottomNavigation from "../components/BottomNavigation";
 import Home from "../pages/Home";
@@ -14,6 +16,22 @@ import Home from "../pages/Home";
 // Mobile web previews only. Public domains omit the app navigation by default.
 const navigationOverride = import.meta.env.VITE_SHOW_TEST_BOTTOM_NAV;
 const showTestNavigation = navigationOverride === "true";
+
+let asked = false;
+async function requestShopLocation() {
+  if (asked || readLocation() || !navigator.geolocation || !window.isSecureContext) return;
+  asked = true;
+  const token = getToken();
+  try {
+    const {latitude, longitude, accuracy} = await getAccurateLocation();
+    if ((token && token !== getToken()) || readLocation() ||
+        !(isShop(window.location.pathname) || window.location.pathname === "/welcome")) return;
+    // Keep automatic GPS in memory only. A saved or manually chosen address wins.
+    writeLocation({latitude, longitude, accuracy, name:"Current location", source:"auto-gps"});
+    window.dispatchEvent(new Event("organigoLocationUpdated"));
+    window.dispatchEvent(new Event("organigoSelectedAddressUpdated"));
+  } catch { /* Denial or timeout leaves manual selection and browsing available. */ }
+}
 
 function CustomerLayout() {
   const [seen] = useState(() => {
@@ -34,6 +52,9 @@ function CustomerLayout() {
     if (location.hash || location.pathname === "/cart") return;
     window.scrollTo({top:0,left:0,behavior:"instant"});
   }, [location.key,location.pathname,location.hash]);
+  useEffect(() => {
+    if (isShop(location.pathname) || location.pathname === "/welcome") requestShopLocation();
+  }, [location.pathname]);
   const isCartPage = location.pathname === "/cart";
 
   useEffect(()=>{

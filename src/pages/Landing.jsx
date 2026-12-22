@@ -17,7 +17,7 @@ function deliveryText() {
     if (hub && Number.isFinite(point?.latitude) && Number.isFinite(point?.longitude)) {
       return coverage(hub,point.latitude,point.longitude).available
         ? "Your selected address is within our delivery area."
-        : "Your selected address is outside our delivery area.";
+        : "We don’t deliver here yet. Browse products or select a delivery address in Chaibasa to order.";
     }
     if (hub?.active && Number(hub.radius)>0) return `Our main store delivers within ${hub.radius} km. Check your address for nearby stores.`;
   } catch { /* Address selection stays available without storage. */ }
@@ -31,11 +31,13 @@ export default function Landing(){
   useEffect(()=>{
     let mounted=true;
     const refresh=()=>setArea(deliveryText());
+    refresh();
+    window.addEventListener("organigoLocationUpdated",refresh);
     window.addEventListener("organigoDeliverySettingsUpdated",refresh);
     fetchPublicProducts().then(rows=>{
       if(mounted) setStock(rows.filter(p=>p.isActive!==false && p.stock>0));
     }).catch(()=>{ /* Leave availability unconfirmed. */ });
-    return ()=>{mounted=false;window.removeEventListener("organigoDeliverySettingsUpdated",refresh);};
+    return ()=>{mounted=false;window.removeEventListener("organigoLocationUpdated",refresh);window.removeEventListener("organigoDeliverySettingsUpdated",refresh);};
   },[]);
   const status=pattern=>stock===null ? "Check availability" :
     stock.some(p=>pattern.test(p.category)) ? "View selection" : "Currently unavailable";

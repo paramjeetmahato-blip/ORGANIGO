@@ -1,4 +1,4 @@
-import { deliveryHeaders } from "../utils/deliveryZones";
+import { catalogHeaders } from "../utils/deliveryZones";
 import API_BASE_URL from "./api";
 import { catalogEvent, catalogKey } from "../utils/storeCatalog";
 
@@ -23,7 +23,7 @@ if (typeof window !== "undefined") {
 }
 
 export function fetchPublicProducts() {
-  const headers=deliveryHeaders();
+  const headers=catalogHeaders();
   const key=JSON.stringify(headers);
   if (pendingRequest && pendingLocation===key) return pendingRequest;
   pendingLocation=key;

@@ -1,4 +1,19 @@
-import {readLocation} from "./customerLocation";
+import {readLocation} from "./customerLocation.js";
+// Only the public catalogue can fall back to browsing without coordinates.
+export function browseOnly(point = readLocation()) {
+  if (!Number.isFinite(point?.latitude) || !Number.isFinite(point?.longitude)) return false;
+  try {
+    const hub = JSON.parse(localStorage.getItem("organigoDeliverySettings"));
+    if (Number.isFinite(hub?.radius) && Number.isFinite(hub.latitude) && Number.isFinite(hub.longitude))
+      return !coverage(hub, point.latitude, point.longitude).available;
+  } catch { /* Use the latest known coverage when storage is unavailable. */ }
+  return point.available === false;
+}
+
+export function catalogHeaders() {
+  return browseOnly() ? {} : deliveryHeaders();
+}
+
 export function deliveryHeaders() {
   try {
     const point=readLocation();

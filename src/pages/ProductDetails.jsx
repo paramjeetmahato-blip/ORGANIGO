@@ -4,7 +4,7 @@ import { packLabel } from "../utils/packLabel.mjs";
 import {useBrand} from "../branding/brand";
 import { formatPriceNumber as formatPrice } from "../utils/formatters.mjs";
 import { optimizedImage } from "../utils/optimizedImage.mjs";
-import { deliveryHeaders } from "../utils/deliveryZones";
+import { catalogHeaders } from "../utils/deliveryZones";
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 
@@ -142,7 +142,7 @@ function ProductDetails() {
         const response = await fetch(API_URL, {
           method: "GET",
           headers: {
-            ...deliveryHeaders(),
+            ...catalogHeaders(),
           },
           signal: controller.signal,
         });

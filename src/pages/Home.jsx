@@ -1,6 +1,7 @@
 import { photoChoices } from "../utils/prepPhotos.mjs";
 import { packLabel } from "../utils/packLabel.mjs";
 import DepartmentPhoto from "../components/DepartmentPhoto";
+import { browseOnly } from "../utils/deliveryZones";
 import { readLocation } from "../utils/customerLocation";
 import { department, isShop, modes, modeFor, partnerStores } from "../utils/entry.mjs";
 import {useBrand} from "../branding/brand";
@@ -585,7 +586,8 @@ function Home() {
       document.addEventListener("visibilitychange", refreshOnReturn);
       window.addEventListener("focus", refreshOnReturn);
       window.addEventListener("organigoSelectedAddressUpdated", handleProductUpdate);
-      window.addEventListener("organigoLocationUpdated", handleLocation);
+      window.addEventListener("organigoDeliverySettingsUpdated", handleProductUpdate);
+    window.addEventListener("organigoLocationUpdated", handleLocation);
     }
 
     const refreshTimer=storefront ? window.setInterval(refreshOnReturn,60000) : null;
@@ -619,6 +621,7 @@ function Home() {
       document.removeEventListener("visibilitychange", refreshOnReturn);
       window.removeEventListener("focus", refreshOnReturn);
       window.removeEventListener("organigoSelectedAddressUpdated", handleProductUpdate);
+      window.removeEventListener("organigoDeliverySettingsUpdated", handleProductUpdate);
       window.removeEventListener("organigoLocationUpdated", handleLocation);
       window.removeEventListener(
         catalogEvent,
@@ -1117,6 +1120,14 @@ function Home() {
     <>
       <main className={storefront ? "organigo-home shop-front shop-v2" : "organigo-home"}>
 
+        {storefront && browseOnly() && (
+          <section className="area-notice" role="status">
+            <div><strong>Delivery isn’t available here yet</strong>
+              <p>Browse our products. To order, choose an address in our Chaibasa delivery area.</p>
+            </div>
+            <button type="button" onClick={chooseLocation}>Change location</button>
+          </section>
+        )}
         {storefront && <nav className="shop-modes" aria-label="Shopping modes">
           {modes.map(item => <Link key={item.name} to={item.to} data-dept={item.name}
             aria-current={!searchQuery.trim() && item.name === mode ? "page" : undefined}

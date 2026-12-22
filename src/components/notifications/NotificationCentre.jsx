@@ -32,7 +32,7 @@ function formatDate(value) {
   });
 }
 
-export default function NotificationCentre({ audience = "admin" }) {
+export default function NotificationCentre({ audience = "admin", historyLabel = false }) {
   const panelId = useId();
   const [open, setOpen] = useState(false);
   const [filter, setFilter] = useState("all");
@@ -107,7 +107,7 @@ export default function NotificationCentre({ audience = "admin" }) {
         ref={bellRef}
         type="button"
         className="nc-bell"
-        aria-label={`Notifications, ${unreadCount} unread`}
+        aria-label={`${historyLabel ? "Notification history" : "Notifications"}, ${unreadCount} unread`}
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         onClick={() => {
@@ -115,7 +115,7 @@ export default function NotificationCentre({ audience = "admin" }) {
           setOpen(value => !value);
         }}
       >
-        <Icon name="bell"/>
+        {historyLabel ? "Notification history" : <Icon name="bell"/>}
 
         {unreadCount > 0 && (
           <span className="nc-badge">
