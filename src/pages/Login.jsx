@@ -474,7 +474,8 @@ function Login({overlay = false}) {
                 {demoAvailable ? (
                   <button type="button" className="auth-demo-action" disabled={loading}
                     onClick={event => handleContinue(event, true)}>
-                    Try developer OTP
+                    {import.meta.env.DEV && import.meta.env.MODE === "customer-otp"
+                      ? "Developer OTP · Demo customer" : "Try developer OTP"}
                   </button>
                 ) : <p className="auth-trust-line"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></svg>Secure login with a one-time code</p>}
 
@@ -525,6 +526,12 @@ function Login({overlay = false}) {
                   {devOtp && (
                     <p className="dev-otp" role="status">
                       Developer OTP: <strong>{devOtp}</strong>
+                      {import.meta.env.DEV && demo && (
+                        <button type="button" className="auth-demo-action" disabled={loading}
+                          onClick={() => {setOtp(String(devOtp));setMessage("");}}>
+                          Fill OTP
+                        </button>
+                      )}
                     </p>
                   )}
 
