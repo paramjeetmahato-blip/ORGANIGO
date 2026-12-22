@@ -3,7 +3,8 @@ import OrderUpdates from "../../components/OrderUpdates";
 import { useRef } from "react";
 import { summarizeOrders } from "../utils/orderSummary.mjs";
 import RiderManagement from "./RiderManagement";
-import StoreAdminManagement from "./StoreAdminManagement";
+import StoreManagementCentre from "../features/stores/pages/StoreManagementCentre";
+import OrganizationManagement from "../features/organization/pages/OrganizationManagement";
 // =============================================
 // ORGANIGO - ADMIN PANEL
 // =============================================
@@ -51,6 +52,7 @@ import StoreCommerce from "./StoreCommerce";
 import DeliverySettings from "./DeliverySettings";
 import AboutOrganigo from "./AboutOrganigo";
 import BrandManagement from "./BrandManagement";
+import SecurityCentre from "../features/security/pages/SecurityCentre";
 import CategoryManagement from "./CategoryManagement";
 import ProductImageLibrary from "./ProductImageLibrary";
 
@@ -191,6 +193,41 @@ function Panel({
     },
     [navigate,root]
   );
+
+
+  const secureManualLogout = async () => {
+    const activeToken = getToken();
+    const activeUser = getUser();
+
+    if (activeUser?.role === "superadmin" && activeToken) {
+      try {
+        const response = await fetch(
+          API_URL + "/auth/admin-session/logout",
+          {
+            method: "POST",
+            headers: {
+              Authorization: "Bearer " + activeToken
+            },
+            cache: "no-store",
+            signal: AbortSignal.timeout(10000)
+          }
+        );
+
+        if (!response.ok && response.status !== 401) {
+          throw new Error("Session revocation failed");
+        }
+      } catch {
+        window.alert(
+          "Secure logout could not be confirmed. Please retry."
+        );
+        return;
+      }
+    }
+
+    if (getToken() === activeToken) {
+      logoutAdmin("You have logged out successfully.");
+    }
+  };
 
   // ===========================================
   // DELIVERY SETTINGS
@@ -571,7 +608,8 @@ function Panel({
     { id: "dashboard", label: isSuperAdmin ? "Business overview" : partner ? "Partner overview" : franchise ? "Franchise overview" : "Dispatch desk", group: "Workspace" },
 
     ...(isSuperAdmin ? [
-      { id: "store-admins", label: "Stores & Admins", group: "Business Management" }
+      { id: "organization", label: "Organizations", group: "Business Management" },
+      { id: "store-admins", label: "Stores & Branches" }
     ] : []),
 
     ...(!isSuperAdmin ? [{id:"inventory",label:"Products & stock",group:"Catalogue"}] : []),
@@ -588,6 +626,7 @@ function Panel({
     ...(isSuperAdmin ? [
       { id: "support", label: "Customer support", group: "Operations" },
       { id: "branding", label: "Brand management", group: "Platform settings" },
+      { id: "security", label: "Security Centre" },
       { id:"master", label:"Master catalogue", group:"Catalogue" },
       { id: "categories", label: "Website categories" },
       { id: "product-images", label: "Product image library" },
@@ -608,7 +647,7 @@ function Panel({
       currentUser={currentUser}
       onChangeTab={changeTab}
       onLogout={() =>
-        logoutAdmin("You have logged out successfully.")
+        secureManualLogout()
       }
       onOpenSidebar={() => setSidebarOpen(true)}
       onCloseSidebar={() => setSidebarOpen(false)}
@@ -745,8 +784,12 @@ function Panel({
           CATEGORY MANAGEMENT
       ===================================== */}
 
+      {activeTab === "organization" && isSuperAdmin && (
+        <OrganizationManagement onLogout={logoutAdmin} />
+      )}
+
       {activeTab === "store-admins" && isSuperAdmin && (
-        <StoreAdminManagement />
+        <StoreManagementCentre onLogout={logoutAdmin} />
       )}
 
       {activeTab === "riders" && (
@@ -758,6 +801,7 @@ function Panel({
 
       {activeTab === "support" && isSuperAdmin && <SupportInbox />}
       {activeTab === "branding" && isSuperAdmin && <BrandManagement />}
+      {activeTab === "security" && isSuperAdmin && <SecurityCentre onLogout={logoutAdmin} />}
       {activeTab === "master" && isSuperAdmin && <ProductInventory master canManageProducts/>}
       {activeTab === "product-images" && isSuperAdmin && (
         <ProductImageLibrary />

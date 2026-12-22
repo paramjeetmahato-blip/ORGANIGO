@@ -1,0 +1,111 @@
+const mongoose = require("mongoose");
+
+const securityAuditSchema = new mongoose.Schema({
+  actorId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: "User",
+    default: null
+  },
+
+  actorRole: {
+    type: String,
+    enum: ["superadmin", "admin", "system", "unknown"],
+    default: "unknown"
+  },
+
+  event: {
+    type: String,
+    required: true,
+    enum: [
+      "LOGIN_SUCCESS",
+      "LOGIN_FAILED",
+      "AUTHENTICATOR_FAILED",
+      "LOGOUT",
+      "SESSION_EXPIRED",
+      "DEVICE_REVOKED",
+      "LOGOUT_ALL",
+      "PASSWORD_CHANGED",
+      "PERMISSION_CHANGED",
+      "SETTINGS_CHANGED",
+      "RECOVERY_USED",
+      "NEW_DEVICE_LOGIN",
+      "ORGANIZATION_APPROVED",
+      "ORGANIZATION_REJECTED",
+      "ORGANIZATION_SUSPENDED",
+      "ORGANIZATION_REACTIVATED",
+      "ORGANIZATION_PROFILE_UPDATED",
+      "STORE_PROFILE_UPDATED"
+    ]
+  },
+
+  outcome: {
+    type: String,
+    enum: ["SUCCESS", "FAILURE", "BLOCKED"],
+    required: true
+  },
+
+  severity: {
+    type: String,
+    enum: ["INFO", "WARNING", "CRITICAL"],
+    default: "INFO"
+  },
+
+  reasonCode: {
+    type: String,
+    maxlength: 80,
+    default: ""
+  },
+
+  ipAddress: {
+    type: String,
+    maxlength: 128,
+    default: ""
+  },
+
+  userAgent: {
+    type: String,
+    maxlength: 512,
+    default: ""
+  },
+
+  targetId: {
+    type: mongoose.Schema.Types.ObjectId,
+    default: null
+  },
+
+  createdAt: {
+    type: Date,
+    default: Date.now,
+    immutable: true
+  }
+
+}, {
+  versionKey: false,
+  strict: "throw"
+});
+
+securityAuditSchema.index({
+  actorId: 1,
+  createdAt: -1
+});
+
+securityAuditSchema.index({
+  event: 1,
+  createdAt: -1
+});
+
+securityAuditSchema.index({
+  severity: 1,
+  createdAt: -1
+});
+
+// Proposed retention: 365 days.
+securityAuditSchema.index(
+  { createdAt: 1 },
+  { expireAfterSeconds: 365 * 24 * 60 * 60 }
+);
+
+module.exports = mongoose.model(
+  "SecurityAudit",
+  securityAuditSchema
+);

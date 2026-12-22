@@ -1,19 +1,20 @@
-import MapAccess from "../../components/MapAccess";
+import { request } from "../services/storeAdminApi";
+import MapAccess from "../../../../components/MapAccess";
 import { useEffect, useState, useCallback } from "react";
-import API_BASE_URL from "../../services/api";
-import { getToken } from "../../utils/auth";
-import { fullStorePermissions } from "../utils/fullStoreAccess.mjs";
+
+
+import { fullStorePermissions } from "../../../utils/fullStoreAccess.mjs";
 import {
   managementModes,
   managementModeLabel
-} from "../utils/storeManagement.mjs";
+} from "../../../utils/storeManagement.mjs";
 import {
   rolePermissionOptions,
   editablePermissions
-} from "../utils/permissionEditor.mjs";
-import "../../styles/admin/StoreAdminManagement.css";
+} from "../../../utils/permissionEditor.mjs";
+import "../styles/StoreAdminManagement.css";
 
-const API = `${API_BASE_URL}/api/store-admins`;
+
 
 const initialForm = {
   membershipId: "",
@@ -26,25 +27,6 @@ const initialForm = {
   branchId: "",
   userId: "", secret: "", otp: ""
 };
-
-async function request(path = "", method = "GET", body) {
-  const response = await fetch(API + path, {
-    method,
-    headers: {
-      Authorization: `Bearer ${getToken()}`,
-      "Content-Type": "application/json"
-    },
-    ...(body ? { body: JSON.stringify(body) } : {})
-  });
-
-  const data = await response.json();
-
-  if (!response.ok || !data.success) {
-    throw new Error(data.message || "Request failed.");
-  }
-
-  return data;
-}
 
 export default function StoreAdminManagement() {
   const [organizations, setOrganizations] = useState([]);

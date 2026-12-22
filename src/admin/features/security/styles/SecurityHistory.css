@@ -1,0 +1,125 @@
+.og-history-filters {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.og-history-filters label {
+  display: grid;
+  gap: 8px;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.og-history-filters input,
+.og-history-filters select {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: white;
+  color: #17251c;
+  font: inherit;
+}
+
+.og-history-filters input:focus,
+.og-history-filters select:focus {
+  outline: 2px solid #16823b;
+  outline-offset: 2px;
+}
+
+.og-history-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  padding: 20px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.og-history-details {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.og-history-details h3 {
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+
+.og-history-details p {
+  font-size: 13px;
+}
+
+.og-history-details summary {
+  cursor: pointer;
+  color: #16823b;
+  font-size: 13px;
+}
+
+.og-history-status {
+  display: grid;
+  justify-items: end;
+  gap: 8px;
+}
+
+.og-history-badge {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  background: #f1f5f9;
+  color: #475569;
+}
+
+.og-history-badge.info {
+  background: #eaf7ee;
+  color: #166534;
+}
+
+.og-history-badge.warning {
+  background: #fff7ed;
+  color: #9a3412;
+}
+
+.og-history-badge.critical {
+  background: #fef2f2;
+  color: #b91c1c;
+}
+
+.og-history-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-top: 22px;
+  font-size: 13px;
+}
+
+@media (max-width: 900px) {
+  .og-history-filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .og-history-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .og-history-row {
+    gap: 10px;
+  }
+
+  .og-history-pagination {
+    gap: 8px;
+  }
+}

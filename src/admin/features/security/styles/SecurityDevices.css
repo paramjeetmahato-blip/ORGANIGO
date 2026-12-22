@@ -1,0 +1,136 @@
+.og-security-page {
+  display: grid;
+  gap: 22px;
+  padding: 12px 0;
+  color: #17251c;
+}
+
+.og-security-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.og-security-header span {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  color: #16823b;
+}
+
+.og-security-page h1 {
+  font-size: 28px;
+  margin: 8px 0;
+}
+
+.og-security-page p {
+  color: #64748b;
+  line-height: 1.6;
+  margin: 6px 0;
+}
+
+.og-security-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.og-security-summary article,
+.og-security-card {
+  padding: 22px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+}
+
+.og-security-summary strong {
+  display: block;
+  font-size: 20px;
+  margin: 12px 0;
+}
+
+.og-security-page small {
+  color: #64748b;
+}
+
+.og-security-card h2 {
+  margin: 0 0 8px;
+  font-size: 20px;
+}
+
+.og-device-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 20px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.og-device-info {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.og-device-info h3 {
+  margin: 0 0 8px;
+}
+
+.og-device-info p {
+  font-size: 13px;
+}
+
+.og-current-device {
+  display: inline-block;
+  background: #eaf7ee;
+  color: #166534;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.og-security-page button {
+  padding: 11px 16px;
+  border: 1px solid #cbd5e1;
+  background: white;
+  color: #334155;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.og-security-page button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.og-security-page .og-security-danger {
+  color: #b91c1c;
+  border-color: #fecaca;
+  background: #fff7f7;
+}
+
+.og-security-page .og-security-error {
+  color: #b91c1c;
+}
+
+.og-security-emergency {
+  border-color: #fecaca;
+}
+
+.og-security-emergency button {
+  margin-top: 12px;
+}
+
+@media (max-width: 760px) {
+  .og-security-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .og-security-card {
+    padding: 16px;
+  }
+}

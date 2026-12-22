@@ -5,6 +5,8 @@ const bcrypt = require("bcryptjs");
 process.env.JWT_SECRET = crypto.randomBytes(32).toString("hex");
 process.env.OTP_DEV_MODE = "true";
 const User = require("../models/User");
+const AdminSession = require("../models/AdminSession");
+const SecurityAudit = require("../models/SecurityAudit");
 const totp = require("../config/adminTotp");
 const router = require("../routes/Auth");
 
@@ -20,9 +22,18 @@ async function post(path, body) {
 }
 
 test("Admin and superadmin require an enrolled authenticator even with customer dev OTP on", async t => {
+  t.mock.method(AdminSession, "create", async data => data);
+
+  const auditEvents = [];
+
+  t.mock.method(SecurityAudit, "create", async data => {
+    await new SecurityAudit(data).validate();
+    auditEvents.push(data);
+    return data;
+  });
   const phone = "9876543210";
   const password = crypto.randomBytes(16).toString("hex");
-  const user = { _id:"test-admin", phone, isActive:true, password:await bcrypt.hash(password,4) };
+  const user = { _id:"507f1f77bcf86cd799439011", phone, isActive:true, password:await bcrypt.hash(password,4) };
   t.mock.method(User,"findOne",()=>({select:async()=>user}));
   t.mock.method(User,"updateOne",async (filter, update) => {
     assert.equal(filter.adminTotp,user.adminTotp);
@@ -58,4 +69,30 @@ test("Admin and superadmin require an enrolled authenticator even with customer 
     assert.ok((await post("admin-login",login)).data.token);
     assert.equal((await post("admin-login",login)).code,401);
   }
+
+  assert.deepEqual(
+    auditEvents.map(entry => entry.event),
+    [
+      "AUTHENTICATOR_FAILED",
+      "AUTHENTICATOR_FAILED",
+      "LOGIN_FAILED",
+      "LOGIN_SUCCESS",
+      "LOGIN_FAILED"
+    ]
+  );
+
+  assert.ok(auditEvents.every(
+    entry => entry.actorRole === "superadmin"
+  ));
+
+  assert.ok(auditEvents.every(
+    entry => entry.actorId === user._id
+  ));
+
+  assert.equal(
+    auditEvents.filter(
+      entry => entry.event === "LOGIN_SUCCESS"
+    ).length,
+    1
+  );
 });

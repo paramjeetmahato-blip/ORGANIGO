@@ -133,6 +133,129 @@ async function activeStore(branchId, session) {
   return branch;
 }
 
+// STORE_OVERVIEW_V1
+
+const {
+  getStoreOverview
+} = require("../utils/storeOverviewService");
+
+// STORE_DETAILS_V1
+
+const {
+  getStoreDetails
+} = require("../utils/storeDetailsService");
+
+router.get("/stores/:id", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+
+  try {
+    const result = await getStoreDetails(req.params.id);
+
+    if (!result.success) {
+      return res.status(result.status).json({
+        success: false,
+        message: result.message
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      store: result.store
+    });
+
+  } catch {
+    console.error("Store details request failed.");
+
+    return res.status(503).json({
+      success: false,
+      message: "Unable to load store details."
+    });
+  }
+});
+
+// STORE_PROFILE_UPDATE_V1
+
+const {
+  updateStoreProfile
+} = require("../utils/storeProfileService");
+
+const {
+  recordSecurityEvent: recordStoreProfileAudit
+} = require("../utils/securityAuditService");
+
+router.patch("/stores/:id/profile", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+
+  try {
+    const result = await updateStoreProfile(
+      req.params.id,
+      req.body
+    );
+
+    if (!result.success) {
+      return res.status(result.status).json({
+        success: false,
+        message: result.message
+      });
+    }
+
+    const auditRecorded = await recordStoreProfileAudit({
+      actorId: req.user.userId,
+      actorRole: "superadmin",
+      event: "STORE_PROFILE_UPDATED",
+      outcome: "SUCCESS",
+      severity: "INFO",
+      reasonCode: "SETTINGS_UPDATED",
+      targetId: result.store._id
+    }, req);
+
+    return res.status(200).json({
+      success: true,
+      message: "Store profile updated successfully.",
+      store: result.store,
+      auditRecorded
+    });
+
+  } catch {
+    console.error("Store profile update failed.");
+
+    return res.status(503).json({
+      success: false,
+      message: "Update could not be confirmed. Refresh before retrying."
+    });
+  }
+});
+
+router.get("/overview", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+
+  try {
+    const result = await getStoreOverview(req.query);
+
+    if (!result.success) {
+      return res.status(result.status).json({
+        success: false,
+        message: result.message
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      stores: result.stores,
+      statistics: result.statistics,
+      pagination: result.pagination
+    });
+
+  } catch (error) {
+    console.error("Store overview request failed.");
+
+    return res.status(503).json({
+      success: false,
+      message: "Unable to load store overview. Please try again."
+    });
+  }
+});
+
 router.get("/options", run(async () => {
   const organizations = await Organization.find({
     approvalStatus: "APPROVED",

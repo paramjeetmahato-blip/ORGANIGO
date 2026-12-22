@@ -105,16 +105,45 @@ crypto.timingSafeEqual(submittedHash, savedHash)
 );
 };
 
-const createToken = (user) => {
-return jwt.sign(
-{
-userId: user._id,
-role: user.role,
-},
-JWT_SECRET,
-{ expiresIn: "7d" }
-);
-};
+const { createLoginToken } = require("../utils/loginToken");
+const { createAdminSession } = require("../utils/adminSessionService");
+
+// ADMIN_LOGIN_AUDIT_V1
+
+const {
+  recordSecurityEvent
+} = require("../utils/securityAuditService");
+
+async function auditAdminLogin(
+  req,
+  user,
+  event,
+  outcome,
+  reasonCode = ""
+) {
+  if (user?.role !== "superadmin") return;
+
+  await recordSecurityEvent({
+    actorId: user._id,
+    actorRole: "superadmin",
+    event,
+    outcome,
+    severity: outcome === "SUCCESS" ? "INFO" : "WARNING",
+    reasonCode
+  }, req);
+}
+
+
+const createToken = user => createLoginToken(user, JWT_SECRET);
+
+async function createAdminLoginToken(user, req) {
+  if (user.role !== "superadmin") {
+    return createToken(user);
+  }
+
+  const sessionId = await createAdminSession(user, req);
+  return createLoginToken(user, JWT_SECRET, sessionId);
+}
 
 // New customer profile verification token
 const createCustomerProfileToken = (phone) => {
@@ -987,7 +1016,7 @@ router.post("/setup-testing-owner", loginLimiter, async (req, res) => {
       password: await bcrypt.hash(password,12),
       adminTotp: totp.seal(secret, phone), adminTotpCounter: counter
     });
-    return res.status(201).json({success:true, token:createToken(owner),
+    return res.status(201).json({success:true, token:await createAdminLoginToken(owner, req),
       user:{id:owner._id,phone,name:owner.name,role:owner.role}});
   } catch {
     return res.status(409).json({message:"Could not create owner. Check the testing account."});
@@ -1080,6 +1109,13 @@ const { phone, otp } = req.body;
       _id:user._id, role:user.role, isActive:true, adminTotp:user.adminTotp,
       $or:[{adminTotpCounter:{$lt:counter}}, {adminTotpCounter:null}]
     }, {$set:{adminTotpCounter:counter, adminChallenge:challenge}})).modifiedCount) {
+      await auditAdminLogin(
+        req, user,
+        "AUTHENTICATOR_FAILED",
+        "FAILURE",
+        "INVALID_AUTHENTICATOR"
+      );
+
       return res.status(400).json({message:"Use a fresh Authenticator code."});
     }
     return res.json({success:true, verificationToken:jwt.sign({
@@ -1169,6 +1205,12 @@ const { phone, password, verificationToken } = req.body;
   );
 
   if (!passwordCorrect) {
+    await auditAdminLogin(
+      req, user,
+      "LOGIN_FAILED",
+      "FAILURE",
+      "INVALID_CREDENTIALS"
+    );
     return res.status(401).json({
       success: false,
       message: "Incorrect password.",
@@ -1179,13 +1221,28 @@ const { phone, password, verificationToken } = req.body;
     _id: user._id, role: user.role, adminTotp: user.adminTotp,
     adminChallenge: verified.challenge, isActive: true
   }, { $unset: { adminChallenge: 1 } })).modifiedCount) {
+    await auditAdminLogin(
+      req, user,
+      "LOGIN_FAILED",
+      "BLOCKED",
+      "INVALID_CHALLENGE"
+    );
+
     return res.status(401).json({message:"Please verify again."});
   }
+
+  const token = await createAdminLoginToken(user, req);
+
+  await auditAdminLogin(
+    req, user,
+    "LOGIN_SUCCESS",
+    "SUCCESS"
+  );
 
   return res.json({
     success: true,
     message: "Admin login successful!",
-    token: createToken(user),
+    token,
     user: {
       id: user._id,
       name: user.name,
@@ -1494,5 +1551,392 @@ return res.status(403).json({
 // =====================================
 // EXPORT ROUTER
 // =====================================
+
+
+/* =====================================
+   SUPER ADMIN SESSION MANAGEMENT
+===================================== */
+
+const {
+  protect: protectAdminSession,
+  authorize: authorizeAdminSession
+} = require("../middleware/auth");
+
+const {
+  revokeAdminSession,
+  revokeAllAdminSessions
+} = require("../utils/adminSessionService");
+
+router.get(
+  "/admin-session",
+  protectAdminSession,
+  authorizeAdminSession("superadmin"),
+  (req, res) => {
+    res.set("Cache-Control", "no-store");
+    return res.json({
+      success: true,
+      active: true
+    });
+  }
+);
+
+
+// ADMIN_SESSION_AUDIT_V1
+
+async function auditSessionAction(
+  req,
+  event,
+  severity = "INFO",
+  targetId = null
+) {
+  await recordSecurityEvent({
+    actorId: req.user.userId,
+    actorRole: "superadmin",
+    event,
+    outcome: "SUCCESS",
+    severity,
+    reasonCode: "USER_REQUEST",
+    targetId
+  }, req);
+}
+
+router.post(
+  "/admin-session/logout",
+  protectAdminSession,
+  authorizeAdminSession("superadmin"),
+  async (req, res) => {
+    try {
+      const revoked = await revokeAdminSession(
+        req.user.userId,
+        req.user.sessionId
+      );
+
+      if (revoked) {
+        await auditSessionAction(req, "LOGOUT");
+      }
+
+      return res.json({
+        success: true,
+        message: "Logged out securely."
+      });
+    } catch {
+      return res.status(503).json({
+        success: false,
+        message: "Unable to revoke session. Please retry."
+      });
+    }
+  }
+);
+
+router.post(
+  "/admin-session/logout-all",
+  protectAdminSession,
+  authorizeAdminSession("superadmin"),
+  async (req, res) => {
+    try {
+      const revoked = await revokeAllAdminSessions(
+        req.user.userId
+      );
+
+      if (revoked > 0) {
+        await auditSessionAction(
+          req,
+          "LOGOUT_ALL",
+          "CRITICAL"
+        );
+      }
+
+      return res.json({
+        success: true,
+        revoked,
+        message: "All sessions revoked."
+      });
+    } catch {
+      return res.status(503).json({
+        success: false,
+        message: "Unable to revoke sessions. Please retry."
+      });
+    }
+  }
+);
+
+
+// SUPERADMIN_DEVICE_MANAGEMENT_V1
+
+const DeviceSession = require("../models/AdminSession");
+
+const {
+  IDLE_TIMEOUT_MS: DEVICE_IDLE_TIMEOUT_MS
+} = require("../utils/adminSessionPolicy");
+
+// List active sessions belonging to the current owner.
+router.get(
+  "/admin-sessions",
+  protectAdminSession,
+  authorizeAdminSession("superadmin"),
+  async (req, res) => {
+    res.set("Cache-Control", "no-store");
+
+    try {
+      const sessions = await DeviceSession.find({
+        userId: req.user.userId,
+        revokedAt: null,
+        $expr: {
+          $and: [
+            { $gt: ["$expiresAt", "$$NOW"] },
+            { $lte: ["$lastActivityAt", "$$NOW"] },
+            {
+              $gt: [
+                "$lastActivityAt",
+                {
+                  $subtract: [
+                    "$$NOW",
+                    DEVICE_IDLE_TIMEOUT_MS
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      })
+        .select(
+          "_id sessionId userAgent ipAddress createdAt lastActivityAt expiresAt"
+        )
+        .sort({ lastActivityAt: -1 })
+        .limit(100)
+        .lean();
+
+      return res.json({
+        success: true,
+        sessions: sessions.map(session => ({
+          id: String(session._id),
+          current: session.sessionId === req.user.sessionId,
+          userAgent: session.userAgent,
+          ipAddress: session.ipAddress,
+          loginAt: session.createdAt,
+          lastActivityAt: session.lastActivityAt,
+          expiresAt: session.expiresAt
+        }))
+      });
+    } catch {
+      return res.status(503).json({
+        success: false,
+        message: "Unable to load active sessions."
+      });
+    }
+  }
+);
+
+// Revoke another session owned by the current Super Admin.
+router.delete(
+  "/admin-sessions/:id",
+  protectAdminSession,
+  authorizeAdminSession("superadmin"),
+  async (req, res) => {
+    res.set("Cache-Control", "no-store");
+
+    const id = req.params.id;
+
+    if (!/^[a-fA-F0-9]{24}$/.test(id)) {
+      return res.status(400).json({
+        success: false,
+        message: "Invalid device identifier."
+      });
+    }
+
+    try {
+      const result = await DeviceSession.updateOne({
+        _id: id,
+        userId: req.user.userId,
+        sessionId: { $ne: req.user.sessionId },
+        revokedAt: null
+      }, {
+        $set: { revokedAt: new Date() }
+      });
+
+      if (result.modifiedCount !== 1) {
+        return res.status(404).json({
+          success: false,
+          message: "Device unavailable. Use Logout for your current session."
+        });
+      }
+
+      await auditSessionAction(
+        req,
+        "DEVICE_REVOKED",
+        "WARNING",
+        id
+      );
+
+      return res.json({
+        success: true,
+        message: "Device session revoked."
+      });
+    } catch {
+      return res.status(503).json({
+        success: false,
+        message: "Unable to revoke device session."
+      });
+    }
+  }
+);
+
+
+// SUPERADMIN_AUDIT_HISTORY_V1
+
+const AuditHistory = require("../models/SecurityAudit");
+
+router.get(
+  "/security-audit",
+  protectAdminSession,
+  authorizeAdminSession("superadmin"),
+  async (req, res) => {
+    res.set("Cache-Control", "no-store");
+
+    try {
+      const {
+        event,
+        severity,
+        outcome,
+        from,
+        to,
+        page = "1",
+        limit = "25"
+      } = req.query;
+
+      const invalid = () => res.status(400).json({
+        success: false,
+        message: "Invalid audit history filters."
+      });
+
+      if (
+        typeof page !== "string" ||
+        typeof limit !== "string" ||
+        !/^[0-9]+$/.test(page) ||
+        !/^[0-9]+$/.test(limit)
+      ) return invalid();
+
+      const pageNumber = Number(page);
+      const pageSize = Number(limit);
+
+      if (
+        !Number.isSafeInteger(pageNumber) ||
+        !Number.isSafeInteger(pageSize) ||
+        pageNumber < 1 ||
+        pageNumber > 1000 ||
+        pageSize < 1 ||
+        pageSize > 100
+      ) return invalid();
+
+      // Never accept an account ID from the browser.
+      const filter = {
+        actorId: req.user.userId,
+        actorRole: "superadmin"
+      };
+
+      for (const [key, value] of [
+        ["event", event],
+        ["severity", severity],
+        ["outcome", outcome]
+      ]) {
+        if (value === undefined) continue;
+
+        const allowed =
+          AuditHistory.schema.path(key).enumValues;
+
+        if (
+          typeof value !== "string" ||
+          !allowed.includes(value)
+        ) return invalid();
+
+        filter[key] = value;
+      }
+
+      function parseDate(value) {
+        if (
+          typeof value !== "string" ||
+          !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value)
+        ) return null;
+
+        const date = new Date(value + "T00:00:00.000Z");
+
+        if (
+          !Number.isFinite(date.getTime()) ||
+          date.toISOString().slice(0, 10) !== value
+        ) return null;
+
+        return date;
+      }
+
+      if (from !== undefined || to !== undefined) {
+        filter.createdAt = {};
+
+        if (from !== undefined) {
+          const start = parseDate(from);
+          if (!start) return invalid();
+
+          filter.createdAt.$gte = start;
+        }
+
+        if (to !== undefined) {
+          const end = parseDate(to);
+          if (!end) return invalid();
+
+          end.setUTCDate(end.getUTCDate() + 1);
+          filter.createdAt.$lt = end;
+        }
+
+        if (
+          filter.createdAt.$gte &&
+          filter.createdAt.$lt &&
+          filter.createdAt.$gte >= filter.createdAt.$lt
+        ) return invalid();
+      }
+
+      const [entries, total] = await Promise.all([
+        AuditHistory.find(filter)
+          .select(
+            "_id event outcome severity reasonCode ipAddress userAgent createdAt"
+          )
+          .sort({ createdAt: -1, _id: -1 })
+          .skip((pageNumber - 1) * pageSize)
+          .limit(pageSize)
+          .maxTimeMS(5000)
+          .lean(),
+
+        AuditHistory.countDocuments(filter)
+          .maxTimeMS(5000)
+      ]);
+
+      return res.json({
+        success: true,
+
+        entries: entries.map(entry => ({
+          id: String(entry._id),
+          event: entry.event,
+          outcome: entry.outcome,
+          severity: entry.severity,
+          reasonCode: entry.reasonCode,
+          ipAddress: entry.ipAddress,
+          userAgent: entry.userAgent,
+          createdAt: entry.createdAt
+        })),
+
+        pagination: {
+          page: pageNumber,
+          limit: pageSize,
+          total,
+          totalPages: Math.ceil(total / pageSize)
+        }
+      });
+
+    } catch {
+      return res.status(503).json({
+        success: false,
+        message: "Unable to load security history."
+      });
+    }
+  }
+);
 
 module.exports = router;

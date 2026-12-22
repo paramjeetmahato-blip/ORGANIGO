@@ -107,204 +107,121 @@ router.get("/:organizationId", async (req, res) => {
 // PATCH: APPROVE ORGANIZATION
 // =====================================
 
-router.patch("/:organizationId/approve", async (req, res) => {
-  try {
-    const { organizationId } = req.params;
+const {
+  updateOrganizationStatus
+} = require("../utils/organizationStatusService");
 
-    if (!mongoose.Types.ObjectId.isValid(organizationId)) {
-      return res.status(400).json({
+const {
+  recordSecurityEvent
+} = require("../utils/securityAuditService");
+
+// ATOMIC_ORGANIZATION_APPROVAL_V1
+
+for (const action of [
+  "approve",
+  "reject",
+  "suspend",
+  "reactivate"
+]) {
+  router.patch(
+    "/:organizationId/" + action,
+    async (req, res) => {
+      res.set("Cache-Control", "no-store");
+
+      try {
+        const result = await updateOrganizationStatus(
+          req.params.organizationId,
+          action
+        );
+
+        if (!result.success) {
+          return res.status(result.status).json({
+            success: false,
+            message: result.message
+          });
+        }
+
+        const auditRecorded = await recordSecurityEvent({
+          actorId: req.user.userId,
+          actorRole: "superadmin",
+          event: result.transition.event,
+          outcome: "SUCCESS",
+          severity: result.transition.severity,
+          reasonCode: "USER_REQUEST",
+          targetId: result.organization._id
+      }, req);
+
+        return res.status(200).json({
+          success: true,
+          message: "Organization status updated successfully.",
+          organization: result.organization,
+          auditRecorded
+        });
+
+      } catch (error) {
+        console.error("Organization status update failed.");
+
+        return res.status(500).json({
+          success: false,
+          message: "Unable to confirm organization update. Refresh before retrying."
+        });
+      }
+    }
+  );
+}
+
+
+// ORGANIZATION_PROFILE_UPDATE_V1
+
+const {
+  updateOrganizationProfile
+} = require("../utils/organizationProfileService");
+
+router.patch(
+  "/:organizationId/profile",
+  async (req, res) => {
+    res.set("Cache-Control", "no-store");
+
+    try {
+      const result = await updateOrganizationProfile(
+        req.params.organizationId,
+        req.body
+      );
+
+      if (!result.success) {
+        return res.status(result.status).json({
+          success: false,
+          message: result.message
+        });
+      }
+
+      const auditRecorded = await recordSecurityEvent({
+        actorId: req.user.userId,
+        actorRole: "superadmin",
+        event: "ORGANIZATION_PROFILE_UPDATED",
+        outcome: "SUCCESS",
+        severity: "INFO",
+        reasonCode: "SETTINGS_UPDATED",
+        targetId: result.organization._id,
+        req
+      });
+
+      return res.status(200).json({
+        success: true,
+        message: "Organization profile updated successfully.",
+        organization: result.organization,
+        auditRecorded
+      });
+
+    } catch (error) {
+      console.error("Organization profile update failed.");
+
+      return res.status(500).json({
         success: false,
-        message: "Invalid organization ID.",
+        message: "Unable to confirm profile update. Refresh before retrying."
       });
     }
-
-    const organization = await Organization.findById(organizationId);
-
-    if (!organization) {
-      return res.status(404).json({
-        success: false,
-        message: "Organization not found.",
-      });
-    }
-
-    if (organization.approvalStatus !== "PENDING") {
-      return res.status(400).json({
-        success: false,
-        message: "Only pending organizations can be approved.",
-      });
-    }
-
-    organization.approvalStatus = "APPROVED";
-    organization.isActive = true;
-
-    await organization.save();
-
-    return res.status(200).json({
-      success: true,
-      message: "Organization approved successfully.",
-      organization,
-    });
-  } catch (error) {
-    console.error("Approve Organization Error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Failed to approve organization.",
-    });
   }
-});
-
-// =====================================
-// PATCH: REJECT ORGANIZATION
-// =====================================
-
-router.patch("/:organizationId/reject", async (req, res) => {
-  try {
-    const { organizationId } = req.params;
-
-    if (!mongoose.Types.ObjectId.isValid(organizationId)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid organization ID.",
-      });
-    }
-
-    const organization = await Organization.findById(organizationId);
-
-    if (!organization) {
-      return res.status(404).json({
-        success: false,
-        message: "Organization not found.",
-      });
-    }
-
-    if (organization.approvalStatus !== "PENDING") {
-      return res.status(400).json({
-        success: false,
-        message: "Only pending organizations can be rejected.",
-      });
-    }
-
-    organization.approvalStatus = "REJECTED";
-    organization.isActive = false;
-
-    await organization.save();
-
-    return res.status(200).json({
-      success: true,
-      message: "Organization rejected successfully.",
-      organization,
-    });
-  } catch (error) {
-    console.error("Reject Organization Error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Failed to reject organization.",
-    });
-  }
-});
-
-// =====================================
-// PATCH: SUSPEND ORGANIZATION
-// =====================================
-
-router.patch("/:organizationId/suspend", async (req, res) => {
-  try {
-    const { organizationId } = req.params;
-
-    if (!mongoose.Types.ObjectId.isValid(organizationId)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid organization ID.",
-      });
-    }
-
-    const organization = await Organization.findById(organizationId);
-
-    if (!organization) {
-      return res.status(404).json({
-        success: false,
-        message: "Organization not found.",
-      });
-    }
-
-    if (organization.approvalStatus !== "APPROVED") {
-      return res.status(400).json({
-        success: false,
-        message: "Only approved organizations can be suspended.",
-      });
-    }
-
-    organization.approvalStatus = "SUSPENDED";
-    organization.isActive = false;
-
-    await organization.save();
-
-    return res.status(200).json({
-      success: true,
-      message: "Organization suspended successfully.",
-      organization,
-    });
-  } catch (error) {
-    console.error("Suspend Organization Error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Failed to suspend organization.",
-    });
-  }
-});
-
-// =====================================
-// PATCH: REACTIVATE ORGANIZATION
-// =====================================
-
-router.patch("/:organizationId/reactivate", async (req, res) => {
-  try {
-    const { organizationId } = req.params;
-
-    if (!mongoose.Types.ObjectId.isValid(organizationId)) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid organization ID.",
-      });
-    }
-
-    const organization = await Organization.findById(organizationId);
-
-    if (!organization) {
-      return res.status(404).json({
-        success: false,
-        message: "Organization not found.",
-      });
-    }
-
-    if (organization.approvalStatus !== "SUSPENDED") {
-      return res.status(400).json({
-        success: false,
-        message: "Only suspended organizations can be reactivated.",
-      });
-    }
-
-    organization.approvalStatus = "APPROVED";
-    organization.isActive = true;
-
-    await organization.save();
-
-    return res.status(200).json({
-      success: true,
-      message: "Organization reactivated successfully.",
-      organization,
-    });
-  } catch (error) {
-    console.error("Reactivate Organization Error:", error);
-
-    return res.status(500).json({
-      success: false,
-      message: "Failed to reactivate organization.",
-    });
-  }
-});
+);
 
 module.exports = router;

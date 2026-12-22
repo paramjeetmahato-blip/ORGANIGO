@@ -1,0 +1,499 @@
+.og-store-overview {
+  width: 100%;
+  min-width: 0;
+  color: #17251c;
+}
+
+.og-store-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.og-store-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px;
+  background: #fff;
+  border: 1px solid #e3e9e5;
+  border-radius: 14px;
+  box-shadow: 0 3px 12px rgba(0,0,0,.025);
+}
+
+.og-store-stat-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: #eaf6ed;
+  color: #16823b;
+  font-size: 21px;
+}
+
+.og-store-stat-inactive .og-store-stat-icon {
+  background: #fff3e4;
+  color: #a45c13;
+}
+
+.og-store-stat-label {
+  color: #627169;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.og-store-stat-value {
+  font-size: 30px;
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.og-store-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  background: #fff;
+  border: 1px solid #e3e9e5;
+  border-radius: 14px;
+}
+
+.og-store-table {
+  width: 100%;
+  min-width: 820px;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 13px;
+}
+
+.og-store-table th {
+  padding: 16px;
+  background: #f6f8f6;
+  color: #526259;
+  font-weight: 600;
+}
+
+.og-store-table td {
+  padding: 16px;
+  border-top: 1px solid #edf0ed;
+  vertical-align: middle;
+}
+
+.og-store-table tbody tr:hover {
+  background: #fafcfb;
+}
+
+.og-store-table td small {
+  display: block;
+  margin-top: 5px;
+  color: #69776e;
+}
+
+.og-store-status {
+  display: inline-flex;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.og-store-status.is-active {
+  background: #e7f5eb;
+  color: #16723a;
+}
+
+.og-store-status.is-inactive {
+  background: #f1f2f3;
+  color: #61666d;
+}
+
+.og-store-empty {
+  padding: 40px 20px;
+  background: #fff;
+  border: 1px dashed #dce4de;
+  border-radius: 14px;
+  text-align: center;
+}
+
+.og-store-empty p {
+  color: #68766d;
+}
+
+@media (min-width: 1500px) {
+  .og-store-stats {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .og-store-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .og-store-stat {
+    padding: 14px;
+  }
+
+  .og-store-stat-value {
+    font-size: 24px;
+  }
+}
+
+/* Store overview controls */
+
+.og-store-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.og-store-header h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  font-weight: 750;
+}
+
+.og-store-header p,
+.og-store-description {
+  color: #68766d;
+  font-size: 13px;
+  margin: 6px 0;
+}
+
+.og-store-directory {
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #e3e9e5;
+  border-radius: 14px;
+}
+
+.og-store-directory h2 {
+  margin: 0 0 8px;
+  font-size: 19px;
+}
+
+.og-store-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.og-store-filters input,
+.og-store-filters select {
+  min-height: 42px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #dce4de;
+  border-radius: 8px;
+  background: #fff;
+  color: #17251c;
+  font: inherit;
+  font-size: 13px;
+}
+
+.og-store-filters input {
+  flex: 1 1 220px;
+}
+
+.og-store-overview button {
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 1px solid #dce4de;
+  border-radius: 8px;
+  background: #fff;
+  color: #17251c;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.og-store-overview button:hover:not(:disabled) {
+  background: #edf7ef;
+  border-color: #16823b;
+}
+
+.og-store-overview button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.og-store-filters button[type="submit"] {
+  background: #16823b;
+  color: #fff;
+  border-color: #16823b;
+}
+
+.og-store-filters button[type="submit"]:hover {
+  background: #126d32;
+}
+
+.og-store-result-count {
+  margin: 12px 0;
+  font-size: 13px;
+  color: #68766d;
+}
+
+.og-store-loading,
+.og-store-error {
+  padding: 25px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.og-store-loading {
+  background: #f5f8f5;
+  color: #68766d;
+}
+
+.og-store-error {
+  background: #fff2f2;
+  color: #a32626;
+}
+
+.og-store-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  .og-store-directory {
+    padding: 14px;
+  }
+
+  .og-store-header h1 {
+    font-size: 22px;
+  }
+
+  .og-store-filters select {
+    flex: 1 1 120px;
+  }
+
+  .og-store-pagination {
+    justify-content: center;
+  }
+}
+
+/* Store overview controls */
+
+.og-store-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.og-store-header h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  font-weight: 750;
+}
+
+.og-store-header p,
+.og-store-description {
+  color: #68766d;
+  font-size: 13px;
+  margin: 6px 0;
+}
+
+.og-store-directory {
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #e3e9e5;
+  border-radius: 14px;
+}
+
+.og-store-directory h2 {
+  margin: 0 0 8px;
+  font-size: 19px;
+}
+
+.og-store-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.og-store-filters input,
+.og-store-filters select {
+  min-height: 42px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #dce4de;
+  border-radius: 8px;
+  background: #fff;
+  color: #17251c;
+  font: inherit;
+  font-size: 13px;
+}
+
+.og-store-filters input {
+  flex: 1 1 220px;
+}
+
+.og-store-overview button {
+  min-height: 40px;
+  padding: 9px 16px;
+  border: 1px solid #dce4de;
+  border-radius: 8px;
+  background: #fff;
+  color: #17251c;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.og-store-overview button:hover:not(:disabled) {
+  background: #edf7ef;
+  border-color: #16823b;
+}
+
+.og-store-overview button:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+.og-store-filters button[type="submit"] {
+  background: #16823b;
+  color: #fff;
+  border-color: #16823b;
+}
+
+.og-store-filters button[type="submit"]:hover {
+  background: #126d32;
+}
+
+.og-store-result-count {
+  margin: 12px 0;
+  font-size: 13px;
+  color: #68766d;
+}
+
+.og-store-loading,
+.og-store-error {
+  padding: 25px;
+  border-radius: 10px;
+  text-align: center;
+}
+
+.og-store-loading {
+  background: #f5f8f5;
+  color: #68766d;
+}
+
+.og-store-error {
+  background: #fff2f2;
+  color: #a32626;
+}
+
+.og-store-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  .og-store-directory {
+    padding: 14px;
+  }
+
+  .og-store-header h1 {
+    font-size: 22px;
+  }
+
+  .og-store-filters select {
+    flex: 1 1 120px;
+  }
+
+  .og-store-pagination {
+    justify-content: center;
+  }
+}
+
+.og-store-stat-icon svg {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.og-store-stats ~ * td button {
+  padding: 8px 12px;
+  border: 1px solid #c9dfcf;
+  border-radius: 8px;
+  background: #f3faf5;
+  color: #16823b;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.og-store-stats ~ * td button:hover {
+  background: #e4f3e8;
+}
+
+.og-store-stats ~ * td button:focus-visible {
+  outline: 2px solid #16823b;
+  outline-offset: 2px;
+}
+
+
+/* STORE_PROFILE_INTEGRATION */
+
+.og-store-profile-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0;
+  padding: 14px 16px;
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  background: #f8fafc;
+  color: #374151;
+  font-size: 14px;
+}
+
+.og-store-profile-notice button {
+  padding: 7px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+  background: #fff;
+  color: #374151;
+  cursor: pointer;
+}
+
+.og-store-detail-footer .og-store-edit-button {
+  border: 1px solid #16823b;
+  background: #16823b;
+  color: #fff;
+  font-weight: 600;
+}
+
+.og-store-detail-footer .og-store-edit-button:hover:not(:disabled) {
+  background: #116b30;
+}
+
+.og-store-detail-footer .og-store-edit-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

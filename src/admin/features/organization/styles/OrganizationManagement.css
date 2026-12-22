@@ -1,0 +1,457 @@
+.og-org-management {
+  --org-green: #16823b;
+  --org-border: #e2e8e5;
+  --org-muted: #64748b;
+  color: #172b22;
+  display: grid;
+  gap: 22px;
+  min-width: 0;
+}
+
+.og-org-heading,
+.og-org-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.og-org-heading h1,
+.og-org-dialog-header h2 {
+  margin: 6px 0;
+}
+
+.og-org-heading p,
+.og-org-dialog-header p {
+  color: var(--org-muted, #64748b);
+  margin: 0;
+  font-size: 14px;
+}
+
+.og-org-eyebrow {
+  color: var(--org-green);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.2px;
+}
+
+.og-org-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.og-org-stat {
+  display: grid;
+  gap: 12px;
+  background: white;
+  border: 1px solid var(--org-border);
+  border-radius: 12px;
+  padding: 20px;
+  border-top: 3px solid #64748b;
+}
+
+.og-org-stat small {
+  color: var(--org-muted);
+  font-size: 12px;
+}
+
+.og-org-stat strong {
+  font-size: 30px;
+  line-height: 1.1;
+}
+
+.og-org-stat.approved {
+  border-top-color: #16823b;
+}
+
+.og-org-stat.pending {
+  border-top-color: #d97706;
+}
+
+.og-org-stat.rejected,
+.og-org-stat.suspended {
+  border-top-color: #dc2626;
+}
+
+.og-org-panel {
+  background: white;
+  border: 1px solid var(--org-border);
+  border-radius: 14px;
+  padding: 20px;
+  min-width: 0;
+}
+
+.og-org-toolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(150px, 1fr) auto;
+  gap: 14px;
+  align-items: end;
+}
+
+.og-org-toolbar label {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.og-org-toolbar input,
+.og-org-toolbar select {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--org-border);
+  background: white;
+  color: #172b22;
+  border-radius: 8px;
+  padding: 11px;
+  font: inherit;
+}
+
+.og-org-button {
+  border: 1px solid #d6e3da;
+  background: #f0f8f2;
+  color: #166534;
+  padding: 10px 15px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.og-org-button:hover:not(:disabled) {
+  background: #e0f2e5;
+}
+
+.og-org-button:disabled {
+  opacity: .6;
+  cursor: not-allowed;
+}
+
+.og-org-management :is(button, input, select):focus-visible {
+  outline: 2px solid #16823b;
+  outline-offset: 3px;
+}
+
+.og-org-result-count {
+  color: var(--org-muted);
+  font-size: 13px;
+  margin: 20px 0 12px;
+}
+
+.og-org-table-wrap {
+  overflow-x: auto;
+}
+
+.og-org-table {
+  width: 100%;
+  min-width: 800px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.og-org-table th,
+.og-org-table td {
+  padding: 15px 12px;
+  text-align: left;
+  border-bottom: 1px solid #edf1ee;
+}
+
+.og-org-table th {
+  background: #f6f8f7;
+  color: #475569;
+  font-size: 12px;
+}
+
+.og-org-table td small {
+  display: block;
+  margin-top: 5px;
+  color: #64748b;
+}
+
+.og-org-status {
+  display: inline-block;
+  padding: 6px 9px;
+  border-radius: 20px;
+  background: #f1f5f9;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.og-org-status.approved {
+  color: #166534;
+  background: #dcfce7;
+}
+
+.og-org-status.pending {
+  color: #92400e;
+  background: #fef3c7;
+}
+
+.og-org-status.rejected,
+.og-org-status.suspended {
+  color: #991b1b;
+  background: #fee2e2;
+}
+
+.og-org-empty {
+  text-align: center;
+  padding: 45px 16px;
+  color: #64748b;
+}
+
+.og-org-empty h3 {
+  color: #334155;
+}
+
+.og-org-error {
+  background: #fef2f2;
+  color: #991b1b;
+  border-radius: 8px;
+  padding: 14px;
+  margin-top: 16px;
+}
+
+.og-org-dialog {
+  box-sizing: border-box;
+  width: min(780px, calc(100% - 28px));
+  max-height: 88vh;
+  overflow: auto;
+  border: 1px solid #e2e8e5;
+  border-radius: 16px;
+  padding: 24px;
+  color: #172b22;
+  background: white;
+}
+
+.og-org-dialog::backdrop {
+  background: rgba(15, 23, 42, .55);
+}
+
+.og-org-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.og-org-detail-grid > div {
+  background: #f7faf8;
+  border: 1px solid #e8eeea;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.og-org-detail-grid dt {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.og-org-detail-grid dd {
+  margin: 7px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1100px) {
+  .og-org-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .og-org-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .og-org-toolbar,
+  .og-org-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .og-org-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .og-org-panel,
+  .og-org-dialog {
+    padding: 14px;
+  }
+
+  .og-org-stat {
+    padding: 14px;
+  }
+}
+
+/* Organization action confirmation */
+
+.og-org-confirm {
+  max-width: 460px;
+}
+
+.og-org-confirm h2 {
+  margin: 0 0 18px;
+  font-size: 21px;
+}
+
+.og-org-confirm p {
+  line-height: 1.6;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.og-org-confirm-field {
+  display: grid;
+  gap: 10px;
+  margin: 20px 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.og-org-confirm-field input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+}
+
+.og-org-confirm-buttons {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.og-org-button.og-org-danger {
+  background: #dc2626;
+  border-color: #dc2626;
+  color: white;
+}
+
+.og-org-button.og-org-danger:hover:not(:disabled) {
+  background: #b91c1c;
+}
+
+.og-org-button.og-org-primary {
+  background: #16823b;
+  border-color: #16823b;
+  color: white;
+}
+
+.og-org-button.og-org-primary:hover:not(:disabled) {
+  background: #166534;
+}
+
+/* Organization status actions */
+
+.og-org-action {
+  display: block;
+  margin-top: 8px;
+}
+
+.og-org-notice {
+  padding: 14px 16px;
+  border: 1px solid;
+  border-radius: 9px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.og-org-notice.success {
+  background: #f0fdf4;
+  color: #166534;
+  border-color: #bbf7d0;
+}
+
+.og-org-notice.warning {
+  background: #fffbeb;
+  color: #92400e;
+  border-color: #fde68a;
+}
+
+.og-org-dialog button:focus-visible,
+.og-org-dialog input:focus-visible {
+  outline: 2px solid #16823b;
+  outline-offset: 3px;
+}
+
+/* Organization profile editor */
+
+.og-org-profile {
+  width: min(720px, calc(100% - 32px));
+  max-width: 720px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+.og-org-profile fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+.og-org-profile h3 {
+  font-size: 15px;
+  margin: 24px 0 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.og-org-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.og-org-profile label {
+  display: grid;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.og-org-profile input,
+.og-org-profile select,
+.og-org-profile textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  padding: 11px;
+  font: inherit;
+  background: white;
+  color: #0f172a;
+}
+
+.og-org-profile input[readonly] {
+  background: #f1f5f9;
+  color: #64748b;
+}
+
+.og-org-profile textarea {
+  resize: vertical;
+  margin-bottom: 14px;
+}
+
+.og-org-profile input:focus,
+.og-org-profile select:focus,
+.og-org-profile textarea:focus {
+  outline: 2px solid #16823b;
+  outline-offset: 1px;
+}
+
+@media (max-width: 600px) {
+  .og-org-profile-grid {
+    grid-template-columns: 1fr;
+  }
+}

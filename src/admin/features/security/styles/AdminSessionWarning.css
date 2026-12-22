@@ -1,0 +1,106 @@
+.og-session-warning {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(440px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  box-sizing: border-box;
+  border: 1px solid #e2e8f0;
+  border-radius: 20px;
+  padding: 28px;
+  background: #ffffff;
+  color: #17251c;
+  text-align: center;
+  box-shadow: 0 24px 80px #0003;
+}
+
+.og-session-warning::backdrop {
+  background: rgba(10, 20, 15, 0.65);
+  backdrop-filter: blur(4px);
+}
+
+.og-session-icon {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  background: #fff3df;
+  font-size: 30px;
+}
+
+.og-session-warning h2 {
+  margin: 0 0 12px;
+  font-size: 23px;
+}
+
+.og-session-warning p {
+  color: #64748b;
+  line-height: 1.6;
+}
+
+.og-session-countdown {
+  margin-top: 20px;
+  font-size: 48px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  color: #b45309;
+}
+
+.og-session-warning progress {
+  width: 100%;
+  height: 8px;
+  accent-color: #d97706;
+}
+
+.og-session-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 24px 0 18px;
+}
+
+.og-session-actions button {
+  min-height: 46px;
+  padding: 10px;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.og-session-logout {
+  background: white;
+  border: 1px solid #cbd5e1;
+  color: #334155;
+}
+
+.og-session-continue {
+  background: #16823b;
+  border: 1px solid #16823b;
+  color: white;
+}
+
+.og-session-continue:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.og-session-warning .og-session-error {
+  color: #b91c1c;
+}
+
+.og-session-warning small {
+  color: #64748b;
+}
+
+@media (max-width: 380px) {
+  .og-session-warning {
+    padding: 20px;
+  }
+
+  .og-session-actions {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,6 +1,7 @@
 import {useEffect,useState} from "react";
+import AdminSessionGuard from "./features/security/components/AdminSessionGuard";
 import {Navigate,useLocation} from "react-router-dom";
-import {getToken,getUser} from "../utils/auth";
+import {getToken,getUser,clearSession} from "../utils/auth";
 import {adminTab,assignedPortals} from "./routes.mjs";
 import API from "../services/api";
 import {canAccessTab} from "./utils/employeePermissions.mjs";
@@ -13,6 +14,53 @@ export default function Workspace({panel:Panel}) {
   const login=<Navigate replace to={["/super-admin","/store-admin","/franchise","/partner"].includes(root)?root+"/login":"/admin-login"} state={{from:pathname+search}}/>;
   const [selection,setSelection]=useState({});
   const [access,setAccess]=useState(null);
+
+  const [superAdminSession,setSuperAdminSession]=useState(null);
+
+  useEffect(()=>{
+    if(!token || role!=="superadmin") return;
+
+    const controller=new AbortController();
+
+    setSuperAdminSession(null);
+
+    fetch(API+"/api/auth/admin-session",{
+      signal:controller.signal,
+      cache:"no-store",
+      headers:{
+        Authorization:"Bearer "+token
+      }
+    })
+      .then(async response=>{
+        if(controller.signal.aborted || getToken()!==token) return;
+
+        if(response.status===401 || response.status===403){
+          clearSession();
+          setSuperAdminSession({token,expired:true});
+          return;
+        }
+
+        if(!response.ok) throw new Error("Session check failed");
+
+        const data=await response.json();
+
+        if(controller.signal.aborted || getToken()!==token) return;
+
+        if(data.success!==true || data.active!==true){
+          throw new Error("Session not verified");
+        }
+
+        setSuperAdminSession({token,active:true});
+      })
+      .catch(()=>{
+        if(!controller.signal.aborted && getToken()===token){
+          setSuperAdminSession({token,error:true});
+        }
+      });
+
+    return ()=>controller.abort();
+  },[token,role]);
+
   useEffect(()=>{
     if(!token || role!=="admin") return;
     const controller=new AbortController();
@@ -28,7 +76,38 @@ export default function Workspace({panel:Panel}) {
     return ()=>controller.abort();
   },[token,role]);
   if(!token || !["admin","superadmin"].includes(role))return login;
-  if(role==="superadmin")return adminTab("/super-admin",pathname)?<Panel panelLabel="Super Admin"/>:<Navigate replace to="/super-admin"/>;
+  if(role==="superadmin"){
+    if(!superAdminSession || superAdminSession.token!==token){
+      return <p role="status">Verifying secure session…</p>;
+    }
+
+    if(superAdminSession.expired){
+      return <Navigate replace to="/super-admin/login"/>;
+    }
+
+    if(superAdminSession.error){
+      return (
+        <p role="alert">
+          Unable to verify secure session.{" "}
+          <button onClick={()=>window.location.reload()}>
+            Retry
+          </button>
+        </p>
+      );
+    }
+
+    if(!superAdminSession.active){
+      return <p role="status">Verifying secure session…</p>;
+    }
+
+    return adminTab("/super-admin",pathname)
+      ? (
+          <AdminSessionGuard key={token} token={token}>
+            <Panel panelLabel="Super Admin"/>
+          </AdminSessionGuard>
+        )
+      : <Navigate replace to="/super-admin"/>;
+  }
   if(!access)return <p role="status">Checking assigned stores…</p>;
   if(access.expired)return login;
   if(access.error)return <p role="alert">Could not load stores. <button onClick={()=>window.location.reload()}>Retry</button></p>;

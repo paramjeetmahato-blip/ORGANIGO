@@ -1,0 +1,111 @@
+.og-security-centre {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.og-centre-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 22px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+}
+
+.og-centre-heading h1 {
+  margin: 0 0 6px;
+  color: #17251c;
+  font-size: 26px;
+}
+
+.og-centre-heading p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.og-centre-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 54px;
+  height: 54px;
+  background: #eaf7ee;
+  color: #16823b;
+  border-radius: 14px;
+}
+
+.og-centre-icon svg {
+  width: 30px;
+  height: 30px;
+}
+
+.og-centre-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.og-centre-navigation button {
+  flex: 1;
+  min-width: 110px;
+  padding: 13px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #475569;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.og-centre-navigation button:hover {
+  background: #f1f5f9;
+}
+
+.og-centre-navigation button.active {
+  background: #16823b;
+  color: white;
+}
+
+.og-centre-navigation button:focus-visible {
+  outline: 2px solid #16823b;
+  outline-offset: 3px;
+}
+
+.og-security-centre > .og-security-page {
+  padding-top: 0;
+}
+
+@media (max-width: 600px) {
+  .og-centre-heading {
+    padding: 16px;
+  }
+
+  .og-centre-heading h1 {
+    font-size: 21px;
+  }
+
+  .og-centre-navigation {
+    gap: 4px;
+  }
+
+  .og-centre-navigation button {
+    min-width: 0;
+    padding: 12px 6px;
+    font-size: 12px;
+  }
+
+  .og-centre-icon {
+    width: 44px;
+    height: 44px;
+  }
+}
