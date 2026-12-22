@@ -180,7 +180,7 @@ const {
 } = require("../utils/storeProfileService");
 
 const {
-  recordSecurityEvent: recordStoreProfileAudit
+  recordSecurityEvent
 } = require("../utils/securityAuditService");
 
 router.patch("/stores/:id/profile", async (req, res) => {
@@ -199,7 +199,7 @@ router.patch("/stores/:id/profile", async (req, res) => {
       });
     }
 
-    const auditRecorded = await recordStoreProfileAudit({
+    const auditRecorded = await recordSecurityEvent({
       actorId: req.user.userId,
       actorRole: "superadmin",
       event: "STORE_PROFILE_UPDATED",
@@ -611,6 +611,15 @@ router.patch("/:id/permissions", run(async req => {
     membership.permissions = access.permissions;
 
     await membership.save({ session });
+
+    await recordSecurityEvent({
+      actorId: req.user.userId,
+      actorRole: "superadmin",
+      event: "PERMISSION_CHANGED",
+      outcome: "SUCCESS",
+      reasonCode: "PERMISSIONS_UPDATED",
+      targetId: membership._id
+    }, req, session);
 
     return {
       message: "Employee permissions updated successfully.",

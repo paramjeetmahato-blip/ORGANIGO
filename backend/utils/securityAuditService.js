@@ -49,7 +49,7 @@ async function recordSecurityEvent({
   severity = "INFO",
   reasonCode = "",
   targetId = null
-} = {}, req = {}) {
+} = {}, req = {}, session = null) {
 
   try {
     const entry = {
@@ -77,11 +77,16 @@ async function recordSecurityEvent({
       )
     };
 
-    await SecurityAudit.create(entry);
+    if (session) {
+      await SecurityAudit.create([entry], { session });
+    } else {
+      await SecurityAudit.create(entry);
+    }
 
     return true;
 
-  } catch {
+  } catch (error) {
+    if (session) throw error;
     console.error("[SECURITY_AUDIT] Event recording failed.");
 
     return false;
