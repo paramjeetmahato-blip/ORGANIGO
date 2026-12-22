@@ -9,6 +9,10 @@
   "rewrites": [
     {"source":"/shop","destination":"/index.html"},
     {"source":"/fresh","destination":"/index.html"},
+    {"source":"/kitchen","destination":"/index.html"},
+    {"source":"/mart","destination":"/index.html"},
+    {"source":"/welcome","destination":"/index.html"},
+    {"source":"/rider-login","destination":"/index.html"},
     {"source":"/food","destination":"/index.html"},
     {"source":"/market","destination":"/index.html"},
     {"source":"/admin/:path*","destination":"/index.html"},
