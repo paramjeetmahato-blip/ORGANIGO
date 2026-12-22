@@ -80,7 +80,7 @@ test("Store approval, location filtering and scoped pricing",{skip:!uri},async t
   const path="/commerce/"+branch._id+"/rates/"+saved.product._id;
   const packs=[
     {style:"Whole",grams:500,basePaise:3000,feePaise:0,yieldPercent:100,minutes:0},
-    {style:"Diced",grams:250,basePaise:2500,feePaise:1000,yieldPercent:70,minutes:5}
+    {style:"Diced",grams:250,bulkMin:2,bulkOffPaise:200,basePaise:2500,feePaise:1000,yieldPercent:70,minutes:5}
   ];
   const config={revision:(await call(path,"admin")).revision,quantity:1000,purchasePaise:4000,
     sellingPaise:3000,mrpPaise:3000,enabled:true,packs};
@@ -112,10 +112,22 @@ test("Store approval, location filtering and scoped pricing",{skip:!uri},async t
   tokens.customer=require("jsonwebtoken").sign({userId:customer.id,role:"customer"},process.env.JWT_SECRET,{expiresIn:"5m"});
   const initial=await call("/commerce/cart","customer");
   await call("/commerce/cart","customer","PUT",{items:[items[0],{...items[1],quantity:2}],version:initial.version,scope:initial.scope},400);
-  const cart=await call("/commerce/cart","customer","PUT",{items,version:initial.version,scope:initial.scope});
+  const bulk=await call("/commerce/cart","customer","PUT",{items:[{...items[1],quantity:2}],version:initial.version,scope:initial.scope});
+  assert.equal(bulk.items[0].price,33);
+  const priced=await call("/commerce/quote","customer","POST",{location,scope:bulk.scope,version:bulk.version,extras:{}});
+  assert.equal(priced.charges.subtotal,6600);
+  const fees="/commerce/"+branch._id+"/settings";
+  await call(fees,"superadmin","PUT",{delivery:2500,freeAbove:6600,coupon:"FRESH10",discount:1000});
+  const discounted=await call("/commerce/quote","customer","POST",{location,scope:bulk.scope,version:bulk.version,extras:{coupon:"fresh10"}});
+  assert.equal(discounted.charges.delivery,0);
+  assert.equal(discounted.charges.total,5600);
+  await call("/commerce/quote","customer","POST",{location,scope:bulk.scope,version:bulk.version,extras:{coupon:"BAD"}},400);
+  const cart=await call("/commerce/cart","customer","PUT",{items,version:bulk.version,scope:bulk.scope});
   assert.deepEqual(cart.items.map(i=>i.unit),["Whole / 500 g","Diced / 250 g"]);
   const reviewBody={location,scope:cart.scope,version:cart.version,extras:{}};
   const preview=await call("/commerce/quote","customer","POST",reviewBody);
+  assert.equal(preview.charges.delivery,2500);
+  assert.equal(preview.charges.total,9000);
   const req={user:{role:"customer",userId:customer.id,phone:customer.phone},body:{
     ...reviewBody,items,deliveryAddressType:"gps",customer:{phone:customer.phone,address:"Station Road",city:"Chaibasa",state:"Jharkhand",pincode:"833201"},
     planId:preview.planId,expectedTotal:preview.charges.total/100}};

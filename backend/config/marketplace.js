@@ -114,7 +114,7 @@ async function selected(items,shop,point,session) {
       needed.get(product.storeId+"/"+product.rawProductId)<=product.rawAvailable);
     return {productId,id:productId,quantity,available,stock:product?.stock||0,
       name:product?.name||"Unavailable at this address",unit:product?.unit,image:product?.image,
-      price:product?.price||0,originalPrice:product?.originalPrice||0,
+      ...fresh.packPrice(product,quantity),
       storeId:product?.storeId,storeName:product?.storeName,sourceBranch:product?.sourceBranch};
   });
 }

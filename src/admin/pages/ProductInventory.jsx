@@ -849,6 +849,8 @@ function BranchProducts({
         </button>)}
       </div>}
 
+      {master && !showForm && ["localhost","127.0.0.1","organigo-testing.vercel.app"].includes(location.hostname) &&
+        <ProduceSetup products={products} token={token}/>}
       {master && !showForm && <details className="catalog-defaults"><summary>Set store pricing &amp; stock</summary>
         <MasterRates key={products.map(p=>p.updatedAt).join()}/></details>}
       {showForm && <div className="pi-card">
@@ -1730,7 +1732,7 @@ function DemoRequests({refresh,endpoint,categories,branchId,token}) {
   return <details style={{padding:"12px 0"}}>
     <summary style={{cursor:"pointer"}}>Chaibasa demo catalogue</summary>
     <p>Test prices and pack counts. Existing products are skipped. Approval is required.</p>
-    {!rows.length ? <button type="button" onClick={async()=>setRows((await import("./chaibasaDemo.json")).default)}>Preview sample packs</button> :
+    {!rows.length ? <button type="button" onClick={async()=>setRows([...(await import("./chaibasaDemo.json")).default,...(await import("./produceDemo.json")).default])}>Preview sample packs</button> :
       <><button type="button" disabled={busy || !categories.length} onClick={submit}>{busy?"Submitting…":"Request missing demo packs"}</button>
       <p role="status">{Object.values(results).filter(s=>s==="Submitted").length} submitted · {rows.length} samples</p>
       {rows.map(r=><div key={r.sku} style={{display:"flex",alignItems:"center",gap:12,paddingBlock:8,borderBottom:"1px solid #ddd"}}>
@@ -1738,5 +1740,58 @@ function DemoRequests({refresh,endpoint,categories,branchId,token}) {
         <div>{r.name} · {r.unit}<br/>{r.category} · ₹{r.price} · {r.stock} packs<br/><strong>{results[r.sku]}</strong></div>
       </div>)}</>}
     {error && <p role="alert">{error}</p>}
+  </details>;
+}
+
+const freshSamples=[
+  ["Papaya",35,21,70,["Diced","Sliced"]],
+  ["Pineapple",55,34,55,["Diced","Sliced"]],
+  ["Potato",20,13,85,["Diced","Sliced","Chopped"]],
+  ["Carrot",32,20,85,["Sliced","Chopped","Grated"]]
+];
+function ProduceSetup({products,token}){
+  const [busy,setBusy]=useState(false);
+  const [status,setStatus]=useState("");
+  const rows=freshSamples.map(([name],i)=>products.find(p=>p.name===name && p.sku==="DEMO-CHAIBASA-"+(18+i)
+    && p.reviewState==="APPROVED" && p.requestedBranch?._id));
+  if(!rows.some(Boolean))return null;
+  async function configure(){
+    setBusy(true);
+    const request=async(path,body)=>{
+      const response=await fetch(API_BASE_URL+"/api/commerce/"+path,{
+        method:body?"PUT":"GET",headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
+        body:body?JSON.stringify(body):undefined});
+      const result=await response.json();
+      if(!response.ok)throw Error(result.message||"Could not update rates.");
+      return result;
+    };
+    try{
+      const {stores}=await request("stores");
+      const store=stores.find(s=>s.name.endsWith("CHAIBASA001"));
+      if(!store || !rows.every(r=>r?.requestedBranch?._id===store.id))throw Error("Check store and approvals first.");
+      let saved=0;
+      for(const [i,row] of rows.entries()){
+        const [,half,cost,yieldPercent,cuts]=freshSamples[i];
+        const path=store.id+"/rates/"+row._id;
+        const current=await request(path);
+        if(current.quantity || current.packs?.length || !current.enabled)continue;
+        const pack=(style,grams,base,fee,minutes)=>({style,grams,basePaise:base*100,feePaise:fee*100,
+          yieldPercent:style==="Whole"?100:yieldPercent,minutes,bulkMin:3,bulkOffPaise:200});
+        const base=Math.ceil(half*50/yieldPercent);
+        const packs=[pack("Whole",500,half,0,0),pack("Whole",1000,half*2,0,0),
+          pack("Peeled",250,base,5,3),...cuts.map(c=>pack(c,250,base,10,5))];
+        await request(path,{revision:current.revision,quantity:12000,enabled:true,purchasePaise:cost*200,
+          sellingPaise:half*100,mrpPaise:half*100,packs});
+        saved++;
+        notifyCatalogChange();
+      }
+      setStatus(saved+" updated. Existing stock and packs skipped.");
+    }catch(e){setStatus(e.message);}finally{setBusy(false);}
+  }
+  return <details className="catalog-defaults"><summary>Chaibasa fresh demo rates</summary>
+    <p>12 kg each. Whole 500 g and 1 kg. Prepared 250 g with ₹5 peeling or ₹10 cutting included. Save ₹2 each on 3+ matching packs.</p>
+    {freshSamples.map(([name,half],i)=><p key={name}>{name} · ₹{half}/500 g · {rows[i]?"Approved":"Awaiting approval"}</p>)}
+    <button type="button" disabled={busy||!rows.every(Boolean)} onClick={configure}>Set up empty demo listings</button>
+    <p role="status">{status}</p>
   </details>;
 }

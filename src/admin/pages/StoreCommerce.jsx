@@ -16,7 +16,7 @@ const fees={delivery:"Base delivery ₹",perKm:"Per kilometre ₹",freeAbove:"Fr
   handling:"Handling ₹",platform:"Platform fee ₹",gstBps:"GST on fees %",coupon:"Coupon code",discount:"Coupon discount ₹"};
 const prices={purchasePaise:"Cost ₹",mrpPaise:"MRP ₹",sellingPaise:"Selling price ₹",quantity:"Packs available"};
 
-const blankPack=()=>({style:"Whole",grams:500,yieldPercent:100,basePaise:"",packagingPaise:0,labourPaise:0,feePaise:0,minutes:0});
+const blankPack=()=>({bulkMin:0,bulkOffPaise:0,style:"Whole",grams:500,yieldPercent:100,basePaise:"",packagingPaise:0,labourPaise:0,feePaise:0,minutes:0});
 
 function PackEditor({values,saving,onSave,cancel,templates}){
   const [packs,setPacks]=useState(()=>values.packs?.length?values.packs:templates?.length?templates.map(t=>({...blankPack(),style:t.style,grams:t.grams})):[blankPack()]);
@@ -50,12 +50,13 @@ function PackEditor({values,saving,onSave,cancel,templates}){
               {["Whole","Peeled","Diced","Sliced","Chopped","Grated"].map(v=><option key={v}>{v}</option>)}
             </select></label>
             {[["grams","Net weight (g)",1,25000],["basePaise","Pack price (INR)",0.01,1000000],
+              ["bulkMin","Bulk from (packs, 0 = off)",0,99],["bulkOffPaise","Discount per pack (₹)",0,1000000],
               ["packagingPaise","Packaging (INR)",0,1000000],["labourPaise","Labour (INR)",0,1000000],
-              ...whole?[]:[["yieldPercent","Usable yield (%)",1,100],["feePaise","Cutting fee (INR)",0,1000000],["minutes","Prep minutes",0,240]]]
+              ...whole?[]:[["yieldPercent","Usable yield (%)",1,100],["feePaise",p.style==="Peeled"?"Peeling fee (₹)":"Cutting fee (₹)",0,1000000],["minutes","Prep minutes",0,240]]]
               .map(([key,label,min,max])=>{
                 const scale=key.endsWith("Paise")?100:1;
                 return <label key={key}>{label}<input type="number" min={min} max={max} required step={1/scale}
-                  value={p[key]===""?"":p[key]/scale}
+                  value={p[key]===""?"":(p[key]??0)/scale}
                   onChange={e=>update({[key]:e.target.value===""?"":Math.round(Number(e.target.value)*scale)})}/></label>;
               })}
           </div>

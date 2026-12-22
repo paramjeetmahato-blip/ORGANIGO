@@ -477,8 +477,9 @@ function ProductDetails() {
                   <input type="radio" name="pack" checked={pack.id===option.id} onChange={()=>setChoice(option.id)}/>
                   <span>{option.unit}</span><strong>₹{formatPrice(option.price)}</strong>
                 </label>)}
+                {pack.bulkMin>0 && <small>Save ₹{formatPrice(pack.bulkOffPaise/100)} per pack on {pack.bulkMin}+ of this option</small>}
                 {pack.minutes>0 && <small>Preparation time {pack.minutes} min</small>}
-                {pack.cuttingPaise>0 && <small>Includes ₹{formatPrice(pack.cuttingPaise/100)} cutting per pack</small>}
+                {pack.cuttingPaise>0 && <small>Includes ₹{formatPrice(pack.cuttingPaise/100)} {pack.unit.startsWith("Peeled")?"peeling":"cutting"} per pack</small>}
               </fieldset>}
 
               {/* QUALITY */}

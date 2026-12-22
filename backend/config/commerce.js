@@ -103,7 +103,7 @@ async function lines(items,shop,session=null,strict=true) {
     if(strict) check(available,(p?.name||"A product")+" is unavailable in this quantity. Update your cart.");
     return {productId,id:productId,quantity,available,...(p?.optionId?{rawProductId:p.rawProductId,rawGrams:p.rawGrams,netGrams:p.netGrams,
       cuttingPaise:p.cuttingPaise,minutes:p.minutes}:{}),sku:p?.sku,hsn:p?.hsn,stock:p?.stock||0,name:p?.name||"Unavailable product",
-      image:p?.image,unit:p?.unit,price:p?.price||0,originalPrice:p?.originalPrice||0};
+      image:p?.image,unit:p?.unit,...fresh.packPrice(p,quantity)};
   });
 }
 

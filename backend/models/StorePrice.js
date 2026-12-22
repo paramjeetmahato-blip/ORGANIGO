@@ -6,7 +6,7 @@ const schema = new mongoose.Schema({
   branchId: ref("Branch"),
   productId: ref("Product"),
   variantId: { type: mongoose.Schema.Types.ObjectId, default: null },
-  packs: [{style:String,grams:Number,yieldPercent:Number,basePaise:Number,feePaise:Number,packagingPaise:Number,labourPaise:Number,minutes:Number}],
+  packs: [{bulkMin:Number,bulkOffPaise:Number,style:String,grams:Number,yieldPercent:Number,basePaise:Number,feePaise:Number,packagingPaise:Number,labourPaise:Number,minutes:Number}],
   purchasePaise: { ...money(), select: false },
   mrpPaise: money(),
   sellingPaise: { ...money(), validate: { validator(value) { return Number.isSafeInteger(value) && value <= this.mrpPaise; }, message: "Selling price must not exceed MRP" } },

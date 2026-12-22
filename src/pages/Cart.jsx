@@ -931,6 +931,7 @@ function Cart() {
 
                       <strong className="cart-product-price">
                         {formatPrice(item.price)}
+                        {item.bulkSavingPaise>0 && <small> · Bulk saving {formatPrice(item.bulkSavingPaise*item.quantity/100)}</small>}
                       </strong>
 
                       <span className="cart-item-line-total">
