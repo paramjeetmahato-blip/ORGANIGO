@@ -1171,6 +1171,29 @@ router.patch(
 
       const actionTime = new Date();
 
+      // Save a COD receipt in the same conditional write as rider completion.
+      const receipt = {};
+      const paymentGuard = {};
+      if (status === "Delivered" && ["COD", "Cash on Delivery"].includes(order.paymentMethod)) {
+        if (order.paymentStatus === "Paid" && order.paidAt) {
+          Object.assign(paymentGuard, {paymentStatus:"Paid", paidAt:order.paidAt});
+        } else {
+          const amount = Math.round(order.total * 100);
+          if (!["Pending", "Pending - Cash on Delivery"].includes(order.paymentStatus) ||
+              order.paidAt != null || order.paymentReference != null ||
+              !Number.isFinite(order.total) || !Number.isSafeInteger(amount) || amount < 0) {
+            return res.status(409).json({success:false, message:"Check payment with the store before completing delivery."});
+          }
+          if (req.body.cashReceived !== true || req.body.amountPaise !== amount) {
+            return res.status(409).json({success:false, message:"Refresh the order and confirm the exact cash amount received."});
+          }
+          Object.assign(paymentGuard, {paymentStatus:order.paymentStatus, paidAt:null,
+            paymentReference:null, total:order.total});
+          Object.assign(receipt, {paymentStatus:"Paid", paidAt:actionTime,
+            paymentReference:"COD-" + require("node:crypto").randomUUID(), collectedBy:req.user.userId});
+        }
+      }
+
       const assignmentChanges = {
         riderAssignmentStatus: assignmentStatus
       };
@@ -1216,6 +1239,7 @@ router.patch(
             order.riderAssignmentStatus ?? null,
           "store.branchId": order.store.branchId,
           "store.organizationId": order.store.organizationId,
+          ...paymentGuard,
           paymentMethod: order.paymentMethod,
           ...(order.paymentMethod === payments.online
             ? {
@@ -1227,7 +1251,8 @@ router.patch(
         {
           $set: {
             status,
-            ...assignmentChanges
+            ...assignmentChanges,
+            ...receipt
           },
           $inc: { __v: 1 },
           $push: {

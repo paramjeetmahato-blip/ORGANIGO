@@ -1,5 +1,7 @@
 import MapAccess from "../components/MapAccess";
-import {lookupPin,mapsEnabled} from "../services/maps";
+import {readLocation} from "../utils/customerLocation";
+import {mapUrl} from "../utils/mapUrl.mjs";
+import {findAddressPin,lookupPin,mapsEnabled} from "../services/maps";
 import PlaceSearch from "../components/Header/PlaceSearch";
 import GooglePin from "../components/Header/GooglePin";
 import {useBrand} from "../branding/brand";
@@ -58,7 +60,8 @@ function Addresses() {
   const [gpsLoading, setGpsLoading] = useState(false);
 
   const [draft, setDraft] = useState(null);
-  const showForm = location.state?.returnToCart === true ||
+  const fromLocation = location.state?.newDeliveryAddress === true;
+  const showForm = fromLocation || location.state?.returnToCart === true ||
     (draft !== null && location.state?.addressDraft === draft);
   const openForm = () => {
     const id = location.key;
@@ -70,6 +73,7 @@ function Addresses() {
     activeEntry.current = location.key;
     return () => { activeEntry.current = null; };
   }, [location.key]);
+  useEffect(() => () => { requestId.current++; }, [location.key]);
   const [editingId, setEditingId] = useState(null);
 
   const [message, setMessage] = useState("");
@@ -82,10 +86,38 @@ function Addresses() {
   const [searchLoading, setSearchLoading] = useState(false);
 
   const [largeMap, setLargeMap] = useState(false);
-  const [mapLocation, setMapLocation] = useState(DEFAULT_LOCATION);
+  const [findingPin,setFindingPin] = useState(false);
+  const manualFields = useRef(new Set());
+  const [initialPin] = useState(()=>{
+    const point=readLocation();
+    if (!mapUrl(point) || point.source==="saved-address") return null;
+    return {latitude:Number(point.latitude),longitude:Number(point.longitude)};
+  });
+  const [mapLocation, setMapLocation] = useState(initialPin || DEFAULT_LOCATION);
   const [locationAddress, setLocationAddress] = useState("");
 
   const [form, setForm] = useState({ ...EMPTY_FORM });
+  const findPin = async () => {
+    const id = ++requestId.current;
+    setFindingPin(true);
+    setMessage("");
+    try {
+      const {latitude,longitude,label} = await findAddressPin(form);
+      if (requestId.current !== id) return;
+      if (!mapUrl({latitude,longitude})) throw new Error("Invalid map point.");
+      setMapLocation({latitude,longitude});
+      setForm(prev=>({...prev,latitude:null,longitude:null}));
+      setLocationAddress(label);
+      setMessage("Area found. Tap your exact entrance on the map to confirm the pin.");
+      setMessageType("info");
+      setLargeMap(true);
+    } catch(error) {
+      if (id === requestId.current) {
+        setMessage(error.message?.startsWith("Enter your") ? error.message : "Could not find that area. Please tap your entrance on the map.");
+        setMessageType("error");
+      }
+    } finally { setFindingPin(false); }
+  };
 
   // =====================================
   // API REQUEST
@@ -160,6 +192,7 @@ function Addresses() {
     const currentRequest = ++requestId.current;
     setLocationAddress("Checking your pin...");
     const original = form;
+    const preserve = key => manualFields.current.has(key);
     setMessage("");
 
     try {
@@ -191,11 +224,11 @@ function Addresses() {
       setForm((previous) => ({
         ...previous,
         houseNo: previous.houseNo || address.house_number || "",
-        area: previous.area !== original.area ? previous.area : (detectedArea || ""),
+        area: preserve("area") || previous.area !== original.area ? previous.area : (detectedArea || ""),
         landmark: previous.landmark || address.amenity || address.building || "",
-        city: previous.city !== original.city ? previous.city : (detectedCity || ""),
-        state: previous.state !== original.state ? previous.state : (address.state || ""),
-        pincode: previous.pincode !== original.pincode ? previous.pincode : (address.postcode || ""),
+        city: preserve("city") || previous.city !== original.city ? previous.city : (detectedCity || ""),
+        state: preserve("state") || previous.state !== original.state ? previous.state : (address.state || ""),
+        pincode: preserve("pincode") || previous.pincode !== original.pincode ? previous.pincode : (address.postcode || ""),
         latitude,
         longitude,
       }));
@@ -214,6 +247,7 @@ function Addresses() {
   // =====================================
 
   const handleMapLocationChange = (location) => {
+    setLargeMap(false);
     setMapLocation(location);
 
     setForm((previous) => ({
@@ -239,11 +273,13 @@ function Addresses() {
       return;
     }
 
+    const gpsRequest = ++requestId.current;
     setGpsLoading(true);
     setMessage("");
 
     navigator.geolocation.getCurrentPosition(
       async (position) => {
+        if (gpsRequest !== requestId.current) {setGpsLoading(false);return;}
         const location = {
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
@@ -266,6 +302,7 @@ function Addresses() {
 
       (error) => {
         setGpsLoading(false);
+        if (gpsRequest !== requestId.current) return;
 
         if (error.code === 1) {
           setMessage("Please allow location permission.");
@@ -306,7 +343,7 @@ function Addresses() {
 
         const data = await response.json();
 
-        setSearchResults(data || []);
+        if (!controller.signal.aborted) setSearchResults(Array.isArray(data) ? data : []);
       } catch {
         if(!controller.signal.aborted) setSearchResults([]);
       } finally {
@@ -322,12 +359,14 @@ function Addresses() {
   // =====================================
 
   const handleSelectSearchResult = async (place) => {
+    setLargeMap(false);
     const location = {
       latitude: Number(place.lat),
       longitude: Number(place.lon),
     };
 
     setMapLocation(location);
+    setSearchLoading(false);
     setSearchQuery("");
     setSearchResults([]);
 
@@ -347,12 +386,14 @@ function Addresses() {
   // =====================================
 
   const handleAddNew = () => {
+    requestId.current++;
+    manualFields.current.clear();
     setLargeMap(false);
     setForm({ ...EMPTY_FORM });
     setEditingId(null);
     setRecipientType("Myself");
 
-    setMapLocation(DEFAULT_LOCATION);
+    setMapLocation(initialPin || DEFAULT_LOCATION);
     setLocationAddress("");
     setSearchQuery("");
     setSearchResults([]);
@@ -365,6 +406,10 @@ function Addresses() {
   useEffect(() => {
     if (!showForm || editingId) return;
     let active = true;
+    if (initialPin) {
+      setMapLocation(initialPin);
+      setLocationAddress("Tap the map to confirm your exact entrance.");
+    }
     request(`${API_BASE_URL}/api/customer/profile`).then(({ user }) => {
       if (active) setForm(previous => ({
         ...previous,
@@ -380,6 +425,8 @@ function Addresses() {
   // =====================================
 
   const handleEdit = (address) => {
+    requestId.current++;
+    manualFields.current.clear();
     const location = {
       latitude:
         Number(address.latitude) || DEFAULT_LOCATION.latitude,
@@ -428,6 +475,8 @@ function Addresses() {
 
   const handleChange = (event) => {
     const { name, value, type, checked } = event.target;
+    manualFields.current.add(name);
+    if (findingPin && ["houseNo","area","city","state","pincode"].includes(name)) requestId.current++;
 
     setForm((previous) => ({
       ...previous,
@@ -442,6 +491,7 @@ function Addresses() {
   const handleSave = async (event) => {
     event.preventDefault();
 
+    if (findingPin || gpsLoading || saving) return;
     if (form.phone && !/^[0-9]{10}$/.test(form.phone)) {
       setMessage("Enter a valid 10-digit mobile number.");
       setMessageType("error");
@@ -511,7 +561,7 @@ function Addresses() {
         return;
       }
 
-      if (location.state?.addressDraft) navigate(-1);
+      if (fromLocation || location.state?.addressDraft) navigate(-1);
       setMessage(
         wasEditing
           ? "Address updated successfully."
@@ -596,7 +646,7 @@ function Addresses() {
       return;
     }
 
-    if (location.state?.addressDraft) navigate(-1);
+    if (fromLocation || location.state?.addressDraft) navigate(-1);
   };
 
   // =====================================
@@ -710,7 +760,7 @@ function Addresses() {
             onClick={() => setLargeMap(value => !value)}>
             {largeMap ? "Show address form" : "Expand map"}
           </button>
-          <span className="pin-help">Tap the map or drag the pin</span>
+          <span className="pin-help">Tap your entrance or drag the pin</span>
           {mapsEnabled ? <GooglePin {...pinProps} fallback={<MapPicker {...pinProps}/>}/> : <MapPicker {...pinProps}/>}
 
           <button
@@ -910,10 +960,11 @@ function Addresses() {
                   placeholder="6 digits"
                   required
                 />
-
               </div>
-
             </div>
+            <button type="button" className="find-address-pin" disabled={findingPin || gpsLoading || saving}
+              onClick={findPin}>{findingPin ? "Finding address…" : "Find this address on the map"}</button>
+            <p className="organigo-address-form-hint">Tap your entrance to confirm the delivery pin. Your typed details stay editable.</p>
 
           </section>
 
@@ -1028,7 +1079,7 @@ function Addresses() {
             type={largeMap ? "button" : "submit"}
             onClick={largeMap ? event => { event.preventDefault(); setLargeMap(false); } : undefined}
             form="organigo-address-form"
-            disabled={saving}
+            disabled={saving || findingPin || gpsLoading}
           >
             {largeMap ? "Continue to address details" : saving
               ? "Saving address..."

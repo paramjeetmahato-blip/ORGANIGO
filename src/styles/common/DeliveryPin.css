@@ -1,0 +1,14 @@
+.delivery-pin {margin:10px 0 16px; text-align:left}
+.delivery-pin p,.delivery-pin a {display:block; font-size:13px; margin:10px 0; color:#184831; line-height:1.45}
+.delivery-pin button,.organigo-add-address-page .find-address-pin {
+  width:100%;min-height:44px;border:1px solid #b3d8c0;background:#f2fbf4;color:#116737;
+  border-radius:12px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:10px
+}
+.delivery-pin button:last-child:not(:only-child) {background:#166738;color:white}
+.delivery-pin button:disabled,.find-address-pin:disabled {opacity:.55;cursor:default}
+.delivery-pin .organigo-map-section,.delivery-pin .organigo-map-picker,.delivery-pin .organigo-map-canvas {
+  width:100%;height:clamp(210px,35dvh,325px);position:relative;inset:auto;overflow:hidden;border-radius:12px;isolation:isolate
+}
+.delivery-pin .organigo-map-status {font-size:12px;position:absolute;top:4px;right:4px;background:white;z-index:2;padding:4px;pointer-events:none}
+.find-address-pin {margin-block:10px}
+.delivery-pin input {box-sizing:border-box;width:100%;margin:10px 0;padding:12px;border:1px solid #b7cdbf;border-radius:10px;font-size:16px;color:#183927;background:white}

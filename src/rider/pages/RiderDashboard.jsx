@@ -17,6 +17,10 @@ import "../../styles/rider/RiderDashboard.desktop.css";
 
 const API_URL = `${API_BASE_URL}/api`;
 
+function needsCash(order) {
+  return ["Cash on Delivery", "COD"].includes(order?.paymentMethod) && order.paymentStatus !== "Paid";
+}
+
 function RiderDashboard() {
   const navigate = useNavigate();
   const [declining, setDeclining] = useState("");
@@ -185,6 +189,19 @@ function RiderDashboard() {
 
   const updateStatus = async (orderId, status, reason = "") => {
     const assignment = ["ACCEPT","REJECT"].includes(status);
+    const order = orders.find(item => item.orderId === orderId);
+    const receipt = {};
+    if (status === "Delivered" && needsCash(order)) {
+      if (!Number.isFinite(order.total) || order.total < 0) {
+        alert("Refresh the order to check the amount due.");
+        return;
+      }
+      const amount = order.total.toLocaleString("en-IN",{style:"currency",currency:"INR"});
+      if (!window.confirm("Have you received " + amount + " in cash for " + orderId +
+          "? Confirm only after collecting the full amount. This records payment and completes delivery.")) return;
+      receipt.cashReceived = true;
+      receipt.amountPaise = Math.round(order.total * 100);
+    }
     try {
       setUpdatingOrder(orderId);
 
@@ -196,7 +213,7 @@ function RiderDashboard() {
             "Content-Type": "application/json",
             Authorization: `Bearer ${token}`,
           },
-          body: JSON.stringify(assignment ? {action:status, reason} : {status}),
+          body: JSON.stringify(assignment ? {action:status, reason} : {status,...receipt}),
         }
       );
 
@@ -564,7 +581,7 @@ function RiderDashboard() {
                         updateStatus(orderId, "Delivered")
                       }
                     >
-                      {isUpdating ? "Updating..." : "Mark Delivered"}
+                      {isUpdating ? "Updating..." : needsCash(order) ? "Confirm cash & deliver" : "Mark Delivered"}
                     </button>
                   </>
                 )}

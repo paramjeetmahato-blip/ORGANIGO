@@ -1,3 +1,4 @@
+import DeliveryPin from "./DeliveryPin";
 import MapAccess from "../../components/MapAccess";
 import PlaceSearch from "./PlaceSearch";
 import {useBrand} from "../../branding/brand";
@@ -167,6 +168,8 @@ function LocationModal({
             : "Use current location"}
         </button>
 
+        {!locationLoading && <DeliveryPin selected={selectedLocation} onSelect={onSelectAddress}/>}
+
         {/* SELECTED LOCATION */}
 
         {selectedLocation && (
@@ -196,10 +199,10 @@ function LocationModal({
 
             {user && (
               <Link
-                to="/addresses"
+                to="/addresses" state={{newDeliveryAddress:true}}
                 onClick={onClose}
               >
-                + Add new address
+                + Enter address manually
               </Link>
             )}
           </div>
