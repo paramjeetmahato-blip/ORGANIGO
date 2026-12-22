@@ -3,7 +3,9 @@ export function paymentLabel(o) {
   if (o.refundStatus) return "Refund · " + o.refundStatus;
   if (o.paymentStatus === "Paid") return cash ? "Cash collected" : "Paid";
   if (o.status === "Cancelled" && cash) return "Cancelled";
-  if (cash && o.paymentStatus?.startsWith("Pending")) return "Cash due";
+  if (cash && ["Pending", "Pending - Cash on Delivery"].includes(o.paymentStatus)) {
+    return o.status === "Delivered" ? "Cash receipt unconfirmed" : "Pay cash on delivery";
+  }
   return o.paymentStatus || "Awaiting confirmation";
 }
 

@@ -56,6 +56,9 @@ export default function Payments({
         <span>{label}</span><strong>{loading || error?"—":money(group.reduce((n,o)=>n+o.total,0))}</strong>
         <small>{group.length} {group.length===1?"order":"orders"}</small></button>;
     })}</div>
+    {!loading && !error && rows.some(o=>paymentState(o)==="Due") && (
+      <p role="note">Delivered COD orders marked Due have no confirmed payment. Check with the rider before recording cash. Do not collect twice.</p>
+    )}
     <section className="st-panel">
       <div className="st-head"><h2>Transactions</h2><button className="st-btn" disabled={!rows.length || loading || !!error} onClick={()=>exportRows(rows)}><Icon name="download"/>Export CSV</button></div>
       <div className="st-tools">

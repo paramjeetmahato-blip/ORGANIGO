@@ -13,7 +13,10 @@ test("assignment and dispatch reach the relevant views", () => {
 });
 test("delivery and collection are separate", () => {
   const delivered = {...o,status:"Delivered"};
-  assert.equal(paymentLabel(delivered),"Cash due");
+  assert.equal(paymentLabel(o),"Pay cash on delivery");
+  assert.equal(paymentLabel(delivered),"Cash receipt unconfirmed");
+  assert.equal(paymentLabel({...delivered,paymentMethod:"Cash on Delivery",paymentStatus:"Pending"}),"Cash receipt unconfirmed");
+  assert.deepEqual(changes([o],[{...delivered,paymentStatus:"Paid"}]),["104 · Delivered · Cash collected"]);
   assert.match(changes([delivered],[{...delivered,paymentStatus:"Paid"}])[0], /Cash collected/);
   assert.equal(paymentLabel({...o,status:"Cancelled"}),"Cancelled");
   assert.equal(paymentLabel({...o,paymentMethod:"Cashfree Sandbox",paymentStatus:"Paid"}),"Paid");
