@@ -120,7 +120,7 @@ function Header() {
     ["/my-orders","/addresses","/support"].includes(location.pathname);
   const narrow = useSyncExternalStore(watchScreen, () => compactScreen.matches);
   const [finding,setFinding]=useState(false);
-  const compactAccount = isAccountPage && narrow;
+  const compactAccount = narrow && (isAccountPage || /^\/(product|track-order)\//.test(location.pathname));
   const shopHeader = !["/checkout","/signup"].includes(location.pathname);
   const currentShelf = isShop(location.pathname)
     ? department(location.pathname,new URLSearchParams(location.search).get("mode"))?.name || "Fresh"
@@ -1000,9 +1000,10 @@ useEffect(() => {
   );
   if (compactAccount) {
     const overview = /^\/account\/?$/.test(location.pathname);
+    const shopBack = overview || location.pathname.startsWith("/product/");
     return <header className="customer-section-bar">
       <div className="section-bar-main account-tools">
-        <Link aria-label={overview ? "Shop" : "My account"} to={overview ? "/shop" : "/account"}>
+        <Link aria-label={shopBack ? "Shop" : "My account"} to={shopBack ? "/shop" : location.pathname.startsWith("/track-order/") ? "/account/orders" : "/account"}>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
         </Link>
         <button className="delivery-choice" onClick={openLocationModal} aria-expanded={locationOpen}>

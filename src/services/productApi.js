@@ -29,7 +29,7 @@ export function fetchPublicProducts() {
   pendingLocation=key;
 
   const request = fetch(
-    `${API_BASE_URL}/api/products`, {headers}
+    `${API_BASE_URL}/api/products`, {headers,cache:"no-store"}
   )
     .then(async response => {
       if (!response.ok) {

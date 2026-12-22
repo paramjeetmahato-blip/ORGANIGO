@@ -1,3 +1,4 @@
+import "../styles/customer/ShoppingFlow.css";
 import { useEffect, useLayoutEffect, useState } from "react";
 import API from "../services/api";
 import { Outlet, useLocation } from "react-router-dom";

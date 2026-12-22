@@ -948,7 +948,7 @@ function Home() {
         </Link>
 
         <div className="product-details">
-          {options.length>1 && <div style={{display:"flex",gap:4,overflowX:"auto",maxWidth:"100%",paddingBlock:3}}>
+          {options.length>1 && <div className="prep-strip" style={{display:"flex",gap:4,overflowX:"auto",maxWidth:"100%",paddingBlock:3}}>
             {options.map(option=><button type="button" key={option.id}
               style={{flex:"0 0 36px",height:36,padding:2,borderRadius:9,background:"white",border:option===selected?"2px solid #16823b":"1px solid #dde6df"}}
               aria-label={option.unit} title={option.unit} aria-pressed={option===selected}
@@ -1147,8 +1147,7 @@ function Home() {
             {[...partners].map(([id,name])=><Link key={id} aria-current={seller===id} to={modeLink+"?seller="+encodeURIComponent(id)}>{name}</Link>)}
           </nav>}
           {!loading && !error && groups.size > 0 && <section className="shop-aisles" id="shop-categories">
-            <h2>Shop by category</h2>
-            <div>{[...groups].map(([name, sample]) => <button key={name} type="button" onClick={() => selectCategory(sample.category, sample.category !== name ? "group-"+name : "")}>
+            <div role="region" aria-label="Shop by category" tabIndex={0}>{[...groups].map(([name, sample]) => <button key={name} type="button" onClick={() => selectCategory(sample.category, sample.category !== name ? "group-"+name : "")}>
               <CatalogPhoto category={name} photos={sample.shelfPhoto && !sample.shelfPhoto.startsWith("/categories/") ? [sample.shelfPhoto,sample.image] : tileNames.includes(name) ? [] : [sample.image,...(Array.isArray(sample.images) ? sample.images : [])]} />
               <span>{name}</span>
             </button>)}</div>
@@ -1484,6 +1483,7 @@ function Home() {
                   </div>
                   {seller ? <Link to={modeLink}>All stores &rarr;</Link> :
                     <button type="button" onClick={chooseLocation}>{hasArea ? "Change location" : "Choose location"} &rarr;</button>}
+                  {hasArea && <button type="button" onClick={()=>{setLoading(true);loadProducts()}}>Refresh stock</button>}
                   {alternatives.map(item=><Link key={item.name} to={item.to} data-dept={item.name}>Shop {item.name} &rarr;</Link>)}
                 </section>
                 <nav className="shop-assist" aria-label="Shopping help">

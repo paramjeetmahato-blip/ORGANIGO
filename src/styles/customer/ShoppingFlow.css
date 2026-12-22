@@ -1,0 +1,97 @@
+/* Shared shopping surfaces */
+.customer-layout .shop-front.shop-v2 .shop-aisles {margin:10px 0;padding:0}
+.customer-layout .shop-v2 #shop-categories.shop-aisles>div {display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:thin;padding:2px 0 5px}
+.customer-layout .shop-v2 #shop-categories.shop-aisles button {flex:0 0 auto;display:flex;align-items:center;gap:6px;width:auto;min-height:44px;padding:4px 13px 4px 5px;border-radius:24px;background:#fff;scroll-snap-align:start;font-size:13px}
+.customer-layout .shop-v2 #shop-categories.shop-aisles button :is(img,.catalog-photo){width:34px;height:34px;border-radius:50%;flex:none}
+.customer-layout .shop-v2 #shop-products .organigo-product-grid {display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,164px),1fr));gap:12px}
+.customer-layout .shop-v2 #shop-products .organigo-product-card{min-width:0;width:100%;margin:0;overflow:hidden;border-radius:13px}
+.customer-layout .shop-v2 #shop-products .product-details{padding:8px;min-width:0;gap:5px}
+.customer-layout .shop-v2 #shop-products .product-details h3{font-size:14px;line-height:1.25;margin:0;min-height:0}
+.customer-layout .shop-v2 #shop-products .product-unit {font-size:12px;margin:0;min-height:0}
+.customer-layout .shop-v2 #shop-products .seller-label{display:none}
+.customer-layout .shop-v2 #shop-products .product-bottom{padding-top:4px}
+.customer-layout .shop-v2 #shop-products .product-image-box{aspect-ratio:1.4;height:auto;touch-action:pan-y}
+.customer-layout .shop-v2 #shop-products .product-image-box img{object-fit:contain}
+.prep-strip{scrollbar-width:none}
+.prep-strip button{cursor:pointer}
+.customer-layout .shop-v2 .market-row-title{margin-bottom:7px}
+.customer-layout .shop-v2 .market-row{margin-bottom:18px}
+.customer-layout .customer-section-bar .account-tools{display:flex;align-items:center;gap:10px;min-height:60px;padding:6px 12px;background:#f7fcf7}
+.customer-layout .account-tools .delivery-choice{flex:1;min-width:0;text-align:left;overflow:hidden}
+.customer-layout .account-tools .delivery-choice :is(strong,span){display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.customer-layout .account-tools .delivery-choice strong{font-size:16px}
+.customer-layout .account-tools .delivery-choice span{font-size:12px;color:#526458}
+.customer-layout .account-tools>a,.customer-layout .account-tools>button:not(.delivery-choice){display:grid;place-items:center;flex:none;min-width:38px;min-height:42px}
+.customer-layout .organigo-product-page .product-main-layout{background:white;border:0;box-shadow:none;align-items:start;gap:clamp(20px,4vw,56px)}
+.organigo-product-page .product-detail-info .fresh-options{grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px}
+.organigo-product-page .fresh-options label{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:10px;font-size:13px}
+.organigo-product-page .fresh-options label:has(:checked){box-shadow:inset 0 0 0 1px #16823b;background:#effaf1}
+.organigo-product-page .fresh-options input{position:absolute;opacity:0}
+.organigo-product-page .fresh-options label:focus-within{outline:2px solid #176b44}
+.organigo-product-page .fresh-options small{grid-column:1/-1}
+.pack-facts{margin:22px 0;color:#223d30}
+.pack-facts details{border-top:1px solid #e0e9e3;padding:16px 0;font-size:14px;line-height:1.5}
+.pack-facts summary{font-size:17px;font-weight:700;cursor:pointer}
+.pack-facts p,.pack-facts dl{margin:12px 0 0}
+.pack-facts dl>div{display:grid;grid-template-columns:40% 1fr;gap:10px;padding:8px 0}
+.pack-facts dd{margin:0;overflow-wrap:anywhere}
+.pack-facts dt{color:#536b5d}
+.pack-facts a{color:#10723e}
+.mobile-pack-total,.organigo-product-page .product-go-cart[hidden]{display:none}
+.customer-layout .cart-page .cart-coupon{display:grid;gap:8px;padding:16px;border-radius:14px;background:#f1f9f2;border:1px solid #daebde;font-size:15px;font-weight:650}
+.customer-layout .cart-page .cart-coupon input{min-width:0;width:100%;box-sizing:border-box;padding:12px;border-radius:9px;border:1px solid #bcd3c3;background:white;font-size:16px}
+.cart-coupon small{font-weight:400;color:#476052}
+.customer-layout .cart-shell :is(.cart-bill-card,.cart-delivery-card,.cart-checkout-stage){border:1px solid #e1ebe3;box-shadow:none;border-radius:14px;padding:16px}
+.customer-layout .cart-shell .cart-topbar{display:flex;align-items:center;gap:10px;padding-block:10px}
+.customer-layout .cart-shell .cart-topbar h1{font-size:21px;flex:1}
+.customer-layout .cart-shell .cart-topbar button{display:grid;place-items:center}
+.customer-layout .cart-shell .cart-product-weight{line-height:1.45;overflow-wrap:anywhere}
+@media(min-width:961px){
+ .organigo-product-page .pig-gallery{position:sticky;top:100px}
+ .organigo-product-page .pig-gallery .pig-main{max-height:min(52vh,455px)}
+}
+@media(max-width:680px){
+ .customer-layout .shop-front.shop-v2 .shop-modes a[data-dept]{display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 2px;font-size:13px;min-height:46px}
+ .customer-layout .shop-front.shop-v2 .shop-modes a[data-dept] .tab-still{height:34px;width:34px;flex:none;border-radius:9px}
+ .customer-layout .shop-v2 #shop-products .organigo-product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .customer-layout .shop-v2 #shop-products .product-add-button{min-height:36px;padding:5px 8px;font-size:12px;min-width:0}
+ .customer-layout .shop-v2 #shop-products .product-price strong{font-size:15px}
+ .customer-layout .organigo-product-page{padding:10px 12px calc(100px + env(safe-area-inset-bottom));background:white}
+ .customer-layout .organigo-product-page :is(.product-back-button,.product-breadcrumb){display:none}
+ .customer-layout .organigo-product-page .product-main-layout{padding:0;margin:0;gap:14px}
+ .organigo-product-page .pig-gallery .pig-main{height:clamp(172px,28svh,264px);aspect-ratio:auto;border:0}
+ .organigo-product-page .product-detail-info h1{font-size:23px;margin:5px 0}
+ .customer-layout .organigo-product-page .product-detail-actions{position:fixed;inset:auto 0 0;z-index:950;display:flex;align-items:center;gap:8px;background:white;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid #e2eae4;box-shadow:0 -4px 18px #1333210c;margin:0}
+ .mobile-pack-total{display:grid;flex:1;min-width:0;gap:3px;font-size:19px}
+ .mobile-pack-total small{font-size:12px;color:#53665a;overflow-wrap:anywhere}
+ .organigo-product-page .product-detail-actions :is(button,.product-detail-quantity){width:auto;min-width:0;flex:none;font-size:14px}
+ .organigo-product-page .product-detail-actions>button{padding:0 13px;min-height:45px}
+ .organigo-product-page .product-detail-actions .product-detail-quantity button{width:32px;padding:0}
+ .customer-layout .cart-shell .cart-sticky-checkout{padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+}
+@media(min-width:500px) and (max-width:680px){
+ .customer-layout .shop-v2 #shop-products .organigo-product-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+html:has(.customer-layout.is-cart-open),body:has(.customer-layout.is-cart-open){overflow:hidden}
+.customer-layout .cart-shell .cart-product-details h2{font-size:16px;line-height:1.25;margin:0 0 4px;overflow-wrap:anywhere}
+.customer-layout .cart-shell .cart-item{padding:12px 0;gap:10px}
+.customer-layout .cart-shell .cart-item-line-total[hidden]{display:none}
+.customer-layout .cart-shell .cart-delivery-card{padding:10px 14px}
+.customer-layout .cart-shell .cart-delivery-copy span{font-size:13px}
+.customer-layout .cart-shell .cart-coupon input{max-width:none}
+.customer-layout .cart-page .cart-sticky-checkout{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}
+.customer-layout .cart-page .cart-sticky-checkout .cart-sticky-total{width:auto;display:grid;gap:2px;flex:none}
+.customer-layout .cart-page .cart-sticky-checkout button{min-width:0;flex:1;max-width:280px}
+.customer-layout .shop-v2 #shop-categories.shop-aisles>div{scrollbar-width:none}
+@media(max-width:680px){
+ .customer-layout .shop-front.shop-v2 .shop-modes a[data-dept]{flex-direction:row;font-size:12px}
+ .customer-layout .shop-front.shop-v2 .shop-modes a[data-dept] .tab-still{width:30px;height:30px}
+ .customer-layout .shop-v2 #shop-products .product-details h3{height:auto;min-height:0}
+ .customer-layout .shop-v2 #shop-products .product-unit{height:auto;padding:0}
+ .customer-layout .shop-v2 #shop-products .product-details .product-bottom{margin-top:auto}
+ .customer-layout .organigo-product-page .product-detail-actions .product-detail-quantity{max-width:110px;min-width:92px;gap:3px;padding:0 4px}
+ .customer-layout .organigo-product-page .product-detail-actions .product-go-cart{padding:0 9px;font-size:13px}
+ .customer-layout .cart-shell .cart-delivery-tag{display:none}
+ .customer-layout .cart-shell .cart-delivery-card{grid-template-columns:auto 1fr}
+}

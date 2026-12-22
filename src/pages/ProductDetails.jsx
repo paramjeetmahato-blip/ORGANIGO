@@ -1,3 +1,4 @@
+import ShopIcon from "../components/ShopIcon";
 import { prepPhoto, photoChoices } from "../utils/prepPhotos.mjs";
 import { packLabel } from "../utils/packLabel.mjs";
 import {useBrand} from "../branding/brand";
@@ -353,7 +354,7 @@ function ProductDetails() {
     return (
       <main className="organigo-product-page">
         <div className="product-page-message">
-          <span>🥬</span>
+          <span><ShopIcon name="bag"/></span>
 
           <h2>Loading Fresh Products...</h2>
 
@@ -373,7 +374,7 @@ function ProductDetails() {
     return (
       <main className="organigo-product-page">
         <div className="product-page-message">
-          <span>🥬</span>
+          <span><ShopIcon name="bag"/></span>
 
           <h2>Product Not Found</h2>
 
@@ -433,7 +434,7 @@ function ProductDetails() {
           className="product-back-button"
           onClick={() => navigate(-1)}
         >
-          <span>←</span> Back
+          <span><ShopIcon name="back"/></span> Back
         </button>
 
         {/* =====================================
@@ -480,22 +481,14 @@ function ProductDetails() {
                 <legend>Choose weight &amp; preparation</legend>
                 {listing.packs.map(option=><label key={option.id}>
                   <input type="radio" name="pack" checked={pack.id===option.id} onChange={()=>setChoice(option.id)}/>
-                  <span>{option.unit}</span><strong>₹{formatPrice(option.price)}</strong>
+                  <span>{option.unit.replace("1000 g","1 kg")}</span><strong>₹{formatPrice(option.price)}</strong>
                 </label>)}
                 {pack.bulkMin>0 && <small>Save ₹{formatPrice(pack.bulkOffPaise/100)} per pack on {pack.bulkMin}+ of this option</small>}
                 {pack.minutes>0 && <small>Preparation time {pack.minutes} min</small>}
                 {pack.cuttingPaise>0 && <small>Includes ₹{formatPrice(pack.cuttingPaise/100)} {pack.unit.startsWith("Peeled")?"peeling":"cutting"} per pack</small>}
               </fieldset>}
 
-              {/* QUALITY */}
-
-            <div className="product-detail-rating">
-              <span>✓</span>
-
-              Fresh Quality Product
-            </div>
-
-            {/* PRICE */}
+              {/* PRICE */}
 
             <div className="product-detail-price">
 
@@ -531,19 +524,20 @@ function ProductDetails() {
               }`}
             >
               <span>
-                {outOfStock ? "●" : "✓"}
+                {!outOfStock && <ShopIcon name="check"/>}
               </span>
 
               {outOfStock
                 ? "Currently Out of Stock"
                 : product.stock <= 5
                 ? `Only ${product.stock} left in stock`
-                : "In Stock - Ready to Deliver"}
+                : "In stock"}
             </div>
 
             {/* CART ACTIONS */}
 
             <div className="product-detail-actions">
+              <div className="mobile-pack-total" aria-live="polite"><small>{pack ? pack.unit : String(product.quantity).split(" | ")[0]}</small><strong>&#8377;{formatPrice(product.price)}</strong></div>
 
               {outOfStock ? (
 
@@ -560,7 +554,7 @@ function ProductDetails() {
                   className="product-add-cart"
                   onClick={handleAddToCart}
                 >
-                  ADD TO CART <span>+</span>
+                  Add to cart
                 </button>
 
               ) : (
@@ -589,10 +583,10 @@ function ProductDetails() {
               )}
 
               <button
-                className="product-go-cart"
-                onClick={() => navigate(window.matchMedia("(max-width: 680px)").matches ? "/shop" : "/cart")}
+                className="product-go-cart" hidden={!cartItems.length}
+                onClick={() => navigate("/cart")}
               >
-                <span className="detail-cart-label">View cart</span><span className="detail-shop-label">Back to shop</span>
+                View cart
               </button>
 
             </div>
@@ -605,70 +599,40 @@ function ProductDetails() {
 
             {/* DELIVERY INFORMATION */}
 
-            <div className="product-delivery-card">
-
-              <div className="product-delivery-icon">
-                🚚
-              </div>
-
-              <div>
-                <strong>
-                  Delivery to your doorstep
-                </strong>
-
-                <p>
-                  Check your delivery availability at checkout.
-                </p>
-              </div>
-
-            </div>
-
-            {/* FEATURES */}
-
-            <div className="product-detail-features">
-
-              <div>
-                <span>🌱</span>
-                <p>Fresh Products</p>
-              </div>
-
-              <div>
-                <span>🚚</span>
-                <p>Doorstep Delivery</p>
-              </div>
-
-              <div>
-                <span>💚</span>
-                <p>Trusted Quality</p>
-              </div>
-
-            </div>
-
-            {/* DESCRIPTION */}
-
-            <div className="product-description">
-
-              <h3>Product Description</h3>
-
-              <p>
-                {product.description ||
-                  `${product.name} is available at ${brand.name}. Enjoy quality products delivered to your doorstep.`}
-              </p>
-
-            </div>
-
-            {/* TRUST NOTE */}
-
-            <div className="product-trust-note">
-
-              <span>💚</span>
-
-              <p>
-                {brand.name} - Freshness, Trust & Convenience.
-              </p>
-
-            </div>
-
+            <section className="pack-facts">
+              <details open>
+                <summary>Product details</summary>
+                {pack && <p>{product.name} &middot; {pack.unit.replace("1000 g","1 kg")}. {{
+                  Whole:"Supplied whole. Wash before use.",
+                  Peeled:"Outer skin removed.",
+                  Chopped:"Cut into small pieces for quick cooking.",
+                  Diced:"Cut into cubes.",
+                  Grated:"Finely shredded for salads or cooking.",
+                  Sliced:"Cut into slices."
+                }[pack.unit.split("/")[0].trim()]}</p>}
+                {product.description && !/^Demo listing/i.test(product.description) && <p>{product.description}</p>}
+                <dl>
+                  {[
+                    ["Category",product.category],
+                    ["Net quantity",pack ? pack.unit.split("/").at(-1).trim() : packLabel(product.quantity)],
+                    ["Preparation",pack?.unit.split("/")[0].trim()],
+                    ["Pack price","\u20b9"+formatPrice(product.price)],
+                    ["Bulk saving",pack?.bulkMin > 0 && "\u20b9"+formatPrice(pack.bulkOffPaise/100)+" per pack on "+pack.bulkMin+"+"],
+                    ["Preparation time",pack?.minutes > 0 && pack.minutes+" min"],
+                    ["Included fee",pack?.cuttingPaise > 0 && "\u20b9"+formatPrice(pack.cuttingPaise/100)],
+                    ["Shelf life",product.shelfLife],
+                    ["Country of origin",product.countryOfOrigin],
+                    ["Sold by",product.storeName],
+                    [product.licenceType || "Licence",product.licenceNumber]
+                  ].filter(([,v])=>v).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+                </dl>
+              </details>
+              <details>
+                <summary>Delivery &amp; returns</summary>
+                <p>Delivery depends on your selected address. Review the final charges in your cart.</p>
+                <a href="/about/delivery">Delivery policy</a> &middot; <a href="/about/refund">Returns &amp; refunds</a>
+              </details>
+            </section>
           </div>
 
         </div>
@@ -758,7 +722,7 @@ function ProductDetails() {
                         />
                       ) : (
                         <span>
-                          {item.icon || "🥬"}
+                          <ShopIcon name="bag"/>
                         </span>
                       )}
 

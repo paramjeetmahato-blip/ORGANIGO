@@ -1,3 +1,4 @@
+import ShopIcon from "../components/ShopIcon";
 import { prepPhoto } from "../utils/prepPhotos.mjs";
 import { packLabel } from "../utils/packLabel.mjs";
 import MapAccess from "../components/MapAccess";
@@ -801,7 +802,7 @@ function Cart() {
               className="cart-back-button"
               onClick={() => navigate("/shop")}
             >
-              ←
+              <ShopIcon name="back"/>
             </button>
 
             <h1>My Cart</h1>
@@ -847,7 +848,7 @@ function Cart() {
             onClick={handleStageBack}
             aria-label="Go back"
           >
-            ←
+            <ShopIcon name="back"/>
           </button>
 
           <h1>
@@ -864,7 +865,7 @@ function Cart() {
               className="cart-share-button"
               onClick={handleShare}
             >
-              <span>↥</span>
+              <span><ShopIcon name="share"/></span>
               Share
             </button>
           )}
@@ -892,7 +893,7 @@ function Cart() {
                   <strong>{quote?.store?.name || "Your delivery"}</strong>
 
                   <span>
-                    Shipment of {itemCount}{" "}
+                    {itemCount}{" "}
                     {itemCount === 1 ? "item" : "items"}
                   </span>
                 </div>
@@ -920,7 +921,7 @@ function Cart() {
                           alt={item.name}
                         />
                       ) : (
-                        <span>{item.icon || "🛒"}</span>
+                        <span><ShopIcon name="bag"/></span>
                       )}
                     </div>
 
@@ -936,7 +937,7 @@ function Cart() {
                         {item.bulkSavingPaise>0 && <small> · Bulk saving {formatPrice(item.bulkSavingPaise*item.quantity/100)}</small>}
                       </strong>
 
-                      <span className="cart-item-line-total">
+                      <span className="cart-item-line-total" hidden={item.quantity===1}>
                         Item total:{" "}
                         {formatPrice(
                           Number(item.price) *
@@ -980,8 +981,9 @@ function Cart() {
               </section>
             <section className="cart-side-column">
               {!split && quote?.groups?.[0]?.charges && <OfferSummary bill={quote.groups[0].charges} coupon={coupon}/>}
-              <label className="cart-coupon">Coupon code
-                <input maxLength={24} placeholder="Enter code" value={coupon} onChange={e=>setCoupon(e.target.value.trim().toUpperCase())}/>
+              <label className="cart-coupon">Have a coupon?
+                <input maxLength={24} autoComplete="off" placeholder="Enter coupon code" value={coupon} onChange={e=>setCoupon(e.target.value.trim().toUpperCase())}/>
+                <small>Eligible savings appear in your bill automatically.</small>
               </label>
 
               <section className="cart-bill-card">
@@ -1009,7 +1011,7 @@ function Cart() {
 
               <section className="cart-donation-card">
                 <div className="cart-donation-icon">
-                  🐄 🐃
+                  <ShopIcon name="heart"/>
                 </div>
 
                 <div className="cart-donation-copy">
