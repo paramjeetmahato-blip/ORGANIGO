@@ -139,11 +139,10 @@ function ProductDetails() {
           setProduct(null);
         }
 
-        const response = await fetch(API_URL, {
+        const headers = catalogHeaders();
+        const response = await fetch(Object.keys(headers).length ? API_URL : API_URL + "?browse=chaibasa", {
           method: "GET",
-          headers: {
-            ...catalogHeaders(),
-          },
+          headers,
           signal: controller.signal,
         });
 

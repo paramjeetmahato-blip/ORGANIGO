@@ -524,7 +524,14 @@ const market=require("../config/marketplace");
 res.set("Cache-Control","private, no-store");
 const disabled=new Set((await Category.find({isActive:false}).select("_id").lean()).map(c=>String(c._id)));
 const active=master.filter(p=>!disabled.has(String(p.categoryId))&&!disabled.has(String(p.subCategoryId)));
-const products=await market.catalog(active,await commerce.store(),market.locationFromHeaders(req));
+const shop = await commerce.store();
+let point = market.locationFromHeaders(req);
+// Public preview only. Cart, quotes and orders always use the actual delivery point.
+if (!point && req.query.browse === "chaibasa") {
+  const settings = await commerce.delivery(shop);
+  point = {latitude: settings.hubLatitude, longitude: settings.hubLongitude};
+}
+const products=await market.catalog(active,shop,point);
 
 res.status(200).json({
   success: true,
