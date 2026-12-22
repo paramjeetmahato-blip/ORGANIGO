@@ -1424,3 +1424,5 @@
 .cart-deliveries article{background:white;padding:12px;border-radius:12px;display:grid;gap:6px}
 .cart-deliveries article div{display:flex;justify-content:space-between;gap:10px}
 .cart-deliveries article b{color:#006439}
+
+.cart-delivery-copy > :is(strong,span){display:block}

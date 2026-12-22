@@ -12,7 +12,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import API_BASE_URL from "../services/api";
 import { useCart } from "../context/CartContext";
-import { serviceFor, catalogEvent, catalogKey } from "../utils/storeCatalog";
+import { serviceFor, shelfFor, catalogEvent, catalogKey } from "../utils/storeCatalog";
 import Footer from "../components/Footer";
 
 import "../styles/customer/Home.css";
@@ -514,7 +514,9 @@ function Home() {
     if (replaceHistory || category === "All" || !current) next.delete("seller");
     const configured=categoryInfo.find(row=>!row.parentCategory && normalizeCategory(row.name)===category)?.department;
     const target=department("/",configured) || department("/",modeFor(category,nextService));
-    const pathname = category === "All" ? current?.to || "/shop" : target.to;
+    const pathname = category === "All"
+      ? current?.to || (nextService === "Grocery" ? "/shop" : target.to)
+      : target.to;
     next.delete("mode");
     next.delete("shop");
     const values = [
@@ -654,14 +656,16 @@ function Home() {
   }, [products, categoryInfo]);
 
   const overview = storefront && selectedCategory === "All" && service === "Grocery" && !searchQuery.trim();
-  const mode = overview ? department(location.pathname, params.get("mode"))?.name || "Fresh" : modeFor(selectedCategory, service);
+  const mode = (!overview && location.pathname === "/shop" ? null :
+    department(location.pathname, params.get("mode")))?.name ||
+    (overview ? "Fresh" : modeFor(selectedCategory, service));
   const seller = params.get("seller");
   const catalog = useMemo(() => {
     if (!storefront || searchQuery.trim()) return published;
     if (overview) return published.filter(p => p.shelf===mode &&
       (p.homepage==="Both" || p.homepage===(mobile?"Mobile":"Desktop")))
       .sort((a,b)=>a.displayOrder-b.displayOrder);
-    return published.filter(product => serviceFor(product.category) === service);
+    return published.filter(product => product.shelf === mode && serviceFor(product.category) === service);
   }, [published, service, storefront, searchQuery, overview, mode, mobile]);
 
   const availableProducts = useMemo(() => {
@@ -676,7 +680,7 @@ function Home() {
 
   const categories = useMemo(() => {
     const uniqueCategories = [
-      ...new Set([...availableProducts.map(product => product.category), ...categoryInfo.filter(item => !item.parentCategory && item.isActive !== false).map(item => shopCategory(item.name)).filter(name => name !== "All" && serviceFor(name) === service)]),
+      ...new Set([...availableProducts.map(product => product.category), ...categoryInfo.filter(item => !item.parentCategory && item.isActive !== false && shelfFor(item.name,item.department) === mode).map(item => shopCategory(item.name)).filter(name => name !== "All" && serviceFor(name) === service)]),
     ];
 
     const ordered = CATEGORY_ORDER.filter((category) =>
@@ -693,7 +697,7 @@ function Home() {
       if (b === PRODUCE) return 1;
       return (priority.get(a) ?? Infinity) - (priority.get(b) ?? Infinity);
     });
-  }, [availableProducts, categoryInfo, service]);
+  }, [availableProducts, categoryInfo, service, mode]);
 
   const productsByCategory = useMemo(() => {
     const groups = new Map();
@@ -731,15 +735,17 @@ function Home() {
   const browsingMenu = storefront && !searchQuery.trim() && (selectedCategory !== "All" || serviceMenu);
   const menuTitle = serviceMenu ? service : selectedCategory;
   const subcategories = useMemo(() => {
-    const roots = categoryInfo.filter(item => !item.parentCategory && (serviceMenu && selectedCategory === "All" ? serviceFor(normalizeCategory(item.name)) === service : shopCategory(item.name) === selectedCategory));
+    const roots = categoryInfo.filter(item => !item.parentCategory && shelfFor(item.name,item.department) === mode && (serviceMenu && selectedCategory === "All" ? serviceFor(normalizeCategory(item.name)) === service : shopCategory(item.name) === selectedCategory));
     const ids = new Set(roots.map(root => String(root._id)));
-    const children = categoryInfo.filter(item => item.isActive !== false && ids.has(String(item.parentCategory?._id || item.parentCategory)));
+    const stockedChildren = new Set(availableProducts.map(p=>String(p.subCategoryId?._id || p.subCategoryId)));
+    const children = categoryInfo.filter(item => item.isActive !== false &&
+      ids.has(String(item.parentCategory?._id || item.parentCategory)) && stockedChildren.has(String(item._id)));
     if (selectedCategory !== PRODUCE) return children;
     const groups = ["Fruits","Vegetables"].filter(name =>
       availableProducts.some(product => product.aisle === name)
     ).map(name => ({_id:"group-"+name,name,image:CATEGORY_IMAGES[name]}));
     return [...groups, ...children.filter(child => !groups.some(group => normalizeCategory(child.name) === "Fresh " + group.name))];
-  }, [categoryInfo, selectedCategory, availableProducts, serviceMenu, service]);
+  }, [categoryInfo, selectedCategory, availableProducts, serviceMenu, service, mode]);
 
   const effectiveSubcategory = subcategories.some(
     item => String(item._id) === selectedSubcategory
@@ -1302,7 +1308,7 @@ function Home() {
                     else selectCategory(value.slice(9));
                   }}>
                   <optgroup label="Services">
-                    {SERVICES.filter(({name}) => name === service || published.some(p => p.stock > 0 && serviceFor(p.category) === name)).map(({name}) => <option key={name} value={"service:"+name}>{name}</option>)}
+                    {SERVICES.filter(({name}) => name === service || published.some(p => p.shelf === mode && p.stock > 0 && serviceFor(p.category) === name)).map(({name}) => <option key={name} value={"service:"+name}>{name}</option>)}
                   </optgroup>
                   {(!serviceMenu || categories.length > 1 || selectedCategory !== "All") &&
                     <optgroup label="Categories">

@@ -1,5 +1,6 @@
 import {lookupPin} from "../services/maps";
-import { isShop } from "../utils/entry.mjs";
+import { shelfFor } from "../utils/storeCatalog";
+import { department, isShop } from "../utils/entry.mjs";
 import {useBrand} from "../branding/brand";
 import { openWhatsAppMessage } from "../utils/whatsapp.mjs";
 import {readLocation as getSavedLocation,writeLocation} from "../utils/customerLocation";
@@ -120,7 +121,11 @@ function Header() {
   const narrow = useSyncExternalStore(watchScreen, () => compactScreen.matches);
   const [finding,setFinding]=useState(false);
   const compactAccount = isAccountPage && narrow;
-  const shopHeader = isShop(location.pathname) || isAccountPage || location.pathname.startsWith("/product/");
+  const shopHeader = !["/checkout","/signup"].includes(location.pathname);
+  const currentShelf = isShop(location.pathname)
+    ? department(location.pathname,new URLSearchParams(location.search).get("mode"))?.name || "Fresh"
+    : null;
+  const searchFromPage = shopHeader && !isShop(location.pathname);
   const searchShop = query => {
     if (query.trim()) navigate("/shop", {state: {accountQuery:query.trim()}});
   };
@@ -491,7 +496,7 @@ useEffect(() => {
       const spokenText = event.results[0][0].transcript.trim();
 
       setSearchQuery(spokenText);
-      if (isAccountPage) return searchShop(spokenText);
+      if (searchFromPage) return searchShop(spokenText);
 
       window.dispatchEvent(
         new CustomEvent("organigoSearch", {
@@ -1043,8 +1048,8 @@ useEffect(() => {
           key={location.pathname}
           storefront={shopHeader}
           searchQuery={searchQuery}
-          products={searchProducts}
-          onSubmitQuery={isAccountPage ? searchShop : undefined}
+          products={currentShelf ? searchProducts.filter(p=>shelfFor(p.category || "",p.categoryId?.department)===currentShelf) : searchProducts}
+          onSubmitQuery={searchFromPage ? searchShop : undefined}
           onSearch={handleSearch}
           onClear={clearSearch}
           isListening={isListening}

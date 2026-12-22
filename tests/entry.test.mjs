@@ -43,3 +43,9 @@ test("Legacy department URLs, preparation and tracked entry",()=>{
     assert.equal(showLanding({pathname:"/",key:"default",search},false,false),!search.includes("category"));
   }
 });
+
+test("Chaibasa category routes stay within their department",()=>{
+  for(const name of ["Fruits","Vegetables","Fresh Cut","Fruits & Vegetables"]) assert.equal(modeFor(name),"Fresh");
+  for(const name of ["School Tiffin","Salads & Juices"]) assert.equal(modeFor(name),"Kitchen");
+  for(const name of ["Snacks","Bakery","Dairy","Atta, Rice & Dal","Beverages"]) assert.equal(modeFor(name),"Mart");
+});

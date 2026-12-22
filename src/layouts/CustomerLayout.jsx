@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import API from "../services/api";
 import { Outlet, useLocation } from "react-router-dom";
 
@@ -24,6 +24,15 @@ function CustomerLayout() {
     catch { /* Private browsing may block persistent storage. */ }
   }, []);
   const location = useLocation();
+  useLayoutEffect(() => {
+    const previous = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
+    return () => { window.history.scrollRestoration = previous; };
+  }, []);
+  useLayoutEffect(() => {
+    if (location.hash || location.pathname === "/cart") return;
+    window.scrollTo({top:0,left:0,behavior:"instant"});
+  }, [location.key,location.pathname,location.hash]);
   const isCartPage = location.pathname === "/cart";
 
   useEffect(()=>{

@@ -3159,3 +3159,12 @@ body.organigo-location-modal-open .header-cart {
   min-width:19px;height:19px;box-sizing:border-box;padding:0 4px;border-radius:12px;
   color:#35210a;background:#ffbc62;font:700 11px/1 Arial,sans-serif;
 }
+
+/* The wrapper must stick to the page, not the height of its own header. */
+html:has(.customer-layout), body:has(.customer-layout) { overflow-x: clip; }
+.customer-layout:not(.is-cart-open) > .customer-main-header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+.customer-main-header > .Organigo-header.shop-header { position: relative; }
