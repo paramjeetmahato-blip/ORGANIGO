@@ -1,3 +1,5 @@
+import Icon from "./components/Icon";
+import "../styles/admin/storeDesk.css";
 import {useEffect,useState,lazy,Suspense} from "react";
 import {money,paymentState} from "./utils/store";
 import {summarizeOrders} from "./utils/orderSummary.mjs";
@@ -182,35 +184,24 @@ export default function Operations({
     ? "partner"
     : franchise ? "franchise" : "store";
 
-  const singlePerson =
-    store.managementMode === "SINGLE_PERSON";
-
-  return <section className={"ops "+type}>
-
-    <header>
-      <small>
-        {managementModeLabel(store.managementMode)}
-        {" · "}{store.branchCode}
-      </small>
-
-      <h1>{store.branchName}</h1>
-
-      <p>
-        {singlePerson
-          ? "Your complete daily store workspace"
-          : "Store operations and assigned responsibilities"}
-      </p>
-
-      {info && <p>
-        {[info.address?.city,info.address?.state]
-          .filter(Boolean).join(", ")}
-
-        <span className="ops-zone">
-          {info.enabled
-            ? "Marketplace enabled / "+info.radius+" km"
-            : "Marketplace off / Contact Super Admin"}
-        </span>
-      </p>}
+  const today = new Date().toLocaleDateString("en-IN", {
+    timeZone:"Asia/Kolkata",weekday:"short",day:"numeric",month:"short",year:"numeric"
+  });
+  const actions = modules.filter(([tab])=>access[tab]);
+  return <section className={"ops desk "+type}>
+    <header className="desk-banner">
+      <div className="desk-emblem"><Icon name="store"/></div>
+      <div>
+        <small>{store.branchCode} · {managementModeLabel(store.managementMode)}</small>
+        <h1>{store.branchName}</h1>
+        {info && <p>{[info.address?.city,info.address?.state].filter(Boolean).join(", ")}</p>}
+      </div>
+      <div className="desk-date">
+        <span>{today} · IST</span>
+        {info && <b className={info.enabled?"online":"offline"}>
+          {info.enabled ? "Marketplace on · "+info.radius+" km" : "Marketplace off · Contact Super Admin"}
+        </b>}
+      </div>
     </header>
 
     <div className="st-head">
@@ -221,7 +212,7 @@ export default function Operations({
         onClick={update}
         disabled={access.orders && loading}
       >
-        Refresh
+        <Icon name="refresh"/> Refresh
       </button>
     </div>
 
@@ -236,7 +227,8 @@ export default function Operations({
                 key={label}
                 onClick={()=>onChangeTab(tab)}
               >
-                {label}
+                <span>{label}</span>
+                <i><Icon name={({"Orders today":"orders","New orders":"clock","Ready for pickup":"delivery","Pending packing":"packing","Delivered sales today":"sales"})[label]||"rupee"}/></i>
                 <strong>{value}</strong>
               </button>
             )}
@@ -249,46 +241,10 @@ export default function Operations({
         </>
     }
 
-    <h2 className="ops-module-title">
-      Manage your store
-    </h2>
-
-    <div className="ops-module-grid">
-      {modules.filter(([tab])=>access[tab])
-        .map(([tab,title,description])=>
-          <button
-            key={tab}
-            className="ops-module-card"
-            onClick={()=>onChangeTab(tab)}
-          >
-            <strong>{title}</strong>
-            <span>{description}</span>
-            <b>Open workspace &rarr;</b>
-          </button>
-        )}
-    </div>
-
-    {access.orders && (
-      <Suspense fallback={
-        <div className="st-panel" role="status">
-          Loading store analytics...
-        </div>
-      }>
-        <BusinessAnalytics
-          orders={visibleOrders}
-          loading={loading}
-          error={error}
-          showSales={access.sales}
-          showPayments={access.accounts}
-          showStores={false}
-        />
-      </Suspense>
-    )}
-
     <div className="ops-panels">
 
       {access.orders && <article>
-        <h2>Open orders</h2>
+        <h2>Open orders {!loading && !error && <span className="desk-count">{open.length}</span>}</h2>
 
         {!error && !loading && <>
           <div className="ops-stages">
@@ -366,6 +322,8 @@ export default function Operations({
                   </div>
                 )}
 
+                {info.inventory.total > 0 && !info.inventory.low && !info.inventory.empty &&
+                  <p className="desk-ok">No low-stock or sold-out items.</p>}
                 {!info.inventory.total &&
                   <p>No active inventory listings.</p>}
 
@@ -380,5 +338,30 @@ export default function Operations({
       </article>}
 
     </div>
+    {!!actions.length && <details className="desk-links" open={!access.orders && !stockAllowed}>
+      <summary>Manage your store</summary>
+      <div>{actions.map(([tab,title,description])=>
+        <button key={tab} type="button" title={description} onClick={()=>onChangeTab(tab)}>
+          {title}<Icon name="arrow"/>
+        </button>)}</div>
+    </details>}
+
+    {access.orders && (
+      <Suspense fallback={
+        <div className="st-panel" role="status">
+          Loading store analytics...
+        </div>
+      }>
+        <BusinessAnalytics
+          orders={visibleOrders}
+          loading={loading}
+          error={error}
+          showSales={access.sales}
+          showPayments={access.accounts}
+          showStores={false}
+        />
+      </Suspense>
+    )}
+
   </section>;
 }

@@ -1,0 +1,50 @@
+.ops.desk{gap:14px}
+.ops.desk>.desk-banner{
+  display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+  padding:22px 26px;border-radius:16px;
+  background:radial-gradient(ellipse at 86% 140%,#228950,transparent 60%),#093f32;
+}
+.ops.desk .desk-banner small{color:#c6eed9;font-size:12px;letter-spacing:.04em}
+.ops.desk .desk-banner h1{font-size:clamp(22px,2vw,30px);margin:5px 0;line-height:1.16;color:white}
+.ops.desk .desk-banner p{margin:0;color:#e2f5ea}
+.desk-emblem,.desk-date b,.desk-count,.desk .ops-stats i{display:inline-grid;place-items:center}
+.desk-emblem{padding:15px;background:#ffffff16;border:1px solid #ffffff36;border-radius:15px}
+.desk-emblem svg{width:28px;height:28px}
+.desk-date{margin-left:auto;display:grid;justify-items:end;gap:10px;font-size:13px;color:white}
+.desk-date b,.desk-count{border-radius:20px;padding:6px 12px;font-size:12px;background:#dff7e9;color:#105736}
+.desk-date .offline{background:#fff0da;color:#80400c}
+.ops.desk .ops-stats button{grid-template-columns:1fr auto;align-items:center;gap:3px 8px;min-height:96px;padding:14px 18px;box-shadow:none}
+.ops.desk .ops-stats i{border-radius:10px;background:#e5f6ec;color:#11623b;padding:8px;grid-row:1/3;grid-column:2}
+.ops.desk .ops-stats button:nth-child(2) i{background:#fff0dc;color:#9c4d0c}
+.ops.desk .ops-stats button:nth-child(3) i{background:#eaf2ff;color:#24569a}
+.ops.desk .ops-stats strong,.stock-desk .pi-summary-card strong{font-variant-numeric:tabular-nums}
+.desk .ops-panels>article:only-child{grid-column:1/-1}
+.desk .ops-line{padding:14px 0}
+.desk .ops-line small{display:block;margin-top:5px}
+.desk .desk-ok{background:#edf8f1;color:#16643d;padding:12px;border-radius:10px}
+.desk-links{border:1px solid #dce7df;background:white;border-radius:14px}
+.desk-links summary{cursor:pointer;font-size:15px;font-weight:700;padding:16px 20px}
+.desk-links summary:focus-visible{outline:2px solid #16823b}
+.desk-links>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:8px;padding:0 16px 16px}
+.desk-links button{display:flex;align-items:center;justify-content:space-between;background:#f5faf7;border:1px solid #e2ece6;color:#115539;padding:12px;border-radius:9px;font-weight:600;cursor:pointer}
+.desk-links button:hover{background:#e2f5e9}
+.product-inventory.stock-desk .catalog-tabs{display:flex;gap:6px;background:none;padding:0;flex-wrap:wrap}
+.product-inventory.stock-desk .catalog-tabs button{flex:0 1 auto;border:1px solid #d5e4db;background:white;color:#355245;border-radius:30px;padding:9px 17px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.product-inventory.stock-desk .catalog-tabs button[aria-pressed=true]{background:#104d38;border-color:#104d38;color:white}
+.stock-desk .catalog-tabs small{font-size:12px;line-height:20px;padding:0 7px;border-radius:20px;background:#eaf2ed;color:#24553a}
+.stock-desk .catalog-tabs [aria-pressed=true] small{background:#ffffff27;color:white}
+.product-inventory.stock-desk .pi-inventory-counts .pi-summary-card{min-height:90px;padding:16px 20px;border-radius:13px;box-shadow:none;text-align:left}
+.stock-desk .pi-table th{background:#f3f8f5;color:#456455;font-size:12px;letter-spacing:.02em}
+.stock-desk .pi-table tbody tr:hover{background:#f7fbf8}
+.stock-desk .pi-card>.st-link{margin:0 0 12px}
+.product-inventory.stock-desk .pi-secondary-btn{display:inline-flex;align-items:center;gap:6px;background:white;border:1px solid #d5e4db;color:#15583b}
+.stock-desk .pi-secondary-btn svg,.desk .st-btn svg{width:16px;height:16px}
+@media(max-width:680px){
+  .ops.desk>.desk-banner{padding:16px;gap:12px}
+  .desk-emblem{display:none}
+  .desk-date{width:100%;margin:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;font-size:12px}
+  .ops.desk .ops-stats button{padding:12px;grid-template-columns:1fr;min-height:80px}
+  .ops.desk .ops-stats i{display:none}
+  .product-inventory.stock-desk .catalog-tabs button{flex:1 1 40%;padding:9px}
+  .product-inventory.stock-desk .pi-inventory-counts .pi-summary-card{padding:12px;min-height:76px}
+}

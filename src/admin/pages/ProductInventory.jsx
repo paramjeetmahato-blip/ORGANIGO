@@ -1,3 +1,5 @@
+import Icon from "../components/Icon";
+import "../../styles/admin/storeDesk.css";
 import AdvancedProductConfig from "../components/AdvancedProductConfig";
 import { useRequestIdentity } from "../hooks/useRequestIdentity";
 import { formatFixedPrice as formatPrice } from "../../utils/formatters.mjs";
@@ -101,6 +103,12 @@ function BranchProducts({
   const [categories, setCategories] = useState([]);
 
   const [loading, setLoading] = useState(true);
+  const [listError,setListError]=useState("");
+  const [refreshing,setRefreshing]=useState(false);
+  const pending = loading || refreshing;
+  const resetFilters=()=>{
+    setDepartment("All");setStockFilter("");setFilterType("all");setSearch("");
+  };
   const [saving, setSaving] = useState(false);
 
   const [error, setError] = useState("");
@@ -313,10 +321,11 @@ function BranchProducts({
         throw new Error(data.message || "Unable to load products.");
       }
 
+      setListError("");
       setProducts(Array.isArray(data.products) ? data.products : []);
     } catch (err) {
       console.error("Product Fetch Error:", err);
-      setError(err.message);
+      setListError(err.message);
     }
   }, [token, branchId,endpoint,master]);
 
@@ -812,14 +821,14 @@ function BranchProducts({
   ];
 
   return (
-    <section className="product-inventory">
+    <section className={"product-inventory"+(!master && !showForm?" stock-desk":"")}>
 
       {/* HEADER */}
 
       <div className="pi-header">
         <div>
 
-          <h1>{master ? "Master catalogue" : showForm ? editingId ? "Edit product" : "Add product" : "Products"}</h1>
+          <h1>{master ? "Master catalogue" : showForm ? editingId ? "Edit product" : "Add product" : "Products & stock"}</h1>
           <p>{master ? "Review requests and manage shared photos and packs. Set each store’s price and stock separately." :
             "Use a shared product or request approval for a new pack."}</p>
         </div>
@@ -840,12 +849,12 @@ function BranchProducts({
 
       {!showForm && <div className="catalog-tabs" aria-label="Filter products">
         {["All","Fresh","Kitchen","Mart"].map(name=><button key={name} type="button" aria-pressed={department===name}
-          onClick={()=>setDepartment(name)}>{name}</button>)}
+          onClick={()=>setDepartment(name)}>{name} {!master && <small>{pending || listError ? "…" : name==="All" ? products.length : products.filter(p=>departmentFor(p)===name).length}</small>}</button>)}
       </div>}
       {!showForm && <div className="pi-summary-grid pi-inventory-counts">
         {counters.map(([key,title,count])=><button key={title} className="pi-summary-card"
           aria-pressed={stockFilter===key} onClick={()=>{setStockFilter(key);setSearch("");setFilterType("all")}}>
-          <span>{title}</span><strong>{count}</strong>
+          <span>{title}</span><strong>{pending || listError ? "—" : count}</strong>
         </button>)}
       </div>}
 
@@ -1554,16 +1563,17 @@ function BranchProducts({
 
         <div className="pi-section-heading">
           <div>
-            <h2>{counters.find(([key])=>key===stockFilter)?.[1]} ({filteredProducts.length})</h2>
+            <h2>{counters.find(([key])=>key===stockFilter)?.[1]} {!pending && !listError && ("("+filteredProducts.length+")")}</h2>
             <p>{department==="All"?"All departments":department}</p>
           </div>
 
           <button
             type="button"
             className="pi-secondary-btn"
-            onClick={fetchProducts}
+            disabled={pending}
+            onClick={async()=>{setRefreshing(true);try{await fetchProducts()}finally{setRefreshing(false)}}}
           >
-            ↻ Refresh
+            <Icon name="refresh"/> {pending?"Loading…":"Refresh"}
           </button>
         </div>
 
@@ -1577,7 +1587,7 @@ function BranchProducts({
           />
 
           <select
-            value={filterType}
+            aria-label="Product type" value={filterType}
             onChange={(e) => setFilterType(e.target.value)}
           >
             <option value="all">All Product Types</option>
@@ -1588,13 +1598,16 @@ function BranchProducts({
 
         </div>
 
-        {loading ? (
-          <div className="pi-empty">Loading products...</div>
+        {(department!=="All" || search || stockFilter || filterType!=="all") &&
+          <button className="st-link" type="button" onClick={resetFilters}>Clear all filters</button>}
+        {pending ? (
+          <div className="pi-empty" role="status">Loading products…</div>
+        ) : listError ? (
+          <div className="pi-message error" role="alert">{listError} Use Refresh to retry.</div>
         ) : filteredProducts.length === 0 ? (
           <div className="pi-empty">
-            <span></span>
-            <h3>No Products Found</h3>
-            <p>Use Add product or change your filters.</p>
+            <h3>{products.length ? "No matching products" : "No products yet"}</h3>
+            <p>{products.length ? "Change your search or clear the filters." : "Products will appear here when added."}</p>
           </div>
         ) : (
           <div className="pi-table-wrapper">
