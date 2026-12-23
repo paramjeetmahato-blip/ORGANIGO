@@ -1,4 +1,4 @@
-const paths={dashboard:"",orders:"orders",payments:"payments",riders:"riders",about:"about"};
+const paths={dashboard:"",orders:"orders",payments:"payments",riders:"riders",about:"about",kitchen:"kitchen"};
 const branch={...paths,inventory:"products",add:"products/new",sales:"sales",accounts:"accounts",packing:"packing"};
 const owner={...paths,master:"catalog",support:"support",branding:"branding",security:"security",organization:"organizations","store-admins":"stores",categories:"categories","product-images":"product-images",delivery:"delivery-settings"};
 export function adminTab(root,pathname){

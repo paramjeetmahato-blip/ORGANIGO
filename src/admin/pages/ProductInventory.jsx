@@ -1,6 +1,7 @@
 import Icon from "../components/Icon";
 import "../../styles/admin/storeDesk.css";
 import AdvancedProductConfig from "../components/AdvancedProductConfig";
+import SubscriptionEditor from "../features/subscriptions/components/SubscriptionEditor";
 import { useRequestIdentity } from "../hooks/useRequestIdentity";
 import { formatFixedPrice as formatPrice } from "../../utils/formatters.mjs";
 import {shelfFor} from "../../utils/storeCatalog";
@@ -82,6 +83,15 @@ function ProductInventory({stores, selected, select, ...props}) {
       </select>
     </label>}
     {!props.startAdd && <SharedStock key={"stock-"+branchId} branchId={branchId}/>}
+    {!props.startAdd && props.canManageSubscriptions && (
+      <details className="st-panel subscription-management">
+        <summary>Subscription Management</summary>
+        <SubscriptionEditor
+          key={"subscription-"+branchId}
+          branchId={branchId}
+        />
+      </details>
+    )}
     <BranchProducts demoStore={stores.find(s=>s._id===branchId)?.branchCode==="CHAIBASA001"} key={branchId} branchId={branchId} {...props}/>
   </div>;
 }

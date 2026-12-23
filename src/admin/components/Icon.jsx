@@ -1,4 +1,5 @@
 const paths = {
+  kitchen: "M3 11a4 4 0 0 1 3-7 6 6 0 0 1 12 0 4 4 0 0 1 3 7l-3 2v8H6v-8zM6 17h12",
   "store-active": "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7 12l3 3 7-7",
   "store-inactive": "M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M10 8v8M14 8v8",
   "store-own": "M3 21h18M5 21V3h10v18M15 9h4v12M8 7h4M8 11h4M8 15h4M9 21v-3h3v3",

@@ -44,7 +44,8 @@ async function main() {
         process.execPath,
         [
     "--test",
-    "--test-concurrency=2"
+    "--test-concurrency=2",
+    ...process.argv.slice(2)
   ],
         {
           cwd: path.resolve(__dirname, ".."),

@@ -1,3 +1,4 @@
+import KitchenManagement from "../features/kitchen/pages/KitchenManagement";
 import {SupportInbox} from "../../components/SupportConversation";
 import OrderUpdates from "../../components/OrderUpdates";
 import { useRef } from "react";
@@ -613,6 +614,7 @@ function Panel({
     ] : []),
 
     ...(!isSuperAdmin ? [{id:"inventory",label:"Products & stock",group:"Catalogue"}] : []),
+    { id: "kitchen", label: "Kitchen Management", group: "Food Services" },
     { id: "orders", label: "Orders", group: "Operations" },
     { id: "riders", label: "Rider Management" },
     { id: "payments", label: "Payments" },
@@ -740,7 +742,14 @@ function Panel({
     } owner={currentUser.role==="superadmin"} orders={orders} loading={ordersLoading} error={ordersError} gateway={gateway} refresh={fetchOrders}/>}
       {["inventory","add"].includes(activeTab) && (
         <ProductInventory
-    canManageProducts={canAddProducts} selected={catalogStore} select={setCatalogStore} stores={stores} startAdd={activeTab==="add"} service={service} onChangeTab={changeTab}/>
+    canManageProducts={canAddProducts}
+    canManageSubscriptions={
+      platformAdmin || (
+        hasPermission(permissions, "MANAGE_PRODUCTS") &&
+        hasPermission(permissions, "MANAGE_INVENTORY")
+      )
+    }
+    selected={catalogStore} select={setCatalogStore} stores={stores} startAdd={activeTab==="add"} service={service} onChangeTab={changeTab}/>
       )}
 
       {/* =====================================
@@ -783,6 +792,15 @@ function Panel({
       {/* =====================================
           CATEGORY MANAGEMENT
       ===================================== */}
+
+      {activeTab === "kitchen" &&
+        canAccessTab("kitchen", permissions, platformAdmin) && (
+          <KitchenManagement
+            stores={stores}
+            platformAdmin={platformAdmin}
+            onLogout={logoutAdmin}
+          />
+      )}
 
       {activeTab === "organization" && isSuperAdmin && (
         <OrganizationManagement onLogout={logoutAdmin} />

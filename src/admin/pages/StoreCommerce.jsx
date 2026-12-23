@@ -1,3 +1,4 @@
+import SubscriptionEditor from "../features/subscriptions/components/SubscriptionEditor";
 import { useEffect, useState } from "react";
 import {notifyCatalogChange} from "../../utils/storeCatalog";
 import API from "../../services/api";
@@ -175,6 +176,15 @@ export function MasterRates(){
     </label>
     {error && <p role="alert">{error}</p>}
     {id && <SharedStock key={id} branchId={id}/>}
+    {id && (
+      <details className="st-panel subscription-management">
+        <summary>Subscription Management</summary>
+        <SubscriptionEditor
+          key={"subscription-"+id}
+          branchId={id}
+        />
+      </details>
+    )}
   </section>;
 }
 

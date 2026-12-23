@@ -114,6 +114,8 @@ app.use( "/api/organizations", require("./routes/organizations") );
 app.use("/api/organizations", require("./routes/branches"));
 app.use("/api/super-admin/organizations", require("./routes/superAdminOrganizations"));
 app.use("/api/store-admins", require("./routes/storeAdmins"));
+app.use("/api/kitchens", require("./routes/kitchens"));
+app.use("/api/subscription-offers", require("./routes/subscriptionOffers"));
 app.use("/api/employee-access", require("./routes/employeeAccess"));
 app.use("/api/department-reports", require("./routes/departmentReports"));
 app.use("/api/support", require("./routes/support"));

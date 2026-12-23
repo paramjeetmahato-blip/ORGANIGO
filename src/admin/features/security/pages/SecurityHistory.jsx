@@ -21,7 +21,9 @@ const EVENTS = {
   ORGANIZATION_SUSPENDED: "Organization suspended",
   ORGANIZATION_REACTIVATED: "Organization reactivated",
   ORGANIZATION_PROFILE_UPDATED: "Organization profile updated",
-  STORE_PROFILE_UPDATED: "Store profile updated"
+  STORE_PROFILE_UPDATED: "Store profile updated",
+  KITCHEN_PROFILE_UPDATED: "Kitchen profile updated",
+  SUBSCRIPTION_OFFER_UPDATED: "Subscription offer updated"
 };
 
 const LOGIN_EVENTS = [
