@@ -1,3 +1,4 @@
+import { demoImages } from "./demoImages.mjs";
 import react from "@vitejs/plugin-react";
 import basicSsl from "@vitejs/plugin-basic-ssl";
 import { defineConfig } from "vite";
@@ -10,6 +11,7 @@ export default defineConfig(({command,mode}) => {
   return {
   define: demo ? {"import.meta.env.VITE_API_BASE_URL": JSON.stringify(target)} : {},
   plugins: [
+    demoImages(),
     react(),
     !demo && basicSsl(),
     {

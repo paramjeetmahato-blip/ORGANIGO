@@ -1690,6 +1690,20 @@ function BranchProducts({
 }
 
 export default ProductInventory;
+async function demoUploadImage(image) {
+  if (image.startsWith("data:image/jpeg;base64,")) return image;
+  const response = await fetch(image);
+  if (!response.ok) throw Error("Sample photo unavailable.");
+  const photo = await response.blob();
+  if (photo.type !== "image/jpeg") throw Error("Invalid sample photo.");
+  return new Promise((resolve,reject)=>{
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(photo);
+  });
+}
+
 function DemoRequests({refresh,endpoint,categories,branchId,token}) {
   const [rows,setRows]=useState([]);
   const [results,setResults]=useState({});
@@ -1712,7 +1726,8 @@ function DemoRequests({refresh,endpoint,categories,branchId,token}) {
         }
         const category=categories.find(c=>c.name===row.category);
         if(!category){report("Category unavailable");continue;}
-        const payload={...initialForm,...row,categoryId:category._id,images:[row.image],
+        const image = await demoUploadImage(row.image);
+        const payload={...initialForm,...row,image,categoryId:category._id,images:[image],
           description:row.description || "Demo listing for Chaibasa store testing.",originalPrice:row.originalPrice ?? row.price,isOnOffer:row.originalPrice>row.price,
           sellerType:"ORGANIGO",sellerId:null};
         report("Sending…");
@@ -1736,7 +1751,7 @@ function DemoRequests({refresh,endpoint,categories,branchId,token}) {
       <><button type="button" disabled={busy || !categories.length} onClick={submit}>{busy?"Submitting…":"Request missing demo packs"}</button>
       <p role="status">{Object.values(results).filter(s=>s==="Submitted").length} submitted · {rows.length} samples</p>
       {rows.map(r=><div key={r.sku} style={{display:"flex",alignItems:"center",gap:12,paddingBlock:8,borderBottom:"1px solid #ddd"}}>
-        <img width="56" height="56" style={{objectFit:"contain"}} src={r.image} alt=""/>
+        <img width="56" height="56" style={{objectFit:"contain"}} loading="lazy" decoding="async" src={r.image} alt=""/>
         <div>{r.name} · {r.unit}<br/>{r.category} · ₹{r.price} · {r.stock} packs<br/><strong>{results[r.sku]}</strong></div>
       </div>)}</>}
     {error && <p role="alert">{error}</p>}
