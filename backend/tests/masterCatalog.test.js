@@ -24,7 +24,15 @@ test("Store approval, location filtering and scoped pricing",{skip:!uri},async t
   for(const role of ["admin","superadmin"]){
     const _id=role==="admin"?admin:new mongoose.Types.ObjectId();
     await require("../models/User").collection.insertOne({_id,name:role,phone:role==="admin"?"9000000011":"9000000012",role,isActive:true});
-    tokens[role]=require("jsonwebtoken").sign({userId:String(_id),role},process.env.JWT_SECRET,{expiresIn:"5m"});
+    const user={_id,role,isActive:true};
+
+    const sid=role==="superadmin"
+      ? await require("../utils/adminSessionService")
+          .createAdminSession(user)
+      : undefined;
+
+    tokens[role]=require("../utils/loginToken")
+      .createLoginToken(user,process.env.JWT_SECRET,sid);
   }
   const location={latitude:22.5504,longitude:85.8025};
   await require("../models/DeliverySettings").create({storeCode:"CHAIBASA_MAIN"});

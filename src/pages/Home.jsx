@@ -1,3 +1,4 @@
+import { bindSelectedSeller } from "../utils/selectedSeller.mjs";
 import { photoChoices } from "../utils/prepPhotos.mjs";
 import { packLabel } from "../utils/packLabel.mjs";
 import DepartmentPhoto from "../components/DepartmentPhoto";
@@ -15,6 +16,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import API_BASE_URL from "../services/api";
 import { useCart } from "../context/CartContext";
+import { cartIdentity } from "../utils/cartIdentity.mjs";
 import { serviceFor, shelfFor, catalogEvent, catalogKey } from "../utils/storeCatalog";
 import Footer from "../components/Footer";
 
@@ -27,6 +29,14 @@ import "../styles/customer/Catalog.css";
 import "../styles/customer/CategoryMenu.css";
 import "../styles/customer/Shop.css";
 import "../styles/customer/DepartmentStore.css";
+import "../styles/customer/Marketplace.css";
+import "../styles/customer/UnifiedMarketplace.css";
+import "../styles/customer/MarketplacePremium.css";
+import "../styles/customer/ProductCardsV8.css";
+import "../styles/customer/MobileShoppingV9.css";
+import "../styles/customer/ShoppingV10.css";
+import "../styles/customer/MarketplaceV11.css";
+import "../styles/customer/PartnerStoresV12.css";
 
 const API_URL = `${API_BASE_URL}/api`;
 
@@ -388,6 +398,7 @@ function Home() {
   const location = useLocation();
   const storefront = isShop(location.pathname);
   const params = new URLSearchParams(location.search);
+  const requestedStore = params.get("seller");
 
   const {
     cartItems,
@@ -413,6 +424,7 @@ function Home() {
     item.name === requestedService
   ) ? requestedService : "Grocery";
   const [products, setProducts] = useState([]);
+  const [partnerDirectory, setPartnerDirectory] = useState([]);
   const selectedCategory = storefront
     ? shopCategory(params.get("category") || "All")
     : previewBrowse.category;
@@ -454,10 +466,25 @@ function Home() {
         })
         .catch(() => {}); // Keep the product-based category fallback when offline.
     }
+    setPartnerDirectory([]);
+    if (storefront) {
+      const point = readLocation();
+      const lat = point?.latitude, lng = point?.longitude;
+      const actual = !browseOnly() && Number.isFinite(lat) && Number.isFinite(lng);
+      fetch(API_URL + "/products/partners" + (actual ? "" : "?browse=chaibasa"), {
+        signal: controller.signal, cache: "no-store",
+        headers: actual ? {"X-Delivery-Lat": String(lat), "X-Delivery-Lng": String(lng)} : {}
+      }).then(r => r.ok ? r.json() : null).then(data => {
+        if (!controller.signal.aborted && data?.success && Array.isArray(data.stores)) setPartnerDirectory(data.stores);
+      }).catch(() => {});
+    }
     async function fetchProducts() {
-      const productList = await fetchPublicProducts();
+      const productList = await fetchPublicProducts(requestedStore);
 
-      const formattedProducts = productList.map((product) => ({
+      const formattedProducts = productList
+        .map(product => bindSelectedSeller(product, requestedStore))
+        .filter(Boolean)
+        .map((product) => ({
         ...product,
         image:product.image || (Array.isArray(product.images) ? product.images.find(Boolean) : ""),
 
@@ -492,7 +519,7 @@ function Home() {
     });
 
     return () => controller.abort();
-  }, [catalogVersion, storefront]);
+  }, [catalogVersion, storefront, requestedStore]);
 
   /* =========================================
      CATEGORY NAVIGATION
@@ -516,12 +543,17 @@ function Home() {
     const next = new URLSearchParams(location.search);
 
     const current = department(location.pathname, next.get("mode"));
-    if (replaceHistory || category === "All" || !current) next.delete("seller");
+    if (!current) next.delete("seller");
     const configured=categoryInfo.find(row=>!row.parentCategory && normalizeCategory(row.name)===category)?.department;
     const target=department("/",configured) || department("/",modeFor(category,nextService));
     const pathname = category === "All"
       ? current?.to || (nextService === "Grocery" ? "/shop" : target.to)
       : target.to;
+    // SELLER_DEPARTMENT_RESET_V1
+    if (pathname !== location.pathname) {
+      next.delete("seller");
+    }
+
     next.delete("mode");
     next.delete("shop");
     const values = [
@@ -537,7 +569,7 @@ function Home() {
 
     const search = next.toString();
 
-    if (search !== location.search.slice(1)) {
+    if (pathname !== location.pathname || search !== location.search.slice(1)) {
       navigate({
         pathname,
         search: search ? "?" + search : ""
@@ -667,13 +699,22 @@ function Home() {
     department(location.pathname, params.get("mode")))?.name ||
     (overview ? "Fresh" : modeFor(selectedCategory, service));
   const seller = params.get("seller");
+  const unified = overview && !seller && !department(location.pathname, params.get("mode"));
+  const marketplaceProducts = published.filter(p => Number(p.stock)>0 && (p.homepage === "Both" || p.homepage === (mobile ? "Mobile" : "Desktop")));
   const catalog = useMemo(() => {
+    if (seller && storefront) {
+      return published.filter(p =>
+        p.isPartner &&
+        String(p.storeId) === String(seller) &&
+        p.shelf === mode
+      );
+    }
     if (!storefront || searchQuery.trim()) return published;
     if (overview) return published.filter(p => p.shelf===mode &&
-      (p.homepage==="Both" || p.homepage===(mobile?"Mobile":"Desktop")))
+      (seller || p.homepage==="Both" || p.homepage===(mobile?"Mobile":"Desktop")))
       .sort((a,b)=>a.displayOrder-b.displayOrder);
     return published.filter(product => product.shelf === mode && serviceFor(product.category) === service);
-  }, [published, service, storefront, searchQuery, overview, mode, mobile]);
+  }, [published, service, storefront, searchQuery, overview, mode, mobile, seller]);
 
   const availableProducts = useMemo(() => {
     return catalog.filter(
@@ -781,7 +822,7 @@ function Home() {
       const matchesSubcategory = effectiveSubcategory.startsWith("group-")
         ? product.aisle === effectiveSubcategory.slice(6)
         : !effectiveSubcategory || String(product.subCategoryId?._id || product.subCategoryId) === effectiveSubcategory;
-      return (query || !seller || (product.isPartner && product.storeId === seller)) && matchesSearch && matchesCategory && matchesSubcategory;
+      return (!seller || (product.isPartner && product.storeId === seller)) && matchesSearch && matchesCategory && matchesSubcategory;
     });
 
     if (sort === "new") return matches.sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
@@ -869,7 +910,7 @@ function Home() {
   const cartQuantities = useMemo(() => {
     return new Map(
       cartItems.map((item) => [
-        String(item.id),
+        cartIdentity(item),
         Number(item.quantity),
       ])
     );
@@ -880,7 +921,7 @@ function Home() {
   ========================================= */
 
   const openProductDetails = (product) => {
-    navigate(`/product/${product.id}`, {
+    navigate(`/product/${product.id}${requestedStore ? "?seller="+encodeURIComponent(requestedStore) : ""}`, {
       state: { product },
     });
   };
@@ -891,6 +932,11 @@ function Home() {
 
   const addFromCard = (button, product) => {
     const controls = button.closest(".product-bottom");
+    if (
+      (product.requestedStoreId || null) !==
+      (requestedStore || null)
+    ) return;
+
     addToCart(product);
     if (!storefront || cartCount || !controls) return;
 
@@ -909,13 +955,14 @@ function Home() {
     const product = selected ? {...listing, image:selected.image, quantity:selected.unit, price:selected.price, oldPrice:0} : listing;
     const select = id => setPhotoIds(prev => ({...prev,[listing.id]:id}));
     const detailState = {product:listing, packId:selected?.id};
-    const quantity = cartQuantities.get(product.id) || 0;
+    const lineIdentity = cartIdentity(product);
+    const quantity = cartQuantities.get(lineIdentity) || 0;
     const discount = getDiscount(product);
     const stock = Number(product.stock);
 
     return (
       <article
-        className="organigo-product-card"
+        className="organigo-product-card product-card-v8"
         key={product.id}
       >
         <Link
@@ -934,7 +981,7 @@ function Home() {
             }
           }}
           onClick={event=>{if(Date.now()-Number(event.currentTarget.dataset.swipe)<350)event.preventDefault()}}
-          to={`/product/${product.id}`}
+          to={`/product/${product.id}${requestedStore ? "?seller="+encodeURIComponent(requestedStore) : ""}`}
           state={detailState}
           aria-label={`View ${product.name}`}
         >
@@ -964,21 +1011,21 @@ function Home() {
 
           <h3>
             <Link
-              to={`/product/${product.id}`}
+              to={`/product/${product.id}${requestedStore ? "?seller="+encodeURIComponent(requestedStore) : ""}`}
               state={detailState}
             >
               {product.name}
             </Link>
           </h3>
 
-          {typeof product.description === "string" && product.description.trim() && <p className="catalog-card-description">{product.description}</p>}
+          {/* MARKETPLACE_PRODUCT_V8 */}
           {storefront && <span className="shop-stock" data-low={stock<=3}>{stock <= 3 ? `Only ${stock} left` : "In stock"}</span>}
           <p className="product-unit" style={product.quantity?.includes?.(" | ") ? {whiteSpace:"normal",height:"auto",display:"block",lineHeight:1.45} : undefined}>
             {packLabel(product.quantity)}
             {selected?.cuttingPaise > 0 && <small className="cut-note">
               Includes &#8377;{selected.cuttingPaise / 100} {selected.unit.startsWith("Peeled") ? "peeling" : "cutting"}
             </small>}
-            {product.storeName && <small className="seller-label">{product.storeName}</small>}
+            {product.storeName && (product.isPartner || !storefront) && <small className="seller-label">{product.storeName}</small>}
           </p>
 
           <div className="product-bottom">
@@ -996,8 +1043,8 @@ function Home() {
             </div>
 
             {product.packs?.length ? (
-              <Link className="product-add-button pack-link" to={`/product/${product.id}`} state={detailState}>
-                Options
+              <Link className="product-add-button pack-link" to={`/product/${product.id}${requestedStore ? "?seller="+encodeURIComponent(requestedStore) : ""}`} state={detailState}>
+                {product.packs.length} options
               </Link>
             ) : quantity === 0 ? (
               <button
@@ -1014,7 +1061,7 @@ function Home() {
                   type="button"
                   aria-label={`Remove one ${product.name}`}
                   onClick={() =>
-                    decreaseQuantity(product.id)
+                    decreaseQuantity(lineIdentity)
                   }
                 >
                   −
@@ -1027,7 +1074,7 @@ function Home() {
                   disabled={quantity >= stock}
                   aria-label={`Add one ${product.name}`}
                   onClick={() =>
-                    increaseQuantity(product.id)
+                    increaseQuantity(lineIdentity)
                   }
                 >
                   +
@@ -1092,8 +1139,29 @@ function Home() {
   );
 
   const chooseLocation = () => window.dispatchEvent(new Event("organigoChooseDelivery"));
+  // PARTNER_CARDS_V12_2: only show stores with matching public catalogue items.
+  const renderPartnerCards = (dept, rows) => {
+    const ids = partnerStores(rows);
+    const stores = partnerDirectory.filter(store => ids.has(store.storeId));
+    if (!stores.length) return null;
+    const labels = {RESTAURANT:"Restaurant", GROCERY:"Grocery store", SUPERMARKET:"Supermarket", FRUIT_VEGETABLE:"Fresh produce", DAIRY:"Dairy", BAKERY:"Bakery", MALL:"Retail store", OTHER:"Local partner"};
+    return <section className="partner-v12" data-dept={dept} aria-label="Partner stores">
+      <h3>{{Fresh:"Fresh produce partners",Kitchen:"Partner hotels & restaurants",Mart:"Partner grocery stores"}[dept]}</h3>
+      <div className="partner-v12-grid">{stores.map(store => {
+        const items = rows.filter(p => p.isPartner && p.storeId === store.storeId);
+        const photos = [...new Set(items.map(p=>p.image).filter(Boolean))].slice(0,3);
+        return <Link className="partner-v12-card" key={store.storeId} to={department("/",dept).to+"?seller="+encodeURIComponent(store.storeId)}>
+          <div className="partner-v12-photos">{photos.length ? photos.map(src=><SafeImage key={src} src={src} alt="" preset="thumbnail"/>) : <Icon name="image"/>}</div>
+          <div className="partner-v12-copy"><small>{labels[store.businessType] || "Local partner"}</small><strong>{store.name}</strong><span>{[store.city,items.length+" available listings"].filter(Boolean).join(" · ")}</span><b>View store →</b></div>
+        </Link>;
+      })}</div>
+    </section>;
+  };
   const partners = partnerStores(availableProducts);
   const modeLink = department("/", mode).to;
+  const selectedStore = partnerDirectory.find(
+    store => String(store.storeId) === String(seller)
+  );
   const shelves = new Map();
   const groups = new Map();
   if (overview) for (const product of filteredProducts) {
@@ -1124,17 +1192,55 @@ function Home() {
 
   return (
     <>
-      <main data-shelf={storefront ? mode : undefined} className={storefront ? "organigo-home shop-front shop-v2" : "organigo-home"}>
+      <main data-shelf={storefront && !unified ? mode : undefined} className={storefront ? "organigo-home shop-front shop-v2" : "organigo-home"}>
 
         {storefront && browseOnly() && (
           <section className="area-notice" role="status">
             <div><strong>Delivery isn’t available here yet</strong>
-              <p>Browse our products. To order, choose an address in our Chaibasa delivery area.</p>
+              <p>Browse freely. Select a Chaibasa delivery address to order.</p>
             </div>
             <button type="button" onClick={chooseLocation}>Change location</button>
           </section>
         )}
+        {/* UNIFIED_MARKETPLACE_V4 */}
+        {unified ? <div className="unified-marketplace marketplace-premium">{/* MARKETPLACE_PREMIUM_V5 */}
+          <header className="um-intro"><span>{brand.name} / LOCAL MARKETPLACE</span><h1>Everything you need, closer to home.</h1><p>Fresh produce, local meals and everyday essentials.</p></header>
+          <nav className="um-departments" aria-label="Marketplace departments">
+            {modes.map(m => <button type="button" key={m.name} data-dept={m.name} onClick={()=>document.getElementById('um-'+m.name)?.scrollIntoView({behavior:'smooth',block:'start'})}>
+              {/* MARKETPLACE_CARDS_V6 */}
+              <div className="um-card-copy"><strong>{m.name}</strong><small>{{Fresh:"Naturally fresh",Kitchen:"Local flavours",Mart:"Everyday needs"}[m.name]}</small></div>
+              <div className="um-card-gallery" aria-hidden="true">
+                {(() => {
+                  const seen = new Set();
+                  const photos = marketplaceProducts.filter(p => p.shelf === m.name && p.image).filter(p => { const key = p.image; if(seen.has(key)) return false; seen.add(key); return true; }).slice(0,6).map(p => p.image);
+                  const fallback = {Fresh:["fruits","vegetables","fresh-cut","produce"],Kitchen:["school-tiffin","salads-juices","meals","drinks"],Mart:["staples","dairy","bakery","snacks"]}[m.name];
+                  for(const name of fallback) { if(photos.length >= 6) break; const path = "/categories/"+name+(["produce","meals","drinks"].includes(name)?".jpg":".webp"); if(!photos.includes(path)) photos.push(path); }
+                  return photos.map(src => <SafeImage key={src} src={src} alt="" preset="thumbnail" />);
+                })()}
+              </div>
+              <span className="um-card-action">{{Fresh:"Shop Fresh",Kitchen:"Order Food",Mart:"Shop Mart"}[m.name]} →</span>
+            </button>)}
+          </nav>
+          {loading ? <p role="status">Loading marketplace…</p> : error ? <div role="alert">{error} <button type="button" onClick={()=>{setLoading(true);loadProducts();}}>Retry</button></div> : modes.map(m=>{
+            const rows = marketplaceProducts.filter(p=>p.shelf===m.name);
+            const cats = new Map();
+            for(const p of rows) if(!cats.has(p.aisle || p.category)) cats.set(p.aisle || p.category,p);
+            const title = {Fresh:'Fresh from the Farm',Kitchen:'Kitchen, Restaurants & Hotels',Mart:'Your Everyday Essentials'}[m.name];
+            return <section key={m.name} id={'um-'+m.name} className="um-section" data-dept={m.name}>
+              <div className="um-heading"><div><small>{m.name}</small><h2>{title}</h2><p>{rows.length} products available</p></div><Link to={m.to}>View all →</Link></div>
+              {cats.size>0 && <div className="um-categories">{[...cats].map(([name,p])=>{
+                const q = new URLSearchParams({category:p.category});
+                const svc = serviceFor(p.category); if(svc!=='Grocery')q.set('service',svc);
+                if(name!==p.category)q.set('subcategory','group-'+name);
+                return <Link key={name} to={m.to+'?'+q.toString()}><SafeImage src={p.image || p.shelfPhoto} extras={[p.shelfPhoto,...(p.images || [])]} alt="" preset="thumbnail"/><strong>{name}</strong></Link>;
+              })}</div>}
+              {renderPartnerCards(m.name, rows)}
+              {rows.length ? <div className="um-products organigo-product-grid">{rows.slice(0,6).map(renderProductCard)}</div> : <p className="um-empty">Products are not available here yet.</p>}
+            </section>;
+          })}
+        </div> : <>
         {storefront && <nav className="shop-modes" aria-label="Shopping modes">
+          <Link to="/shop" onClick={()=>{setSearchQuery("");setSort("");window.dispatchEvent(new Event("organigoSearchReset"));}}>All departments</Link>
           {modes.map(item => <Link key={item.name} to={item.to} data-dept={item.name}
             aria-current={!searchQuery.trim() && item.name === mode ? "page" : undefined}
             onClick={() => { setSort(""); setSearchQuery(""); window.dispatchEvent(new Event("organigoSearchReset")); }}>
@@ -1142,8 +1248,22 @@ function Home() {
             {item.name}
           </Link>)}
         </nav>}
+        {seller && storefront && <section className="partner-storefront-v12">
+          <Link to={modeLink}>← All stores</Link>
+          <div className="partner-storefront-title">
+            <h1>{selectedStore?.name || "Partner store"}</h1>
+            <p>{selectedStore?.city || mode}</p>
+          </div>
+          <input
+            type="search"
+            aria-label="Search this store"
+            placeholder="Search products in this store"
+            value={searchQuery}
+            onChange={event => setSearchQuery(event.target.value)}
+          />
+        </section>}
         {overview && <>
-          {!mobile && <section className="department-feature">
+          {!seller && <section className="department-feature">
             <img className="department-scene" src={"/categories/" + photo + ".jpg"} alt="" fetchPriority="high" />
             <div className="department-copy">
               <span>{brand.name} &nbsp; / &nbsp; {mode}</span>
@@ -1161,18 +1281,38 @@ function Home() {
               </>}
             </div>
           </section>}
+          {!loading && !error && !seller && renderPartnerCards(mode, availableProducts)}
           {!loading && !error && partners.size > 0 && <nav className="shop-partners" aria-label="Partner stores">
             <strong>Partner stores</strong>
             <Link to={modeLink} aria-current={!seller}>All stores</Link>
             {[...partners].map(([id,name])=><Link key={id} aria-current={seller===id} to={modeLink+"?seller="+encodeURIComponent(id)}>{name}</Link>)}
           </nav>}
           {!loading && !error && groups.size > 0 && <section className="shop-aisles" id="shop-categories">
-            <div role="region" aria-label="Shop by category" tabIndex={0}>{[...groups].map(([name, sample]) => <button key={name} type="button" onClick={() => selectCategory(sample.category, sample.category !== name ? "group-"+name : "")}>
+            <h2 className="marketplace-category-title">Shop by category</h2><div role="region" aria-label="Shop by category" tabIndex={0}>{[...groups].map(([name, sample]) => <button key={name} type="button" onClick={() => selectCategory(sample.category, sample.category !== name ? "group-"+name : "")}>
               <CatalogPhoto category={name} photos={sample.shelfPhoto && !sample.shelfPhoto.startsWith("/categories/") ? [sample.shelfPhoto,sample.image] : tileNames.includes(name) ? [] : [sample.image,...(Array.isArray(sample.images) ? sample.images : [])]} />
               <span>{name}</span>
             </button>)}</div>
           </section>}
         </>}
+
+
+        {/* MARKETPLACE_COMPACT_V3 */}
+        {overview && !loading && !error && deal && (
+          <section className="marketplace-deals compact-deals" aria-label="Best deals">
+            <div className="marketplace-deals-heading">
+              <div><span className="marketplace-deal-label">SPECIAL OFFERS</span>
+              <h2>Big savings, fresh picks</h2></div>
+            </div>
+            <div className="compact-deals-grid">
+              {filteredProducts.filter(item => item.isOnOffer && !item.packs?.length && getDiscount(item)>0).sort((a,b)=>getDiscount(b)-getDiscount(a)).slice(0,6).map(item => (
+                <Link className="compact-deal" key={item.id} to={"/product/"+item.id} state={{product:item}}>
+                  <SafeImage src={item.image} extras={item.images} alt={item.name}/>
+                  <div className="compact-deal-copy"><span className="compact-discount">{getDiscount(item)}% OFF</span><strong>{item.name}</strong><small>{packLabel(item.quantity)}</small><div><b>₹{item.price}</b> <del>₹{item.oldPrice}</del></div><span className="compact-cta">View deal →</span></div>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* HERO BANNER */}
 
@@ -1368,7 +1508,10 @@ function Home() {
             </div>
           </section>
         )}
-        <div className={browsingMenu ? "category-browser catalog-shelf" : ""}>
+        <div className={browsingMenu ? "category-browser catalog-shelf" : overview && mobile ? "v10-department-layout" : ""}>
+          {overview && mobile && !loading && !error && groups.size>0 && <nav className="v10-category-rail" aria-label="Department categories">
+            {[...groups].map(([name,sample])=><button key={name} type="button" onClick={()=>selectCategory(sample.category,sample.category!==name?"group-"+name:"")}><SafeImage src={sample.image} extras={sample.images} alt="" preset="thumbnail"/><span>{name}</span></button>)}
+          </nav>}
           {browsingMenu && subcategories.length > 0 && <nav key={service + selectedCategory} className="category-sidebar" aria-label="Subcategories">
             {[{_id:"",name:"All",image:""}, ...subcategories].map(item => <button key={item._id} type="button"
               aria-pressed={effectiveSubcategory === String(item._id)}
@@ -1478,7 +1621,7 @@ function Home() {
                 {storefront && searchQuery.trim() && filteredProducts.length > 0 && sortControl}
               </div>}
 
-              {overview && !sort && shelves.size>0 ? [...shelves].map(([name,items])=>{
+              {overview && !mobile && !sort && shelves.size>0 ? [...shelves].map(([name,items])=>{
                 const sample=items[0];
                 return <section className="market-row" key={name}>
                   <div className="market-row-title">
@@ -1590,6 +1733,7 @@ function Home() {
             </div>
           ))}
         </section>}
+        </>}
       </main>
 
       {/* MOBILE FLOATING CART */}

@@ -130,7 +130,7 @@ router.patch(
           accountStatus: "ACTIVE",
         },
         { $set: { dutyStatus } },
-        { new: true, runValidators: true }
+        { returnDocument: "after", runValidators: true }
       );
 
       if (!updated) {

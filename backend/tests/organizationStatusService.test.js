@@ -34,7 +34,7 @@ for (const [action, from, to, active] of cases) {
           }
         });
 
-        assert.equal(options.new, true);
+        assert.equal(options.returnDocument, "after");
         assert.equal(options.runValidators, true);
 
         return {

@@ -356,7 +356,7 @@ router.patch("/:id/management-mode", run(async req => {
   const store = await Branch.findOneAndUpdate(
     { _id: req.params.id, isActive: true },
     { $set: { managementMode } },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   ).select("_id managementMode");
 
   if (!store) {

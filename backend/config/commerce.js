@@ -13,7 +13,20 @@ const oid = Schema.Types.ObjectId;
 const cartSchema = new Schema({
   userId: { type: oid, required:true, ref:"User" },
   scope: { type:String, required:true },
-  items: [{ _id:false, productId:oid, quantity:Number }],
+  items: [{
+    _id:false,
+    productId:oid,
+    quantity:Number,
+    storeId:{
+      type:String,
+      default:null,
+      validate:{
+        validator:value=>value==null ||
+          /^STR-[A-F0-9]{24}$/.test(value),
+        message:"Invalid seller ID."
+      }
+    }
+  }],
   imports: [String],
 }, { timestamps:true, optimisticConcurrency:true });
 cartSchema.index({ userId:1, scope:1 }, {unique:true});

@@ -38,13 +38,18 @@ test("Legacy stores default to team management",()=>{
   assert.equal(new Branch().managementMode,"TEAM");
 });
 
-test("Branch schema rejects invalid management mode",()=>{
+test("Branch schema rejects invalid management mode",async()=>{
   const branch = new Branch({
     managementMode:"INVALID"
   });
 
-  assert.ok(
-    branch.validateSync().errors.managementMode
+  await assert.rejects(
+    () => branch.validate(),
+    error => {
+      assert.equal(error.name,"ValidationError");
+      assert.ok(error.errors?.managementMode);
+      return true;
+    }
   );
 });
 

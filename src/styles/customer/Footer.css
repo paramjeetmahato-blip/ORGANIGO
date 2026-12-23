@@ -28,3 +28,26 @@
 .store-directory details a,.directory-cats button{padding:11px 0}
 .directory-end{display:grid;gap:4px;font-size:12px}
 }
+
+/* ORGANIGO_FOOTER_V11 */
+.store-directory{background:linear-gradient(145deg,#f4f8ee,#eaf4ee);border-top:2px solid #dce9d9}
+.store-directory .directory-inner{padding-top:22px;padding-bottom:22px}
+.store-directory .directory-intro img{width:140px;max-width:100%;height:auto;border-radius:8px}
+.store-directory .directory-intro strong{font:600 16px/1.4 var(--shop-font,system-ui);color:#285e43;max-width:none}
+.store-directory .directory-intro button{width:36px;height:36px;font-size:19px;background:#17613e}
+.store-directory summary{padding:11px 0;min-height:44px;box-sizing:border-box}
+.store-directory summary:after{display:grid;place-items:center;width:23px;height:23px;border-radius:7px;background:#dcebe0;color:#17613e;font-size:17px;line-height:1}
+.store-directory .directory-end{padding-top:12px;gap:6px}
+.store-directory a:focus-visible,.store-directory button:focus-visible,.store-directory summary:focus-visible{outline:2px solid #16823b;outline-offset:3px}
+@media(max-width:760px){
+.store-directory .directory-inner{width:92%;padding:15px 0 calc(72px + env(safe-area-inset-bottom))}
+.store-directory .directory-intro{gap:5px 10px}
+.store-directory .directory-intro img{width:116px}
+.store-directory .directory-intro strong{font-size:13px;max-width:none}
+.store-directory .directory-shortcuts{margin:12px 0;gap:7px}
+.store-directory .directory-shortcuts a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 2px;font-size:12px;min-height:54px;border:0;background:#dcecdf;color:#205b3a}
+.store-directory .directory-shortcuts a:nth-child(2){background:#ffead4;color:#854411}
+.store-directory .directory-shortcuts a:nth-child(3){background:#dfeaf8;color:#28537d}
+.store-directory .directory-folds details a,.store-directory .directory-cats button{padding:7px 0;font-size:13px}
+.store-directory .directory-end{font-size:11px}
+}

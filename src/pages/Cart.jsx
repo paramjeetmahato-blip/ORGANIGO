@@ -1,3 +1,7 @@
+import {
+  cartPayload,
+  cartIdentity
+} from "../utils/cartIdentity.mjs";
 import ShopIcon from "../components/ShopIcon";
 import { prepPhoto } from "../utils/prepPhotos.mjs";
 import { packLabel } from "../utils/packLabel.mjs";
@@ -679,7 +683,8 @@ function Cart() {
     }
 
     const orderItems = cartItems.map((item) => ({
-      productId: item.productId || item.id,
+      productId: cartPayload(item).productId,
+      storeId: cartPayload(item).storeId,
       quantity: Number(item.quantity),
     }));
 
@@ -910,7 +915,7 @@ function Cart() {
                 {(quote?.rows || cartItems).map((item) => (
                   <article
                     className="cart-item"
-                    key={item.id}
+                    key={cartIdentity(item)}
                   >
                     <div className="cart-product-image">
                       {item.image ? (
@@ -927,6 +932,12 @@ function Cart() {
 
                     <div className="cart-product-details">
                       <h2>{item.name}</h2>
+
+                      {item.storeName && (
+                        <div className="cart-seller-label">
+                          {item.storeName}
+                        </div>
+                      )}
 
                       <p className="cart-product-weight" style={{whiteSpace:"normal",height:"auto"}}>
                         {item.available===false?"Insufficient stock":packLabel(item.unit,item.quantity) || item.weight || "Available"}
@@ -948,7 +959,7 @@ function Cart() {
                       <button
                         type="button"
                         className="cart-remove-button"
-                        onClick={() => removeFromCart(item.id)}
+                        onClick={() => removeFromCart(cartIdentity(item))}
                       >
                         Remove
                       </button>
@@ -957,7 +968,7 @@ function Cart() {
                     <div className="cart-quantity-control">
                       <button
                         type="button"
-                        onClick={() => decreaseQuantity(item.id)}
+                        onClick={() => decreaseQuantity(cartIdentity(item))}
                         aria-label="Decrease quantity"
                       >
                         −
@@ -968,7 +979,7 @@ function Cart() {
                       <button
                         type="button"
                         disabled={item.stock!=null && item.quantity>=item.stock}
-                        onClick={() => increaseQuantity(item.id)}
+                        onClick={() => increaseQuantity(cartIdentity(item))}
                         aria-label="Increase quantity"
                       >
                         +

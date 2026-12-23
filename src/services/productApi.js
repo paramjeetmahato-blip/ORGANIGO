@@ -22,14 +22,17 @@ if (typeof window !== "undefined") {
   });
 }
 
-export function fetchPublicProducts() {
+export function fetchPublicProducts(storeId = null) {
   const headers=catalogHeaders();
-  const key=JSON.stringify(headers);
+  const key=JSON.stringify([headers,storeId]);
+  const params=new URLSearchParams();
+  if (!Object.keys(headers).length) params.set("browse","chaibasa");
+  if (storeId) params.set("storeId",storeId);
   if (pendingRequest && pendingLocation===key) return pendingRequest;
   pendingLocation=key;
 
   const request = fetch(
-    `${API_BASE_URL}/api/products${Object.keys(headers).length ? "" : "?browse=chaibasa"}`, {headers,cache:"no-store"}
+    `${API_BASE_URL}/api/products${params.size ? "?" + params.toString() : ""}`, {headers,cache:"no-store"}
   )
     .then(async response => {
       if (!response.ok) {

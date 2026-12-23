@@ -93,35 +93,29 @@ router.post("/", protect, authorize("customer"), async (req, res) => {
 
     // VALIDATE PRODUCT QUANTITIES
     commerce.check(items.length<=100,"Too many cart lines.");
-    const quantities = new Map();
+    const {normalizeSellerCart} =
+      require("../utils/normalizeSellerCart");
 
-    for (const item of items) {
-      const productId = String(item?.productId || "").toLowerCase();
-      const quantity = item?.quantity;
+    const {cartIdentity} =
+      require("../utils/cartIdentity");
 
-      if (
-        !/^[0-9a-fA-F]{24}$/.test(productId) ||
-        !Number.isInteger(quantity) ||
-        quantity < 1 ||
-        quantity > 100
-      ) {
-        return res.status(400).json({
-          success: false,
-          message: "Invalid product or quantity.",
-        });
-      }
+    let normalizedItems;
 
-      const totalQuantity = (quantities.get(productId) || 0) + quantity;
-
-      if (totalQuantity > 100) {
-        return res.status(400).json({
-          success: false,
-          message: "Maximum quantity per product is 100.",
-        });
-      }
-
-      quantities.set(productId, totalQuantity);
+    try {
+      normalizedItems = normalizeSellerCart(items);
+    } catch (error) {
+      return res.status(400).json({
+        success:false,
+        message:error.customerMessage || "Invalid cart."
+      });
     }
+
+    const quantities = new Map(
+      normalizedItems.map(item=>[
+        cartIdentity(item.productId,item.storeId),
+        item.quantity
+      ])
+    );
 
     let savedOrder, savedOrders;
 
@@ -285,7 +279,7 @@ router.post("/", protect, authorize("customer"), async (req, res) => {
       commerce.check(req.body.scope===shop.scope && Number.isInteger(req.body.version),"Refresh your cart before checkout.");
       const cart=await commerce.Cart.findOne(lookup).session(session);
       commerce.check(cart && cart.items.length && cart.items.length===quantities.size &&
-        cart.items.every(i=>quantities.get(String(i.productId))===i.quantity),"Your cart changed. Review your items.");
+        cart.items.every(i=>quantities.get(cartIdentity(i.productId,i.storeId))===i.quantity),"Your cart changed. Review your items.");
       const plan=await require("../config/marketplace").quote(cart.items,shop,orderLocation,req.body.extras,session,user._id);
       const split=plan.groups.length>1;
       commerce.check(!online || !split,"Select cash on delivery for multiple stores.");

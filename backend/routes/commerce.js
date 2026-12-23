@@ -1,5 +1,7 @@
 const fresh=require("../config/freshPacks");
 const market=require("../config/marketplace");
+const {normalizeSellerCart}=require("../utils/normalizeSellerCart");
+const {cartIdentity}=require("../utils/cartIdentity");
 const router=require("express").Router();
 const mongoose=require("mongoose");
 const {protect,authorize}=require("../middleware/auth");
@@ -44,7 +46,7 @@ router.post("/cart/validate",run(async req=>{
 router.use(protect);
 const customer=authorize("customer");
 async function existingCartItems(items){
-  const entries=normalize(items);
+  const entries=normalizeSellerCart(items);
   if(!entries.length) return [];
   const products=await Product.find({
     _id:{$in:entries.map(i=>i.productId)}
@@ -58,7 +60,7 @@ async function current(req){
   const shop=await store();
   const filter={scope:shop.scope,userId:req.user.userId};
   const cart=await Cart.findOne(filter) || await Cart.findOneAndUpdate(filter,
-    {$setOnInsert:{...filter,__v:0}},{new:true,upsert:true});
+    {$setOnInsert:{...filter,__v:0}},{returnDocument: "after",upsert:true});
   const remaining=await existingCartItems(cart.items);
   if(remaining.length!==cart.items.length){
     cart.items=remaining;
@@ -87,7 +89,10 @@ router.put("/cart",customer,run(async req=>{
   const next=await existingCartItems(mergeId?[...cart.items,...items]:items);
   const rows=await market.cartLines(next,shop,market.locationFromHeaders(req));
   for(const row of rows){
-    const previous=cart.items.find(i=>String(i.productId)===row.id);
+    const previous=cart.items.find(i=>
+      cartIdentity(i.productId,i.storeId)===
+      cartIdentity(row.productId,row.requestedStoreId)
+    );
     check(mergeId || row.available || previous?.quantity>=row.quantity,"Not enough stock for "+row.name);
   }
   cart.items=next;

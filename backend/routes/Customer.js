@@ -125,7 +125,7 @@ router.put("/profile", authenticateCustomer, async (req, res) => {
         },
       },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       }
     ).select(
@@ -261,7 +261,7 @@ router.post(
         },
         {
           upsert: true,
-          new: true,
+          returnDocument: "after",
           runValidators: true,
         }
       );

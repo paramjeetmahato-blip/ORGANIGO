@@ -38,10 +38,10 @@ function choose(options, quantity) {
     a.distance-b.distance || a.price-b.price || a.scope.localeCompare(b.scope))[0];
 }
 
-async function resolve(products,shop,point,quantities,session=null) {
-  if (!validLocation(point)) return null;
+async function resolve(products,shop,point,quantities,session=null,storeId=null,discovery=false) {
+  if (!validLocation(point)) return storeId ? [] : null;
   const branches=(await published(session)).filter(b=>String(b._id)!==String(shop.branch?._id));
-  if (!branches.length) return null;
+  if (!branches.length) return storeId ? [] : null;
   const settings=await commerce.delivery(shop,session);
   const distance=(lat,lng)=>calculateDistance(lat,lng,point.latitude,point.longitude);
   const mainKm=distance(settings.hubLatitude,settings.hubLongitude);
@@ -53,12 +53,15 @@ async function resolve(products,shop,point,quantities,session=null) {
   }
   const choices=new Map(products.map(p=>[String(p._id),[]]));
   if (!settings.isDeliveryActive) return [];
-  if (mainKm<=settings.deliveryRadiusKm) {
+  if (!discovery && !storeId && mainKm<=settings.deliveryRadiusKm) {
     for (const p of await commerce.catalog(products,shop,session))
       choices.get(String(p._id)).push({scope:shop.scope,branch:shop.branch,price:p.price,stock:p.stock,distance:mainKm,product:p});
   }
   const nearby=branches.map(b=>({...b,km:distance(b.location.latitude,b.location.longitude)}))
-    .filter(b=>b.km<=b.deliveryRadiusKm);
+    .filter(b=>b.km<=b.deliveryRadiusKm &&
+      (!discovery || b.branchType==="PARTNER") &&
+      (!storeId || (b.branchType==="PARTNER" &&
+      businessId("store",b._id)===storeId)));
   if (nearby.length) {
     const filter={isActive:true,variantId:null,productId:{$in:[...byParent.keys()]},
       branchId:{$in:nearby.map(b=>b._id)}};
@@ -78,6 +81,25 @@ async function resolve(products,shop,point,quantities,session=null) {
       }
     }
   }
+  // PARTNER_DISCOVERY_V1
+  if (discovery) {
+    return products.flatMap(p=>{
+      const id=String(p._id);
+
+      return choices.get(id)
+        .filter(c=>c.stock>0 &&
+          c.branch?.branchType==="PARTNER")
+        .map(c=>({
+          productId:id,
+          storeId:c.scope,
+          categoryId:p.categoryId,
+          category:p.category,
+          image:p.image || p.images?.[0] || "",
+          stock:c.stock
+        }));
+    });
+  }
+
   return products.flatMap(p=>{
     const id=String(p._id);
     const best=choose(choices.get(id).filter(c=>!quantities.size||!c.product?.packs),quantities.get(id)||1);
@@ -88,12 +110,114 @@ async function resolve(products,shop,point,quantities,session=null) {
   });
 }
 
-async function catalog(products,shop,point) {
+async function discoverPartners(products,shop,point) {
+  if (!validLocation(point)) return [];
+
+  return (await resolve(
+    products,shop,point,new Map(),
+    null,null,true
+  )) ?? [];
+}
+
+async function catalog(products,shop,point,storeId=null) {
+  if (storeId) {
+    return (await resolve(products,shop,point,new Map(),null,storeId)) ?? [];
+  }
   if (!point) return commerce.catalog(products,shop);
   return (await resolve(products,shop,point,new Map())) ?? commerce.catalog(products,shop);
 }
 
 async function selected(items,shop,point,session) {
+  const {sellerCartGroups}=require("../utils/sellerCartGroups");
+  const groups=sellerCartGroups(items);
+  const pinned=groups.some(g=>g.storeId);
+
+  if (!groups.length) return null;
+
+  // Preserve the legacy automatic allocation path.
+  if (!pinned) {
+    return selectedLegacy(items,shop,point,session);
+  }
+
+  const resolved=[];
+
+  for (const group of groups) {
+    const quantities=new Map(
+      group.items.map(i=>[i.productId,i.quantity])
+    );
+
+    const products=await fresh.products(
+      [...quantities.keys()],session
+    );
+
+    const result=validLocation(point)
+      ? await resolve(
+          products,shop,point,quantities,
+          session,group.storeId
+        )
+      : [];
+
+    const lookup=new Map(
+      (result||[]).map(p=>[String(p._id),p])
+    );
+
+    for (const item of group.items) {
+      resolved.push({
+        item,
+        product:lookup.get(item.productId)
+      });
+    }
+  }
+
+  // Combine inventory consumption across all seller groups.
+  const needed=new Map();
+
+  for (const {item,product:p} of resolved) {
+    if (!p) continue;
+
+    const key=p.storeId+"/"+(p.rawProductId||item.productId);
+    const amount=item.quantity*(p.rawProductId?p.rawGrams:1);
+
+    needed.set(key,(needed.get(key)||0)+amount);
+  }
+
+  return resolved.map(({item,product:p})=>{
+    const {productId,quantity,storeId}=item;
+
+    const key=p
+      ? p.storeId+"/"+(p.rawProductId||productId)
+      : "";
+
+    const capacity=p
+      ? (p.rawProductId?p.rawAvailable:p.stock)
+      : 0;
+
+    const available=Boolean(
+      p &&
+      (!storeId || p.storeId===storeId) &&
+      p.stock>=quantity &&
+      needed.get(key)<=capacity
+    );
+
+    return {
+      productId,
+      id:productId,
+      quantity,
+      available,
+      stock:p?.stock||0,
+      name:p?.name||"Unavailable at selected store",
+      unit:p?.unit,
+      image:p?.image,
+      ...fresh.packPrice(p,quantity),
+      requestedStoreId:storeId,
+      storeId:p?.storeId||storeId,
+      storeName:p?.storeName,
+      sourceBranch:p?.sourceBranch
+    };
+  });
+}
+
+async function selectedLegacy(items,shop,point,session) {
   const entries=commerce.normalize(items);
   if (!entries.length || !validLocation(point)) return null;
   const quantities=new Map(entries.map(i=>[i.productId,i.quantity]));
@@ -142,7 +266,7 @@ function combine(groups) {
   }
   const planId=createHash("sha256").update(JSON.stringify(groups.map(g=>[g.store.code,
     g.rows.map(r=>r.rawProductId?[r.id,r.quantity,r.price,r.rawGrams,r.cuttingPaise,r.minutes]:[r.id,r.quantity,r.price]),g.charges]))).digest("hex");
-  return {groups,charges,planId,rows:groups.flatMap(g=>g.rows),distance:Math.max(...groups.map(g=>g.distance)),
+  return {groups,charges,planId,rows:groups.flatMap(g=>g.displayRows || g.rows),distance:Math.max(...groups.map(g=>g.distance)),
     store:groups.length===1?groups[0].store:{name:groups.length+" separate deliveries"}};
 }
 
@@ -162,8 +286,18 @@ async function quote(items,shop,point,extras={},session=null,userId=null) {
     check(Number.isSafeInteger(tip)&&tip>=0&&tip<=100000,"Invalid delivery tip.");
     const share=Math.floor(tip/batches.length)+(index<tip%batches.length?1:0);
     const group=await commerce.quote(batch,source,point,{...extras,tip:share,donation:index?0:extras?.donation},session,firstOrder && batches.length===1);
+    // SELLER_QUOTE_IDENTITY_V2
+    const {allocateQuoteRows} =
+      require("../utils/allocateQuoteRows");
+
+    group.displayRows = allocateQuoteRows(
+      batch,
+      group.rows,
+      group.store
+    );
+
     groups.push(group);
   }
   return combine(groups);
 }
-module.exports={published,locationFromHeaders,catalog,cartLines,quote,combine,choose,groupLines};
+module.exports={discoverPartners,published,locationFromHeaders,catalog,cartLines,quote,combine,choose,groupLines};

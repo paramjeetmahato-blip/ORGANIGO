@@ -36,7 +36,7 @@ function setup(t, options = {}) {
         version
       );
 
-      assert.equal(config.new, true);
+      assert.equal(config.returnDocument, "after");
       assert.equal(config.runValidators, true);
       assert.equal(config.timestamps, false);
 

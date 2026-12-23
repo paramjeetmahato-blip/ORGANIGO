@@ -59,7 +59,7 @@ async function updateStoreProfile(id, body) {
       }
     },
     {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
       timestamps: false
     }

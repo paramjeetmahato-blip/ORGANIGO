@@ -1,3 +1,4 @@
+import { bindSelectedSeller } from "../utils/selectedSeller.mjs";
 import ShopIcon from "../components/ShopIcon";
 import { prepPhoto, photoChoices } from "../utils/prepPhotos.mjs";
 import { packLabel } from "../utils/packLabel.mjs";
@@ -10,9 +11,14 @@ import { useNavigate, useParams, useLocation } from "react-router-dom";
 
 import API_BASE_URL from "../services/api";
 import { useCart } from "../context/CartContext";
+import { cartIdentity } from "../utils/cartIdentity.mjs";
 
 import "../styles/customer/ProductDetails.css";
+import "../styles/customer/MobileShoppingV9.css";
+import "../styles/customer/ShoppingV10.css";
 import ProductImageGallery from "../components/ProductImageGallery";
+
+import { shelfFor } from '../utils/storeCatalog';
 
 const API_URL = `${API_BASE_URL}/api/products`;
 
@@ -91,6 +97,8 @@ function ProductDetails() {
 
   const navigate = useNavigate();
   const location = useLocation();
+  const requestedStore =
+    new URLSearchParams(location.search).get("seller");
 
   const {
     cartItems,
@@ -99,11 +107,18 @@ function ProductDetails() {
     decreaseQuantity,
   } = useCart();
 
-  const [listing, setProduct] = useState(null);
+  const [loadedListing, setProduct] = useState(null);
+
+  const listing =
+    loadedListing?.id === String(productId) &&
+    (loadedListing?.requestedStoreId || null) ===
+      (requestedStore || null)
+      ? loadedListing
+      : null;
   const [choice, setChoice] = useState(location.state?.packId || "");
   const photos = photoChoices(listing);
   const pack=listing?.packs?.find(p=>p.id===choice) || listing?.packs?.[0];
-  const product=useMemo(()=>pack ? normalizeProduct({...listing,...pack,image:prepPhoto(listing,pack),_id:pack.id,productId:pack.id,originalPrice:0}) : listing,[listing,pack]);
+  const product=useMemo(()=>pack ? normalizeProduct({...listing,...pack,image:prepPhoto(listing,pack),_id:pack.id,productId:pack.id,requestedStoreId:listing.requestedStoreId,originalPrice:0}) : listing,[listing,pack]);
 
   const [allProducts, setAllProducts] = useState([]);
 
@@ -129,18 +144,31 @@ function ProductDetails() {
     const loadProducts = async () => {
       try {
         setLoading(true);
+        setAllProducts([]);
+        setChoice(location.state?.packId || "");
         setError("");
 
 
         // Use product passed from Home if available
-        if (routeProduct?.id === String(productId)) {
+        if (!requestedStore && routeProduct?.id === String(productId)) {
           setProduct(routeProduct);
         } else {
           setProduct(null);
         }
 
         const headers = catalogHeaders();
-        const response = await fetch(Object.keys(headers).length ? API_URL : API_URL + "?browse=chaibasa", {
+        const params = new URLSearchParams();
+
+        if (!Object.keys(headers).length) {
+          params.set("browse","chaibasa");
+        }
+
+        if (requestedStore) {
+          params.set("storeId",requestedStore);
+        }
+
+        const response = await fetch(
+          API_URL + (params.size ? "?"+params.toString() : ""), {
           method: "GET",
           headers,
           signal: controller.signal,
@@ -155,8 +183,18 @@ function ProductDetails() {
         const products = extractProducts(data);
 
         const normalizedProducts = products
-          .filter((item) => item && item.isActive !== false)
+          .filter(item =>
+            item &&
+            item.isActive !== false &&
+            (!requestedStore ||
+              (item.isPartner &&
+               item.storeId === requestedStore))
+          )
+          .map(item => bindSelectedSeller(item, requestedStore))
+          .filter(Boolean)
           .map(normalizeProduct);
+
+        if (controller.signal.aborted) return;
 
         setAllProducts(normalizedProducts);
 
@@ -166,17 +204,17 @@ function ProductDetails() {
 
         if (foundProduct) {
           setProduct(foundProduct);
-        } else if (routeProduct?.id === String(productId)) {
+        } else if (!requestedStore && routeProduct?.id === String(productId)) {
           setProduct(routeProduct);
         } else {
           throw new Error("Product not found.");
         }
       } catch (err) {
-        if (err.name === "AbortError") return;
+        if (controller.signal.aborted || err.name === "AbortError") return;
 
         console.error("Product Details Error:", err);
 
-        if (routeProduct?.id === String(productId)) {
+        if (!requestedStore && routeProduct?.id === String(productId)) {
           setProduct(routeProduct);
         } else {
           setError(err.message);
@@ -193,7 +231,7 @@ function ProductDetails() {
     return () => {
       controller.abort();
     };
-  }, [productId, retryCount, location.state]);
+  }, [productId, retryCount, location.state, requestedStore]);
 
   // =====================================
   // GET CART QUANTITY
@@ -201,7 +239,7 @@ function ProductDetails() {
 
   const getCartQuantity = (productItem) => {
     const cartProduct = cartItems.find(
-      (item) => String(item.id) === String(productItem.id)
+      (item) => cartIdentity(item) === cartIdentity(productItem)
     );
 
     return Number(cartProduct?.quantity || 0);
@@ -273,6 +311,8 @@ function ProductDetails() {
       )
     : 0;
 
+  // DEPARTMENT_ACTION_V13
+  const isKitchen = Boolean(product && shelfFor(String(product.category || ''),product.department)==='Kitchen');
   const outOfStock = product
     ? product.stock <= 0
     : true;
@@ -298,13 +338,13 @@ function ProductDetails() {
 
     if (getCartQuantity(product) >= product.stock) return;
 
-    increaseQuantity(product.id);
+    increaseQuantity(cartIdentity(product));
   };
 
   const handleDecrease = () => {
     if (!product) return;
 
-    decreaseQuantity(product.id);
+    decreaseQuantity(cartIdentity(product));
   };
 
   // =====================================
@@ -323,11 +363,11 @@ function ProductDetails() {
   const handleSimilarIncrease = (item) => {
     if (getCartQuantity(item) >= item.stock) return;
 
-    increaseQuantity(item.id);
+    increaseQuantity(cartIdentity(item));
   };
 
   const handleSimilarDecrease = (item) => {
-    decreaseQuantity(item.id);
+    decreaseQuantity(cartIdentity(item));
   };
 
   // =====================================
@@ -335,7 +375,7 @@ function ProductDetails() {
   // =====================================
 
   const openSimilarProduct = (item) => {
-    navigate(`/product/${item.id}`, {
+    navigate(`/product/${item.id}${requestedStore ? "?seller="+encodeURIComponent(requestedStore) : ""}`, {
       state: { product: item },
     });
 
@@ -477,11 +517,17 @@ function ProductDetails() {
             </p>
 
               {pack && <fieldset className="fresh-options">
-                <legend>Choose weight &amp; preparation</legend>
-                {listing.packs.map(option=><label key={option.id}>
-                  <input type="radio" name="pack" checked={pack.id===option.id} onChange={()=>setChoice(option.id)}/>
-                  <span>{option.unit.replace("1000 g","1 kg")}</span><strong>₹{formatPrice(option.price)}</strong>
-                </label>)}
+                <legend>Choose your option</legend>
+                <div className="v9-prep-group" role="group" aria-label="Preparation">
+                  {[...new Set(listing.packs.map(p=>p.unit.includes('/')?p.unit.split('/')[0].trim():'Standard'))].map(prep=>{
+                    const group=listing.packs.filter(p=>(p.unit.includes('/')?p.unit.split('/')[0].trim():'Standard')===prep);
+                    const active=group.some(p=>p.id===pack.id);
+                    return <button type="button" key={prep} aria-pressed={active} onClick={()=>{if(!active)setChoice(group.find(p=>p.unit.split('/').at(-1).trim()===pack.unit.split('/').at(-1).trim())?.id || group[0].id)}}>{prep}</button>;
+                  })}
+                </div>
+                <div className="v9-weight-group" role="group" aria-label="Pack size">
+                  {listing.packs.filter(p=>(p.unit.includes('/')?p.unit.split('/')[0].trim():'Standard')===(pack.unit.includes('/')?pack.unit.split('/')[0].trim():'Standard')).map(option=><button type="button" key={option.id} aria-pressed={pack.id===option.id} onClick={()=>setChoice(option.id)}><span>{option.unit.split('/').at(-1).trim().replace("1000 g","1 kg")}</span><strong>₹{formatPrice(option.price)}</strong></button>)}
+                </div>
                 {pack.bulkMin>0 && <small>Save ₹{formatPrice(pack.bulkOffPaise/100)} per pack on {pack.bulkMin}+ of this option</small>}
                 {pack.minutes>0 && <small>Preparation time {pack.minutes} min</small>}
                 {pack.cuttingPaise>0 && <small>Includes ₹{formatPrice(pack.cuttingPaise/100)} {pack.unit.startsWith("Peeled")?"peeling":"cutting"} per pack</small>}
@@ -581,12 +627,18 @@ function ProductDetails() {
 
               )}
 
-              <button
-                className="product-go-cart" hidden={!cartItems.length}
-                onClick={() => navigate("/cart")}
-              >
-                View cart
-              </button>
+              {isKitchen && !outOfStock && (
+                <button type="button" className="product-go-cart kitchen-order-now"
+                  onClick={() => {
+                    if (!product || outOfStock) return;
+                    if (getCartQuantity(product) === 0) handleAddToCart();
+                    navigate('/cart');
+                  }}>Order Now</button>
+              )}
+              {(!isKitchen || outOfStock) && cartItems.length > 0 && (
+                <button type="button" className="product-go-cart"
+                  onClick={() => navigate('/cart')}>View Cart</button>
+              )}
 
             </div>
 
@@ -599,7 +651,7 @@ function ProductDetails() {
             {/* DELIVERY INFORMATION */}
 
             <section className="pack-facts">
-              <details open>
+              <details>
                 <summary>Product details</summary>
                 {pack && <p>{product.name} &middot; {pack.unit.replace("1000 g","1 kg")}. {{
                   Whole:"Supplied whole. Wash before use.",

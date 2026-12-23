@@ -89,7 +89,7 @@ function install(router,{
         $set:{paymentStatus:"Paid", paidAt:new Date(), collectedBy:req.user.userId,
           paymentReference:"COD-"+randomUUID()},
         $inc:{__v:1}
-      }, {new:true,runValidators:true}).select("orderId paymentReference");
+      }, {returnDocument: "after",runValidators:true}).select("orderId paymentReference");
       if (!updated) return res.status(409).json({message:"Only delivered, unpaid COD orders can be collected."});
       res.json({success:true,message:"Cash recorded for "+updated.orderId,receipt:updated.paymentReference});
     } catch {res.status(500).json({message:"Could not record cash. Refresh and check the receipt."});}

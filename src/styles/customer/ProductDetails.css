@@ -1197,3 +1197,7 @@
 .fresh-options label:has(:checked) {background:#f2f8ee;border-color:var(--brand-primary,#16823b)}
 .fresh-options input {accent-color:var(--brand-primary,#16823b);width:18px;height:18px}
 .fresh-options small {color:#42604d}
+
+/* V13 kitchen action */
+.product-detail-actions .kitchen-order-now {background:#c65312;color:#fff;border:1px solid #c65312;border-radius:10px;min-height:44px;font-weight:700;flex:1;}
+.product-detail-actions .kitchen-order-now:hover {background:#a9440d;}

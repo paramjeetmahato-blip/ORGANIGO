@@ -1,0 +1,406 @@
+/* ORGANIGO Marketplace — Department visual system */
+
+#root .shop-front[data-shelf="Fresh"] {
+  --market-accent: #16823b;
+  --market-soft: #eaf8d9;
+  --market-highlight: #c9f36e;
+}
+
+#root .shop-front[data-shelf="Kitchen"] {
+  --market-accent: #b94c12;
+  --market-soft: #fff0df;
+  --market-highlight: #ffd36b;
+}
+
+#root .shop-front[data-shelf="Mart"] {
+  --market-accent: #245ba5;
+  --market-soft: #eaf3ff;
+  --market-highlight: #ffe078;
+}
+
+/* Promotional banner */
+
+#root .shop-front .department-feature {
+  border-radius: 20px;
+  box-shadow: 0 8px 24px #183b2514;
+}
+
+#root .shop-front .department-copy a {
+  background: var(--market-highlight, #c9f36e);
+  font-weight: 800;
+}
+
+#root .shop-front .department-copy strong {
+  color: var(--market-highlight, #c9f36e);
+  font-size: 25px;
+}
+
+/* Colourful categories */
+
+#root .shop-front .shop-aisles button {
+  background: var(--market-soft, #eef7e8);
+  border: 1px solid #0000000c;
+  transition: background .2s, border-color .2s;
+}
+
+#root .shop-front .shop-aisles button:nth-child(even) {
+  background: #fff3df;
+}
+
+#root .shop-front .shop-aisles button:hover {
+  border-color: var(--market-accent, #16823b);
+}
+
+/* Product collections */
+
+#root .shop-front #shop-products .market-row {
+  background: linear-gradient(
+    180deg,
+    var(--market-soft, #eef7e8),
+    #ffffff 190px
+  );
+  border: 1px solid #00000008;
+  border-radius: 18px;
+  padding: 18px;
+  box-sizing: border-box;
+}
+
+#root .shop-front #shop-products .market-row-title h3 {
+  font-weight: 800;
+  letter-spacing: -.5px;
+}
+
+/* Premium product cards */
+
+#root .shop-front #shop-products .organigo-product-card {
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #172e231c;
+  box-shadow: 0 3px 10px #183b2508;
+  transition: box-shadow .2s, border-color .2s;
+}
+
+#root .shop-front #shop-products .organigo-product-card:hover {
+  border-color: var(--market-accent, #16823b);
+  box-shadow: 0 8px 20px #183b2514;
+}
+
+#root .shop-front #shop-products .product-details h3 {
+  font-weight: 750;
+}
+
+#root .shop-front .shop-saving {
+  display: inline-block;
+  background: #e5f6d7;
+  color: #205b19;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 7px;
+  border-radius: 5px;
+}
+
+#root .shop-front #shop-products .product-add-button {
+  background: var(--market-soft, #eef7e8);
+  color: var(--market-accent, #16823b);
+  border: 1px solid var(--market-accent, #16823b);
+  font-weight: 800;
+}
+
+/* Partner navigation */
+
+#root .shop-front .shop-partners {
+  padding: 12px;
+  background: var(--market-soft, #eef7e8);
+  border-radius: 14px;
+}
+
+#root .shop-front .shop-partners a {
+  background: #fff;
+  font-weight: 700;
+}
+
+#root .shop-front .shop-partners a[aria-current="true"] {
+  background: var(--market-accent, #16823b);
+  color: #fff;
+}
+
+/* Mobile promotional experience */
+
+@media (max-width: 760px) {
+  #root .shop-front .department-feature {
+    display: flex;
+    min-height: 165px;
+    border-radius: 14px;
+    margin: 6px 0 12px;
+  }
+
+  #root .shop-front .department-copy {
+    width: 76%;
+    padding: 16px;
+  }
+
+  #root .shop-front .department-copy > span {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
+  #root .shop-front .department-copy h1 {
+    font-size: clamp(20px, 5.8vw, 28px);
+    margin: 6px 0;
+  }
+
+  #root .shop-front .department-copy p {
+    font-size: 12px;
+    margin-bottom: 10px;
+  }
+
+  #root .shop-front .department-copy strong {
+    font-size: 18px;
+  }
+
+  #root .shop-front .department-copy a {
+    font-size: 12px;
+    min-height: 36px;
+    padding: 0 14px;
+  }
+
+  #root .shop-front .department-feature::before {
+    background: linear-gradient(
+      90deg, var(--tone) 35%, transparent 110%
+    );
+  }
+
+  #root .shop-front #shop-products .market-row {
+    padding: 9px;
+    border-radius: 13px;
+  }
+
+  #root .shop-front #shop-products .product-details {
+    padding: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #root .shop-front * {
+    transition: none !important;
+  }
+}
+
+/* MARKETPLACE_PHASE_2 */
+
+/* Best deals */
+
+#root .shop-front .marketplace-deals {
+  margin: 18px auto;
+  padding: 20px;
+  border-radius: 20px;
+  background: linear-gradient(
+    120deg, #fff0c2, #fff8e9 55%, #ffe2b9
+  );
+  border: 1px solid #f3d79b;
+}
+
+.marketplace-deals-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.marketplace-deal-label {
+  display: inline-block;
+  color: #9a3412;
+  background: #ffdb8a;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.marketplace-deals-heading h2 {
+  margin: 7px 0 3px;
+  color: #713510;
+  font-size: 25px;
+  font-weight: 850;
+}
+
+.marketplace-deals-heading p {
+  margin: 0;
+  font-size: 13px;
+  color: #855b32;
+}
+
+.marketplace-deal-bolt {
+  color: #d97706;
+  background: #fff8e7;
+  border-radius: 50%;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+}
+
+.marketplace-deals-grid {
+  display: grid;
+  grid-template-columns: repeat(6,minmax(0,1fr));
+  gap: 12px;
+}
+
+#root .marketplace-deals-grid .organigo-product-card {
+  min-width: 0;
+  width: 100%;
+  background: #fff;
+  border: 1px solid #efcf96;
+  border-radius: 14px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+#root .shop-front .fresh-tag {
+  background: #f97316;
+  color: #fff;
+  font-weight: 800;
+  border-radius: 6px;
+  padding: 5px 8px;
+}
+
+#root .marketplace-deals-grid .shop-saving {
+  background: #e4f7d6;
+  color: #166534;
+}
+
+/* Cart SVG compatibility */
+
+#root .header-cart .basket-symbol {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+#root .header-cart svg.basket-line {
+  display: block !important;
+  width: 24px !important;
+  height: 24px !important;
+  min-width: 24px;
+  min-height: 24px;
+  flex-shrink: 0;
+  visibility: visible;
+  opacity: 1;
+  stroke: currentColor;
+}
+
+/* Mobile layout */
+
+@media (max-width: 760px) {
+
+  #root .shop-front .area-notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  #root .shop-front .area-notice > div {
+    flex: 1;
+    min-width: 0;
+  }
+
+  #root .shop-front .area-notice strong {
+    font-size: 12px;
+  }
+
+  #root .shop-front .area-notice p {
+    font-size: 10px;
+    line-height: 1.4;
+    margin: 3px 0 0;
+  }
+
+  #root .shop-front .area-notice button {
+    flex-shrink: 0;
+    font-size: 10px;
+    padding: 8px;
+    min-height: 34px;
+  }
+
+  #root .shop-front .department-feature {
+    display: flex !important;
+    min-height: 165px;
+  }
+
+  #root .shop-front .marketplace-deals {
+    padding: 12px;
+    margin: 12px 0;
+    border-radius: 14px;
+  }
+
+  .marketplace-deals-heading h2 {
+    font-size: 19px;
+  }
+
+  .marketplace-deals-heading p {
+    font-size: 11px;
+  }
+
+  .marketplace-deals-grid {
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap: 9px;
+  }
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  .marketplace-deals-grid {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+  }
+}
+
+
+/* MARKETPLACE_COMPACT_V3 */
+#root .shop-front .compact-deals{padding:14px 16px;margin:14px 0;background:linear-gradient(110deg,#fff0c7,#fff9ed);border-radius:18px}
+#root .compact-deals .marketplace-deals-heading{margin-bottom:10px}
+#root .compact-deals .marketplace-deals-heading h2{font-size:20px;margin:5px 0 0}
+.compact-deals-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:10px}
+#root .compact-deal{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px;align-items:center;padding:10px;background:white;border:1px solid #f1d7a0;border-radius:14px;text-decoration:none;color:#173c2a;min-width:0}
+#root .compact-deal :is(img,.product-placeholder){width:100%;height:110px;object-fit:contain;border-radius:10px;background:#fff}
+.compact-deal-copy{display:grid;gap:5px;min-width:0}
+.compact-deal-copy strong{font-size:15px}.compact-deal-copy small{font-size:11px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.compact-discount{justify-self:start;background:#c2410c;color:white;padding:4px 7px;border-radius:6px;font-size:11px;font-weight:800}
+.compact-deal-copy b{font-size:19px;color:#166534}.compact-deal-copy del{font-size:12px;color:#64748b}.compact-cta{font-size:12px;font-weight:800;color:#166534}
+#root .shop-front .shop-aisles{margin:16px 0}
+#root .shop-front .marketplace-category-title{font-size:20px;margin:0 0 10px;color:#173c2a}
+#root .shop-front .shop-aisles>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;overflow:visible}
+#root .shop-front .shop-aisles button{display:flex;flex-direction:column;justify-content:center;text-align:center;gap:7px;min-height:115px;padding:10px;border:1px solid #dcebd8;background:#edf8e6;border-radius:16px;font-size:14px}
+#root .shop-front .shop-aisles button:nth-child(3n+2){background:#fff0df;border-color:#f4dfc5}
+#root .shop-front .shop-aisles button:nth-child(3n){background:#e8f5f3;border-color:#cfe9e4}
+#root .shop-front .shop-aisles button :is(img,.catalog-photo,.product-placeholder){width:66px;height:66px;object-fit:contain;border-radius:12px}
+.aisle-count{display:block;font-size:10px;font-weight:500;color:#526b5c;margin-top:3px}
+#root .shop-front .market-row{border-radius:18px;padding:12px;background:linear-gradient(180deg,#edf8e4,#fff 70%)}
+#root .shop-front .market-row:nth-of-type(3n+2){background:linear-gradient(180deg,#fff0df,#fff 70%)}
+#root .shop-front .market-row:nth-of-type(3n){background:linear-gradient(180deg,#e4f5ef,#fff 70%)}
+#root .shop-front .organigo-product-card{border-radius:14px;min-width:0}
+#root .shop-front .product-bottom{margin-top:auto}
+#root .shop-front .product-price strong{font-weight:850}
+#root .shop-front .seller-label{display:block;font-size:10px;color:#526b5c;overflow-wrap:anywhere}
+@media(max-width:760px){
+#root .shop-front .shop-aisles>div{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#root .shop-front .shop-aisles button{min-height:88px;padding:6px 3px;font-size:11px;gap:4px}
+#root .shop-front .shop-aisles button :is(img,.catalog-photo,.product-placeholder){width:46px;height:46px}
+#root .shop-front .marketplace-category-title{font-size:16px}
+#root .shop-front .compact-deals{padding:10px}
+#root .compact-deal{grid-template-columns:86px minmax(0,1fr);gap:8px}
+#root .compact-deal :is(img,.product-placeholder){height:90px}
+#root .shop-front .market-row{padding:8px}
+}
+
+/* V11 - Clean marketplace headings */
+.unified-marketplace .um-heading > div > small,
+.unified-marketplace .um-heading > div > p {
+  display: none !important;
+}
+
+.unified-marketplace .um-heading h2 {
+  margin: 0;
+}
+

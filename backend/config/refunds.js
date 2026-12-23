@@ -36,7 +36,7 @@ function install(router,{Order,protect,authorize,available,gateway,verifiedStatu
       if(create) {
         order=await Order.findOneAndUpdate({...filter,refundId:null},{$set:{
           refundId:businessId("refund",order._id),refundKey:randomUUID(),refundStatus:"REQUESTED",refundBy:req.user.userId
-        }},{new:true}).select("+refundKey");
+        }},{returnDocument: "after"}).select("+refundKey");
         if(!order) return res.status(409).json({message:"Refresh refund status."});
       }
       const status=await refundRequest(order,create);

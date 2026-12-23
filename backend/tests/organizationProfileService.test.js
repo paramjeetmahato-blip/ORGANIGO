@@ -29,7 +29,7 @@ test("Profile update uses expected database version", async t => {
         }
       });
 
-      assert.equal(options.new, true);
+      assert.equal(options.returnDocument, "after");
       assert.equal(options.runValidators, true);
 
       return {

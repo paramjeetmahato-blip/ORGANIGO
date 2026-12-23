@@ -39,6 +39,9 @@ const groups = [
   ["Customer support", [4,1,5,6]],
   ["Policies", [7,10,9,8,12]]
 ];
+function FooterIcon({name}) {
+  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{name === "orders" ? <><path d="m3 7 9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></> : name === "help" ? <><path d="M3 14v-3a9 9 0 0 1 18 0v3M3 12h4v7H5a2 2 0 0 1-2-2zM21 12h-4v7h2a2 2 0 0 0 2-2zM17 19q0 3-5 3"/></> : <path d="M7 3H4q-2 0-1 4c2 7 7 12 14 14q4 1 4-1v-3l-5-2-2 2q-5-2-7-7l2-2z"/>}</svg>;
+}
 function topOfPage() {
   window.scrollTo({top:0,behavior:"smooth"});
 }
@@ -62,7 +65,7 @@ export default function Footer({landing=false}) {
         <button onClick={topOfPage} aria-label="Back to top">↑</button>
       </div>
       <nav className="directory-shortcuts" aria-label="Quick help">
-        <Link to="/account/orders">My orders</Link><Link to="/about/help">Get help</Link><Link to="/about/contact">Contact</Link>
+        <Link to="/account/orders"><FooterIcon name="orders"/>My orders</Link><Link to="/about/help"><FooterIcon name="help"/>Get help</Link><Link to="/about/contact"><FooterIcon name="contact"/>Contact</Link>
       </nav>
       <nav className="directory-grid" aria-label="Site directory">
         {sections.map(([title,links])=><section key={title}><h2>{title}</h2>{links}</section>)}

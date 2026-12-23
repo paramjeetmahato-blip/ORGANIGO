@@ -38,7 +38,7 @@ async function updateOrganizationStatus(id, action) {
       }
     },
     {
-      new: true,
+      returnDocument: "after",
       runValidators: true
     }
   );

@@ -5,6 +5,11 @@ import { catalogEvent, catalogKey } from "../utils/storeCatalog";
 import { getToken, getUser } from "../utils/auth";
 
 import { CartContext } from "./CartContext";
+import {
+  cartIdentity,
+  cartProductId,
+  cartPayload
+} from "../utils/cartIdentity.mjs";
 
 // =====================================
 // GET CURRENT CUSTOMER CART KEY
@@ -44,7 +49,7 @@ const loadCart = (key) => {
 
 async function validateCartItems(items) {
   const idOf = item =>
-    String(item.productId || item.id || item._id || "").toLowerCase();
+    cartProductId(item);
 
   const ids = [...new Set(items.map(idOf))]
     .filter(id => /^[a-f0-9]{24}$/.test(id));
@@ -104,7 +109,11 @@ export function CartProvider({ children }) {
         return result;
       };
       const update=data=>{
-        state.items=data.items;
+        state.items=data.items.map(item=>({
+    ...item,
+    productId:cartProductId(item),
+    id:cartIdentity(item)
+  }));
         state.version=data.version;
         state.scope=data.scope;
         if(valid()) display(state.items);
@@ -143,14 +152,14 @@ export function CartProvider({ children }) {
               const mergeId=localStorage.getItem(marker)||crypto.randomUUID();
               localStorage.setItem(marker,mergeId);
               update(await request({mergeId,version:state.version,scope:state.scope,
-                items:imports.map(i=>({productId:i.productId||i.id||i._id,quantity:i.quantity}))}));
+                items:imports.map(cartPayload)}));
               if(!valid()) return;
               if(JSON.stringify(loadCart(source))===JSON.stringify(imports)) localStorage.removeItem(source);
               localStorage.removeItem(marker);
             }
           }
           if(change && valid()){
-            const items=change(state.items).map(i=>({productId:i.productId||i.id,quantity:i.quantity}));
+            const items=change(state.items).map(cartPayload);
             update(await request({version:state.version,scope:state.scope,items}));
           }
         }).catch(async error=>{
@@ -191,18 +200,17 @@ export function CartProvider({ children }) {
   // =====================================
 
   const addToCart = (product) => {
-    const productId = String(
-      product._id || product.id || product.name
-    );
+    const productId = cartProductId(product);
+    const identity = cartIdentity(product);
 
     setCartItems((previousItems) => {
       const existing = previousItems.find(
-        (item) => String(item.id) === productId
+        (item) => cartIdentity(item) === identity
       );
 
       if (existing) {
         return previousItems.map((item) =>
-          String(item.id) === productId
+          cartIdentity(item) === identity
             ? {
                 ...item,
                 quantity: Number(item.quantity || 0) + 1,
@@ -215,7 +223,8 @@ export function CartProvider({ children }) {
         ...previousItems,
         {
           ...product,
-          id: productId,
+          productId,
+          id: identity,
           quantity: 1,
         },
       ];

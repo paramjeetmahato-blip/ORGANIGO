@@ -37,7 +37,7 @@ router.put("/", protect, authorize("superadmin"), async (req, res) => {
     return res.status(400).json({ message: "Business or licence details are too long." });
   }
   const saved = await Registration.findByIdAndUpdate("organigo", { $set: data },
-    { upsert: true, new: true, runValidators: true });
+    { upsert: true, returnDocument: "after", runValidators: true });
   res.json(visible(saved));
 });
 

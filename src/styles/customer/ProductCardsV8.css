@@ -1,0 +1,22 @@
+/* V8: scoped product cards; department cards untouched */
+#root .organigo-home .product-card-v8{display:flex;flex-direction:column;min-width:0;height:100%;padding:8px;border:1px solid #e5e9e6;border-radius:14px;background:#fff;box-shadow:0 2px 8px #183c2210;overflow:hidden;gap:0}
+#root .organigo-home .product-card-v8 .product-image-box{display:flex;align-items:center;justify-content:center;position:relative;width:100%;height:124px;min-height:0;aspect-ratio:auto;background:#fafbf9;border-radius:10px;overflow:hidden;padding:6px}
+#root .organigo-home .product-card-v8 .product-image-box img{width:100%;height:100%;object-fit:contain}
+#root .organigo-home .product-card-v8 .product-details{display:flex;flex-direction:column;flex:1;min-width:0;padding:8px 2px 2px;gap:4px}
+#root .organigo-home .product-card-v8 .product-category{font-size:10px;line-height:1.2;color:#66766b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#root .organigo-home .product-card-v8 h3{font-size:14px;line-height:1.3;margin:0;min-height:36px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#root .organigo-home .product-card-v8 .product-unit{font-size:11px;line-height:1.35;margin:0;height:auto;min-height:0;white-space:normal;color:#526359}
+#root .organigo-home .product-card-v8 .seller-label{display:block;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#66766b}
+#root .organigo-home .product-card-v8 .shop-stock{font-size:10px;line-height:1.2;margin:0;align-self:flex-start}
+#root .organigo-home .product-card-v8 .shop-stock[data-low=false]{display:none}
+#root .organigo-home .product-card-v8 .product-bottom{display:flex;align-items:flex-end;justify-content:space-between;gap:4px;margin-top:auto;padding-top:8px;min-width:0}
+#root .organigo-home .product-card-v8 .product-price{min-width:0;display:flex;flex-direction:column;gap:2px}
+#root .organigo-home .product-card-v8 .product-price strong{font-size:16px;line-height:1.15;white-space:nowrap}
+#root .organigo-home .product-card-v8 .shop-price-note{font-size:10px;display:flex;flex-wrap:wrap;gap:3px}
+#root .organigo-home .product-card-v8 .shop-saving{display:none}
+#root .organigo-home .product-card-v8 .product-add-button{font-size:11px;min-width:0;min-height:34px;padding:5px 8px;white-space:nowrap;border-radius:8px;flex-shrink:0}
+#root .organigo-home .product-card-v8 .prep-strip{scrollbar-width:thin}
+#root .organigo-home .product-card-v8 .prep-strip button{flex-basis:28px!important;height:28px!important}
+#root .unified-marketplace .um-categories a{min-width:0;border-radius:12px;overflow:hidden}
+#root .unified-marketplace .um-categories a img{object-fit:contain}
+@media(max-width:760px){#root .organigo-home .product-card-v8{padding:6px;border-radius:12px}#root .organigo-home .product-card-v8 .product-image-box{height:104px}#root .organigo-home .product-card-v8 h3{font-size:13px;min-height:34px}#root .organigo-home .product-card-v8 .product-price strong{font-size:15px}#root .organigo-home .product-card-v8 .product-add-button{padding:5px 6px}}

@@ -1,0 +1,8 @@
+/* ORGANIGO_MARKETPLACE_V11 */
+.unified-marketplace .um-heading{align-items:center;gap:8px;margin-bottom:10px}
+.unified-marketplace .um-heading h2{margin:0;font-size:clamp(15px,2vw,23px);line-height:1.25;font-weight:750}
+.unified-marketplace .um-section[data-dept="Fresh"] .um-heading h2{color:#17613e}
+.unified-marketplace .um-section[data-dept="Kitchen"] .um-heading h2{color:#9a4b19}
+.unified-marketplace .um-section[data-dept="Mart"] .um-heading h2{color:#285a87}
+.unified-marketplace .um-heading>a{flex-shrink:0;white-space:nowrap}
+@media(max-width:760px){.unified-marketplace .um-heading h2{font-size:15px}.unified-marketplace .um-heading>a{font-size:11px}.unified-marketplace .um-heading{margin-bottom:7px}}

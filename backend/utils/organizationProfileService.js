@@ -67,7 +67,7 @@ async function updateOrganizationProfile(id, body) {
       $set: update
     },
     {
-      new: true,
+      returnDocument: "after",
       runValidators: true
     }
   );

@@ -1,7 +1,10 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const express = require('express');
-const jwt = require('jsonwebtoken');
+const {createLoginToken} =
+  require('../utils/loginToken');
+const AdminSession =
+  require('../models/AdminSession');
 const User = require('../models/User');
 const Revision = require('../models/BrandRevision');
 const defaults = require('../config/brandDefaults.json');
@@ -10,6 +13,15 @@ const router = require('../routes/branding');
 test('Brand routes enforce roles, snapshots, validation, stale versions and rollback', async t=>{
   process.env.JWT_SECRET = require('crypto').randomBytes(32).toString('hex');
   const rows=[];
+  const sessionId="a".repeat(64);
+
+  t.mock.method(AdminSession,"updateOne",
+    async filter=>({
+      matchedCount:
+        filter.userId==="superadmin" &&
+        filter.sessionId===sessionId ? 1 : 0
+    })
+  );
   t.mock.method(User,'findById',id=>({select:async()=>({_id:id,role:id,isActive:true})}));
   t.mock.method(Revision,'findOne',()=>({sort:()=>({lean:async()=>rows.at(-1)})}));
   t.mock.method(Revision,'findById',id=>({lean:async()=>rows[id-1]}));
@@ -21,7 +33,11 @@ test('Brand routes enforce roles, snapshots, validation, stale versions and roll
   t.after(()=>server.close());
   const call=(role,body,path='/')=>fetch('http://127.0.0.1:'+server.address().port+path,{
     method:body?'PUT':'GET',body:JSON.stringify(body),
-    headers:{'Content-Type':'application/json',Authorization:role?'Bearer '+jwt.sign({role,userId:role},process.env.JWT_SECRET):''}
+    headers:{'Content-Type':'application/json',Authorization:role?'Bearer '+createLoginToken(
+      {_id:role,role},
+      process.env.JWT_SECRET,
+      role==="superadmin"?sessionId:undefined
+    ):''}
   });
   const owner='superadmin';
   const loginPhoto='https://res.cloudinary.com/sample/image/upload/v1/login.webp';

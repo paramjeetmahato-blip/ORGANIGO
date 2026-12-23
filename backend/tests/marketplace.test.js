@@ -55,6 +55,79 @@ test("One COD checkout, store isolation, transaction rollback and independent ca
   const shop=await commerce.store();
   const items=[{productId:fruit.id,quantity:2},{productId:milk.id,quantity:1}];
   const cart=await commerce.Cart.create({scope:shop.scope,userId:customer._id,items});
+
+  // SELLER_ALLOCATION_DATABASE_V1
+  const {businessId} = require("../utils/businessId");
+
+  const sellerId = businessId("store",branch._id);
+
+  const mixedItems = [
+    {productId:milk.id,quantity:2},
+    {
+      productId:milk.id,
+      storeId:sellerId,
+      quantity:3
+    }
+  ];
+
+  const mixedPlan = await market.quote(
+    mixedItems,shop,location
+  );
+
+  assert.equal(mixedPlan.groups.length,1);
+  assert.equal(mixedPlan.groups[0].rows.length,1);
+  assert.equal(mixedPlan.groups[0].rows[0].quantity,5);
+
+  assert.equal(mixedPlan.rows.length,2);
+  assert.equal(mixedPlan.charges.subtotal,30000);
+
+  assert.equal(
+    mixedPlan.rows.find(
+      row=>row.requestedStoreId===sellerId
+    ).quantity,3
+  );
+
+  assert.equal(
+    mixedPlan.rows.find(
+      row=>!row.requestedStoreId
+    ).quantity,2
+  );
+
+  // Combined quantity must not exceed stock.
+  await assert.rejects(
+    market.quote([
+      {productId:milk.id,quantity:3},
+      {
+        productId:milk.id,
+        storeId:sellerId,
+        quantity:3
+      }
+    ],shop,location),
+    /unavailable|stock/i
+  );
+
+  // An unknown seller must never fall back
+  // to another available seller.
+  const unknownSeller = businessId(
+    "store",
+    new mongoose.Types.ObjectId()
+  );
+
+  await assert.rejects(
+    market.quote([{
+      productId:milk.id,
+      storeId:unknownSeller,
+      quantity:1
+    }],shop,location),
+    /unavailable/i
+  );
+
+  // Quoting must not deduct inventory.
+  assert.equal(
+    (await Inventory.findOne(ids)).quantityOnHand,
+    5
+  );
+
   const extras={tip:101,donation:100};
   const plan=await market.quote(cart.items,shop,location,extras);
   assert.equal(plan.groups.length,2);
@@ -95,6 +168,85 @@ test("One COD checkout, store isolation, transaction rollback and independent ca
   assert.equal((await Inventory.findOne(ids)).quantityOnHand,5);
   assert.equal((await Product.findById(fruit.id)).stock,3);
   assert.equal(await Order.countDocuments({status:"Order Placed"}),1);
+
+  // SELECTED_SELLER_ORDER_V1
+
+  const selectedCart = await commerce.Cart.findById(cart.id);
+
+  selectedCart.items = mixedItems;
+  await selectedCart.save();
+
+  const selectedPlan = await market.quote(
+    selectedCart.items,
+    shop,
+    location,
+    {},
+    null,
+    customer._id
+  );
+
+  const selectedReq = {
+    ...req,
+    body: {
+      ...req.body,
+      items: mixedItems,
+      version: selectedCart.__v,
+      planId: selectedPlan.planId,
+      extras: {},
+      expectedTotal:
+        selectedPlan.charges.total / 100
+    }
+  };
+
+  await place(selectedReq,res);
+
+  assert.ok(result.success,result.message);
+
+  assert.equal(
+    (await Inventory.findOne(ids)).quantityOnHand,
+    0
+  );
+
+  assert.equal(
+    (await Product.findById(fruit.id)).stock,
+    3
+  );
+
+  const placed = await Order.findOne({
+    userId:customer._id,
+    status:"Order Placed",
+    "store.branchId":branch._id
+  });
+
+  assert.ok(placed);
+  assert.equal(placed.items.length,1);
+  assert.equal(placed.items[0].quantity,5);
+
+  assert.equal(
+    (await commerce.Cart.findById(cart.id))
+      .items.length,
+    0
+  );
+
+  await handler(
+    "/my-orders/:orderId/cancel","patch"
+  )({
+    ...selectedReq,
+    params:{orderId:placed.orderId}
+  },res);
+
+  assert.ok(result.success,result.message);
+
+  assert.equal(
+    (await Inventory.findOne(ids)).quantityOnHand,
+    5
+  );
+
+  assert.equal(
+    (await Product.findById(fruit.id)).stock,
+    3
+  );
+
 });
 
 test("A published seller cannot resell a branch-owned product via a mismatched price row",async t=>{

@@ -300,7 +300,7 @@ const { name, phone, email, password } = req.body;
     },
     {
       upsert: true,
-      new: true,
+      returnDocument: "after",
       runValidators: true,
       setDefaultsOnInsert: true,
     }
@@ -676,7 +676,7 @@ const { phone } = req.body;
     },
     {
       upsert: true,
-      new: true,
+      returnDocument: "after",
       runValidators: true,
       setDefaultsOnInsert: true,
     }

@@ -512,6 +512,33 @@ return data;
 // GET ACTIVE PRODUCTS - CUSTOMER
 // =====================================================
 
+// ORGANIGO_PUBLIC_PARTNERS_V12_1
+router.get("/partners", async (req,res)=>{
+  res.set("Cache-Control","private, no-store");
+  try {
+    const commerce=require("../config/commerce");
+    const market=require("../config/marketplace");
+    const {calculateDistance}=require("../config/delivery");
+    const {businessId}=require("../utils/businessId");
+    const shop=await commerce.store();
+    const settings=await commerce.delivery(shop);
+    let point=market.locationFromHeaders(req);
+    const hasHeaders=req.get("X-Delivery-Lat")!==undefined || req.get("X-Delivery-Lng")!==undefined;
+    if(hasHeaders && !point) return res.status(400).json({success:false,message:"Invalid delivery location."});
+    const preview=!point && req.query.browse==="chaibasa";
+    if(preview) point={latitude:settings.hubLatitude,longitude:settings.hubLongitude};
+    if(!point || !settings.isDeliveryActive) return res.json({success:true,count:0,stores:[],preview});
+    const branches=(await market.published()).filter(b=>b.branchType==="PARTNER" && String(b._id)!==String(shop.branch?._id));
+    const nearby=branches.filter(b=>calculateDistance(b.location.latitude,b.location.longitude,point.latitude,point.longitude)<=b.deliveryRadiusKm);
+    const orgs=await require("../models/Organization").find({_id:{$in:nearby.map(b=>b.organizationId)},approvalStatus:"APPROVED",isActive:true,onlineStoreEnabled:true}).select("businessType").lean();
+    const types=new Map(orgs.map(o=>[String(o._id),o.businessType]));
+    const stores=nearby.filter(b=>types.has(String(b.organizationId))).map(b=>({
+      storeId:businessId("store",b._id),name:b.branchName,businessType:types.get(String(b.organizationId)),city:b.address?.city||"",isPartner:true
+    })).sort((a,b)=>a.name.localeCompare(b.name)||a.storeId.localeCompare(b.storeId));
+    return res.json({success:true,count:stores.length,stores,preview});
+  } catch(error) { return sendError(res,error,"Unable to fetch partner stores."); }
+});
+
 router.get("/", async (req, res) => {
 try {
 const commerce=require("../config/commerce");
@@ -531,7 +558,22 @@ if (!point && req.query.browse === "chaibasa") {
   const settings = await commerce.delivery(shop);
   point = {latitude: settings.hubLatitude, longitude: settings.hubLongitude};
 }
-const products=await market.catalog(active,shop,point);
+const storeId=req.query.storeId;
+if (storeId !== undefined &&
+    (typeof storeId !== "string" ||
+    !/^STR-[A-F0-9]{24}$/.test(storeId))) {
+  return res.status(400).json({
+    success:false,
+    message:"Invalid store ID."
+  });
+}
+const products=await market.catalog(active,shop,point,storeId || null);
+const categories=await Category.find({isActive:true,parentCategory:null}).select('_id department').lean();
+const departments=new Map(categories.map(c=>[String(c._id),c.department]));
+for(const product of products) {
+  const configured=departments.get(String(product.categoryId?._id || product.categoryId));
+  product.department=['Fresh','Kitchen','Mart'].includes(configured)?configured:'Auto';
+}
 
 res.status(200).json({
   success: true,
@@ -669,7 +711,7 @@ async function saveListing(req,data,id) {
   return mongoose.connection.transaction(async session=>{
     const product=id
       ? await Product.findOneAndUpdate({_id:id,catalogBranch:req.branch._id,isActive:true},
-          {$set:data},{session,new:true,runValidators:true})
+          {$set:data},{session,returnDocument: "after",runValidators:true})
       : (await Product.create([{...data,requestedBranch:req.branch._id,reviewState:"PENDING",isActive:false,stock:0,purchasePrice:0}],{session}))[0];
     if (!product) throwValidationError("Product unavailable.");
     const filter={...scope(req),productId:product._id};
@@ -803,7 +845,7 @@ message: "Invalid product ID.",
   const product = await Product.findOneAndUpdate(
     {_id:req.params.id,catalogBranch:req.branch._id},
     { isActive: true },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   );
 
   if (!product) {
@@ -916,7 +958,7 @@ message: "Invalid product ID.",
   const product = await Product.findOneAndUpdate(
     {_id:req.params.id,catalogBranch:req.branch._id},
     { isActive: false },
-    { new: true }
+    { returnDocument: "after" }
   );
 
   if (!product) {
