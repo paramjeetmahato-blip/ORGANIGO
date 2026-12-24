@@ -1,0 +1,171 @@
+
+/* ORGANIGO V14.2A — Compact product details */
+
+.organigo-product-page .v14-info-section {
+  margin: 12px 0;
+  padding: 8px;
+  border: 1px solid #e0e8e1;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.v14-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.v14-info-grid button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 42px;
+  padding: 8px;
+  border: 1px solid #e3e9e4;
+  border-radius: 8px;
+  background: #f7f9f6;
+  color: #263b2c;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.v14-info-grid button.is-selected {
+  border-color: #16823b;
+  background: #edf8ef;
+  color: #16823b;
+}
+
+#v14-info-panel:not([hidden]) {
+  margin-top: 8px;
+  padding: 10px;
+  background: #f8faf7;
+  border-radius: 8px;
+  font-size: 12px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+#v14-info-panel p {
+  margin: 4px 0 8px;
+}
+
+#v14-info-panel dl {
+  margin: 0;
+}
+
+#v14-info-panel dl > div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid #e4ebe4;
+}
+
+#v14-info-panel dd {
+  margin: 0;
+  text-align: right;
+}
+
+.organigo-product-page .product-detail-actions {
+  position: static !important;
+  inset: auto !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 10px 0;
+  padding: 10px 0;
+  background: transparent;
+  box-shadow: none;
+  transform: none;
+}
+
+.organigo-product-page .v14-price-block {
+  display: block;
+  min-width: 0;
+}
+
+.organigo-product-page .v14-price-block .product-detail-price {
+  display: flex !important;
+  margin: 0;
+  gap: 6px;
+}
+
+.organigo-product-page .v14-price-block .product-detail-price strong {
+  font-size: 25px;
+}
+
+.organigo-product-page .v14-price-block .product-tax-note {
+  display: block !important;
+  margin: 3px 0 0;
+  font-size: 10px;
+}
+
+.organigo-product-page .product-detail-actions > button,
+.organigo-product-page .product-detail-quantity {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 8px;
+}
+
+.organigo-product-page .kitchen-order-now {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 760px) {
+  .organigo-product-page .product-main-layout {
+    gap: 10px;
+    padding: 10px;
+    border-radius: 12px;
+  }
+
+  .organigo-product-page .product-detail-image {
+    min-height: 0 !important;
+    height: 180px !important;
+  }
+
+  .organigo-product-page .product-detail-image img {
+    min-height: 0 !important;
+    height: 180px !important;
+    padding: 8px;
+    object-fit: contain;
+  }
+
+  .organigo-product-page .product-detail-info h1 {
+    font-size: 21px;
+    margin: 8px 0 4px;
+  }
+
+  .organigo-product-page .product-detail-category {
+    padding: 4px 8px;
+    font-size: 10px;
+  }
+
+  .organigo-product-page .fresh-options {
+    margin: 10px 0;
+    gap: 6px;
+  }
+
+  .organigo-product-page .fresh-options legend {
+    font-size: 12px;
+    padding-bottom: 6px;
+  }
+
+  .organigo-product-page .v9-prep-group button,
+  .organigo-product-page .v9-weight-group button {
+    min-height: 36px;
+    padding: 6px 8px;
+    font-size: 12px;
+  }
+
+  .organigo-product-page .product-stock-status {
+    margin: 5px 0;
+    font-size: 11px;
+  }
+}

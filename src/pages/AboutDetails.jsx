@@ -1,3 +1,5 @@
+import useWebsiteContent from "../hooks/useWebsiteContent";
+import PublishedWebsiteContent from "../components/website/PublishedWebsiteContent";
 import AboutBrand from "../components/AboutBrand";
 import {useBrand} from "../branding/brand";
 import Licenses from "../components/Licenses";
@@ -10,6 +12,63 @@ import "../styles/customer/About.css";
 // ======================================
 
 const aboutContent = {
+
+  // V147_DEPARTMENT_INFORMATION
+
+  fresh: {
+    title: "ORGANIGO Fresh",
+    sections: [
+      {
+        heading: "Fresh Fruits and Vegetables",
+        text: "Explore seasonal fruits, vegetables and available preparation options."
+      },
+      {
+        heading: "Cutting and Peeling",
+        text: "Selected products may offer cutting and peeling services. Check product details for availability and applicable charges."
+      },
+      {
+        heading: "Hygiene and Packaging",
+        text: "Our aim is to maintain cleanliness during preparation, handling and packaging."
+      }
+    ]
+  },
+
+  kitchen: {
+    title: "ORGANIGO Kitchen",
+    sections: [
+      {
+        heading: "Meals for Everyday Needs",
+        text: "Explore available meals, lunch, tiffin, salads and juices."
+      },
+      {
+        heading: "Local Kitchen Partners",
+        text: "Available menus may include food from our kitchen and participating hotels, restaurants and dhabas."
+      },
+      {
+        heading: "Food Preparation",
+        text: "Check menu details, portion sizes and availability before ordering."
+      }
+    ]
+  },
+
+  mart: {
+    title: "ORGANIGO Mart",
+    sections: [
+      {
+        heading: "Everyday Grocery Essentials",
+        text: "Explore groceries, packaged products and household essentials."
+      },
+      {
+        heading: "Local Partner Stores",
+        text: "Product availability depends on participating stores serving your selected delivery location."
+      },
+      {
+        heading: "Convenient Shopping",
+        text: "Compare available products, pack sizes and prices before placing your order."
+      }
+    ]
+  },
+
     // CAREERS
 
   careers: {
@@ -320,7 +379,8 @@ function AboutDetails() {
   const { section } = useParams();
 
   const content = Object.hasOwn(aboutContent, section) ? aboutContent[section] : null;
-  const title = content?.title?.replaceAll("ORGANIGO", () => brand.name);
+  const { content: published } = useWebsiteContent(section);
+  const title = published?.title ?? content?.title?.replaceAll("ORGANIGO", () => brand.name);
 
   // PAGE NOT FOUND
   if (!content) {
@@ -370,13 +430,34 @@ function AboutDetails() {
         <AboutBrand title={corporate ? title : undefined} />
 
         {section === "licenses" && <Licenses />}
-        {content.sections.map((item, index) => (
+
+        {/* V147_DYNAMIC_ABOUT_DETAILS */}
+
+        {published ? <PublishedWebsiteContent content={published} showTitle={false} /> : (
+          content.sections.map((item, index) => (
           <section className="about-section" key={index}>
             <h3>{item.heading?.replaceAll("ORGANIGO",()=>brand.name)}</h3>
 
             <p>{item.text?.replaceAll("ORGANIGO",()=>brand.name)}</p>
           </section>
-        ))}
+        )))}
+
+        {["fresh", "kitchen", "mart"].includes(section) && (
+          <nav
+            className="corporate-actions"
+            aria-label="Start shopping"
+          >
+            <Link to={"/" + section}>
+              Explore {section.charAt(0).toUpperCase() +
+                section.slice(1)}
+            </Link>
+
+            <Link to={corporate ? "/about" : "/account/about"}>
+              Company Overview
+            </Link>
+          </nav>
+        )}
+
 
         {corporate && ["careers", "partner"].includes(section) && (
           <nav className="corporate-actions" aria-label="Next steps">

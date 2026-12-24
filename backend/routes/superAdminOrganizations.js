@@ -158,7 +158,7 @@ for (const action of [
           auditRecorded
         });
 
-      } catch (error) {
+      } catch {
         console.error("Organization status update failed.");
 
         return res.status(500).json({
@@ -213,7 +213,7 @@ router.patch(
         auditRecorded
       });
 
-    } catch (error) {
+    } catch {
       console.error("Organization profile update failed.");
 
       return res.status(500).json({

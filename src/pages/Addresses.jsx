@@ -403,13 +403,22 @@ function Addresses() {
 
   };
 
-  useEffect(() => {
-    if (!showForm || editingId) return;
-    let active = true;
+  const initialPinKey = JSON.stringify(initialPin ?? null);
+  const [previousPinKey, setPreviousPinKey] = useState(null);
+
+  if (previousPinKey !== initialPinKey) {
+    setPreviousPinKey(initialPinKey);
+
     if (initialPin) {
       setMapLocation(initialPin);
       setLocationAddress("Tap the map to confirm your exact entrance.");
     }
+  }
+
+  useEffect(() => {
+    if (!showForm || editingId) return;
+    let active = true;
+
     request(`${API_BASE_URL}/api/customer/profile`).then(({ user }) => {
       if (active) setForm(previous => ({
         ...previous,

@@ -73,12 +73,19 @@ function OfferForm({ path }) {
   const active = useRef(null);
   const saving = useRef(false);
 
-  useEffect(() => {
-    const controller = new AbortController();
-    active.current = controller;
+  const [subscriptionScope, setSubscriptionScope] = useState([path, reload]);
+
+  if (!Object.is(subscriptionScope[0], path) || !Object.is(subscriptionScope[1], reload)) {
+    setSubscriptionScope([path, reload]);
     setForm(null);
     setMessage("");
     setLocked(false);
+  }
+
+  useEffect(() => {
+    const controller = new AbortController();
+    active.current = controller;
+
 
     request(path, null, controller.signal)
       .then(result => {
@@ -327,14 +334,20 @@ export default function SubscriptionEditor({ branchId }) {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const controller = new AbortController();
+  const [listingScope, setListingScope] = useState([branchId, page]);
 
+  if (!Object.is(listingScope[0], branchId) || !Object.is(listingScope[1], page)) {
+    setListingScope([branchId, page]);
     setLoading(true);
     setSelected("");
     setPack("");
     setListings([]);
     setMessage("");
+  }
+
+  useEffect(() => {
+    const controller = new AbortController();
+
 
     request(
       "/stores/" + branchId + "/listings?page=" + page,

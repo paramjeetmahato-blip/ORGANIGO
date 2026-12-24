@@ -110,6 +110,12 @@ inventorySchema.index({
 
 const {expose}=require("../utils/businessId");
 expose(inventorySchema,"inventory");
+// V146_SCALABLE_QUERY_INDEX
+inventorySchema.index(
+  {"branchId":1,"isActive":1,"productId":1,"variantId":1},
+  {name:"marketplace_inventory_lookup"}
+);
+
 module.exports =
   mongoose.models.Inventory ||
   mongoose.model("Inventory", inventorySchema);

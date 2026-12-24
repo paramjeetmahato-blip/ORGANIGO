@@ -2,7 +2,7 @@ import {useBrand} from "../branding/brand";
 import { NavLink, useLocation } from "react-router-dom";
 
 const sections = [
-  ["", "Overview"], ["/delivery", "Delivery"], ["/refund", "Refunds"],
+  ["", "Overview"], ["/fresh", "Fresh"], ["/kitchen", "Kitchen"], ["/mart", "Mart"], ["/delivery", "Delivery"], ["/refund", "Refunds"],
   ["/terms", "Terms"], ["/privacy", "Privacy"], ["/partner", "Partner with us"],
   ["/careers", "Careers"], ["/licenses", "Licenses"], ["/contact", "Contact"],
 ];

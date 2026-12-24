@@ -775,3 +775,144 @@ body:has(.organigo-account-page),
   box-sizing:border-box;
   border-radius:50%;
 }
+
+
+/* V147A PREMIUM DESKTOP ACCOUNT */
+
+@media (min-width: 901px) {
+
+  #root .organigo-account-page {
+    padding: 24px 24px 40px;
+    background: #f6f8f6;
+  }
+
+  #root .organigo-account-page:not(.account-overview)
+  .organigo-account-layout {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    align-items: start;
+    gap: 24px;
+    width: 100%;
+    max-width: 1200px;
+    height: auto;
+    min-height: 0;
+    margin: 0 auto;
+    padding: 0;
+    overflow: visible;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+  }
+
+  #root .organigo-account-page
+  .organigo-account-sidebar {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 14px;
+    border: 1px solid #e0e7e1;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(20,65,35,.035);
+  }
+
+  #root .organigo-account-customer {
+    gap: 12px;
+    margin: 0 0 14px;
+    padding: 16px 12px;
+    border-radius: 10px;
+    background: linear-gradient(135deg,#edf7ee,#f5faf5);
+  }
+
+  #root .organigo-account-customer-info strong {
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  #root .organigo-account-customer-info span {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  #root .organigo-account-customer-info small {
+    display: block;
+    margin-top: 6px;
+    color: #16823b;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  #root .organigo-account-nav {
+    gap: 5px;
+  }
+
+  #root .organigo-account-nav-link {
+    min-height: 46px;
+    gap: 12px;
+    padding: 10px 12px;
+    font-size: 13px;
+    border-radius: 8px;
+  }
+
+  #root .organigo-account-nav-link > svg {
+    width: 19px;
+    height: 19px;
+    flex: 0 0 19px;
+  }
+
+  #root .organigo-account-nav-link.active {
+    color: #126b35;
+    background: #e8f5eb;
+    box-shadow: inset 3px 0 #16823b;
+  }
+
+  #root .organigo-account-sidebar-bottom {
+    margin-top: 16px;
+    padding-top: 12px;
+  }
+
+  #root .organigo-account-logout {
+    justify-content: center;
+    min-height: 42px;
+    border: 1px solid #f0dede;
+    background: #fff;
+    color: #b84343;
+  }
+
+  #root .organigo-account-page:not(.account-overview)
+  .organigo-account-content {
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    height: auto;
+    min-height: 420px;
+    margin: 0;
+    padding: 24px;
+    overflow: visible;
+    border: 1px solid #e0e7e1;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 4px 16px rgba(20,65,35,.035);
+  }
+
+  #root .organigo-account-page {
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  #root .organigo-account-content .my-orders-heading {
+    margin-bottom: 18px;
+    padding: 0 0 16px;
+  }
+
+  #root .organigo-account-content .my-orders-heading h1 {
+    font-size: 26px;
+    font-weight: 750;
+    letter-spacing: -.6px;
+    color: #173d26;
+  }
+}

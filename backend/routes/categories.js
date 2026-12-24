@@ -1,9 +1,75 @@
 const express = require("express");
 const router = express.Router();
 
+// V146U_PUBLIC_CATEGORY_COMPRESSION
+
+const compression=require("compression");
+
+const categoryCompression=compression({
+  threshold:1024,
+  level:4
+});
+
+// V146_CATEGORY_CACHE
+
+const {createCache}=require("../utils/ttlCache");
+
+// V146_SHARED_CATEGORY_INVALIDATION
+const {
+  invalidateCategoryMetadata
+}=require("../utils/catalogCache");
+
+const categoryCache=createCache({
+  ttlMs:300000,
+  maxEntries:1,
+  maxPending:4,
+  maxBytes:2*1024*1024
+});
+
+// V146Q_REGISTER_CACHE
+
+require("../utils/catalogCache")
+  .registerCache("publicCategories",categoryCache);
+
+
 const mongoose = require("mongoose");
 
 const Category = require("../models/Category");
+
+// V146U_CATEGORY_IMAGE_PROTECTION
+
+const {
+  uploadProductImage
+}=require("../utils/cloudProductImages");
+
+async function normalizeCategoryImage(value){
+
+  if(value===undefined || value===""){
+    return "";
+  }
+
+  const url=await uploadProductImage(value);
+
+  if(typeof url!=="string" ||
+     url.startsWith("data:")){
+
+    const error=new Error(
+      "Category image could not be stored."
+    );
+
+    error.statusCode=503;
+    throw error;
+  }
+
+  return url;
+}
+
+function categoryErrorStatus(error){
+
+  return [400,503].includes(error.statusCode)
+    ?error.statusCode
+    :500;
+}
 require("../models/Product");
 
 const { protect, authorize } = require("../middleware/auth");
@@ -35,6 +101,8 @@ router.post("/admin/reorder",protect,authorize("superadmin"),async(req,res)=>{
       }})),{session});
       if(result.matchedCount!==count)throw new Error("stale");
     });
+    categoryCache.invalidate();
+      invalidateCategoryMetadata();
     res.json({success:true});
   }catch(error){
     const stale=error.message==="stale";
@@ -58,14 +126,20 @@ const createSlug = (name) => {
 // GET ACTIVE CATEGORIES (CUSTOMER)
 // =====================================
 
-router.get("/", async (req, res) => {
+router.get("/", categoryCompression, async (req, res) => {
   try {
-    const categories = await Category.find({
-      isActive: true,
-    })
-      .populate("parentCategory", "name slug")
-      .sort({ sortOrder: 1, name: 1 })
-      .lean();
+    res.set("Cache-Control","no-store");
+
+    const categories=await categoryCache.get(
+      "public-active-categories",
+      ()=>Category.find({
+        isActive:true
+      })
+        .select("_id name slug description image parentCategory department homepage sortOrder isActive")
+        .populate("parentCategory","name slug")
+        .sort({sortOrder:1,name:1})
+        .lean()
+    );
 
     res.status(200).json({
       success: true,
@@ -188,10 +262,13 @@ router.post(
         name: name.trim(),
         slug,
         description: description || "",
-        image: image || "",
+        image: await normalizeCategoryImage(image),
         parentCategory: validParentCategory,
         sortOrder: Number(sortOrder) || 0,
       });
+
+      categoryCache.invalidate();
+      invalidateCategoryMetadata();
 
       res.status(201).json({
         success: true,
@@ -201,9 +278,11 @@ router.post(
     } catch (error) {
       console.error("Add Category Error:", error);
 
-      res.status(500).json({
+      res.status(categoryErrorStatus(error)).json({
         success: false,
-        message: error.message || "Unable to add category.",
+        message: categoryErrorStatus(error)===500
+          ?"Unable to add category."
+          :error.message,
       });
     }
   }
@@ -276,8 +355,12 @@ router.put(
         category.description = description;
       }
 
-      if (image !== undefined) {
-        category.image = image;
+      if (image !== undefined &&
+          (image !== category.image ||
+           category.image?.startsWith("data:"))) {
+
+        category.image =
+          await normalizeCategoryImage(image);
       }
 
       if (req.body.department!==undefined) category.department=req.body.department;
@@ -318,6 +401,8 @@ router.put(
       }
 
       await category.save();
+      categoryCache.invalidate();
+      invalidateCategoryMetadata();
 
       res.status(200).json({
         success: true,
@@ -327,9 +412,11 @@ router.put(
     } catch (error) {
       console.error("Update Category Error:", error);
 
-      res.status(500).json({
+      res.status(categoryErrorStatus(error)).json({
         success: false,
-        message: error.message || "Unable to update category.",
+        message: categoryErrorStatus(error)===500
+          ?"Unable to update category."
+          :error.message,
       });
     }
   }
@@ -389,6 +476,8 @@ router.patch(
 
       category.isActive = isActive;
       await category.save();
+      categoryCache.invalidate();
+      invalidateCategoryMetadata();
 
       res.status(200).json({
         success: true,

@@ -513,7 +513,20 @@ return data;
 // =====================================================
 
 // ORGANIGO_PUBLIC_PARTNERS_V12_1
-router.get("/partners", async (req,res)=>{
+// V146_PUBLIC_CATALOG_OPTIMIZATION
+
+const {
+  categoryMetadataCache,
+
+}=require("../utils/catalogCache");
+
+// V146_BROWSING_LIMITS
+const {
+  productBrowseLimiter,
+  partnerBrowseLimiter
+}=require("../middleware/apiRateLimits");
+
+router.get("/partners", partnerBrowseLimiter, async (req,res)=>{
   res.set("Cache-Control","private, no-store");
   try {
     const commerce=require("../config/commerce");
@@ -531,7 +544,9 @@ router.get("/partners", async (req,res)=>{
     const branches=(await market.published()).filter(b=>b.branchType==="PARTNER" && String(b._id)!==String(shop.branch?._id));
     const nearby=branches.filter(b=>calculateDistance(b.location.latitude,b.location.longitude,point.latitude,point.longitude)<=b.deliveryRadiusKm);
     const orgs=await require("../models/Organization").find({_id:{$in:nearby.map(b=>b.organizationId)},approvalStatus:"APPROVED",isActive:true,onlineStoreEnabled:true}).select("businessType").lean();
-    const types=new Map(orgs.map(o=>[String(o._id),o.businessType]));
+    const types=new Map(
+      orgs.map(o=>[String(o._id),o.businessType])
+    );
     const stores=nearby.filter(b=>types.has(String(b.organizationId))).map(b=>({
       storeId:businessId("store",b._id),name:b.branchName,businessType:types.get(String(b.organizationId)),city:b.address?.city||"",isPartner:true
     })).sort((a,b)=>a.name.localeCompare(b.name)||a.storeId.localeCompare(b.storeId));
@@ -539,7 +554,7 @@ router.get("/partners", async (req,res)=>{
   } catch(error) { return sendError(res,error,"Unable to fetch partner stores."); }
 });
 
-router.get("/", async (req, res) => {
+router.get("/", productBrowseLimiter, async (req, res) => {
 try {
 const commerce=require("../config/commerce");
 const master = await Product.find({
@@ -549,7 +564,24 @@ isActive: true,
 .sort({ createdAt: -1 });
 const market=require("../config/marketplace");
 res.set("Cache-Control","private, no-store");
-const disabled=new Set((await Category.find({isActive:false}).select("_id").lean()).map(c=>String(c._id)));
+const metadata=await categoryMetadataCache.get(
+  "catalog-category-metadata",
+  async()=>{
+    const [disabled,departments]=await Promise.all([
+      Category.find({isActive:false})
+        .select("_id").lean(),
+      Category.find({
+        isActive:true,parentCategory:null
+      }).select("_id department").lean()
+    ]);
+
+    return {disabled,departments};
+  }
+);
+
+const disabled=new Set(
+  metadata.disabled.map(c=>String(c._id))
+);
 const active=master.filter(p=>!disabled.has(String(p.categoryId))&&!disabled.has(String(p.subCategoryId)));
 const shop = await commerce.store();
 let point = market.locationFromHeaders(req);
@@ -568,7 +600,7 @@ if (storeId !== undefined &&
   });
 }
 const products=await market.catalog(active,shop,point,storeId || null);
-const categories=await Category.find({isActive:true,parentCategory:null}).select('_id department').lean();
+const categories=metadata.departments;
 const departments=new Map(categories.map(c=>[String(c._id),c.department]));
 for(const product of products) {
   const configured=departments.get(String(product.categoryId?._id || product.categoryId));

@@ -1,0 +1,77 @@
+
+/* ORGANIGO V14 common floating cart */
+
+#root .v14-floating-cart {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  min-height: 48px;
+  padding: 7px 15px 7px 9px;
+  box-sizing: border-box;
+  background: var(--brand-primary, #16823b);
+  color: white;
+  border-radius: 24px;
+  text-decoration: none;
+  box-shadow: 0 5px 20px #194c3233;
+  z-index: 1000;
+}
+
+#root .v14-floating-cart .floating-cart-info,
+#root .v14-floating-cart .floating-cart-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: white;
+}
+
+#root .v14-floating-cart .floating-cart-count {
+  display: block;
+  font-size: 11px;
+}
+
+#root .v14-floating-cart .floating-cart-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  background: #ffffff22;
+  border-radius: 50%;
+}
+
+#root .v14-floating-cart svg {
+  width: 20px;
+  height: 20px;
+}
+
+#root .customer-layout.has-test-nav .v14-floating-cart {
+  bottom: calc(76px + env(safe-area-inset-bottom));
+}
+
+.customer-layout:has(.v14-floating-cart) {
+  padding-bottom: calc(80px + env(safe-area-inset-bottom));
+}
+
+body.organigo-location-modal-open .v14-floating-cart,
+body:has(.location-modal) .v14-floating-cart,
+body:has(.location-modal-backdrop) .v14-floating-cart {
+  display: none !important;
+}
+
+/* V14.4B MOBILE ONLY */
+
+@media (min-width: 761px) {
+  #root .v14-floating-cart {
+    display: none !important;
+  }
+
+  #root .customer-layout:has(.v14-floating-cart) {
+    padding-bottom: 0;
+  }
+}

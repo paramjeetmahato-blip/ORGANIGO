@@ -91,12 +91,22 @@ export function CartProvider({ children }) {
 
   useEffect(()=>{
     function connect(){
+      active.current?.cancelBatch?.();
+
       const key=getCartKey();
       const token=getUser()?.role==="customer"?getToken():null;
       const state={key,token,items:token?[]:loadCart(key),pending:0};
+      // V146_OPTIMISTIC_CART
+      state.optimisticChanges = [];
       active.current=state;
       display(state.items);
-      const valid=()=>active.current===state && key===getCartKey();
+      // V146_RELIABLE_SYNC
+      state.refreshPending=false;
+
+      const valid=()=>
+        active.current===state &&
+        key===getCartKey() &&
+        token===(getUser()?.role==="customer"?getToken():null);
       const request=async body=>{
         const response=await fetch(API+"/api/commerce/cart",{
           method:body?"PUT":"GET",headers:{...deliveryHeaders(),Authorization:"Bearer "+token,"Content-Type":"application/json"},
@@ -108,6 +118,17 @@ export function CartProvider({ children }) {
         }
         return result;
       };
+      function displayOptimistic() {
+        if (!valid()) return;
+
+        const items = state.optimisticChanges.reduce(
+          (current, entry) => entry.change(current),
+          state.items
+        );
+
+        display(items);
+      }
+
       const update=data=>{
         state.items=data.items.map(item=>({
     ...item,
@@ -116,20 +137,38 @@ export function CartProvider({ children }) {
   }));
         state.version=data.version;
         state.scope=data.scope;
-        if(valid()) display(state.items);
+        displayOptimistic();
       };
       function publish(){
         if(valid()) setSync({busy:state.pending>0,error:state.error,version:state.version,scope:state.scope});
       }
-      state.run=(change,afterOrder=false)=>{
+      // V146_SMART_BATCH
+      state.runImmediate=(change,afterOrder=false)=>{
+        const entry = change ? {change} : null;
+
+        if (entry) {
+          state.optimisticChanges.push(entry);
+        }
+
         state.pending++;
         publish();
+        displayOptimistic();
+
+        const settle = () => {
+          if (!entry) return;
+
+          state.optimisticChanges =
+            state.optimisticChanges.filter(
+              item => item !== entry
+            );
+        };
         queue.current=queue.current.then(async()=>{
           if(!valid()) return;
           state.error="";
           if(!token){
             const next=change?change(state.items):loadCart(key);
             if(change) localStorage.setItem(key,JSON.stringify(next));
+            settle();
             update({items:next});
 
             const verified = await validateCartItems(next);
@@ -160,16 +199,141 @@ export function CartProvider({ children }) {
           }
           if(change && valid()){
             const items=change(state.items).map(cartPayload);
-            update(await request({version:state.version,scope:state.scope,items}));
+            const confirmed = await request({
+              version:state.version,
+              scope:state.scope,
+              items
+            });
+
+            settle();
+            update(confirmed);
           }
         }).catch(async error=>{
+          settle();
           state.error=error.message;
+          displayOptimistic();
           if(token && valid()) await request().then(update).catch(()=>{state.version=undefined;});
-        }).finally(()=>{state.pending--;publish();});
+        }).finally(()=>{
+          settle();
+          state.pending--;
+
+          if(
+            valid() &&
+            state.pending===0 &&
+            state.refreshPending
+          ){
+            state.refreshPending=false;
+            state.run();
+          }
+
+          displayOptimistic();
+          publish();
+        });
       };
+      let batchTimer=null;
+      let buffered=[];
+
+      function flushBatch(){
+        clearTimeout(batchTimer);
+        batchTimer=null;
+
+        if(!buffered.length) return;
+
+        const entries=buffered;
+        buffered=[];
+
+        if(!valid()) return;
+
+        state.optimisticChanges =
+          state.optimisticChanges.filter(
+            entry=>!entries.includes(entry)
+          );
+
+        state.pending--;
+
+        state.runImmediate(items=>
+          entries.reduce(
+            (current,entry)=>entry.change(current),
+            items
+          )
+        );
+      }
+
+      state.cancelBatch=()=>{
+        clearTimeout(batchTimer);
+        batchTimer=null;
+        buffered=[];
+      };
+
+      state.run=(change,afterOrder=false)=>{
+        if(!valid()) return;
+
+        // V146_INSTANT_GUEST_CART
+        if(!token && change){
+          try{
+            const next=change(loadCart(key));
+
+            localStorage.setItem(
+              key,JSON.stringify(next)
+            );
+
+            state.error="";
+            update({items:next});
+            publish();
+
+            if(state.pending){
+              state.refreshPending=true;
+            }else{
+              state.runImmediate();
+            }
+          }catch{
+            state.error="Unable to save cart.";
+            publish();
+          }
+
+          return;
+        }
+
+        if(!change){
+          flushBatch();
+          return state.runImmediate(change,afterOrder);
+        }
+
+        const entry={change};
+
+        if(!buffered.length){
+          state.pending++;
+
+          batchTimer=setTimeout(
+            flushBatch,180
+          );
+        }
+
+        buffered.push(entry);
+        state.optimisticChanges.push(entry);
+
+        displayOptimistic();
+        publish();
+
+        if(buffered.length>=20){
+          flushBatch();
+        }
+      };
+
       state.run();
     }
-    const refresh=()=>{if(!active.current?.pending) active.current?.run();};
+    const refresh=()=>{
+      const state=active.current;
+
+      if(!state) return;
+
+      if(state.pending){
+        state.refreshPending=true;
+        return;
+      }
+
+      state.run();
+    };
     const storage=e=>{
       if(e.key===catalogKey ||
          (e.key===getCartKey()&&!active.current?.token)) refresh();
@@ -178,16 +342,19 @@ export function CartProvider({ children }) {
     window.addEventListener("organigoAuthChanged",connect);
     window.addEventListener("storage",storage);
     window.addEventListener("focus",refresh);
+    window.addEventListener("online",refresh);
     window.addEventListener(catalogEvent,refresh);
     const timer=window.setInterval(()=>{
       if(document.visibilityState==="visible") refresh();
     },60000);
     window.addEventListener("organigoSelectedAddressUpdated",refresh);
     return ()=>{
+      active.current?.cancelBatch?.();
       active.current=null;
       window.removeEventListener("organigoAuthChanged",connect);
       window.removeEventListener("storage",storage);
       window.removeEventListener("focus",refresh);
+      window.removeEventListener("online",refresh);
       window.removeEventListener(catalogEvent,refresh);
       window.clearInterval(timer);
       window.removeEventListener("organigoSelectedAddressUpdated",refresh);
@@ -238,7 +405,7 @@ export function CartProvider({ children }) {
   const increaseQuantity = (id) => {
     setCartItems((items) =>
       items.map((item) =>
-        String(item.id) === String(id)
+        cartIdentity(item) === String(id)
           ? {
               ...item,
               quantity: Number(item.quantity || 0) + 1,
@@ -256,7 +423,7 @@ export function CartProvider({ children }) {
     setCartItems((items) =>
       items
         .map((item) =>
-          String(item.id) === String(id)
+          cartIdentity(item) === String(id)
             ? {
                 ...item,
                 quantity: Number(item.quantity || 0) - 1,
@@ -274,7 +441,7 @@ export function CartProvider({ children }) {
   const removeFromCart = (id) => {
     setCartItems((items) =>
       items.filter(
-        (item) => String(item.id) !== String(id)
+        (item) => cartIdentity(item) !== String(id)
       )
     );
   };

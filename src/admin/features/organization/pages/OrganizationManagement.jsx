@@ -45,12 +45,28 @@ export default function OrganizationManagement({ onLogout }) {
   const [detailsLoading, setDetailsLoading] = useState(false);
   const [detailsError, setDetailsError] = useState("");
 
-  useEffect(() => {
-    const controller = new AbortController();
+  const [listScope, setListScope] = useState({ refresh, onLogout });
 
+  if (listScope.refresh !== refresh || listScope.onLogout !== onLogout) {
+    setListScope({ refresh, onLogout });
     setLoading(true);
     setError("");
     setOrganizations([]);
+  }
+
+  const [detailsScope, setDetailsScope] = useState({ selectedId, onLogout });
+
+  if (detailsScope.selectedId !== selectedId || detailsScope.onLogout !== onLogout) {
+    setDetailsScope({ selectedId, onLogout });
+    setDetails(null);
+    setDetailsError("");
+    setDetailsLoading(Boolean(selectedId));
+  }
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+
 
     getOrganizations(controller.signal)
       .then(data => {
@@ -82,9 +98,7 @@ export default function OrganizationManagement({ onLogout }) {
 
     const controller = new AbortController();
 
-    setDetails(null);
-    setDetailsError("");
-    setDetailsLoading(true);
+
 
     getOrganization(selectedId, controller.signal)
       .then(data => {

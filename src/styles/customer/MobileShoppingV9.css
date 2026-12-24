@@ -4,22 +4,6 @@
 #root .fresh-options .v9-prep-group button[aria-pressed=true],#root .fresh-options .v9-weight-group button[aria-pressed=true]{background:#d9f1df;border-color:#16823b;box-shadow:inset 0 0 0 1px #16823b;color:#145b2c}
 #root .fresh-options .v9-weight-group button{display:flex;gap:8px;align-items:center;background:#fff7e8}
 @media(max-width:760px){
-#root .marketplace-premium .um-intro{display:none}
-#root .marketplace-premium .um-departments button{height:100px;min-height:0}
-#root .marketplace-premium .um-section{display:grid;grid-template-columns:62px minmax(0,1fr);gap:6px;padding:6px;align-items:start}
-#root .marketplace-premium .um-heading,#root .marketplace-premium .um-partners,#root .marketplace-premium .um-empty{grid-column:1/-1}
-#root .marketplace-premium .um-categories{grid-column:1;grid-row:3;display:flex;flex-direction:column;gap:5px;overflow:visible;padding:0}
-#root .marketplace-premium .um-categories a{flex:0 0 auto;width:100%;padding:3px;font-size:10px;line-height:1.2}
-#root .marketplace-premium .um-categories img{height:40px;width:100%;object-fit:contain}
-#root .marketplace-premium .um-products{grid-column:2;grid-row:3;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
-#root .marketplace-premium .um-section:not(:has(.um-categories)) .um-products{grid-column:1/-1}
-#root .marketplace-premium .um-partners{grid-row:2;padding:5px}
-#root .marketplace-premium .um-products .product-image-box{height:82px!important}
-#root .marketplace-premium .um-products .product-card-v8{padding:4px}
-#root .marketplace-premium .um-products .product-details{padding:4px 0;gap:2px}
-#root .marketplace-premium .um-products h3{min-height:28px;font-size:12px}
-#root .marketplace-premium .um-products .product-bottom{flex-wrap:wrap;padding-top:3px}
-#root .marketplace-premium .um-products .product-add-button{min-height:30px;font-size:10px;padding:3px 5px}
 #root .organigo-product-page{padding-bottom:100px}
 #root .organigo-product-page .product-main-layout{gap:10px}
 #root .organigo-product-page .product-detail-info{padding-top:4px;gap:6px}

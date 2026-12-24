@@ -42,6 +42,7 @@ function validateText(value, field, max, required = false) {
     throw new Error(field + " is too long.");
   }
 
+    // eslint-disable-next-line no-control-regex -- Intentional security control-character validation.
   if (/[\x00-\x1f\x7f]/.test(text)) {
     throw new Error(field + " contains invalid characters.");
   }

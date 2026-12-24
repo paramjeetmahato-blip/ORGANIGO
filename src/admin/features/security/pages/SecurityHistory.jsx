@@ -23,6 +23,9 @@ const EVENTS = {
   ORGANIZATION_PROFILE_UPDATED: "Organization profile updated",
   STORE_PROFILE_UPDATED: "Store profile updated",
   KITCHEN_PROFILE_UPDATED: "Kitchen profile updated",
+  WEBSITE_CONTENT_PUBLISHED: "Website content published",
+  WEBSITE_CONTENT_DRAFT_SAVED: "Website draft saved",
+  WEBSITE_CONTENT_RESTORED: "Website content restored",
   SUBSCRIPTION_OFFER_UPDATED: "Subscription offer updated"
 };
 
@@ -64,13 +67,28 @@ export default function SecurityHistory({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    const controller = new AbortController();
+  const historyKey = JSON.stringify([
+    token, event, severity, outcome, from, to, page, refresh
+  ]);
 
+  const [historyScope, setHistoryScope] = useState({
+    key: historyKey,
+    onLogout
+  });
+
+  if (historyScope.key !== historyKey ||
+      historyScope.onLogout !== onLogout) {
+    setHistoryScope({ key: historyKey, onLogout });
     setLoading(true);
     setError("");
     setEntries([]);
     setPagination(null);
+  }
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+
 
     async function load() {
       try {

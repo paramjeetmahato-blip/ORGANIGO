@@ -78,8 +78,7 @@ export default function SecurityDevices({ onLogout }) {
   }, [token, onLogout]);
 
   const load = useCallback(async signal => {
-    setLoading(true);
-    setError("");
+
 
     try {
       const data = await request("/admin-sessions", "GET", signal);
@@ -103,13 +102,34 @@ export default function SecurityDevices({ onLogout }) {
     }
   }, [request, token]);
 
+  const [deviceScope, setDeviceScope] = useState({ token, onLogout });
+
+  if (deviceScope.token !== token ||
+      deviceScope.onLogout !== onLogout) {
+    setDeviceScope({ token, onLogout });
+    setSessions([]);
+    setLoading(true);
+    setError("");
+    setMessage("");
+  }
+
   useEffect(() => {
     const controller = new AbortController();
 
-    void load(controller.signal);
+    Promise.resolve().then(() => {
+      if (!controller.signal.aborted) {
+        return load(controller.signal);
+      }
+    });
 
     return () => controller.abort();
   }, [load]);
+
+  async function refreshSessions() {
+    setLoading(true);
+    setError("");
+    await load();
+  }
 
   async function revokeDevice(id) {
     if (actionLock.current) return;
@@ -130,7 +150,7 @@ export default function SecurityDevices({ onLogout }) {
       );
 
       setMessage("Device session revoked.");
-      await load();
+      await refreshSessions();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -177,7 +197,7 @@ export default function SecurityDevices({ onLogout }) {
         <button
           type="button"
           disabled={loading || busy}
-          onClick={() => load()}
+          onClick={refreshSessions}
         >
           Refresh sessions
         </button>

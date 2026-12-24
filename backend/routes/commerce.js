@@ -3,9 +3,17 @@ const market=require("../config/marketplace");
 const {normalizeSellerCart}=require("../utils/normalizeSellerCart");
 const {cartIdentity}=require("../utils/cartIdentity");
 const router=require("express").Router();
+
+// V146_ROUTE_RATE_LIMITS
+const {
+  guestCartLimiter,
+  cartReadLimiter,
+  cartWriteLimiter,
+  quoteLimiter
+}=require("../middleware/apiRateLimits");
 const mongoose=require("mongoose");
 const {protect,authorize}=require("../middleware/auth");
-const {Cart,History,Fees,policy,normalize,store,check}=require("../config/commerce");
+const {Cart,History,Fees,policy,store,check}=require("../config/commerce");
 const Branch=require("../models/Branch");
 const Product=require("../models/Product");
 const Price=require("../models/StorePrice");
@@ -21,7 +29,7 @@ const run=fn=>async(req,res)=>{
   }
 };
 
-router.post("/cart/validate",run(async req=>{
+router.post("/cart/validate",guestCartLimiter,run(async req=>{
   const {productIds}=req.body||{};
 
   check(
@@ -34,12 +42,21 @@ router.post("/cart/validate",run(async req=>{
     "Invalid product IDs."
   );
 
-  const products=await Product.find({
-    _id:{$in:productIds}
-  }).select("_id").lean();
+  // V146_PARALLEL_LOOKUP
+  const [products,packs]=await Promise.all([
+    Product.find({
+      _id:{$in:productIds}
+    }).select("_id").lean(),
+    fresh.lookup(productIds)
+  ]);
 
   return {
-    existingIds:[...products.map(p=>String(p._id)),...(await fresh.lookup(productIds)).keys()]
+    existingIds:[
+      ...new Set([
+        ...products.map(p=>String(p._id)),
+        ...packs.keys()
+      ])
+    ]
   };
 }));
 
@@ -48,11 +65,18 @@ const customer=authorize("customer");
 async function existingCartItems(items){
   const entries=normalizeSellerCart(items);
   if(!entries.length) return [];
-  const products=await Product.find({
-    _id:{$in:entries.map(i=>i.productId)}
-  }).select("_id").lean();
+  const productIds=[
+    ...new Set(entries.map(i=>i.productId))
+  ];
+
+  const [products,packs]=await Promise.all([
+    Product.find({
+      _id:{$in:productIds}
+    }).select("_id").lean(),
+    fresh.lookup(productIds)
+  ]);
+
   const ids=new Set(products.map(p=>String(p._id)));
-  const packs=await fresh.lookup(entries.map(i=>i.productId));
   return entries.filter(i=>ids.has(i.productId)||packs.has(i.productId));
 }
 
@@ -72,11 +96,11 @@ async function view(cart,shop,req,rows){
   return {cartId:businessId("cart",cart._id),scope:shop.scope,version:cart.__v,
     items:rows ?? await market.cartLines(cart.items,shop,market.locationFromHeaders(req))};
 }
-router.get("/cart",customer,run(async req=>{
+router.get("/cart",customer,cartReadLimiter,run(async req=>{
   const {cart,shop}=await current(req);
   return view(cart,shop,req);
 }));
-router.put("/cart",customer,run(async req=>{
+router.put("/cart",customer,cartWriteLimiter,run(async req=>{
   const {cart,shop}=await current(req);
   const {items,version,scope,mergeId}=req.body;
   check(Array.isArray(items),"Invalid cart.");
@@ -99,7 +123,7 @@ router.put("/cart",customer,run(async req=>{
   await cart.save();
   return view(cart,shop,req,rows);
 }));
-router.post("/quote",customer,run(async req=>{
+router.post("/quote",customer,quoteLimiter,run(async req=>{
   const {cart,shop}=await current(req);
   check(cart.__v===req.body.version && shop.scope===req.body.scope,"Cart changed. Refresh before ordering.");
   return market.quote(cart.items,shop,req.body.location,req.body.extras,null,req.user.userId);

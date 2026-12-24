@@ -461,3 +461,51 @@
 .market-story section {padding:18px 0 6px;border-top:1px solid #dce8dd}
 .market-story a {color:var(--brand-primary);font-weight:650;text-underline-offset:3px}
 .market-story .story-shop {display:inline-block;background:var(--brand-primary);color:white;padding:14px 20px;border-radius:9px;text-decoration:none;margin-top:16px}
+
+
+/* V147 CMS COMPANY DEPARTMENTS */
+
+.og-company-departments {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+
+.market-story .og-company-departments a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px;
+  border: 1px solid #dce8df;
+  border-radius: 10px;
+  background: #f3f9f4;
+  color: #16823b;
+  font-size: 14px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  transition: background 160ms ease;
+}
+
+.market-story .og-company-departments a:hover {
+  background: #e4f3e8;
+}
+
+.market-story .og-company-departments a:focus-visible {
+  outline: 2px solid #16823b;
+  outline-offset: 3px;
+}
+
+@media (max-width: 680px) {
+  .og-company-departments {
+    gap: 6px;
+    margin: 16px 0;
+  }
+
+  .market-story .og-company-departments a {
+    padding: 8px 4px;
+    font-size: 12px;
+  }
+}

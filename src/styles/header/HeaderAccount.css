@@ -573,3 +573,46 @@
 .organigo-account-drawer .organigo-account-menu a:nth-child(2) .account-menu-icon{background:#fff0db;color:#a94e00}
 
 .organigo-account-drawer .organigo-account-profile-info > span{color:#305744}
+
+/* V147A SMART LOGIN HEADER */
+
+#root .Organigo-header .header-account-button.is-guest {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  min-width: 72px;
+  min-height: 38px;
+  padding: 8px 16px !important;
+  border: 1px solid #dbe7de;
+  border-radius: 8px;
+  background: #fff;
+  color: #16823b;
+}
+
+#root .Organigo-header .v147-guest-login {
+  display: inline-block !important;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+#root .Organigo-header .header-account + .header-login {
+  display: none !important;
+}
+
+@media (max-width: 760px) {
+  #root .Organigo-header .header-account-button.is-guest {
+    min-width: 64px;
+    min-height: 34px;
+    padding: 7px 12px !important;
+    background: #16823b;
+    color: #fff;
+    border-color: #16823b;
+  }
+
+  #root .Organigo-header .header-account-button.is-member
+  .desktop-account {
+    display: none !important;
+  }
+}

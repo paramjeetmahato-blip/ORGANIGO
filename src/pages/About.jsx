@@ -1,3 +1,5 @@
+import useWebsiteContent from "../hooks/useWebsiteContent";
+import PublishedWebsiteContent from "../components/website/PublishedWebsiteContent";
 import AboutBrand from "../components/AboutBrand";
 import {useBrand} from "../branding/brand";
 import AboutNav from "./AboutNav";
@@ -7,6 +9,8 @@ import "../styles/customer/About.css";
 
 function About() {
   const brand = useBrand();
+  const {content: published} = useWebsiteContent("overview");
+  const title = published?.title ?? "About " + brand.name;
   const navigate = useNavigate();
   const corporate = useLocation().pathname.split("/")[1] === "about";
 
@@ -22,17 +26,20 @@ function About() {
           &larr;
         </button>
 
-        <h1>About {brand.name}</h1>
+        <h1>{title}</h1>
 
       </div>
 
       <AboutNav />
       <div className="about-detail-content">
 
-        <AboutBrand title={corporate ? "About " + brand.name : undefined} />
+        <AboutBrand title={corporate ? title : undefined} />
 
         <article className="market-story">
-          <h2>What are you cooking today?</h2>
+          {/* V147_DYNAMIC_COMPANY_OVERVIEW */}
+
+          {published ? <PublishedWebsiteContent content={published} showTitle={false} /> : <>
+            <h2>What are you cooking today?</h2>
           <p>{brand.company || `At ${brand.name}, we start with a familiar question in Indian homes. What do we need for the next meal? Sometimes it is just coriander and a few tomatoes. On other days it is a week of groceries or a lunch you do not have time to cook.`}</p>
           <p>Our starting point is Chaibasa, Jharkhand. We bring produce, meals and everyday essentials into one place so you can shop around your plans. Choose a delivery address first to see what is available near you.</p>
           <h2>Three ways to shop</h2>
@@ -54,6 +61,10 @@ function About() {
           <p>Sign in with the mobile number you used at checkout. Open <Link to="/account/orders">My Orders</Link> to check the latest status or revisit a purchase. You can also update your <Link to="/account/addresses">saved addresses</Link> for future deliveries.</p>
           <h2>Something missing or different?</h2>
           <p>Contact <Link to="/about/help">customer support</Link> with your order number, the item name and a brief description. If an item arrived damaged, keep a photo of it and its packaging. Never share an OTP, card PIN or password with anyone offering help.</p>
+          </>}
+
+
+
           <BrandContacts />
           <Link className="story-shop" to="/shop">Explore your local selection &rarr;</Link>
         </article>

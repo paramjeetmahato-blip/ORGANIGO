@@ -1,7 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const crypto = require("node:crypto");
-const jwt = require("jsonwebtoken");
+
 
 process.env.JWT_SECRET = crypto.randomBytes(32).toString("hex");
 

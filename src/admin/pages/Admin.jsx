@@ -53,6 +53,7 @@ import StoreCommerce from "./StoreCommerce";
 import DeliverySettings from "./DeliverySettings";
 import AboutOrganigo from "./AboutOrganigo";
 import BrandManagement from "./BrandManagement";
+import WebsiteManagement from "../features/website/pages/WebsiteManagement";
 import SecurityCentre from "../features/security/pages/SecurityCentre";
 import CategoryManagement from "./CategoryManagement";
 import ProductImageLibrary from "./ProductImageLibrary";
@@ -628,6 +629,7 @@ function Panel({
     ...(isSuperAdmin ? [
       { id: "support", label: "Customer support", group: "Operations" },
       { id: "branding", label: "Brand management", group: "Platform settings" },
+      { id: "website-management", label: "Website Management" },
       { id: "security", label: "Security Centre" },
       { id:"master", label:"Master catalogue", group:"Catalogue" },
       { id: "categories", label: "Website categories" },
@@ -819,6 +821,19 @@ function Panel({
 
       {activeTab === "support" && isSuperAdmin && <SupportInbox />}
       {activeTab === "branding" && isSuperAdmin && <BrandManagement />}
+
+      {/* V147_WEBSITE_MANAGEMENT */}
+
+      {activeTab === "website-management" &&
+        isSuperAdmin &&
+        platformAdmin &&
+        canAccessTab(
+          "website-management",
+          permissions,
+          platformAdmin
+        ) && (
+          <WebsiteManagement />
+        )}
       {activeTab === "security" && isSuperAdmin && <SecurityCentre onLogout={logoutAdmin} />}
       {activeTab === "master" && isSuperAdmin && <ProductInventory master canManageProducts/>}
       {activeTab === "product-images" && isSuperAdmin && (

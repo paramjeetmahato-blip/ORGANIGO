@@ -17,12 +17,19 @@ export default function Workspace({panel:Panel}) {
 
   const [superAdminSession,setSuperAdminSession]=useState(null);
 
+  const [sessionScope, setSessionScope] = useState([token, role]);
+
+  if (!Object.is(sessionScope[0], token) || !Object.is(sessionScope[1], role)) {
+    setSessionScope([token, role]);
+    setSuperAdminSession(null);
+  }
+
   useEffect(()=>{
     if(!token || role!=="superadmin") return;
 
     const controller=new AbortController();
 
-    setSuperAdminSession(null);
+
 
     fetch(API+"/api/auth/admin-session",{
       signal:controller.signal,

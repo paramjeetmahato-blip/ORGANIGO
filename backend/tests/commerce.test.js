@@ -28,7 +28,11 @@ test("store prices require integer paise, cannot exceed MRP",async()=>{
   for(const price of [3001,-1,11.7]){item.sellingPaise=price;await assert.rejects(item.validate())}
 });
 test("same product in two branches uses only that store's stock and prices",async t=>{
-  const query=callback=>q=>({session:async()=>callback(q)});
+  const query=callback=>q=>({
+    session:async()=>callback(q),
+    then:(resolve,reject)=>
+      Promise.resolve().then(()=>callback(q)).then(resolve,reject)
+  });
   t.mock.method(Price,"find",query(q=>q.branchId==="empty"?[]:[{productId:id,sellingPaise:q.branchId==="a"?2700:2800,mrpPaise:3000,purchasePaise:2200}]));
   t.mock.method(Inventory,"find",query(q=>[{productId:id,stockUnit:"PIECE",quantityOnHand:q.branchId==="a"?4:2}]));
   const list=branchId=>catalog([{_id:id,price:100,stock:700}],{scope:branchId,filter:{branchId}});
@@ -36,6 +40,18 @@ test("same product in two branches uses only that store's stock and prices",asyn
   assert.deepEqual([a.price,a.stock,b.price,b.stock],[27,4,28,2]);
   assert.equal(a.purchasePaise,undefined);
   assert.deepEqual(await list("empty"),[]);
+
+  const session = {};
+  const [transactionRow] = await catalog(
+    [{_id:id,price:100,stock:700}],
+    {scope:"a",filter:{branchId:"a"}},
+    session
+  );
+
+  assert.equal(transactionRow.price,27);
+  assert.equal(transactionRow.stock,4);
+  assert.equal(transactionRow.purchasePaise,undefined);
+
 });
 test("branch stock decrement is conditional and release uses saved scope",async t=>{
   let qty=2;

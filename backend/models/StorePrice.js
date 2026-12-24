@@ -16,4 +16,10 @@ const schema = new mongoose.Schema({
 }, { timestamps: true });
 schema.index({"packs._id":1},{sparse:true});
 schema.index({ organizationId: 1, branchId: 1, productId: 1, variantId: 1 }, { unique: true });
+// V146_SCALABLE_QUERY_INDEX
+schema.index(
+  {"branchId":1,"isActive":1,"productId":1,"variantId":1},
+  {name:"marketplace_price_lookup"}
+);
+
 module.exports = mongoose.models.StorePrice || mongoose.model("StorePrice", schema);

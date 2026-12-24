@@ -5,32 +5,38 @@ import { Outlet, useLocation } from "react-router-dom";
 
 import Landing from "../pages/Landing";
 import {getToken} from "../utils/auth";
-import getAccurateLocation from "../components/Header/getAccurateLocation";
-import {readLocation, writeLocation} from "../utils/customerLocation";
+
+import {readLocation} from "../utils/customerLocation";
 import {isShop, showLanding} from "../utils/entry.mjs";
 import Header from "../components/Header";
 import BottomNavigation from "../components/BottomNavigation";
-import Home from "../pages/Home";
+import FloatingCart from "../components/FloatingCart";
 
 
 // Mobile web previews only. Public domains omit the app navigation by default.
 const navigationOverride = import.meta.env.VITE_SHOW_TEST_BOTTOM_NAV;
 const showTestNavigation = navigationOverride === "true";
 
+
+/* ORGANIGO V14.4D SMART LOCATION GATEWAY */
+
 let asked = false;
-async function requestShopLocation() {
-  if (asked || readLocation() || !navigator.geolocation || !window.isSecureContext) return;
+
+function requestShopLocation() {
+  if (asked) return;
+
+  const point = readLocation();
+
+  if (
+    Number.isFinite(point?.latitude) &&
+    Number.isFinite(point?.longitude)
+  ) return;
+
   asked = true;
-  const token = getToken();
-  try {
-    const {latitude, longitude, accuracy} = await getAccurateLocation();
-    if ((token && token !== getToken()) || readLocation() ||
-        !(isShop(window.location.pathname) || window.location.pathname === "/welcome")) return;
-    // Keep automatic GPS in memory only. A saved or manually chosen address wins.
-    writeLocation({latitude, longitude, accuracy, name:"Current location", source:"auto-gps"});
-    window.dispatchEvent(new Event("organigoLocationUpdated"));
-    window.dispatchEvent(new Event("organigoSelectedAddressUpdated"));
-  } catch { /* Denial or timeout leaves manual selection and browsing available. */ }
+
+  window.dispatchEvent(
+    new Event("organigoChooseDelivery")
+  );
 }
 
 function CustomerLayout() {
@@ -43,6 +49,7 @@ function CustomerLayout() {
     catch { /* Private browsing may block persistent storage. */ }
   }, []);
   const location = useLocation();
+
   useLayoutEffect(() => {
     const previous = window.history.scrollRestoration;
     window.history.scrollRestoration = "manual";
@@ -53,9 +60,22 @@ function CustomerLayout() {
     window.scrollTo({top:0,left:0,behavior:"instant"});
   }, [location.key,location.pathname,location.hash]);
   useEffect(() => {
-    if (isShop(location.pathname) || location.pathname === "/welcome") requestShopLocation();
-  }, [location.pathname]);
+
+    if (!isShop(location.pathname)) return;
+
+    if (showLanding(location, seen, Boolean(getToken()))) return;
+
+    const timer = window.setTimeout(
+      requestShopLocation,
+      500
+    );
+
+    return () => window.clearTimeout(timer);
+
+  }, [location, seen]);
   const isCartPage = location.pathname === "/cart";
+
+
 
   useEffect(()=>{
     const controller = new AbortController();
@@ -92,25 +112,6 @@ function CustomerLayout() {
 
   if (location.pathname === "/welcome" || showLanding(location,seen,Boolean(getToken()))) return <Landing />;
 
-  // Cart drawer over Home
-  if (isCartPage) {
-    return (
-      <div className="customer-layout is-cart-open">
-        {!hideHeader && (
-          <div className="customer-main-header">
-            <Header key={isAccountPage ? "account" : "shop"} />
-          </div>
-        )}
-
-        <div className="customer-home-underlay" aria-hidden="true">
-          <Home />
-        </div>
-
-        <Outlet />
-      </div>
-    );
-  }
-
   return (
     <div className={hideBottomNavigation ? "customer-layout" : "customer-layout has-test-nav"}>
       {!hideHeader && (
@@ -124,6 +125,10 @@ function CustomerLayout() {
       )}
 
       <Outlet />
+
+      {(isShop(location.pathname) ||
+     location.pathname.startsWith("/product/")) &&
+      <FloatingCart />}
 
       {!hideBottomNavigation && <BottomNavigation />}
     </div>

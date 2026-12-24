@@ -107,7 +107,7 @@ function hasValidCoordinates(location) {
 // HEADER COMPONENT
 // =====================================
 
-const compactScreen = window.matchMedia("(max-width: 680px)");
+const compactScreen = window.matchMedia("(max-width: 760px)");
 function watchScreen(update) {
   compactScreen.addEventListener("change", update);
   return () => compactScreen.removeEventListener("change", update);
@@ -681,9 +681,12 @@ useEffect(() => {
     if (!locationOpen || query.length < 2) return;
     const local = cityMatches(query);
     if (local.length) {
-      setLocationResults(local);
-      setSearchingArea(false);
-      if (local.some(place=>place.exact)) return;
+      Promise.resolve().then(() => {
+        setLocationResults(local);
+        setSearchingArea(false);
+      });
+
+      if (local.some(place => place.exact)) return;
     }
 
     const controller = new AbortController();

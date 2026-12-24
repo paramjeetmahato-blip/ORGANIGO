@@ -246,7 +246,7 @@ router.get("/overview", async (req, res) => {
       pagination: result.pagination
     });
 
-  } catch (error) {
+  } catch {
     console.error("Store overview request failed.");
 
     return res.status(503).json({

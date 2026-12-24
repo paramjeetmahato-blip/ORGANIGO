@@ -1,5 +1,14 @@
 const express = require("express");
 const router = express.Router();
+
+// V146_ROUTE_RATE_LIMITS
+// V146_RECOVERY_RATE_INTEGRATION
+const {
+  orderSubmitLimiter,
+  checkoutCapabilitiesLimiter,
+  checkoutStatusLimiter,
+  checkoutCloseLimiter
+}=require("../middleware/apiRateLimits");
 const { serializeRiderOrder } = require("../utils/riderOrderPrivacy");
 const { createNotification } = require("../utils/notificationService");
 
@@ -25,6 +34,7 @@ const mongoose = require("mongoose");
 
 const Product = require("../models/Product");
 const Order = require("../models/Order");
+const CheckoutRequest = require("../models/CheckoutRequest");
 const User = require("../models/User");
 const commerce = require("../config/commerce");
 const {businessId} = require("../utils/businessId");
@@ -41,13 +51,509 @@ const {
 
 // =================================
 // PLACE NEW ORDER - CUSTOMER ONLY
+// V146_ORDER_REQUEST_ENGINE
 // SECURE ADDRESS, PRICE, STOCK & DELIVERY
 // =================================
 
-router.post("/", protect, authorize("customer"), async (req, res) => {
+
+
+// V146_SERVER_CHECKOUT_GUARD
+
+let checkoutReadyUntil=0;
+let checkoutReadinessPromise=null;
+
+async function verifyCheckoutReadiness(){
+  if(mongoose.connection.readyState!==1){
+    checkoutReadyUntil=0;
+    return false;
+  }
+
+  if(Date.now()<checkoutReadyUntil){
+    return true;
+  }
+
+  if(checkoutReadinessPromise){
+    return checkoutReadinessPromise;
+  }
+
+  checkoutReadinessPromise=(async()=>{
+    try{
+      const [orderIndexes,registryIndexes]=await Promise.all([
+        Order.collection.indexes(),
+        CheckoutRequest.collection.indexes()
+      ]);
+
+      const orderIndex=orderIndexes.find(
+        i=>i.name==="unique_customer_checkout_delivery"
+      );
+
+      const registryIndex=registryIndexes.find(
+        i=>i.name==="unique_customer_checkout_request"
+      );
+
+      const ready=
+        orderIndex?.unique===true &&
+        JSON.stringify(orderIndex.key)===JSON.stringify({
+          userId:1,
+          checkoutRequestId:1,
+          deliveryIndex:1
+        }) &&
+        JSON.stringify(orderIndex.partialFilterExpression)
+          ===JSON.stringify({
+            checkoutRequestId:{$type:"string"}
+          }) &&
+        registryIndex?.unique===true &&
+        !registryIndex.sparse &&
+        !registryIndex.partialFilterExpression &&
+        JSON.stringify(registryIndex.key)===JSON.stringify({
+          userId:1,
+          requestId:1
+        });
+
+      checkoutReadyUntil=ready?Date.now()+60000:0;
+
+      return ready;
+
+    }catch{
+      checkoutReadyUntil=0;
+      return false;
+    }
+  })();
+
+  try{
+    return await checkoutReadinessPromise;
+  }finally{
+    checkoutReadinessPromise=null;
+  }
+}
+
+mongoose.connection.on("disconnected",()=>{
+  checkoutReadyUntil=0;
+});
+
+// V146_CHECKOUT_CAPABILITIES
+router.get(
+  "/checkout-capabilities",
+  protect,
+  authorize("customer"),
+  checkoutCapabilitiesLimiter,
+  async(req,res)=>{
+    res.set("Cache-Control","no-store");
+
+    try{
+      // V146_REGISTRY_READINESS
+
+      const [indexes,registryIndexes]=await Promise.all([
+        Order.collection.indexes(),
+        CheckoutRequest.collection.indexes()
+      ]);
+
+      const registryIndex=registryIndexes.find(
+        i=>i.name==="unique_customer_checkout_request"
+      );
+
+      const registryReady=
+        registryIndex?.unique===true &&
+        !registryIndex.sparse &&
+        !registryIndex.partialFilterExpression &&
+        JSON.stringify(registryIndex.key)===JSON.stringify({
+          userId:1,
+          requestId:1
+        });
+
+      const index=indexes.find(
+        i=>i.name==="unique_customer_checkout_delivery"
+      );
+
+      const ready=registryReady &&
+        index?.unique===true &&
+        JSON.stringify(index.key)===JSON.stringify({
+          userId:1,
+          checkoutRequestId:1,
+          deliveryIndex:1
+        }) &&
+        index.partialFilterExpression
+          ?.checkoutRequestId?.$type==="string";
+
+      return res.json({
+        success:true,
+        protocolVersion:1,
+        idempotency:ready,
+        recovery:true,
+        registry:registryReady,
+        safeRetry:ready
+      });
+
+    }catch{
+      return res.status(503).json({
+        success:false,
+        idempotency:false,
+        safeRetry:false
+      });
+    }
+  }
+);
+
+
+// V146_SAFE_CHECKOUT_CANCELLATION
+
+router.post(
+  "/checkout-close/:requestId",
+  protect,
+  authorize("customer"),
+  checkoutCloseLimiter,
+  async(req,res)=>{
+    res.set("Cache-Control","no-store");
+
+    const requestId=req.params.requestId.toLowerCase();
+
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(requestId)){
+      return res.status(400).json({
+        success:false,
+        message:"Invalid checkout request ID."
+      });
+    }
+
+    let session;
+    let result;
+
+    try{
+      const indexes=await CheckoutRequest.collection.indexes();
+
+      const unique=indexes.find(
+        i=>i.name==="unique_customer_checkout_request"
+      );
+
+      if(
+        unique?.unique!==true ||
+        unique.sparse ||
+        unique.partialFilterExpression ||
+        JSON.stringify(unique.key)!==JSON.stringify({
+          userId:1,
+          requestId:1
+        })
+      ){
+        throw new Error("Checkout registry unavailable.");
+      }
+
+      session=await mongoose.startSession();
+
+      await session.withTransaction(async()=>{
+        result=null;
+
+        const identity={
+          userId:req.user.userId,
+          requestId
+        };
+
+        const registry=await CheckoutRequest.findOneAndUpdate(
+          identity,
+          {
+            $setOnInsert:{
+              ...identity,
+              status:"PENDING"
+            }
+          },
+          {
+            upsert:true,
+            new:true,
+            session,
+            runValidators:true
+          }
+        );
+
+        const orders=await Order.find({
+          userId:req.user.userId,
+          checkoutRequestId:requestId
+        })
+          .select("orderId checkoutGroup deliveryIndex deliveryCount status paymentStatus paymentMethod total")
+          .sort({deliveryIndex:1})
+          .session(session)
+          .lean();
+
+        if(orders.length){
+          if(
+            orders.length!==orders[0].deliveryCount ||
+            orders.some((order,index)=>
+              order.deliveryIndex!==index+1 ||
+              order.deliveryCount!==orders.length ||
+              order.checkoutGroup!==orders[0].checkoutGroup
+            )
+          ){
+            throw new Error("Order confirmation unavailable.");
+          }
+
+          result={
+            success:true,
+            closed:false,
+            found:true,
+            status:"COMPLETED",
+            order:orders[0],
+            orders
+          };
+
+          return;
+        }
+
+        if(registry.status==="COMPLETED"){
+          throw new Error("Completed order unavailable.");
+        }
+
+        if(
+          registry.status==="CANCELLED" ||
+          registry.status==="REJECTED"
+        ){
+          result={
+            success:true,
+            closed:true,
+            found:false,
+            status:registry.status
+          };
+
+          return;
+        }
+
+        const updated=await CheckoutRequest.updateOne(
+          {
+            ...identity,
+            status:"PENDING"
+          },
+          {
+            $set:{
+              status:"CANCELLED",
+              closedAt:new Date(),
+              resolutionCode:"CUSTOMER_CLOSED"
+            }
+          },
+          {
+            session,
+            runValidators:true
+          }
+        );
+
+        if(updated.matchedCount!==1){
+          throw new Error("Checkout state changed.");
+        }
+
+        result={
+          success:true,
+          closed:true,
+          found:false,
+          status:"CANCELLED"
+        };
+
+      },{
+        readConcern:{level:"snapshot"},
+        writeConcern:{w:"majority"}
+      });
+
+      return res.json(result);
+
+    }catch(error){
+      console.warn("Checkout close deferred:",error.name);
+
+      return res.status(503).json({
+        success:false,
+        code:"CHECKOUT_UNRESOLVED",
+        message:"Unable to close checkout safely. Please check again."
+      });
+
+    }finally{
+      if(session) await session.endSession();
+    }
+  }
+);
+
+// V146_CHECKOUT_RECOVERY_API
+router.get(
+  "/checkout-status/:requestId",
+  protect,
+  authorize("customer"),
+  checkoutStatusLimiter,
+  async (req,res)=>{
+    res.set("Cache-Control","no-store");
+
+    const requestId=req.params.requestId.toLowerCase();
+
+    if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(requestId)){
+      return res.status(400).json({
+        success:false,
+        message:"Invalid checkout request ID."
+      });
+    }
+
+    try{
+      const orders=await Order.find({
+        userId:req.user.userId,
+        checkoutRequestId:requestId
+      })
+        .select("orderId checkoutGroup deliveryIndex deliveryCount status paymentStatus paymentMethod total")
+        .sort({deliveryIndex:1})
+        .lean();
+
+      if(!orders.length){
+        return res.json({
+          success:true,
+          found:false,
+          message:"Order confirmation is not available yet."
+        });
+      }
+
+      if(orders.length!==orders[0].deliveryCount){
+        return res.status(503).json({
+          success:false,
+          message:"Order confirmation temporarily unavailable."
+        });
+      }
+
+      return res.json({
+        success:true,
+        found:true,
+        order:orders[0],
+        orders
+      });
+
+    }catch{
+      return res.status(503).json({
+        success:false,
+        message:"Unable to check order status. Please retry."
+      });
+    }
+  }
+);
+
+router.post("/", protect, authorize("customer"), orderSubmitLimiter, async (req, res) => {
   let session;
+  let requestId;
+  let requestHash;
+
+  async function findPrevious(activeSession){
+    if(!requestId) return null;
+
+    const query=Order.find({
+      userId:req.user.userId,
+      checkoutRequestId:requestId
+    })
+      .select("+checkoutRequestHash")
+      .sort({deliveryIndex:1});
+
+    if(activeSession) query.session(activeSession);
+
+    const orders=await query;
+
+    if(!orders.length) return null;
+
+    if(orders.some(order=>
+      order.checkoutRequestHash!==requestHash
+    )){
+      return {conflict:true};
+    }
+
+    if(orders.length!==orders[0].deliveryCount){
+      throw new Error("Checkout recovery unavailable.");
+    }
+
+    return {orders};
+  }
+
+  function sendConfirmation(orders,status){
+    const safeOrders=orders.map(order=>{
+      const data=order.toObject();
+
+      delete data.checkoutRequestHash;
+      delete data.checkoutRequestId;
+      delete data.checkoutKey;
+      delete data.refundKey;
+
+      return data;
+    });
+
+    const first=safeOrders[0];
+
+    return res.status(status).json({
+      success:true,
+      message:"Order placed successfully!",
+      ...(safeOrders.length>1 && {
+        checkoutGroup:first.checkoutGroup,
+        orders:safeOrders,
+        total:safeOrders.reduce(
+          (sum,order)=>sum+Math.round(order.total*100),0
+        )/100
+      }),
+      order:first.paymentMethod===payments.online
+        ? {
+            orderId:first.orderId,
+            status:first.status,
+            total:first.total
+          }
+        : first
+    });
+  }
 
   try {
+    requestId=req.body.checkoutRequestId;
+
+    if(requestId!==undefined){
+      if(
+        typeof requestId!=="string" ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId)
+      ){
+        return res.status(400).json({
+          success:false,
+          message:"Invalid checkout request ID."
+        });
+      }
+
+      requestId=requestId.toLowerCase();
+
+      res.set("Cache-Control","no-store");
+
+      if(!await verifyCheckoutReadiness()){
+        return res.status(503).json({
+          success:false,
+          code:"CHECKOUT_UNAVAILABLE",
+          message:"Secure checkout is temporarily unavailable."
+        });
+      }
+
+      const payload={...req.body};
+      delete payload.checkoutRequestId;
+
+      function canonical(value){
+        if(Array.isArray(value)){
+          return value.map(canonical);
+        }
+
+        if(value && typeof value==="object"){
+          return Object.fromEntries(
+            Object.keys(value).sort().map(
+              key=>[key,canonical(value[key])]
+            )
+          );
+        }
+
+        return value;
+      }
+
+      requestHash=require("node:crypto")
+        .createHash("sha256")
+        .update(JSON.stringify(canonical(payload)))
+        .digest("hex");
+
+      const previous=await findPrevious();
+
+      if(previous?.conflict){
+        return res.status(409).json({
+          success:false,
+          message:"Checkout request payload changed."
+        });
+      }
+
+      if(previous?.orders){
+        return sendConfirmation(previous.orders,200);
+      }
+    }
+
     session = await mongoose.startSession();
 
     const {
@@ -118,8 +624,95 @@ router.post("/", protect, authorize("customer"), async (req, res) => {
     );
 
     let savedOrder, savedOrders;
+    let replayed=false;
+
+    // V146_ATOMIC_CHECKOUT_REGISTRY
 
     await session.withTransaction(async () => {
+      replayed=false;
+
+      let registry;
+
+      if(requestId){
+        registry=await CheckoutRequest.findOneAndUpdate(
+          {
+            userId:req.user.userId,
+            requestId
+          },
+          {
+            $setOnInsert:{
+              userId:req.user.userId,
+              requestId,
+              requestHash,
+              status:"PENDING"
+            }
+          },
+          {
+            upsert:true,
+            new:true,
+            session,
+            runValidators:true
+          }
+        ).select("+requestHash");
+
+        if(
+          registry.status==="CANCELLED" ||
+          registry.status==="REJECTED"
+        ){
+          const error=new Error("Checkout request is closed.");
+          error.checkoutClosed=true;
+          throw error;
+        }
+
+        if(registry.requestHash!==requestHash){
+          const error=new Error("Checkout request payload changed.");
+          error.checkoutConflict=true;
+          throw error;
+        }
+      }
+
+      const previous=await findPrevious(session);
+
+      if(previous?.conflict){
+        const error=new Error(
+          "Checkout request payload changed."
+        );
+        error.checkoutConflict=true;
+        throw error;
+      }
+
+      if(previous?.orders){
+        savedOrders=previous.orders;
+        savedOrder=savedOrders[0];
+
+        if(requestId){
+          await CheckoutRequest.updateOne(
+            {
+              userId:req.user.userId,
+              requestId,
+              requestHash,
+              status:{$in:["PENDING","COMPLETED"]}
+            },
+            {
+              $set:{
+                status:"COMPLETED",
+                checkoutGroup:savedOrder.checkoutGroup,
+                completedAt:new Date()
+              }
+            },
+            {session,runValidators:true}
+          );
+        }
+
+        replayed=true;
+        return;
+      }
+
+      if(registry?.status==="COMPLETED"){
+        throw new Error(
+          "Completed checkout records are unavailable."
+        );
+      }
 
       // =================================
       // GET CUSTOMER FROM DATABASE
@@ -303,6 +896,11 @@ router.post("/", protect, authorize("customer"), async (req, res) => {
           orderId: split ? checkoutGroup+"-"+(index+1) : checkoutGroup,
           checkoutGroup, deliveryIndex:index+1, deliveryCount:plan.groups.length,
 
+          ...(requestId && {
+            checkoutRequestId:requestId,
+            checkoutRequestHash:requestHash
+          }),
+
           customer: {
             name: user.name.trim(),
             phone: user.phone,
@@ -351,22 +949,94 @@ router.post("/", protect, authorize("customer"), async (req, res) => {
       cart.items=[];
       await cart.save({session});
       savedOrder = savedOrders[0];
+
+      if(requestId){
+        const result=await CheckoutRequest.updateOne(
+          {
+            userId:req.user.userId,
+            requestId,
+            requestHash,
+            status:"PENDING"
+          },
+          {
+            $set:{
+              status:"COMPLETED",
+              checkoutGroup:savedOrder.checkoutGroup,
+              completedAt:new Date()
+            }
+          },
+          {
+            session,
+            runValidators:true
+          }
+        );
+
+        if(result.matchedCount!==1){
+          throw new Error("Checkout registry confirmation failed.");
+        }
+      }
     });
 
-    return res.status(201).json({
-      success: true,
-      message: "Order placed successfully!",
-      ...(savedOrders.length>1 && {checkoutGroup:savedOrder.checkoutGroup,orders:savedOrders,total:req.body.expectedTotal}),
-      order: online ? {orderId:savedOrder.orderId, status:savedOrder.status, total:savedOrder.total} : savedOrder,
-    });
+    return sendConfirmation(
+      savedOrders,replayed?200:201
+    );
 
   } catch (error) {
 
+    if(error.checkoutClosed){
+      res.set("Cache-Control","no-store");
+
+      return res.status(409).json({
+        success:false,
+        code:"CHECKOUT_CLOSED",
+        message:"This checkout request has been closed."
+      });
+    }
+
+    if(error.checkoutConflict){
+      return res.status(409).json({
+        success:false,
+        message:"Checkout request payload changed."
+      });
+    }
+
+    if(requestId && requestHash){
+      try{
+        const previous=await findPrevious();
+
+        if(previous?.conflict){
+          return res.status(409).json({
+            success:false,
+            message:"Checkout request payload changed."
+          });
+        }
+
+        if(previous?.orders){
+          return sendConfirmation(previous.orders,200);
+        }
+      }catch{
+        console.warn("Checkout recovery deferred.");
+      }
+    }
+
+    // V146_SAFE_ORDER_FAILURE
+
     console.error("Place Order Error:", error);
 
-    return res.status(400).json({
-      success: false,
-      message: error.customerMessage || (error.name==="Error" ? error.message : "Unable to place your order. Refresh and retry."),
+    if(requestId){
+      res.set("Cache-Control","no-store");
+
+      return res.status(503).json({
+        success:false,
+        code:"CHECKOUT_UNRESOLVED",
+        message:"Order confirmation is pending. Check your order status before retrying."
+      });
+    }
+
+    return res.status(error.customerMessage?400:503).json({
+      success:false,
+      message:error.customerMessage ||
+        "Unable to confirm your order. Check My Orders before retrying."
     });
 
   } finally {

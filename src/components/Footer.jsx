@@ -1,3 +1,4 @@
+import WebsiteContentSlot from "./website/WebsiteContentSlot";
 import BrandContacts from "../branding/BrandContacts";
 import {useBrand} from "../branding/brand";
 import { Link } from "react-router-dom";
@@ -77,7 +78,7 @@ export default function Footer({landing=false}) {
         {categories.concat({name:"See all",value:"All"}).map(item=><button key={item.value} onClick={()=>window.dispatchEvent(new CustomEvent("organigoCategorySelect",{detail:item.value}))}>{item.name}</button>)}
       </details>}
       <BrandContacts />
-      {brand.company && <p>{brand.company}</p>}
+      <WebsiteContentSlot slug="footer" showTitle={false}>{brand.company && <p>{brand.company}</p>}</WebsiteContentSlot>
       <div className="directory-end"><span>© {new Date().getFullYear()} {brand.name}. {brand.footer}</span><span>Made with care in India</span></div>
     </div>
   </footer>;

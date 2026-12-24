@@ -1,4 +1,21 @@
 const router = require("express").Router();
+
+// V146_BRANDING_CACHE
+
+const {createCache}=require("../utils/ttlCache");
+
+const brandingCache=createCache({
+  ttlMs:300000,
+  maxEntries:1,
+  maxPending:4,
+  maxBytes:256*1024
+});
+
+// V146Q_REGISTER_CACHE
+
+require("../utils/catalogCache")
+  .registerCache("publicBranding",brandingCache);
+
 const {rateLimit} = require("express-rate-limit");
 const {protect, authorize} = require("../middleware/auth");
 const Revision = require("../models/BrandRevision");
@@ -38,8 +55,19 @@ function validate(config) {
 const latest = () => Revision.findOne().sort({_id:-1}).lean();
 router.get("/", async (req,res) => {
   res.set("Cache-Control","no-store");
-  const row = await latest();
-  res.json({version:row?._id || 0,config:{...defaults,...row?.config}});
+  const branding=await brandingCache.get(
+    "public-branding",
+    async()=>{
+      const row=await latest();
+
+      return {
+        version:row?._id || 0,
+        config:{...defaults,...row?.config}
+      };
+    }
+  );
+
+  res.json(branding);
 });
 
 router.use(protect,authorize("superadmin"));
@@ -63,6 +91,8 @@ router.put("/",rateLimit({windowMs:60000,limit:12}),async (req,res)=>{
   try {
     // The unique numeric _id serializes concurrent publishes without overwriting history.
     await Revision.create({_id:version+1,config,actor:req.user.userId,restoredFrom:restore});
+    brandingCache.invalidate();
+
     return res.json({version:version+1,config});
   } catch (err) {
     if (err.code === 11000) return conflict();

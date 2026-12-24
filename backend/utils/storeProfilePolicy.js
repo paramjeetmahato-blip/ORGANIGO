@@ -30,6 +30,7 @@ function invalid(message) {
 function validateText(value, max) {
   return typeof value === "string" &&
     value.trim().length <= max &&
+    // eslint-disable-next-line no-control-regex -- Intentional security control-character validation.
     !/[\x00-\x1F\x7F]/.test(value);
 }
 

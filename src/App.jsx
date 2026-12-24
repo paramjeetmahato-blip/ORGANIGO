@@ -16,6 +16,7 @@ import { CheckoutProvider } from "./context/CheckoutContext";
 import { getToken, getUser } from "./utils/auth";
 
 import CustomerLayout from "./layouts/CustomerLayout";
+import CartDrawer from "./components/CartDrawer";
 import Home from "./pages/Home";
 
 import "./styles/common/PageLoader.css";
@@ -149,13 +150,39 @@ function subscribeLoginScreen(update) {
   return () => loginScreen.removeEventListener("change", update);
 }
 
+/* V145_PERSISTENT_CART */
+
+const cartScreen = window.matchMedia("(min-width: 901px)");
+
+function subscribeCartScreen(update) {
+  cartScreen.addEventListener("change", update);
+  return () => cartScreen.removeEventListener("change", update);
+}
+
 function ApplicationRoutes() {
   const location = useLocation();
   const desktop = useSyncExternalStore(subscribeLoginScreen, () => loginScreen.matches);
   const login = /^\/login\/?$/i.test(location.pathname);
   const origin = location.state?.shopOrigin;
-  const background = login && desktop &&
+  const cartDesktop = useSyncExternalStore(
+    subscribeCartScreen,
+    () => cartScreen.matches
+  );
+
+  const cartOrigin = location.state?.cartOrigin;
+
+  const cartOverlay = Boolean(
+    cartDesktop &&
+    location.pathname === "/cart" &&
+    typeof cartOrigin?.pathname === "string" &&
+    (isShop(cartOrigin.pathname) ||
+      cartOrigin.pathname.startsWith("/product/"))
+  );
+
+  const loginBackground = login && desktop &&
     (origin && isShop(origin.pathname) ? origin : {pathname:"/shop", search:"", hash:"", state:null, key:"login-shop"});
+  const background = cartOverlay ? cartOrigin : loginBackground;
+
   return <>
             <Routes location={background || location}>
               {["super-admin","store-admin","franchise","partner"].map(role=><Route key={role} path={"/"+role+"/login"} element={<AdminLogin/>}/>)}
@@ -312,6 +339,14 @@ function ApplicationRoutes() {
               </Route>
 
             </Routes>
+    {cartOverlay && (
+      <CartDrawer>
+        <Suspense fallback={<PageLoader />}>
+          <Cart drawer />
+        </Suspense>
+      </CartDrawer>
+    )}
+
     {login && <Suspense fallback={<PageLoader />}><Login overlay={Boolean(background)} /></Suspense>}
   </>;
 }

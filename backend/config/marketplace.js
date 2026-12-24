@@ -66,10 +66,37 @@ async function resolve(products,shop,point,quantities,session=null,storeId=null,
     const filter={isActive:true,variantId:null,productId:{$in:[...byParent.keys()]},
       branchId:{$in:nearby.map(b=>b._id)}};
     const key=o=>[o.organizationId,o.branchId,o.productId].join("/");
-    const stocks=new Map((await Inventory.find({...filter,stockUnit:{$in:["PIECE","GRAM"]},quantityOnHand:{$gt:0}})
-      .session(session).lean()).map(s=>[key(s),s]));
-    const byBranch=new Map(nearby.map(b=>[String(b._id),b]));
-    for (const rate of await Price.find(filter).session(session).lean()) {
+    // V146_PARALLEL_MARKETPLACE
+    const stockQuery=Inventory.find({
+      ...filter,
+      stockUnit:{$in:["PIECE","GRAM"]},
+      quantityOnHand:{$gt:0}
+    }).session(session).lean();
+
+    const priceQuery=Price.find(filter)
+      .session(session).lean();
+
+    let stockRows,priceRows;
+
+    if(session){
+      stockRows=await stockQuery;
+      priceRows=await priceQuery;
+    }else{
+      [stockRows,priceRows]=await Promise.all([
+        stockQuery,
+        priceQuery
+      ]);
+    }
+
+    const stocks=new Map(
+      stockRows.map(s=>[key(s),s])
+    );
+
+    const byBranch=new Map(
+      nearby.map(b=>[String(b._id),b])
+    );
+
+    for(const rate of priceRows){
       const branch=byBranch.get(String(rate.branchId)),stock=stocks.get(key(rate));
       if (!stock || String(branch.organizationId)!==String(rate.organizationId)) continue;
       for(const p of byParent.get(String(rate.productId))||[]){

@@ -46,15 +46,22 @@ function KitchenSettings({store, onLogout}) {
     return ()=>{mounted.current = false;};
   },[]);
 
-  useEffect(()=>{
-    let cancelled = false;
-    const token = getToken();
+  const [kitchenScope, setKitchenScope] = useState([store._id, refresh, onLogout]);
 
+  if (!Object.is(kitchenScope[0], store._id) || !Object.is(kitchenScope[1], refresh) || !Object.is(kitchenScope[2], onLogout)) {
+    setKitchenScope([store._id, refresh, onLogout]);
     setLoading(true);
     setForm(null);
     setError("");
     setNotice("");
     setConflict(false);
+  }
+
+  useEffect(()=>{
+    let cancelled = false;
+    const token = getToken();
+
+
 
     kitchenRequest(store._id).then(data=>{
       if (!cancelled && getToken() === token) {
@@ -258,9 +265,21 @@ export default function KitchenManagement({
   const [query,setQuery] = useState("");
   const [page,setPage] = useState(1);
   const [pages,setPages] = useState(1);
-  const [loading,setLoading] = useState(false);
+  const [loading,setLoading] = useState(Boolean(platformAdmin));
   const [error,setError] = useState("");
   const [retry,setRetry] = useState(0);
+
+  const [directoryScope, setDirectoryScope] = useState([platformAdmin, page, query, retry, onLogout]);
+
+  if (!Object.is(directoryScope[0], platformAdmin) || !Object.is(directoryScope[1], page) || !Object.is(directoryScope[2], query) || !Object.is(directoryScope[3], retry) || !Object.is(directoryScope[4], onLogout)) {
+    setDirectoryScope([platformAdmin, page, query, retry, onLogout]);
+    if (platformAdmin) {
+      setLoading(true);
+      setError("");
+      setDirectory([]);
+      setSelected("");
+    }
+  }
 
   useEffect(()=>{
     if (!platformAdmin) return;
@@ -268,10 +287,7 @@ export default function KitchenManagement({
     let cancelled = false;
     const token = getToken();
 
-    setLoading(true);
-    setError("");
-    setDirectory([]);
-    setSelected("");
+
 
     getStoreOverview({
       page,limit:25,status:"ACTIVE",search:query

@@ -129,6 +129,21 @@ const orderSchema = new mongoose.Schema(
       default: null,
     },
 
+    // V146_ORDER_IDEMPOTENCY
+    checkoutRequestId: {
+      type: String,
+      immutable: true,
+      select: false,
+      maxlength: 36
+    },
+
+    checkoutRequestHash: {
+      type: String,
+      immutable: true,
+      select: false,
+      maxlength: 64
+    },
+
     checkoutGroup: {type:String,index:true},
     deliveryIndex: Number,
     deliveryCount: Number,
@@ -340,7 +355,29 @@ const orderSchema = new mongoose.Schema(
   }
 );
 
+// One delivery per customer checkout request and index
+orderSchema.index(
+  {
+    userId: 1,
+    checkoutRequestId: 1,
+    deliveryIndex: 1
+  },
+  {
+    unique: true,
+    name: "unique_customer_checkout_delivery",
+    partialFilterExpression: {
+      checkoutRequestId: {$type:"string"}
+    }
+  }
+);
+
 orderSchema.set("optimisticConcurrency",true);
 const {expose}=require("../utils/businessId");
 expose(orderSchema,"order");
+// V146_SCALABLE_QUERY_INDEX
+orderSchema.index(
+  {"userId":1,"createdAt":-1},
+  {name:"customer_order_history"}
+);
+
 module.exports = mongoose.model("Order", orderSchema);

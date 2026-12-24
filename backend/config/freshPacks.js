@@ -42,11 +42,21 @@ function offer(rate,stock,optionId){
   return {packs:options,unit:options[0].unit,stock:options[0].stock,price:options[0].price,originalPrice:0};
 }
 async function lookup(ids,session=null){
+  // V146_FAST_PACK_LOOKUP
   const options=new Map();
-  const rates=await Price.find({"packs._id":{$in:ids},variantId:null}).select("packs._id productId branchId").session(session).lean();
+
+  if(!ids.length) return options;
+
+  const requested=new Set(ids);
+
+  const rates=await Price.find({
+    "packs._id":{$in:[...requested]},
+    variantId:null
+  }).select("packs._id productId branchId")
+    .session(session).lean();
   for(const rate of rates)for(const pack of rate.packs){
     const id=String(pack._id);
-    if(ids.includes(id))options.set(id,rate);
+    if(requested.has(id))options.set(id,rate);
   }
   return options;
 }

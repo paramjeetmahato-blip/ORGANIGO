@@ -123,6 +123,8 @@ branchSchema.index(
 branchSchema.index(
 { organizationId: 1 },
 {
+// V146_DEFAULT_BRANCH_INDEX_ALIGNMENT
+name: "unique_organization_default_branch",
 unique: true,
 partialFilterExpression: { isDefault: true },
 }
@@ -140,6 +142,12 @@ isActive: 1,
 
 const {expose}=require("../utils/businessId");
 expose(branchSchema,"store");
+// V146_SCALABLE_QUERY_INDEX
+branchSchema.index(
+  {"isActive":1,"marketplaceEnabled":1},
+  {name:"marketplace_active_branches"}
+);
+
 module.exports =
 mongoose.models.Branch ||
 mongoose.model("Branch", branchSchema);

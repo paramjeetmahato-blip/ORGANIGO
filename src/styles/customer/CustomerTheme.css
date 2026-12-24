@@ -98,7 +98,7 @@
 .basket-progress [aria-current] span {background:var(--brand-primary,#16823b);color:white}
 #root .cart-page .cart-shell {padding-bottom:calc(120px + env(safe-area-inset-bottom));overscroll-behavior:contain}
 @media(min-width:761px){
- #root .cart-page :is(.cart-shell,.cart-sticky-checkout) {width:min(500px,100vw)!important;max-width:500px!important}
+ #root .cart-page :is(.cart-shell,.cart-sticky-checkout) {width:100%!important;max-width:none!important}
  #root .organigo-account-drawer {box-shadow:-12px 0 48px #122a1d18}
 }
 @media(max-width:760px){

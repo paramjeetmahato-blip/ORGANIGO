@@ -6,6 +6,14 @@ require("dotenv").config();
 const helmet = require("helmet");
 const { rateLimit } = require("express-rate-limit");
 
+const {
+  trafficProtection,
+  getTrafficStatus,
+  beginDrain
+}=require("./middleware/trafficProtection");
+
+// V146_TRAFFIC_INTEGRATION
+
 const app = express();
 
 // =================================
@@ -29,6 +37,27 @@ const PORT = process.env.PORT || 5000;
 
 app.disable("x-powered-by");
 
+// V146_SECURE_PROXY_CONFIG
+
+const proxyHops=Number(
+  process.env.TRUST_PROXY_HOPS ?? 0
+);
+
+if(
+  !Number.isInteger(proxyHops) ||
+  proxyHops<0 ||
+  proxyHops>5
+){
+  throw new Error("Invalid TRUST_PROXY_HOPS");
+}
+
+app.set("trust proxy",proxyHops || false);
+
+console.log(
+  "Trusted proxy hops:",proxyHops
+);
+
+
 // =================================
 // SECURITY MIDDLEWARE
 // =================================
@@ -37,9 +66,30 @@ app.use(helmet());
 app.use(browserOrigins());
 
 // General API Rate Limiting
+
+// V146_GENERAL_API_LIMIT
+
+const productionMode=
+  process.env.NODE_ENV==="production" ||
+  Boolean(process.env.RENDER);
+
+const generalApiLimit=Number(
+  process.env.API_GENERAL_RATE_LIMIT ??
+  (productionMode?300:1200)
+);
+
+if(
+  !Number.isInteger(generalApiLimit) ||
+  generalApiLimit<300 ||
+  generalApiLimit>10000
+){
+  throw new Error("Invalid API_GENERAL_RATE_LIMIT");
+}
+
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 300,
+  limit: generalApiLimit,
+  identifier: "general-api",
   standardHeaders: "draft-8",
   legacyHeaders: false,
   message: {
@@ -48,7 +98,59 @@ const apiLimiter = rateLimit({
   },
 });
 
-app.use("/api", apiLimiter);
+// V146Q_MONITORING_INTEGRATION
+
+const performanceMonitor =
+  require("./utils/performanceMonitor");
+
+app.use("/api",performanceMonitor.middleware);
+
+// V146S_CHECKOUT_RATE_BUDGET
+
+const {
+  isCheckoutTraffic
+}=require("./utils/checkoutTraffic");
+
+const checkoutIPLimit=Number(
+  process.env.API_CHECKOUT_IP_LIMIT ?? 180
+);
+
+if(
+  !Number.isInteger(checkoutIPLimit) ||
+  checkoutIPLimit<60 ||
+  checkoutIPLimit>2000
+){
+  throw new Error("Invalid API_CHECKOUT_IP_LIMIT");
+}
+
+const checkoutIPLimiter=rateLimit({
+  windowMs:15*60*1000,
+  limit:checkoutIPLimit,
+  identifier:"checkout-ip",
+  standardHeaders:"draft-8",
+  legacyHeaders:false,
+
+  handler:(req,res)=>{
+    res.set("Cache-Control","no-store");
+
+    return res.status(429).json({
+      success:false,
+      code:"RATE_LIMIT_EXCEEDED",
+      message:"Too many checkout requests. Please try again shortly."
+    });
+  }
+});
+
+app.use("/api",(req,res,next)=>{
+  const limiter=isCheckoutTraffic(req)
+    ?checkoutIPLimiter
+    :apiLimiter;
+
+  return limiter(req,res,next);
+});
+
+// Bounded API request admission
+app.use("/api", trafficProtection);
 
 // =================================
 // MIDDLEWARE
@@ -61,6 +163,30 @@ app.use(express.json({ limit: "5mb" }));
 // =================================
 // HEALTH CHECK API
 // =================================
+
+// V146_HEALTH_ENDPOINTS
+
+app.get("/health/live", (req,res)=>{
+  res.set("Cache-Control","no-store");
+
+  return res.status(200).json({
+    success:true,
+    status:"alive"
+  });
+});
+
+app.get("/health/ready", (req,res)=>{
+  res.set("Cache-Control","no-store");
+
+  const ready=
+    mongoose.connection.readyState===1 &&
+    !getTrafficStatus().draining;
+
+  return res.status(ready?200:503).json({
+    success:ready,
+    status:ready?"ready":"unavailable"
+  });
+});
 
 app.get("/", (req, res) => {
   res.status(200).json({
@@ -79,6 +205,9 @@ app.get("/", (req, res) => {
 
 // AUTHENTICATION
 app.use("/api/branding", require("./routes/branding"));
+
+// V147 WEBSITE CONTENT MANAGEMENT
+app.use("/api/website-content", require("./routes/websiteContent"));
 app.use("/api/auth", require("./routes/Auth"));
 
 // CUSTOMER
@@ -113,6 +242,10 @@ app.use("/api/categories", require("./routes/categories"));
 app.use( "/api/organizations", require("./routes/organizations") );
 app.use("/api/organizations", require("./routes/branches"));
 app.use("/api/super-admin/organizations", require("./routes/superAdminOrganizations"));
+app.use(
+  "/api/super-admin/monitoring",
+  require("./routes/systemMonitoring")
+);
 app.use("/api/store-admins", require("./routes/storeAdmins"));
 app.use("/api/kitchens", require("./routes/kitchens"));
 app.use("/api/subscription-offers", require("./routes/subscriptionOffers"));
@@ -181,6 +314,18 @@ const startServer = async () => {
     server = app.listen(PORT, () => {
       console.log(`ORGANIGO Server running on port ${PORT}`);
     });
+
+    // V146_HTTP_CONNECTION_PROTECTION
+
+    server.headersTimeout=15000;
+    server.requestTimeout=60000;
+    server.keepAliveTimeout=65000;
+    server.maxHeadersCount=100;
+
+    console.log(
+      "HTTP connection protection enabled."
+    );
+
     
   } catch (error) {
     console.error("MongoDB Connection Failed:", error.message);
@@ -192,26 +337,66 @@ const startServer = async () => {
 // GRACEFUL SHUTDOWN
 // =================================
 
-const shutdown = async (signal) => {
-  console.log(`${signal} received. Shutting down ORGANIGO...`);
-  
-  try {
-    if (server) {
-      await new Promise((resolve, reject) => {
-        server.close((error) => {
-          if (error) reject(error);
-          else resolve();
+
+ // V146_BOUNDED_SHUTDOWN
+
+let shuttingDown=false;
+
+const shutdown=async(signal)=>{
+  if(shuttingDown)return;
+
+  shuttingDown=true;
+  beginDrain();
+
+  console.log(
+    signal+" received. Draining ORGANIGO requests..."
+  );
+
+  const deadline=setTimeout(()=>{
+    console.error("Shutdown deadline exceeded.");
+
+    if(server){
+      server.closeAllConnections();
+    }
+
+    process.exit(1);
+  },30000);
+
+  try{
+    if(server){
+      await new Promise((resolve,reject)=>{
+        server.close(error=>{
+          // V146U_SHUTDOWN_PROTECTION
+
+          if(error &&
+             error.code!=="ERR_SERVER_NOT_RUNNING"){
+            reject(error);
+          }else{
+            resolve();
+          }
         });
+
+        server.closeIdleConnections();
       });
     }
-    
+
+    performanceMonitor.stop();
     await mongoose.disconnect();
-    
+
+    clearTimeout(deadline);
+
     console.log("ORGANIGO Server shutdown complete.");
     process.exit(0);
-    
-  } catch (error) {
-    console.error("Shutdown Error:", error);
+
+  }catch(error){
+    clearTimeout(deadline);
+
+    console.error(
+      "Shutdown Error:",
+      error.name,
+      error.code || "UNKNOWN",
+      error.message
+    );
     process.exit(1);
   }
 };

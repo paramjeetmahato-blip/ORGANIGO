@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const mongoose = require("mongoose");
 const crypto = require("node:crypto");
 const express = require("express");
-const jwt = require("jsonwebtoken");
+
 const User = require("../models/User");
 const stores = require("../routes/storeAdmins");
 const riders = require("../routes/riders");

@@ -1,0 +1,39 @@
+/* V147 CUSTOMER CMS CONTENT */
+
+.og-published-content {
+  width: 100%;
+  max-width: 1200px;
+  min-width: 0;
+  margin-inline: auto;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
+}
+
+.og-published-content > h1 {
+  margin: 0 0 24px;
+  font-size: clamp(24px, 3vw, 36px);
+  line-height: 1.25;
+  font-weight: 700;
+  color: #20392a;
+}
+
+.og-published-content > .og-cms-section {
+  margin: 0;
+  padding: 26px 0;
+  border-bottom: 1px solid #e5ebe6;
+}
+
+.og-published-content > .og-cms-section:last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: 680px) {
+  .og-published-content > h1 {
+    font-size: 23px;
+    margin-bottom: 16px;
+  }
+
+  .og-published-content > .og-cms-section {
+    padding: 18px 0;
+  }
+}

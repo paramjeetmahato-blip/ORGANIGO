@@ -30,13 +30,15 @@ import "../styles/customer/CategoryMenu.css";
 import "../styles/customer/Shop.css";
 import "../styles/customer/DepartmentStore.css";
 import "../styles/customer/Marketplace.css";
-import "../styles/customer/UnifiedMarketplace.css";
-import "../styles/customer/MarketplacePremium.css";
+
+
 import "../styles/customer/ProductCardsV8.css";
 import "../styles/customer/MobileShoppingV9.css";
 import "../styles/customer/ShoppingV10.css";
-import "../styles/customer/MarketplaceV11.css";
+
 import "../styles/customer/PartnerStoresV12.css";
+
+import "../styles/customer/MarketplaceV148.css";
 
 const API_URL = `${API_BASE_URL}/api`;
 
@@ -391,6 +393,15 @@ function getDiscount(product) {
    HOME COMPONENT
 ========================================= */
 
+
+/* ORGANIGO V14.4G MARKETPLACE IMAGES */
+const marketplaceImages = {
+  "Fresh": "/categories/produce.jpg",
+  "Kitchen": "/categories/meals.jpg",
+  "Mart": "/categories/market.jpg",
+  "Hero": "/categories/produce.jpg"
+};
+
 function Home() {
   const [photoIds, setPhotoIds] = useState({});
   const brand = useBrand();
@@ -406,7 +417,7 @@ function Home() {
     increaseQuantity,
     decreaseQuantity,
     cartCount,
-    cartTotal,
+
   } = useCart();
 
   const [sort, setSort] = useState("");
@@ -452,6 +463,13 @@ function Home() {
   const [catalogVersion, setCatalogVersion] = useState(0);
   const loadProducts = useCallback(() => setCatalogVersion(value => value + 1), []);
 
+  const [catalogScope, setCatalogScope] = useState([catalogVersion, storefront, requestedStore]);
+
+  if (!Object.is(catalogScope[0], catalogVersion) || !Object.is(catalogScope[1], storefront) || !Object.is(catalogScope[2], requestedStore)) {
+    setCatalogScope([catalogVersion, storefront, requestedStore]);
+    setPartnerDirectory([]);
+  }
+
   useEffect(() => {
     const controller = new AbortController();
     if (storefront) {
@@ -466,7 +484,6 @@ function Home() {
         })
         .catch(() => {}); // Keep the product-based category fallback when offline.
     }
-    setPartnerDirectory([]);
     if (storefront) {
       const point = readLocation();
       const lat = point?.latitude, lng = point?.longitude;
@@ -525,13 +542,15 @@ function Home() {
      CATEGORY NAVIGATION
   ========================================= */
 
+  const browseIsStorefront = Boolean(storefront);
+
   const changeBrowse = useCallback((
     nextService,
     category = "All",
     subcategory = "",
     replaceHistory = false
   ) => {
-    if (!storefront) {
+    if (!browseIsStorefront) {
       setPreviewBrowse({
         service: nextService,
         category,
@@ -575,7 +594,7 @@ function Home() {
         search: search ? "?" + search : ""
       }, { replace: replaceHistory });
     }
-  }, [storefront, location.pathname, location.search, navigate, setPreviewBrowse, categoryInfo]);
+  }, [browseIsStorefront, location.pathname, location.search, navigate, setPreviewBrowse, categoryInfo]);
 
   const selectCategory = (category, subcategory = "") => {
     const next = shopCategory(category);
@@ -611,8 +630,18 @@ function Home() {
     const handleStorage = event => {
       if (event.key === catalogKey || event.key === "organigoSelectedLocation") loadProducts();
     };
+    // V146_PRODUCT_REFRESH_THROTTLE
+    let lastRefresh = Date.now();
+
     const refreshOnReturn = () => {
-      if (document.visibilityState === "visible") loadProducts();
+      if (document.visibilityState !== "visible") return;
+
+      const now = Date.now();
+
+      if (now - lastRefresh < 30000) return;
+
+      lastRefresh = now;
+      loadProducts();
     };
     if (storefront) {
       window.addEventListener("storage", handleStorage);
@@ -1143,7 +1172,30 @@ function Home() {
   const renderPartnerCards = (dept, rows) => {
     const ids = partnerStores(rows);
     const stores = partnerDirectory.filter(store => ids.has(store.storeId));
-    if (!stores.length) return null;
+
+    if (!stores.length) return (
+      <section className="partner-v12" data-dept={dept}
+        aria-label="Local partner stores">
+        <h3>{{
+          Fresh: "Local fresh produce stores",
+          Kitchen: "Local hotels, restaurants & dhabas",
+          Mart: "Local grocery & supermarkets"
+        }[dept]}</h3>
+
+        <div className="og-partner-empty">
+          <div>
+            <strong>{{
+              Fresh: "Fresh produce partners",
+              Kitchen: "Discover local food partners",
+              Mart: "Shop from local grocery stores"
+            }[dept]}</strong>
+            <p>No partner stores available in this area yet.</p>
+          </div>
+          <span>Coming soon</span>
+        </div>
+      </section>
+    );
+
     const labels = {RESTAURANT:"Restaurant", GROCERY:"Grocery store", SUPERMARKET:"Supermarket", FRUIT_VEGETABLE:"Fresh produce", DAIRY:"Dairy", BAKERY:"Bakery", MALL:"Retail store", OTHER:"Local partner"};
     return <section className="partner-v12" data-dept={dept} aria-label="Partner stores">
       <h3>{{Fresh:"Fresh produce partners",Kitchen:"Partner hotels & restaurants",Mart:"Partner grocery stores"}[dept]}</h3>
@@ -1205,24 +1257,44 @@ function Home() {
         {/* UNIFIED_MARKETPLACE_V4 */}
         {unified ? <div className="unified-marketplace marketplace-premium">{/* MARKETPLACE_PREMIUM_V5 */}
           <header className="um-intro"><span>{brand.name} / LOCAL MARKETPLACE</span><h1>Everything you need, closer to home.</h1><p>Fresh produce, local meals and everyday essentials.</p></header>
-          <nav className="um-departments" aria-label="Marketplace departments">
+          <section className="v14-desktop-banner">
+    <div>
+      <small>YOUR LOCAL MARKETPLACE</small>
+      <h2>Freshness delivered to your doorstep.</h2>
+      <p>Fresh produce, local meals and everyday essentials.</p>
+      <button type="button"
+        onClick={() => document.getElementById("um-Fresh")?.scrollIntoView({behavior:"smooth"})}>
+        Explore products
+      </button>
+    </div>
+    <SafeImage src={marketplaceImages.Hero} alt="Fresh produce" lazy={false} />
+  </section>
+  <nav className="um-departments" aria-label="Marketplace departments">
             {modes.map(m => <button type="button" key={m.name} data-dept={m.name} onClick={()=>document.getElementById('um-'+m.name)?.scrollIntoView({behavior:'smooth',block:'start'})}>
               {/* MARKETPLACE_CARDS_V6 */}
               <div className="um-card-copy"><strong>{m.name}</strong><small>{{Fresh:"Naturally fresh",Kitchen:"Local flavours",Mart:"Everyday needs"}[m.name]}</small></div>
-              <div className="um-card-gallery" aria-hidden="true">
-                {(() => {
-                  const seen = new Set();
-                  const photos = marketplaceProducts.filter(p => p.shelf === m.name && p.image).filter(p => { const key = p.image; if(seen.has(key)) return false; seen.add(key); return true; }).slice(0,6).map(p => p.image);
-                  const fallback = {Fresh:["fruits","vegetables","fresh-cut","produce"],Kitchen:["school-tiffin","salads-juices","meals","drinks"],Mart:["staples","dairy","bakery","snacks"]}[m.name];
-                  for(const name of fallback) { if(photos.length >= 6) break; const path = "/categories/"+name+(["produce","meals","drinks"].includes(name)?".jpg":".webp"); if(!photos.includes(path)) photos.push(path); }
-                  return photos.map(src => <SafeImage key={src} src={src} alt="" preset="thumbnail" />);
-                })()}
-              </div>
-              <span className="um-card-action">{{Fresh:"Shop Fresh",Kitchen:"Order Food",Mart:"Shop Mart"}[m.name]} →</span>
+
+  <div className="um-natural-photo" aria-hidden="true">
+    <SafeImage
+      src={marketplaceImages[m.name]}
+      alt=""
+    />
+  </div>
+  <span className="um-card-action">{{Fresh:"Shop Fresh",Kitchen:"Order Food",Mart:"Shop Mart"}[m.name]} →</span>
             </button>)}
           </nav>
           {loading ? <p role="status">Loading marketplace…</p> : error ? <div role="alert">{error} <button type="button" onClick={()=>{setLoading(true);loadProducts();}}>Retry</button></div> : modes.map(m=>{
             const rows = marketplaceProducts.filter(p=>p.shelf===m.name);
+            // V14.4I: prioritize genuine offers
+            const offerScore = p =>
+              p.isOnOffer && !p.packs?.length
+                ? Math.max(0, getDiscount(p))
+                : 0;
+
+            const featuredRows = [...rows].sort(
+              (a,b) => offerScore(b) - offerScore(a)
+            );
+
             const cats = new Map();
             for(const p of rows) if(!cats.has(p.aisle || p.category)) cats.set(p.aisle || p.category,p);
             const title = {Fresh:'Fresh from the Farm',Kitchen:'Kitchen, Restaurants & Hotels',Mart:'Your Everyday Essentials'}[m.name];
@@ -1235,9 +1307,30 @@ function Home() {
                 return <Link key={name} to={m.to+'?'+q.toString()}><SafeImage src={p.image || p.shelfPhoto} extras={[p.shelfPhoto,...(p.images || [])]} alt="" preset="thumbnail"/><strong>{name}</strong></Link>;
               })}</div>}
               {renderPartnerCards(m.name, rows)}
-              {rows.length ? <div className="um-products organigo-product-grid">{rows.slice(0,6).map(renderProductCard)}</div> : <p className="um-empty">Products are not available here yet.</p>}
+              {rows.length ? <div className="um-products organigo-product-grid">{featuredRows.slice(0,6).map(renderProductCard)}</div> : <p className="um-empty">Products are not available here yet.</p>}
             </section>;
           })}
+          <section className="v14-subscriptions">
+            <div className="v14-section-title">
+              <h2>Everyday subscriptions</h2>
+              <small>Coming soon</small>
+            </div>
+            <p>Flexible plans for your everyday needs.</p>
+            <div className="v14-subscription-grid">
+              {[
+                ["Milk & dairy", "Daily essentials", "dairy.webp"],
+                ["Fresh produce", "Fruit & vegetables", "produce.jpg"],
+                ["School tiffin", "Meal plans", "school-tiffin.webp"],
+                ["Monthly grocery", "Household essentials", "market.jpg"]
+              ].map(([title, description, photo]) => (
+                <article key={title}>
+                  <SafeImage src={"/categories/" + photo} alt="" />
+                  <strong>{title}</strong>
+                  <small>{description}</small>
+                </article>
+              ))}
+            </div>
+          </section>
         </div> : <>
         {storefront && <nav className="shop-modes" aria-label="Shopping modes">
           <Link to="/shop" onClick={()=>{setSearchQuery("");setSort("");window.dispatchEvent(new Event("organigoSearchReset"));}}>All departments</Link>
@@ -1735,28 +1828,6 @@ function Home() {
         </section>}
         </>}
       </main>
-
-      {/* MOBILE FLOATING CART */}
-
-      {storefront && cartCount > 0 && (
-        <Link to="/cart" className="organigo-floating-cart">
-          <span className="floating-cart-info">
-            <span className="floating-cart-icon" aria-hidden="true">
-              <Icon name="cart" size={22} />
-            </span>
-            <span>
-              <strong>₹{Number(cartTotal).toLocaleString("en-IN", { maximumFractionDigits: 2 })}</strong>
-              <span className="floating-cart-count">
-                {cartCount} {cartCount === 1 ? "item" : "items"}
-              </span>
-            </span>
-          </span>
-          <span className="floating-cart-button">
-            View cart
-            <Icon name="arrow" size={18} />
-          </span>
-        </Link>
-      )}
 
       <Footer />
     </>

@@ -69,11 +69,11 @@ function LocationModal({
         <div className="location-modal-heading">
           <div>
             <h2 id="location-modal-title">
-              Select delivery location
+              Where should we deliver?
             </h2>
 
             <p>
-              Check what is available at your address.
+              Enable your device location or enter your delivery area manually to find nearby stores and products.
             </p>
           </div>
 
@@ -83,6 +83,25 @@ function LocationModal({
             alt={brand.name}
           />
         </div>
+
+        {/* GPS LOCATION */}
+
+        <button
+          type="button"
+          className="use-current-location-btn"
+          onClick={() => onUseCurrentLocation(false)}
+          disabled={locationLoading || searchingArea}
+          aria-busy={locationLoading}
+          aria-live="polite"
+        >
+          <LocationIcon />
+
+          {locationLoading
+            ? "Detecting current location..."
+            : "Use current location"}
+        </button>
+
+        {!locationLoading && <DeliveryPin selected={selectedLocation} onSelect={onSelectAddress}/>}
 
         {/* ADDRESS SEARCH */}
 
@@ -150,25 +169,6 @@ function LocationModal({
             ))}
           </div>
         )}
-
-        {/* GPS LOCATION */}
-
-        <button
-          type="button"
-          className="use-current-location-btn"
-          onClick={() => onUseCurrentLocation(false)}
-          disabled={locationLoading || searchingArea}
-          aria-busy={locationLoading}
-          aria-live="polite"
-        >
-          <LocationIcon />
-
-          {locationLoading
-            ? "Detecting current location..."
-            : "Use current location"}
-        </button>
-
-        {!locationLoading && <DeliveryPin selected={selectedLocation} onSelect={onSelectAddress}/>}
 
         {/* SELECTED LOCATION */}
 
@@ -291,7 +291,26 @@ function LocationModal({
           <span className="request-address-arrow">›</span>
         </button>
 
+
+        <button
+          type="button"
+          className="location-browse-only"
+          onClick={onClose}
+          style={{
+            width: "100%",
+            padding: "12px",
+            border: "1px solid #dce7df",
+            borderRadius: "10px",
+            background: "#fff",
+            color: "#526458",
+            cursor: "pointer"
+          }}
+        >
+          Continue browsing
+        </button>
+
         <p className="location-modal-footer">
+
           Delivery availability is checked using your selected
           location and {brand.name} delivery radius.
         </p>

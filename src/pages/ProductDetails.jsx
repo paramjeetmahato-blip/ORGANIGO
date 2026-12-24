@@ -16,6 +16,7 @@ import { cartIdentity } from "../utils/cartIdentity.mjs";
 import "../styles/customer/ProductDetails.css";
 import "../styles/customer/MobileShoppingV9.css";
 import "../styles/customer/ShoppingV10.css";
+import "../styles/customer/CompactProductV14.css";
 import ProductImageGallery from "../components/ProductImageGallery";
 
 import { shelfFor } from '../utils/storeCatalog';
@@ -129,6 +130,15 @@ function ProductDetails() {
 
 
   const [retryCount, setRetryCount] = useState(0);
+  const [activeInfo, setActiveInfo] = useState(null);
+
+  const infoScope = JSON.stringify([productId, requestedStore]);
+  const [previousInfoScope, setPreviousInfoScope] = useState(infoScope);
+
+  if (previousInfoScope !== infoScope) {
+    setPreviousInfoScope(infoScope);
+    setActiveInfo(null);
+  }
 
   // =====================================
   // LOAD PRODUCT AND SIMILAR PRODUCTS
@@ -533,31 +543,96 @@ function ProductDetails() {
                 {pack.cuttingPaise>0 && <small>Includes ₹{formatPrice(pack.cuttingPaise/100)} {pack.unit.startsWith("Peeled")?"peeling":"cutting"} per pack</small>}
               </fieldset>}
 
-              {/* PRICE */}
 
-            <div className="product-detail-price">
+<section className="v14-info-section" aria-label="Product information">
+  <div className="v14-info-grid">
+    {[
+      ["details", "Product details"],
+      ["delivery", "Delivery & returns"],
+      ["offers", "Offers & savings"],
+      ["storage", "Storage & freshness"]
+    ].map(([id, label]) => (
+      <button
+        key={id}
+        type="button"
+        aria-expanded={activeInfo === id}
+        aria-controls="v14-info-panel"
+        className={activeInfo === id ? "is-selected" : ""}
+        onClick={() => setActiveInfo(current => current === id ? null : id)}
+      >
+        <span>{label}</span>
+        <span aria-hidden="true">{activeInfo === id ? "−" : "+"}</span>
+      </button>
+    ))}
+  </div>
 
-              <strong>
-                ₹{formatPrice(product.price)}
-              </strong>
+  <div id="v14-info-panel" hidden={!activeInfo}>
+    {activeInfo === "details" && <div>
 
-              {hasDiscount && (
-                <>
-                  <del>
-                    ₹{formatPrice(product.oldPrice)}
-                  </del>
+                {pack && <p>{product.name} &middot; {pack.unit.replace("1000 g","1 kg")}. {{
+                  Whole:"Supplied whole. Wash before use.",
+                  Peeled:"Outer skin removed.",
+                  Chopped:"Cut into small pieces for quick cooking.",
+                  Diced:"Cut into cubes.",
+                  Grated:"Finely shredded for salads or cooking.",
+                  Sliced:"Cut into slices."
+                }[pack.unit.split("/")[0].trim()]}</p>}
+                {product.description && !/^Demo listing/i.test(product.description) && <p>{product.description}</p>}
+                <dl>
+                  {[
+                    ["Category",product.category],
+                    ["Net quantity",pack ? pack.unit.split("/").at(-1).trim() : packLabel(product.quantity)],
+                    ["Preparation",pack?.unit.split("/")[0].trim()],
+                    ["Pack price","\u20b9"+formatPrice(product.price)],
+                    ["Bulk saving",pack?.bulkMin > 0 && "\u20b9"+formatPrice(pack.bulkOffPaise/100)+" per pack on "+pack.bulkMin+"+"],
+                    ["Preparation time",pack?.minutes > 0 && pack.minutes+" min"],
+                    ["Included fee",pack?.cuttingPaise > 0 && "\u20b9"+formatPrice(pack.cuttingPaise/100)],
+                    ["Shelf life",product.shelfLife],
+                    ["Country of origin",product.countryOfOrigin],
+                    ["Sold by",product.storeName],
+                    [product.licenceType || "Licence",product.licenceNumber]
+                  ].filter(([,v])=>v).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+                </dl>
 
-                  <span>
-                    Save {discount}%
-                  </span>
-                </>
-              )}
+    </div>}
 
-            </div>
+    {activeInfo === "delivery" && <div>
 
-            <p className="product-tax-note">
-              Inclusive of all applicable taxes
-            </p>
+                <p>Delivery depends on your selected address. Review the final charges in your cart.</p>
+                <a href="/about/delivery">Delivery policy</a> &middot; <a href="/about/refund">Returns &amp; refunds</a>
+
+    </div>}
+
+    {activeInfo === "offers" && <div>
+      {hasDiscount && <p>Save {discount}% on this product.</p>}
+      {pack?.bulkMin > 0 && (
+        <p>Save ₹{formatPrice(pack.bulkOffPaise / 100)}
+        {" "}per pack when purchasing {pack.bulkMin} or more.</p>
+      )}
+      {!hasDiscount && !(pack?.bulkMin > 0) && (
+        <p>No additional product offer currently available.</p>
+      )}
+    </div>}
+
+    {activeInfo === "storage" && <div>
+      {product.shelfLife && <p>Shelf life: {product.shelfLife}</p>}
+      {product.storageInstructions ? (
+        <p>{product.storageInstructions}</p>
+      ) : (
+        <p>{
+          isKitchen
+            ? "Follow the food storage and consumption instructions supplied with your order."
+            : shelfFor(String(product.category || ""), product.department) === "Fresh"
+              ? "Follow product-specific storage instructions. Wash fresh produce before use where appropriate."
+              : "Follow the storage and expiry instructions on the product packaging."
+        }</p>
+      )}
+    </div>}
+  </div>
+</section>
+{/* PRICE */}
+
+
 
             {/* STOCK */}
 
@@ -582,7 +657,29 @@ function ProductDetails() {
             {/* CART ACTIONS */}
 
             <div className="product-detail-actions">
-              <div className="mobile-pack-total" aria-live="polite"><small>{pack ? pack.unit : String(product.quantity).split(" | ")[0]}</small><strong>&#8377;{formatPrice(product.price)}</strong></div>
+              <div className="v14-price-block"><div className="product-detail-price">
+
+              <strong>
+                ₹{formatPrice(product.price)}
+              </strong>
+
+              {hasDiscount && (
+                <>
+                  <del>
+                    ₹{formatPrice(product.oldPrice)}
+                  </del>
+
+                  <span>
+                    Save {discount}%
+                  </span>
+                </>
+              )}
+
+            </div>
+
+            <p className="product-tax-note">
+              Inclusive of all applicable taxes
+            </p></div>
 
               {outOfStock ? (
 
@@ -635,10 +732,7 @@ function ProductDetails() {
                     navigate('/cart');
                   }}>Order Now</button>
               )}
-              {(!isKitchen || outOfStock) && cartItems.length > 0 && (
-                <button type="button" className="product-go-cart"
-                  onClick={() => navigate('/cart')}>View Cart</button>
-              )}
+
 
             </div>
 
@@ -650,40 +744,7 @@ function ProductDetails() {
 
             {/* DELIVERY INFORMATION */}
 
-            <section className="pack-facts">
-              <details>
-                <summary>Product details</summary>
-                {pack && <p>{product.name} &middot; {pack.unit.replace("1000 g","1 kg")}. {{
-                  Whole:"Supplied whole. Wash before use.",
-                  Peeled:"Outer skin removed.",
-                  Chopped:"Cut into small pieces for quick cooking.",
-                  Diced:"Cut into cubes.",
-                  Grated:"Finely shredded for salads or cooking.",
-                  Sliced:"Cut into slices."
-                }[pack.unit.split("/")[0].trim()]}</p>}
-                {product.description && !/^Demo listing/i.test(product.description) && <p>{product.description}</p>}
-                <dl>
-                  {[
-                    ["Category",product.category],
-                    ["Net quantity",pack ? pack.unit.split("/").at(-1).trim() : packLabel(product.quantity)],
-                    ["Preparation",pack?.unit.split("/")[0].trim()],
-                    ["Pack price","\u20b9"+formatPrice(product.price)],
-                    ["Bulk saving",pack?.bulkMin > 0 && "\u20b9"+formatPrice(pack.bulkOffPaise/100)+" per pack on "+pack.bulkMin+"+"],
-                    ["Preparation time",pack?.minutes > 0 && pack.minutes+" min"],
-                    ["Included fee",pack?.cuttingPaise > 0 && "\u20b9"+formatPrice(pack.cuttingPaise/100)],
-                    ["Shelf life",product.shelfLife],
-                    ["Country of origin",product.countryOfOrigin],
-                    ["Sold by",product.storeName],
-                    [product.licenceType || "Licence",product.licenceNumber]
-                  ].filter(([,v])=>v).map(([label,value])=><div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-                </dl>
-              </details>
-              <details>
-                <summary>Delivery &amp; returns</summary>
-                <p>Delivery depends on your selected address. Review the final charges in your cart.</p>
-                <a href="/about/delivery">Delivery policy</a> &middot; <a href="/about/refund">Returns &amp; refunds</a>
-              </details>
-            </section>
+
           </div>
 
         </div>

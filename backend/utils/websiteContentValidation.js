@@ -1,0 +1,153 @@
+const allowedSlugs = Object.freeze([
+  "overview", "fresh", "kitchen", "mart",
+  "careers", "partner", "terms", "privacy",
+  "refund", "help", "faqs", "order-support",
+  "delivery", "open-source", "licenses",
+  "contact", "footer"
+]);
+
+function invalid(message) {
+  const error = new Error(message);
+  error.status = 400;
+  throw error;
+}
+
+function text(value, max, label) {
+  if (typeof value !== "string") {
+    invalid(label + " must be text.");
+  }
+
+  const result = value.trim();
+
+  if (!result || result.length > max) {
+    invalid("Invalid " + label + ".");
+  }
+
+  return result;
+}
+
+function media(value, label) {
+  if (value === undefined || value === "") return "";
+
+  if (typeof value !== "string" || value.length > 2048) {
+    invalid("Invalid " + label + ".");
+  }
+
+  let url;
+
+  try {
+    url = new URL(value);
+  } catch {
+    invalid("Invalid media URL.");
+  }
+
+  if (
+    url.protocol !== "https:" ||
+    url.username ||
+    url.password ||
+    url.hostname !== "res.cloudinary.com"
+  ) {
+    invalid("Only approved Cloudinary HTTPS media is allowed.");
+  }
+
+  return url.href;
+}
+
+// V147_ADVANCED_VALIDATION
+
+function choice(value, allowed, fallback, label) {
+  if (value === undefined) return fallback;
+
+  if (!allowed.includes(value)) {
+    invalid("Invalid " + label + ".");
+  }
+
+  return value;
+}
+
+function optionalText(value, max, label) {
+  if (value === undefined) return "";
+
+  if (typeof value !== "string" || value.length > max) {
+    invalid("Invalid " + label + ".");
+  }
+
+  return value.trim();
+}
+
+function validateContent(slug, payload) {
+  if (!allowedSlugs.includes(slug)) {
+    invalid("Unknown website page.");
+  }
+
+  if (
+    !payload ||
+    typeof payload !== "object" ||
+    Array.isArray(payload)
+  ) {
+    invalid("Invalid content.");
+  }
+
+  if (!Array.isArray(payload.sections) ||
+      payload.sections.length > 40) {
+    invalid("Invalid sections.");
+  }
+
+  const result = {
+    title: text(payload.title, 160, "title"),
+    sections: payload.sections.map(section => {
+      if (!section || typeof section !== "object" || Array.isArray(section)) {
+        invalid("Invalid section.");
+      }
+
+      return {
+        heading: text(section.heading, 160, "heading"),
+        text: text(section.text, 12000, "section text"),
+        image: media(section.image, "image"),
+        video: media(section.video, "video"),
+
+        poster: media(section.poster, "poster"),
+
+        layout: choice(
+          section.layout,
+          ["full", "left", "right"],
+          "full",
+          "layout"
+        ),
+
+        aspectRatio: choice(
+          section.aspectRatio,
+          ["16:9", "4:3", "1:1", "original"],
+          "16:9",
+          "aspect ratio"
+        ),
+
+        imageFit: choice(
+          section.imageFit,
+          ["contain", "cover"],
+          "contain",
+          "image fitting"
+        ),
+
+        caption: optionalText(
+          section.caption, 300, "caption"
+        ),
+
+        altText: optionalText(
+          section.altText, 200, "alternative text"
+        )
+      };
+    })
+  };
+
+  if (Buffer.byteLength(JSON.stringify(result)) > 256 * 1024) {
+    invalid("Content exceeds maximum size.");
+  }
+
+  return result;
+}
+
+module.exports = {
+  allowedSlugs,
+  validateContent
+};

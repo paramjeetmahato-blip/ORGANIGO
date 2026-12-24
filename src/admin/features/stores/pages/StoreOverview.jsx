@@ -31,13 +31,20 @@ export default function StoreOverview({ onLogout }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  const [storeScope, setStoreScope] = useState([page, type, status, submittedSearch, refresh, onLogout]);
+
+  if (!Object.is(storeScope[0], page) || !Object.is(storeScope[1], type) || !Object.is(storeScope[2], status) || !Object.is(storeScope[3], submittedSearch) || !Object.is(storeScope[4], refresh) || !Object.is(storeScope[5], onLogout)) {
+    setStoreScope([page, type, status, submittedSearch, refresh, onLogout]);
+    setLoading(true);
+    setError("");
+    setData(null);
+  }
+
   useEffect(() => {
     let cancelled = false;
     const token = getToken();
 
-    setLoading(true);
-    setError("");
-    setData(null);
+
 
     async function load() {
       try {

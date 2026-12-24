@@ -11,7 +11,7 @@ import { formatCartPrice as formatPrice } from "../utils/formatters.mjs";
 import {readLocation as getCustomerLocation,writeLocation} from "../utils/customerLocation";
 import { optimizedImage, retryOriginal } from "../utils/optimizedImage.mjs";
 import { coverage } from "../utils/deliveryZones";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { getToken, getUser } from "../utils/auth";
 import API_BASE_URL from "../services/api";
@@ -21,6 +21,7 @@ import "../styles/customer/Cart.mobile.css";
 import "../styles/customer/Cart.desktop.css";
 import "../styles/customer/Checkout.mobile.css";
 import "../styles/customer/Checkout.desktop.css";
+import "../styles/customer/CartFinalV145.css";
 
 const DEFAULT_HUB = {
   latitude: 22.5504,
@@ -156,7 +157,7 @@ function getFullAddress(address) {
     .join(", ");
 }
 
-function Cart() {
+function Cart({ drawer = false }) {
   const brand = useBrand();
   const navigate = useNavigate();
 
@@ -215,11 +216,45 @@ function Cart() {
 
   const [addressSelecting, setAddressSelecting] = useState(false);
 
+  // V146_SAFE_BILLING
+  const [addressUnconfirmed,setAddressUnconfirmed]=useState(false);
+
   /* =========================================
      ORDER STATES
   ========================================= */
 
   const [paymentLoading, setPaymentLoading] = useState(false);
+
+  // V146_PERSISTENT_CHECKOUT
+  const submissionLock=useRef(false);
+
+  // V146_CHECKOUT_RECOVERY_UI
+  const [recoveryLoading,setRecoveryLoading]=useState(false);
+  const [recoveryMessage,setRecoveryMessage]=useState("");
+
+  const recoveryUser=getUser();
+
+  const recoveryCustomerId=recoveryUser?._id ||
+    recoveryUser?.id ||
+    recoveryUser?.userId ||
+    recoveryUser?.phone;
+
+  const recoveryKey=recoveryUser?.role==="customer" &&
+    recoveryCustomerId
+    ? "organigoPendingCheckout:"+API_BASE_URL+":"+recoveryCustomerId
+    : null;
+
+  let pendingCheckout=null;
+
+  try{
+    if(recoveryKey){
+      pendingCheckout=JSON.parse(
+        sessionStorage.getItem(recoveryKey)||"null"
+      );
+    }
+  }catch{
+    pendingCheckout=null;
+  }
 
   const [delivery, setDelivery] = useState(
     checkDeliveryAvailability
@@ -375,7 +410,7 @@ function Cart() {
   const [preview,setPreview]=useState(null);
   const [checkNumber,recheck]=useState(0);
   const extras={tip:Math.round(tipAmount*100),donation:donationAmount*100,coupon};
-  const quoteBody=selectedAddress && cartItems.length && sync.scope && !sync.busy && !sync.error
+  const quoteBody=!addressSelecting && !addressUnconfirmed && selectedAddress && cartItems.length && sync.scope && !sync.busy && !sync.error
     ? JSON.stringify({checkNumber,location:getAddressLocation(selectedAddress),extras,scope:sync.scope,version:sync.version})
     : "";
   useEffect(()=>{
@@ -392,7 +427,7 @@ function Cart() {
       } catch(error){
         if(!controller.signal.aborted) setPreview({key:quoteBody,error:error.message});
       }
-    },200);
+    },50);
     return ()=>{clearTimeout(timer);controller.abort();};
   },[quoteBody]);
   const quote=quoteBody && preview?.key===quoteBody ? preview : null;
@@ -414,7 +449,11 @@ function Cart() {
         (charges[key]>0 || key==="delivery") && <div key={key} className="cart-bill-row">
           <span>{label}</span><strong>{key==="discount"?"−":""}{charges[key]?formatPrice(charges[key]/100):"Free"}</strong>
         </div>) :
-      <p className="cart-bill-note" role="status">{quote?.error || (quoteBody?"Checking your bill…":"Choose a delivery address to see final charges.")}</p>}
+      <p className="cart-bill-note" role="status">{quote?.error || (addressUnconfirmed
+        ? "Please confirm your delivery address again."
+        : selectedAddress
+          ? "Calculating your latest bill…"
+          : "Choose a delivery address to see final charges.")}</p>}
     {quote?.error && <button className="cart-share-button" onClick={()=>{recheck(n=>n+1);refreshCart();}}>Refresh cart</button>}
   </>;
 
@@ -521,7 +560,7 @@ function Cart() {
       (item) => item._id === addressId
     );
 
-    if (!address) return;
+    if (!address || addressSelecting || paymentLoading) return;
 
     const token = getToken();
 
@@ -533,14 +572,23 @@ function Cart() {
       return;
     }
 
+    // V146_FAST_CHECKOUT
+    const previousAddress = selectedAddress;
+
+    setAddressSelecting(true);
+    setAddressUnconfirmed(true);
+    setPreview(null);
+    setAddressError("");
+    setSelectedAddress(address);
+    setDelivery(checkDeliveryAvailability(address));
+
     try {
-      setAddressSelecting(true);
-      setAddressError("");
 
       const response = await fetch(
         `${ADDRESS_API}/${addressId}/select`,
         {
           method: "PATCH",
+          signal: AbortSignal.timeout(15000),
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -555,9 +603,24 @@ function Cart() {
         );
       }
 
-      setSelectedAddress(address);
+      const confirmedAddress=data.selectedAddress;
 
-      const addressLocation = getAddressLocation(address);
+      if(
+        !data.success ||
+        !confirmedAddress ||
+        String(confirmedAddress._id)!==String(addressId)
+      ){
+        throw new Error("Address confirmation failed.");
+      }
+
+      if(getToken()!==token){
+        throw new Error("Customer session changed.");
+      }
+
+      setSelectedAddress(confirmedAddress);
+
+      const addressLocation =
+        getAddressLocation(confirmedAddress);
 
       writeLocation(addressLocation && {...addressLocation,addressId:address._id});
 
@@ -570,12 +633,20 @@ function Cart() {
       );
 
       const latestDelivery =
-        checkDeliveryAvailability(address);
+        checkDeliveryAvailability(confirmedAddress);
 
       setDelivery(latestDelivery);
+      setAddressUnconfirmed(false);
+      recheck(n=>n+1);
     } catch (error) {
       console.error("Address Selection Error:", error);
-      setAddressError(error.message);
+      setSelectedAddress(previousAddress);
+      setDelivery(checkDeliveryAvailability(previousAddress));
+      setAddressUnconfirmed(true);
+      setPreview(null);
+      setAddressError(
+        "Address could not be confirmed. Please try again."
+      );
     } finally {
       setAddressSelecting(false);
     }
@@ -586,6 +657,12 @@ function Cart() {
   ========================================= */
 
   const handleProceedToPayment = () => {
+    if (
+      addressSelecting ||
+      addressUnconfirmed ||
+      sync.busy ||
+      sync.error
+    ) return;
     if (!selectedAddress) {
       setAddressError("Please select a delivery address.");
       return;
@@ -629,8 +706,401 @@ function Cart() {
      PLACE ORDER
   ========================================= */
 
+  // V146_CHECKOUT_SAFETY_GUARD
+  const verifyCheckoutBackend=async(token)=>{
+    const response=await fetch(
+      ORDER_API+"/checkout-capabilities",
+      {
+        headers:{
+          Authorization:"Bearer "+token
+        },
+        cache:"no-store",
+        signal:AbortSignal.timeout(10000)
+      }
+    );
+
+    if(!response.ok){
+      throw new Error(
+        "Secure checkout is temporarily unavailable."
+      );
+    }
+
+    const data=await response.json();
+
+    if(
+      data.success!==true ||
+      data.protocolVersion!==1 ||
+      data.idempotency!==true ||
+      data.recovery!==true ||
+      data.registry!==true ||
+      data.safeRetry!==true
+    ){
+      throw new Error(
+        "Secure checkout is temporarily unavailable."
+      );
+    }
+
+    if(getToken()!==token){
+      throw new Error("Customer session changed.");
+    }
+  };
+
+  const recoverCheckout=async()=>{
+    if(!pendingCheckout?.requestId ||
+       submissionLock.current) return;
+
+    const token=getToken();
+    if(!token) return;
+
+    submissionLock.current=true;
+    setRecoveryLoading(true);
+    setPaymentLoading(true);
+    setRecoveryMessage("");
+
+    try{
+      const response=await fetch(
+        ORDER_API+"/checkout-status/"+
+        encodeURIComponent(pendingCheckout.requestId),
+        {
+          headers:{
+            Authorization:"Bearer "+token
+          },
+          cache:"no-store",
+          signal:AbortSignal.timeout(15000)
+        }
+      );
+
+      const data=await response.json();
+
+      if(getToken()!==token) return;
+
+      if(!response.ok || !data.success){
+        throw new Error(
+          data.message || "Unable to check order status."
+        );
+      }
+
+      if(!data.found){
+        setRecoveryMessage(
+          "Order is not confirmed yet. Please check again shortly."
+        );
+        return;
+      }
+
+      const current=JSON.parse(
+        sessionStorage.getItem(recoveryKey)||"null"
+      );
+
+      if(current?.requestId===pendingCheckout.requestId){
+        sessionStorage.removeItem(recoveryKey);
+      }
+
+      refreshCart();
+
+      navigate("/my-orders",{
+        replace:true,
+        state:{
+          orderPlaced:true,
+          order:data.order
+        }
+      });
+
+    }catch(error){
+      setRecoveryMessage(
+        error.message || "Unable to confirm your order."
+      );
+    }finally{
+      submissionLock.current=false;
+      setRecoveryLoading(false);
+      setPaymentLoading(false);
+    }
+  };
+
+  // V146_EXPLICIT_SAFE_RETRY
+
+  const retryPendingCheckout=async()=>{
+    if(!recoveryKey || submissionLock.current) return;
+
+    const token=getToken();
+    if(!token) return;
+
+    if(!window.confirm(
+      "Retry your previous order using the original checkout details?"
+    )) return;
+
+    submissionLock.current=true;
+    setRecoveryLoading(true);
+    setPaymentLoading(true);
+    setRecoveryMessage("");
+
+    try{
+      const pending=JSON.parse(
+        sessionStorage.getItem(recoveryKey)||"null"
+      );
+
+      if(!pending?.requestId || !pending?.payload ||
+         pending.requestId!==pendingCheckout?.requestId){
+        throw new Error("Previous checkout is unavailable.");
+      }
+
+      if(pending.registryProtocol!==1){
+        throw new Error(
+          "Previous checkout requires manual order verification."
+        );
+      }
+
+      const payload=JSON.parse(pending.payload);
+
+      await verifyCheckoutBackend(token);
+
+      const response=await fetch(ORDER_API,{
+        method:"POST",
+        headers:{
+          Authorization:"Bearer "+token,
+          "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+          ...payload,
+          checkoutRequestId:pending.requestId
+        }),
+        cache:"no-store",
+        signal:AbortSignal.timeout(30000)
+      });
+
+      const data=await response.json();
+
+      if(getToken()!==token) return;
+
+      if(!response.ok || !data.success ||
+         !data.order?.orderId){
+        throw new Error(
+          data.message || "Order confirmation is still pending."
+        );
+      }
+
+      const current=JSON.parse(
+        sessionStorage.getItem(recoveryKey)||"null"
+      );
+
+      if(current?.requestId!==pending.requestId){
+        throw new Error("Checkout state changed. Check My Orders.");
+      }
+
+      sessionStorage.removeItem(recoveryKey);
+
+      refreshCart();
+
+      navigate("/my-orders",{
+        replace:true,
+        state:{
+          orderPlaced:true,
+          order:data.order
+        }
+      });
+
+    }catch(error){
+      setRecoveryMessage(
+        error.message || "Unable to confirm your previous order."
+      );
+    }finally{
+      submissionLock.current=false;
+      setRecoveryLoading(false);
+      setPaymentLoading(false);
+    }
+  };
+
+  // V146_CLOSE_PENDING_CHECKOUT
+
+  const closePendingCheckout=async()=>{
+    if(!recoveryKey || submissionLock.current) return;
+
+    const token=getToken();
+    if(!token) return;
+
+    if(!window.confirm(
+      "Close this pending checkout? Already placed orders will not be cancelled."
+    )) return;
+
+    submissionLock.current=true;
+    setRecoveryLoading(true);
+    setPaymentLoading(true);
+    setRecoveryMessage("");
+
+    try{
+      const pending=JSON.parse(
+        sessionStorage.getItem(recoveryKey)||"null"
+      );
+
+      if(
+        !pending?.requestId ||
+        pending.registryProtocol!==1 ||
+        pending.requestId!==pendingCheckout?.requestId
+      ){
+        throw new Error(
+          "Previous checkout requires manual verification."
+        );
+      }
+
+      await verifyCheckoutBackend(token);
+
+      const response=await fetch(
+        ORDER_API+"/checkout-close/"+
+        encodeURIComponent(pending.requestId),
+        {
+          method:"POST",
+          headers:{
+            Authorization:"Bearer "+token
+          },
+          cache:"no-store",
+          signal:AbortSignal.timeout(30000)
+        }
+      );
+
+      const data=await response.json();
+
+      if(getToken()!==token) return;
+
+      if(!response.ok || !data.success){
+        throw new Error(
+          data.message || "Checkout remains unresolved."
+        );
+      }
+
+      const completed=
+        data.found===true &&
+        data.status==="COMPLETED" &&
+        Boolean(data.order?.orderId);
+
+      const closed=
+        data.closed===true &&
+        data.found===false &&
+        ["CANCELLED","REJECTED"].includes(data.status);
+
+      if(!completed && !closed){
+        throw new Error("Checkout remains unresolved.");
+      }
+
+      const current=JSON.parse(
+        sessionStorage.getItem(recoveryKey)||"null"
+      );
+
+      if(current?.requestId!==pending.requestId){
+        throw new Error("Checkout state changed.");
+      }
+
+      sessionStorage.removeItem(recoveryKey);
+
+      if(completed){
+        sessionStorage.removeItem("organigoCartExtras");
+        sessionStorage.removeItem(
+          "organigoCheckoutReturnStep"
+        );
+
+        afterOrder();
+
+        navigate("/my-orders",{
+          replace:true,
+          state:{
+            orderPlaced:true,
+            order:data.order
+          }
+        });
+
+        return;
+      }
+
+      setCheckoutStep("cart");
+      setCheckoutMessage(
+        "Previous checkout closed. Review your cart before ordering again."
+      );
+
+      recheck(n=>n+1);
+      refreshCart();
+
+    }catch(error){
+      if(getToken()===token){
+        setRecoveryMessage(
+          error.message || "Unable to close checkout safely."
+        );
+      }
+    }finally{
+      submissionLock.current=false;
+      setRecoveryLoading(false);
+      setPaymentLoading(false);
+    }
+  };
+
+  const recoveryPanel=pendingCheckout?.requestId ? (
+    <section className="v146-recovery-panel" aria-live="polite">
+      <strong>Order confirmation pending</strong>
+
+      <p>
+        Please check your previous order before placing another order.
+      </p>
+
+      <button
+        type="button"
+        className="cart-primary-button"
+        onClick={recoverCheckout}
+        disabled={paymentLoading || recoveryLoading}
+      >
+        {recoveryLoading
+          ? "Checking order..."
+          : "Check order status"}
+      </button>
+
+      <button
+        type="button"
+        className="v146-recovery-link"
+        disabled={paymentLoading}
+        onClick={()=>navigate("/my-orders")}
+      >
+        View My Orders
+      </button>
+
+      <button
+        type="button"
+        className="v146-recovery-link"
+        disabled={
+          paymentLoading ||
+          recoveryLoading ||
+          pendingCheckout.registryProtocol!==1
+        }
+        onClick={retryPendingCheckout}
+      >
+        Retry Previous Order
+      </button>
+
+      {pendingCheckout.registryProtocol===1 ? (
+        <button
+          type="button"
+          className="v146-recovery-link"
+          disabled={paymentLoading || recoveryLoading}
+          onClick={closePendingCheckout}
+        >
+          Close Pending Checkout
+        </button>
+      ):(
+        <p role="status">
+          Previous checkout requires manual order verification.
+        </p>
+      )}
+
+      {recoveryMessage && <p role="status">{recoveryMessage}</p>}
+    </section>
+  ):null;
+
   const handlePlaceOrder = async () => {
-    if (paymentLoading || !charges || !Number.isFinite(tipAmount)) return;
+    if (
+      submissionLock.current ||
+      paymentLoading ||
+      addressSelecting ||
+      addressUnconfirmed ||
+      sync.busy ||
+      sync.error ||
+      !charges ||
+      !Number.isFinite(tipAmount)
+    ) return;
 
     const online = selectedPaymentMethod==="sandbox" && sandbox && !split;
     if (!online && selectedPaymentMethod !== "cod") {
@@ -726,9 +1196,53 @@ function Cart() {
       expectedTotal: Number(payableTotal.toFixed(2)),
     };
 
+    const user=getUser();
+    const customerId=user?._id || user?.id || user?.userId || user?.phone;
+
+    if(!customerId || user?.role!=="customer"){
+      setCheckoutMessage("Please sign in again.");
+      return;
+    }
+
+    const pendingKey="organigoPendingCheckout:"
+      +API_BASE_URL+":"+customerId;
+
+    submissionLock.current=true;
+
     try {
       setPaymentLoading(true);
       setCheckoutMessage("");
+
+      await verifyCheckoutBackend(token);
+
+      const serialized=JSON.stringify(orderPayload);
+      const stored=sessionStorage.getItem(pendingKey);
+      let pending=stored?JSON.parse(stored):null;
+
+      if(pending){
+        if(pending.registryProtocol!==1){
+          throw new Error(
+            "Previous checkout requires manual order verification."
+          );
+        }
+
+        throw new Error(
+          "Resolve your previous checkout using the recovery panel."
+        );
+      }
+
+      {
+        pending={
+          requestId:crypto.randomUUID(),
+          payload:serialized,
+          createdAt:Date.now(),
+          registryProtocol:1
+        };
+
+        sessionStorage.setItem(
+          pendingKey,JSON.stringify(pending)
+        );
+      }
 
       const response = await fetch(ORDER_API, {
         method: "POST",
@@ -736,7 +1250,11 @@ function Cart() {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
-        body: JSON.stringify(orderPayload),
+        signal:AbortSignal.timeout(30000),
+        body:JSON.stringify({
+          ...JSON.parse(pending.payload),
+          checkoutRequestId:pending.requestId
+        }),
       });
 
       const data = await response.json();
@@ -746,6 +1264,10 @@ function Cart() {
           data.message || "Order place nahi ho paya."
         );
       }
+
+      sessionStorage.removeItem(pendingKey);
+
+      if(getToken()!==token) return;
 
       sessionStorage.removeItem("organigoCartExtras");
       sessionStorage.removeItem("organigoCheckoutReturnStep");
@@ -768,6 +1290,7 @@ function Cart() {
         error.message || "Something went wrong. Please try again."
       );
     } finally {
+      submissionLock.current=false;
       setPaymentLoading(false);
     }
   };
@@ -777,6 +1300,8 @@ function Cart() {
   ========================================= */
 
   const handleStageBack = () => {
+    // V145_ORDER_SUBMISSION_GUARD
+    if (paymentLoading) return;
     setCheckoutMessage("");
     setAddressError("");
 
@@ -805,7 +1330,7 @@ function Cart() {
             <button
               type="button"
               className="cart-back-button"
-              onClick={() => navigate("/shop")}
+              onClick={() => drawer ? navigate(-1) : navigate("/shop")}
             >
               <ShopIcon name="back"/>
             </button>
@@ -813,6 +1338,7 @@ function Cart() {
             <h1>My Cart</h1>
           </header>
 
+          {recoveryPanel}
           <section className="cart-empty-state">
             <svg width="60" height="60" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M5 10h22l-2 18H7zM11 13V8a5 5 0 1 1 10 0v5"/></svg>
 
@@ -826,7 +1352,7 @@ function Cart() {
             <button
               type="button"
               className="cart-primary-button"
-              onClick={() => navigate("/shop")}
+              onClick={() => drawer ? navigate(-1) : navigate("/shop")}
             >
               Continue Shopping
             </button>
@@ -851,6 +1377,7 @@ function Cart() {
             type="button"
             className="cart-back-button"
             onClick={handleStageBack}
+            disabled={paymentLoading}
             aria-label="Go back"
           >
             <ShopIcon name="back"/>
@@ -875,6 +1402,7 @@ function Cart() {
             </button>
           )}
         </header>
+        {recoveryPanel}
         <ol className="basket-progress" aria-label="Checkout progress">
           {["cart","address","payment"].map((step,i)=>
             <li key={step} aria-current={checkoutStep===step?"step":undefined}>
@@ -912,10 +1440,22 @@ function Cart() {
               {/* PRODUCTS */}
 
               <section className="cart-products-card">
-                {(quote?.rows || cartItems).map((item) => (
+                {cartItems.map((storedItem) => {
+    const identity = cartIdentity(storedItem);
+    const quotedItem = quote?.rows?.find(
+      row => cartIdentity(row) === identity
+    );
+
+    const item = {
+      ...storedItem,
+      ...(quotedItem || {}),
+      quantity: storedItem.quantity
+    };
+
+    return (
                   <article
                     className="cart-item"
-                    key={cartIdentity(item)}
+                    key={identity}
                   >
                     <div className="cart-product-image">
                       {item.image ? (
@@ -959,7 +1499,7 @@ function Cart() {
                       <button
                         type="button"
                         className="cart-remove-button"
-                        onClick={() => removeFromCart(cartIdentity(item))}
+                        onClick={() => removeFromCart(identity)}
                       >
                         Remove
                       </button>
@@ -968,7 +1508,7 @@ function Cart() {
                     <div className="cart-quantity-control">
                       <button
                         type="button"
-                        onClick={() => decreaseQuantity(cartIdentity(item))}
+                        onClick={() => decreaseQuantity(identity)}
                         aria-label="Decrease quantity"
                       >
                         −
@@ -979,14 +1519,15 @@ function Cart() {
                       <button
                         type="button"
                         disabled={item.stock!=null && item.quantity>=item.stock}
-                        onClick={() => increaseQuantity(cartIdentity(item))}
+                        onClick={() => increaseQuantity(identity)}
                         aria-label="Increase quantity"
                       >
                         +
                       </button>
                     </div>
                   </article>
-                ))}
+                );
+                })}
               </section>
 
               </section>
@@ -1103,15 +1644,15 @@ function Cart() {
                 )}
               </section>
 
-              <section className="cart-policy-card">
-                <h2>Cancellation Policy</h2>
+              <details className="cart-policy-card">
+                <summary>Cancellation Policy</summary>
 
                 <p>
                   Orders may not be cancellable once they
                   are packed for delivery. Refunds, where
                   applicable, follow {brand.name}&apos;s policy.
                 </p>
-              </section>
+              </details>
 
             </section>
           </div>
@@ -1280,6 +1821,7 @@ function Cart() {
               <button
                 type="button"
                 onClick={() => setCheckoutStep("address")}
+                disabled={paymentLoading}
               >
                 Change
               </button>
@@ -1378,7 +1920,11 @@ function Cart() {
               addressSelecting || !charges
             }
           >
-            Payment <span>›</span>
+            {addressSelecting || sync.busy
+              ? "Updating address..."
+              : !charges
+              ? "Calculating total..."
+              : "Payment"} <span>›</span>
           </button>
         )}
 
@@ -1387,6 +1933,7 @@ function Cart() {
             type="button"
             className="cart-proceed-button"
             onClick={handlePlaceOrder}
+            aria-busy={paymentLoading}
             disabled={paymentLoading || !charges || (split && selectedPaymentMethod!=="cod") || !Number.isFinite(tipAmount)}
           >
             {paymentLoading

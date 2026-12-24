@@ -37,6 +37,7 @@ function safeText(value, maxLength) {
   if (typeof value !== "string") return "";
 
   return value
+    // eslint-disable-next-line no-control-regex -- Intentional security control-character validation.
     .replace(/[\x00-\x1F\x7F]/g, "")
     .slice(0, maxLength);
 }

@@ -1,10 +1,258 @@
-@media(min-width: 901px){
- .cart-page {background:#f4f8f5;justify-content:center}
- .cart-page .cart-shell {width:100%;max-width:none;box-shadow:none;background:transparent;padding-bottom:132px}
- .cart-page .cart-layout {width:min(1120px,100%);margin:12px auto;display:grid;grid-template-columns:1.5fr 1fr;gap:24px;align-items:start}
- .cart-page .cart-topbar,.cart-page .cart-sticky-checkout {padding-inline:max(30px,calc(50% - 545px))}
- .cart-page .cart-sticky-checkout {width:100% !important;flex-direction:row;align-items:center;justify-content:space-between}
- .cart-page .cart-sticky-checkout button {max-width:320px}
- .cart-page .cart-main-column {position:sticky;top:84px}
- .cart-page .cart-product-image {width:88px;height:88px}
+
+@media (min-width: 901px) {
+  #root .cart-page {
+    background: #f7f8f7;
+    justify-content: center;
+  }
+
+  #root .cart-page .cart-shell {
+    width: 100%;
+    max-width: none;
+    background: transparent;
+    box-shadow: none;
+    padding-bottom: 120px;
+  }
+
+  #root .cart-page .cart-layout {
+    width: min(1200px, 100%);
+    margin: 20px auto;
+    padding: 16px 24px;
+    display: grid;
+    grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+  }
+
+  #root .cart-page .cart-topbar {
+    padding-inline: max(24px, calc(50% - 576px));
+  }
+
+  #root .cart-page .cart-main-column {
+    position: static;
+    min-width: 0;
+  }
+
+  #root .cart-page .cart-side-column {
+    min-width: 0;
+  }
+
+  #root .cart-page .cart-product-image {
+    width: 88px;
+    height: 88px;
+    flex-shrink: 0;
+    object-fit: contain;
+  }
+
+  #root .cart-page .cart-product-details {
+    flex: 1;
+    min-width: 0;
+    word-break: normal;
+  }
+
+  #root .cart-page .cart-sticky-checkout {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    transform: none;
+    width: 100% !important;
+    max-width: none !important;
+    padding-inline: max(24px, calc(50% - 576px));
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  #root .cart-page .cart-sticky-checkout button {
+    max-width: 320px;
+  }
+}
+
+/* ORGANIGO V14.5A DESKTOP CART DRAWER */
+
+@media (min-width: 901px) {
+
+  #root .customer-layout.is-cart-open::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 25, 18, .42);
+    z-index: 10990;
+    animation: cartBackdropIn .2s ease-out;
+  }
+
+  #root .customer-layout.is-cart-open .cart-page {
+    position: fixed !important;
+    inset: 0 0 0 auto !important;
+    width: min(460px, 100vw) !important;
+    max-width: 460px !important;
+    height: 100dvh !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    background: #f6f8f6;
+    box-shadow: -12px 0 45px #0002;
+    z-index: 11000;
+    animation: cartDrawerIn .28s ease-out;
+  }
+
+  #root .is-cart-open .cart-shell {
+    width: 100% !important;
+    max-width: none !important;
+    padding-bottom: 100px;
+  }
+
+  #root .is-cart-open .cart-layout {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 12px !important;
+    gap: 12px;
+    box-sizing: border-box;
+  }
+
+  #root .is-cart-open .cart-topbar {
+    padding: 12px 16px !important;
+  }
+
+  #root .is-cart-open .cart-sticky-checkout {
+    position: sticky !important;
+    bottom: 0 !important;
+    left: auto !important;
+    right: auto !important;
+    width: 100% !important;
+    max-width: none !important;
+    transform: none !important;
+    padding: 12px !important;
+    box-sizing: border-box;
+    gap: 12px;
+    background: white;
+  }
+
+  #root .is-cart-open .cart-sticky-checkout button {
+    max-width: 240px;
+  }
+
+  @keyframes cartDrawerIn {
+    from { translate: 100% 0; }
+    to { translate: 0 0; }
+  }
+
+  @keyframes cartBackdropIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #root .is-cart-open .cart-page,
+    #root .is-cart-open::before {
+      animation: none;
+    }
+  }
+}
+
+/* V14.5A.2 PROFESSIONAL DRAWER */
+
+.v145-cart-close,
+.v145-cart-backdrop {
+  display: none;
+}
+
+@media (min-width: 901px) {
+
+  #root .customer-layout.is-cart-open::before {
+    pointer-events: none;
+  }
+
+  #root .v145-cart-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    border: 0;
+    background: transparent;
+    z-index: 10991;
+    cursor: default;
+  }
+
+  #root .v145-cart-close {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    top: 12px;
+    right: 14px;
+    width: 36px;
+    height: 36px;
+    border: 1px solid #e2e7e2;
+    border-radius: 50%;
+    background: white;
+    color: #243329;
+    font-size: 26px;
+    cursor: pointer;
+    z-index: 11002;
+  }
+
+  #root .is-cart-open .cart-page {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    align-items: stretch !important;
+  }
+
+  #root .is-cart-open .cart-shell {
+    flex: 1;
+    margin: 0 !important;
+    padding: 0 0 16px !important;
+    box-sizing: border-box;
+  }
+
+  #root .is-cart-open .cart-topbar {
+    position: sticky !important;
+    top: 0;
+    z-index: 10;
+    width: 100%;
+    min-height: 60px;
+    padding: 12px 62px 12px 16px !important;
+    background: white;
+    box-sizing: border-box;
+    border-bottom: 1px solid #e7ebe7;
+  }
+
+  #root .is-cart-open .cart-empty-shell {
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 100%;
+  }
+
+  #root .is-cart-open .cart-empty-state {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  #root .is-cart-open .cart-product-image {
+    width: 68px;
+    height: 68px;
+    flex-shrink: 0;
+  }
+
+  #root .is-cart-open .cart-item {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  #root .is-cart-open .cart-product-details h2 {
+    font-size: 14px;
+    line-height: 1.4;
+  }
+
+  #root .is-cart-open .cart-sticky-checkout {
+    flex-shrink: 0;
+    box-shadow: 0 -4px 20px #0000000d;
+  }
 }

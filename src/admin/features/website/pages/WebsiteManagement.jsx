@@ -1,0 +1,625 @@
+import { useEffect, useRef, useState } from "react";
+
+import {
+  websiteContentApi as api,
+  WEBSITE_PAGES
+} from "../services/websiteContentApi";
+
+import WebsiteSection from "../../../../components/website/WebsiteSection";
+
+import MediaUpload from "../components/MediaUpload";
+import MediaSettings from "../components/MediaSettings";
+import {
+  uploadWebsiteMedia
+} from "../services/websiteMediaApi";
+
+import "../styles/WebsiteManagement.css";
+
+const emptySection = () => ({
+  enabled: true,
+  heading: "",
+  text: "",
+  image: "",
+  video: ""
+});
+
+export default function WebsiteManagement() {
+  const [slug, setSlug] = useState("overview");
+  const [pages, setPages] = useState([]);
+  const [draft, setDraft] = useState(null);
+  const [revision, setRevision] = useState(null);
+  const [version, setVersion] = useState(0);
+  const [dirty, setDirty] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [preview, setPreview] = useState(false);
+  const [mobilePreview, setMobilePreview] = useState(false);
+  const [history, setHistory] = useState(null);
+  const [cursor, setCursor] = useState(null);
+  const [reload, setReload] = useState(0);
+
+  const lock = useRef(false);
+
+  const selected = WEBSITE_PAGES.find(
+    page => page.slug === slug
+  );
+
+  async function refreshDirectory(signal) {
+    const result = await api.listPages(signal);
+    setPages(result.pages);
+  }
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    Promise.resolve().then(() => {
+      if (!controller.signal.aborted) {
+        return refreshDirectory(controller.signal);
+      }
+    }).catch(err => {
+      if (!controller.signal.aborted) {
+        setError(err.message);
+      }
+    });
+
+    return () => controller.abort();
+  }, []);
+
+  const [websiteScope, setWebsiteScope] = useState([slug, reload, selected.label]);
+
+  if (!Object.is(websiteScope[0], slug) || !Object.is(websiteScope[1], reload) || !Object.is(websiteScope[2], selected.label)) {
+    setWebsiteScope([slug, reload, selected.label]);
+    setLoading(true);
+    setDraft(null);
+    setHistory(null);
+    setPreview(false);
+    setError("");
+    setMessage("");
+  }
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+
+    api.getPage(slug, controller.signal)
+      .then(result => {
+        if (controller.signal.aborted) return;
+
+        const content = result.content;
+
+        setDraft(content?.draft || {
+          title: selected.label,
+          sections: [emptySection()]
+        });
+
+        setRevision(content?.__v ?? null);
+        setVersion(content?.version ?? 0);
+        setDirty(false);
+      })
+      .catch(err => {
+        if (!controller.signal.aborted) {
+          setError(err.message);
+        }
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [slug, reload, selected.label]);
+
+  useEffect(() => {
+    if (!dirty && !busy) return;
+
+    function warn(event) {
+      event.preventDefault();
+      event.returnValue = "";
+    }
+
+    window.addEventListener("beforeunload", warn);
+
+    return () =>
+      window.removeEventListener("beforeunload", warn);
+  }, [dirty, busy]);
+
+  function choosePage(next) {
+    if (busy || loading || next === slug) return;
+
+    if (dirty && !window.confirm(
+      "Discard unsaved changes?"
+    )) return;
+
+    setSlug(next);
+  }
+
+  function updateDraft(value) {
+    setDraft(value);
+    setDirty(true);
+    setMessage("");
+  }
+
+  function updateSection(index, field, value) {
+    updateDraft({
+      ...draft,
+      sections: draft.sections.map((section, i) =>
+        i === index
+          ? { ...section, [field]: value }
+          : section
+      )
+    });
+  }
+
+  function moveSection(index, direction) {
+    const target = index + direction;
+    const sections = [...draft.sections];
+
+    if (target < 0 || target >= sections.length) return;
+
+    [sections[index], sections[target]] =
+      [sections[target], sections[index]];
+
+    updateDraft({ ...draft, sections });
+  }
+
+  async function runAction(action) {
+    if (lock.current || loading) return;
+
+    lock.current = true;
+    setBusy(true);
+    setError("");
+    setMessage("");
+
+    try {
+      await action();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      lock.current = false;
+      setBusy(false);
+    }
+  }
+
+  function saveDraft() {
+    return runAction(async () => {
+      const result = await api.saveDraft(
+        slug, draft, revision
+      );
+
+      setRevision(result.revision);
+      setVersion(result.version);
+      setDirty(false);
+      setMessage("Draft saved successfully.");
+
+      await refreshDirectory();
+    });
+  }
+
+  function publish() {
+    if (dirty || revision === null) return;
+
+    if (!window.confirm(
+      "Publish this saved draft to the customer website?"
+    )) return;
+
+    return runAction(async () => {
+      const result = await api.publish(slug, revision);
+
+      setRevision(result.revision);
+      setVersion(result.version);
+      setHistory(null);
+      setMessage("Content published successfully.");
+
+      await refreshDirectory();
+    });
+  }
+
+  function loadHistory(more = false) {
+    return runAction(async () => {
+      const result = await api.history(
+        slug, more ? cursor : null
+      );
+
+      setHistory(previous =>
+        more
+          ? [...(previous || []), ...result.revisions]
+          : result.revisions
+      );
+
+      setCursor(result.nextCursor);
+    });
+  }
+
+  function restore(oldVersion) {
+    if (!window.confirm(
+      "Replace the current draft with version " +
+      oldVersion + "? Published content will remain unchanged."
+    )) return;
+
+    return runAction(async () => {
+      await api.restore(slug, oldVersion, revision);
+
+      const result = await api.getPage(slug);
+
+      setDraft(result.content.draft);
+      setRevision(result.content.__v);
+      setVersion(result.content.version);
+      setDirty(false);
+      setMessage("Previous version restored to draft.");
+
+      await refreshDirectory();
+    });
+  }
+
+  return (
+    <div className="website-cms">
+      <header className="wc-heading">
+        <div>
+          <span className="wc-eyebrow">SUPER ADMIN</span>
+          <h1>Website Management</h1>
+          <p>Manage website content, policies and media.</p>
+        </div>
+        <span className="wc-secure">Restricted workspace</span>
+      </header>
+
+      <div className="wc-stats">
+        <div>
+          <small>Managed pages</small>
+          <strong>{WEBSITE_PAGES.length}</strong>
+        </div>
+        <div>
+          <small>Published pages</small>
+          <strong>
+            {pages.length
+              ? pages.filter(p => p.publishedAt).length
+              : "—"}
+          </strong>
+        </div>
+        <div>
+          <small>Draft only</small>
+          <strong>
+            {pages.length
+              ? pages.filter(p => p.exists && !p.publishedAt).length
+              : "—"}
+          </strong>
+        </div>
+      </div>
+
+      <div className="wc-workspace">
+        <aside className="wc-sidebar">
+          <h2>Website pages</h2>
+
+          {[...new Set(WEBSITE_PAGES.map(p => p.group))]
+            .map(group => (
+              <div className="wc-group" key={group}>
+                <small>{group}</small>
+
+                {WEBSITE_PAGES.filter(
+                  p => p.group === group
+                ).map(page => (
+                  <button
+                    type="button"
+                    key={page.slug}
+                    disabled={busy || loading}
+                    className={slug === page.slug ? "active" : ""}
+                    onClick={() => choosePage(page.slug)}
+                  >
+                    <span>{page.label}</span>
+                    <span
+                      className={
+                        pages.find(p => p.slug === page.slug)
+                          ?.publishedAt
+                          ? "wc-dot live"
+                          : "wc-dot"
+                      }
+                    />
+                  </button>
+                ))}
+              </div>
+            ))}
+        </aside>
+
+        <main className="wc-editor">
+          <div className="wc-editor-header">
+            <div>
+              <h2>{selected.label}</h2>
+              <small>
+                {version
+                  ? "Published version " + version
+                  : "Not published"}
+                {dirty ? " · Unsaved changes" : ""}
+              </small>
+            </div>
+
+            <button
+              type="button"
+              disabled={busy || loading}
+              onClick={() => {
+                if (!dirty || window.confirm(
+                  "Discard unsaved changes and reload?"
+                )) setReload(n => n + 1);
+              }}
+            >
+              Reload
+            </button>
+          </div>
+
+          {error && (
+            <div className="wc-error" role="alert">
+              {error}
+            </div>
+          )}
+
+          {message && (
+            <div className="wc-success" role="status">
+              {message}
+            </div>
+          )}
+
+          {loading && <p>Loading website content...</p>}
+
+          {!loading && draft && (
+            <>
+              <fieldset disabled={busy}>
+                <label>
+                  Page title
+                  <input
+                    value={draft.title}
+                    maxLength={160}
+                    onChange={e => updateDraft({
+                      ...draft,
+                      title: e.target.value
+                    })}
+                  />
+                </label>
+
+                {draft.sections.map((section, index) => (
+                  <article className="wc-section" key={index}>
+                    <div className="wc-section-header">
+                      <strong>Section {index + 1}</strong>
+                      <label style={{display:"flex",alignItems:"center",gap:8}}>
+                        <input type="checkbox" checked={section.enabled !== false}
+                          onChange={e => updateSection(index, "enabled", e.target.checked)} />
+                        Visible to customers
+                      </label>
+
+                      <div className="wc-tools">
+                        <button
+                          type="button"
+                          aria-label="Move section up"
+                          disabled={index === 0}
+                          onClick={() => moveSection(index, -1)}
+                        >↑</button>
+
+                        <button
+                          type="button"
+                          aria-label="Move section down"
+                          disabled={index === draft.sections.length - 1}
+                          onClick={() => moveSection(index, 1)}
+                        >↓</button>
+
+                        <button
+                          type="button"
+                          className="wc-remove"
+                          onClick={() => {
+                            if (!window.confirm(
+                              "Remove this section?"
+                            )) return;
+
+                            updateDraft({
+                              ...draft,
+                              sections: draft.sections.filter(
+                                (_, i) => i !== index
+                              )
+                            });
+                          }}
+                        >Remove</button>
+                      </div>
+                    </div>
+
+                    <label>
+                      Heading
+                      <input
+                        maxLength={160}
+                        value={section.heading}
+                        onChange={e => updateSection(
+                          index, "heading", e.target.value
+                        )}
+                      />
+                    </label>
+
+                    <label>
+                      Description
+                      <textarea
+                        rows={5}
+                        maxLength={12000}
+                        value={section.text}
+                        onChange={e => updateSection(
+                          index, "text", e.target.value
+                        )}
+                      />
+                    </label>
+
+
+<div className="wc-media">
+  {["image", "video"].map(type => (
+    <MediaUpload
+      key={type}
+      type={type}
+      value={section[type] || ""}
+      disabled={busy}
+      onUpload={(file, onProgress) =>
+        runAction(async () => {
+          const url = await uploadWebsiteMedia(
+            file,
+            type,
+            onProgress
+          );
+
+          updateSection(index, type, url);
+
+          setMessage(
+            "Media uploaded. Save draft to keep changes."
+          );
+        })
+      }
+      onRemove={() => {
+        if (window.confirm(
+          "Remove media from this draft?"
+        )) {
+          updateSection(index, type, "");
+        }
+      }}
+    />
+  ))}
+</div>
+<MediaSettings
+  section={section}
+  disabled={busy}
+  onChange={(field, value) =>
+    updateSection(index, field, value)
+  }
+  onPosterUpload={(file, onProgress) =>
+    runAction(async () => {
+      const url = await uploadWebsiteMedia(
+        file,
+        "image",
+        onProgress
+      );
+
+      updateSection(index, "poster", url);
+
+      setMessage(
+        "Video thumbnail uploaded. Save draft."
+      );
+    })
+  }
+/>
+
+                  </article>
+                ))}
+
+                <button
+                  type="button"
+                  className="wc-add"
+                  disabled={draft.sections.length >= 40}
+                  onClick={() => updateDraft({
+                    ...draft,
+                    sections: [...draft.sections, emptySection()]
+                  })}
+                >
+                  + Add content section
+                </button>
+              </fieldset>
+
+              <div className="wc-actions">
+                <button
+                  disabled={busy}
+                  onClick={() => setPreview(v => !v)}
+                >
+                  {preview ? "Close preview" : "Preview"}
+                </button>
+
+                <button
+                  disabled={busy || revision === null}
+                  onClick={() => loadHistory()}
+                >
+                  Version history
+                </button>
+
+                <button
+                  disabled={busy || (!dirty && revision !== null)}
+                  onClick={saveDraft}
+                >
+                  Save draft
+                </button>
+
+                <button
+                  className="wc-primary"
+                  disabled={busy || dirty || revision === null}
+                  onClick={publish}
+                >
+                  Publish
+                </button>
+              </div>
+
+              {busy && <p role="status">Processing request...</p>}
+
+              {preview && (
+                <section className="wc-preview">
+                  <div className="wc-section-header">
+                    <strong>Draft preview</strong>
+
+                    <button onClick={() =>
+                      setMobilePreview(v => !v)
+                    }>
+                      {mobilePreview
+                        ? "Desktop view"
+                        : "Mobile view"}
+                    </button>
+                  </div>
+
+                  <div className={
+                    mobilePreview
+                      ? "wc-preview-page mobile"
+                      : "wc-preview-page"
+                  }>
+                    <h2>{draft.title}</h2>
+
+                    {draft.sections.map((section, i) => (
+                      <WebsiteSection
+                        key={i}
+                        section={section}
+                        mobilePreview={mobilePreview}
+                      />
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {history !== null && (
+                <section className="wc-history">
+                  <h2>Publishing history</h2>
+
+                  {!history.length && (
+                    <p>No published versions yet.</p>
+                  )}
+
+                  {history.map(item => (
+                    <div className="wc-history-row" key={item.version}>
+                      <div>
+                        <strong>Version {item.version}</strong>
+                        <small>
+                          {new Date(item.publishedAt).toLocaleString()}
+                        </small>
+                      </div>
+
+                      <button
+                        disabled={busy}
+                        onClick={() => restore(item.version)}
+                      >
+                        Restore to draft
+                      </button>
+                    </div>
+                  ))}
+
+                  {cursor !== null && (
+                    <button
+                      disabled={busy}
+                      onClick={() => loadHistory(true)}
+                    >
+                      Load more
+                    </button>
+                  )}
+                </section>
+              )}
+            </>
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}

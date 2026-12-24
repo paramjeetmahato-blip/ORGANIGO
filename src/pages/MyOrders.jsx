@@ -23,6 +23,83 @@ function MyOrders() {
   const [error, setError] = useState("");
   const [cancelling, setCancelling] = useState("");
 
+  // V147_ORDER_DASHBOARD
+
+  const [orderFilter,setOrderFilter]=useState("All");
+  const [selectedOrderId,setSelectedOrderId]=useState(null);
+
+  const [desktop,setDesktop]=useState(
+    ()=>window.matchMedia("(min-width: 901px)").matches
+  );
+
+  const dialogRef=useRef(null);
+
+  useEffect(()=>{
+    const media=window.matchMedia("(min-width: 901px)");
+
+    const update=()=>{
+      setDesktop(media.matches);
+      if(!media.matches){
+        setSelectedOrderId(null);
+        setOrderFilter("All");
+      }
+    };
+
+    media.addEventListener("change",update);
+
+    return ()=>media.removeEventListener("change",update);
+  },[]);
+
+  const selectedOrder=orders.find(
+    order=>order._id===selectedOrderId
+  );
+
+  const drawerOpen=Boolean(
+    desktop && selectedOrder && !needsLogin
+  );
+
+  useEffect(()=>{
+    if(!drawerOpen)return;
+
+    const dialog=dialogRef.current;
+    const previousFocus=document.activeElement;
+    const previousOverflow=document.body.style.overflow;
+
+    dialog.showModal();
+    document.body.style.overflow="hidden";
+
+    return ()=>{
+      if(dialog.open)dialog.close();
+
+      document.body.style.overflow=previousOverflow;
+
+      if(previousFocus?.isConnected){
+        previousFocus.focus({preventScroll:true});
+      }
+    };
+  },[drawerOpen]);
+
+  const matchesFilter=(order,filter)=>{
+    if(filter==="All")return true;
+
+    if(filter==="Active"){
+      return !["Delivered","Cancelled"].includes(order.status);
+    }
+
+    return order.status===filter;
+  };
+
+  const visibleOrders=orders.filter(
+    order=>!desktop || matchesFilter(order,orderFilter)
+  );
+
+  const money=value=>Number(value||0).toLocaleString(
+    "en-IN",{
+      minimumFractionDigits:2,
+      maximumFractionDigits:2
+    }
+  );
+
   const sequence = useRef(0);
   const inFlight = useRef(false);
   const fetchOrders = useCallback(async (silent = false) => {
@@ -148,6 +225,9 @@ return (
 
           <div className="my-orders-heading">
             <h1>My Orders</h1>
+  {desktop && <p className="v147-orders-subtitle">
+    Track, manage and review your purchases.
+  </p>}
 
           </div>
 
@@ -197,10 +277,38 @@ return (
             </div>
           )}
 
-          {/* ORDER LIST */}
+          {desktop && !loading && !error && orders.length>0 && (
+    <div className="v147-order-filters"
+      role="group" aria-label="Filter orders">
+
+      {["All","Active","Delivered","Cancelled"].map(filter=>(
+        <button
+          key={filter}
+          type="button"
+          aria-pressed={orderFilter===filter}
+          className={orderFilter===filter?"active":""}
+          onClick={()=>setOrderFilter(filter)}
+        >
+          {filter==="All"?"All orders":filter}
+          <span>
+            {orders.filter(order=>matchesFilter(order,filter)).length}
+          </span>
+        </button>
+      ))}
+    </div>
+  )}
+
+  {desktop && !loading && !error &&
+    orders.length>0 && visibleOrders.length===0 && (
+      <div className="orders-message">
+        No orders in this category.
+      </div>
+  )}
+
+  {/* ORDER LIST */}
           {!loading &&
             !error &&
-            orders.map((order) => {
+            visibleOrders.map((order) => {
               const isCancelled = order.status === "Cancelled";
 
               const canCancel = order.paymentMethod !== "Cashfree Sandbox" && [
@@ -208,7 +316,93 @@ return (
                 "Confirmed",
               ].includes(order.status);
 
-              return (
+              if(desktop){
+    const items=order.items||[];
+
+    return (
+      <article className="v147-order-card" key={order._id}>
+
+        <div className="v147-order-top">
+
+          <div className="v147-order-status-icon"
+            data-status={order.status}>
+
+            <svg viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" strokeWidth="1.7"
+              aria-hidden="true">
+              <rect x="4" y="7" width="16" height="14" rx="3"/>
+              <path d="M8 7V5a4 4 0 0 1 8 0v2"/>
+              <path d="m9 14 2 2 4-4"/>
+            </svg>
+
+          </div>
+
+          <div className="v147-order-meta">
+            <strong>{order.status}</strong>
+            <small>
+              {formatDate(order.orderDate||order.createdAt)}
+            </small>
+            {order.store?.name &&
+              <small>{order.store.name}</small>}
+            {order.deliveryCount>1 &&
+              <small>
+                Delivery {order.deliveryIndex} of {order.deliveryCount}
+              </small>}
+          </div>
+
+          <div className="v147-order-amount">
+            <strong>₹{money(order.total)}</strong>
+            <small>{order.paymentMethod}</small>
+          </div>
+
+        </div>
+
+        <div className="v147-order-bottom">
+
+          <div className="v147-order-products">
+            {items.slice(0,4).map((item,i)=>(
+              item.image
+                ? <img key={i}
+                    src={optimizedImage(item.image,"thumbnail")}
+                    alt={item.name}
+                    loading="lazy"
+                    onError={e=>retryOriginal(e,item.image)}/>
+                : <span key={i}>{item.name}</span>
+            ))}
+
+            {items.length>4 && <b>+{items.length-4}</b>}
+
+            <small>
+              {items.length===1
+                ? items[0].name
+                : items.length+" product lines"}
+            </small>
+          </div>
+
+          <div className="v147-order-actions">
+
+            <button type="button"
+              className="order-btn track-btn"
+              onClick={()=>trackOrder(order)}>
+              {isCancelled || order.status==="Delivered"
+                ?"View order":"Track order"}
+            </button>
+
+            <button type="button"
+              className="order-btn v147-details-btn"
+              onClick={()=>setSelectedOrderId(order._id)}>
+              View details
+            </button>
+
+          </div>
+
+        </div>
+
+      </article>
+    );
+  }
+
+  return (
                 <article className="receipt" key={order._id}>
                   <details open={canCancel || order.paymentMethod==="Cashfree Sandbox"}>
                     <summary>
@@ -281,6 +475,133 @@ return (
                 </article>
               );
             })}
+
+  {drawerOpen && (
+    <dialog ref={dialogRef}
+      className="v147-order-dialog"
+      aria-labelledby="v147-order-dialog-title"
+      onCancel={event=>{
+        event.preventDefault();
+        setSelectedOrderId(null);
+      }}
+      onClick={event=>{
+        if(event.target!==event.currentTarget)return;
+
+        const rect=event.currentTarget.getBoundingClientRect();
+
+        if(event.clientX<rect.left ||
+           event.clientX>rect.right ||
+           event.clientY<rect.top ||
+           event.clientY>rect.bottom){
+          setSelectedOrderId(null);
+        }
+      }}>
+
+      <header className="v147-drawer-header">
+        <div>
+          <h2 id="v147-order-dialog-title">Order details</h2>
+          <small>{selectedOrder.orderId}</small>
+        </div>
+
+        <button type="button"
+          autoFocus
+          aria-label="Close order details"
+          onClick={()=>setSelectedOrderId(null)}>
+          ×
+        </button>
+      </header>
+
+      <div className="v147-drawer-body">
+
+        <section className="v147-drawer-status">
+          <strong>{selectedOrder.status}</strong>
+          <small>
+            {formatDate(selectedOrder.orderDate||selectedOrder.createdAt)}
+          </small>
+          {selectedOrder.store?.name &&
+            <small>{selectedOrder.store.name}</small>}
+        </section>
+
+        <h3>Order items</h3>
+
+        {(selectedOrder.items||[]).map((item,i)=>(
+          <div className="v147-drawer-item" key={i}>
+
+            {item.image && <img
+              src={optimizedImage(item.image,"thumbnail")}
+              alt={item.name}
+              onError={e=>retryOriginal(e,item.image)}/>}
+
+            <div>
+              <strong>{item.name}</strong>
+              <small>{item.unit} × {item.quantity}</small>
+            </div>
+
+          </div>
+        ))}
+
+        <h3>Delivery address</h3>
+
+        <div className="v147-address-summary">
+          <strong>{selectedOrder.customer?.name}</strong>
+          <p>{[
+            selectedOrder.customer?.address,
+            selectedOrder.customer?.city,
+            selectedOrder.customer?.state,
+            selectedOrder.customer?.pincode
+          ].filter(Boolean).join(", ") || "Address unavailable"}</p>
+        </div>
+
+        <h3>Payment information</h3>
+
+        <PaymentLine order={selectedOrder}/>
+
+        {selectedOrder.paymentMethod==="Cashfree Sandbox" &&
+          <SandboxPayment order={selectedOrder}
+            refresh={fetchOrders}/>}
+
+        <div className="v147-drawer-total">
+          <strong>Order total</strong>
+          <strong>₹{money(selectedOrder.total)}</strong>
+        </div>
+
+        {selectedOrder.status==="Cancelled" &&
+          selectedOrder.cancellationReason && (
+            <p className="v147-cancel-reason">
+              Cancellation reason: {selectedOrder.cancellationReason}
+            </p>
+        )}
+
+        <div className="v147-drawer-actions">
+
+          <button type="button"
+            className="order-btn track-btn"
+            onClick={()=>trackOrder(selectedOrder)}>
+            View order tracking
+          </button>
+
+          <button type="button"
+            className="order-btn v147-details-btn"
+            onClick={()=>downloadBill(selectedOrder)}>
+            Download bill (PDF)
+          </button>
+
+          {selectedOrder.paymentMethod!=="Cashfree Sandbox" &&
+            ["Order Placed","Confirmed"].includes(selectedOrder.status) && (
+              <button type="button"
+                className="order-btn cancel-btn"
+                disabled={cancelling===selectedOrder.orderId}
+                onClick={()=>cancelOrder(selectedOrder.orderId)}>
+                {cancelling===selectedOrder.orderId
+                  ?"Cancelling...":"Cancel Order"}
+              </button>
+          )}
+
+        </div>
+
+      </div>
+    </dialog>
+  )}
 
         </div>
       </div>

@@ -80,8 +80,26 @@ async function catalog(products,shop,session=null) {
   let prices, stocks;
   if(shop.filter){
     const query={...shop.filter,productId:{$in:rows.map(p=>p.rawProductId||p._id)},isActive:true};
-    prices=new Map((await Price.find(query).session(session)).map(p=>[String(p.productId),p]));
-    stocks=new Map((await Inventory.find(query).session(session)).map(p=>[String(p.productId),p]));
+    // V146_PARALLEL_CATALOG
+    let priceRows, stockRows;
+
+    if(session){
+      priceRows=await Price.find(query).session(session);
+      stockRows=await Inventory.find(query).session(session);
+    }else{
+      [priceRows,stockRows]=await Promise.all([
+        Price.find(query),
+        Inventory.find(query)
+      ]);
+    }
+
+    prices=new Map(
+      priceRows.map(p=>[String(p.productId),p])
+    );
+
+    stocks=new Map(
+      stockRows.map(p=>[String(p.productId),p])
+    );
   }
   return rows.flatMap(p=>{
     if (p.catalogBranch && String(p.catalogBranch)!==String(shop.filter?.branchId)) return [];
