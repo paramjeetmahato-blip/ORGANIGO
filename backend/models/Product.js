@@ -245,9 +245,16 @@ const productSchema = new mongoose.Schema(
       trim: true,
     },
 
+    // V1483_IMAGE_STORAGE_GUARD
     image: {
       type: String,
       default: "",
+      validate: {
+        validator: value =>
+          typeof value === "string" &&
+          !/^data:/i.test(value.trim()),
+        message: "Upload product photos to cloud storage first.",
+      },
     },
 
     images: {
@@ -255,8 +262,13 @@ const productSchema = new mongoose.Schema(
       default: undefined,
       validate: {
         validator: value =>
-          Array.isArray(value) && value.length <= 4,
-        message: "Maximum four product images allowed.",
+          Array.isArray(value) &&
+          value.length <= 4 &&
+          value.every(image =>
+            typeof image === "string" &&
+            !/^data:/i.test(image.trim())
+          ),
+        message: "Use up to four stored image URLs, not Base64 images.",
       },
     },
 

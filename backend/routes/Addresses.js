@@ -3,6 +3,82 @@ const authenticateCustomer = require("../middleware/authenticateCustomer");
 
 const router = express.Router();
 
+// V1481_ADDRESS_INPUT_SECURITY
+function validateAddressInput(req, res, next) {
+  const body = req.body;
+
+  const reject = message =>
+    res.status(400).json({ success: false, message });
+
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return reject("Invalid address data.");
+  }
+
+  const limits = {
+    label: 50,
+    fullName: 100,
+    phone: 10,
+    houseNo: 100,
+    floor: 50,
+    area: 200,
+    landmark: 200,
+    city: 100,
+    state: 100,
+    pincode: 6
+  };
+
+  for (const [field, limit] of Object.entries(limits)) {
+    if (body[field] === undefined) continue;
+
+    if (typeof body[field] !== "string" ||
+        body[field].length > limit) {
+      return reject("Invalid " + field + ".");
+    }
+  }
+
+  if (body.phone !== undefined && body.phone !== "" &&
+      !/^[0-9]{10}$/.test(body.phone)) {
+    return reject("Invalid mobile number.");
+  }
+
+  if (body.pincode !== undefined &&
+      !/^[0-9]{6}$/.test(body.pincode)) {
+    return reject("Invalid pincode.");
+  }
+
+  for (const field of ["isDefault", "selectForDelivery"]) {
+    if (body[field] !== undefined &&
+        typeof body[field] !== "boolean") {
+      return reject("Invalid address preference.");
+    }
+  }
+
+  const hasLat = body.latitude !== undefined;
+  const hasLng = body.longitude !== undefined;
+
+  if (hasLat !== hasLng) {
+    return reject("Both location coordinates are required.");
+  }
+
+  if (hasLat && hasLng) {
+    const valid = (value, min, max) =>
+      (typeof value === "number" ||
+        (typeof value === "string" &&
+          /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(value.trim()))) &&
+      Number.isFinite(Number(value)) &&
+      Number(value) >= min &&
+      Number(value) <= max;
+
+    if (!valid(body.latitude, -90, 90) ||
+        !valid(body.longitude, -180, 180)) {
+      return reject("Invalid location coordinates.");
+    }
+  }
+
+  return next();
+}
+
+
 router.use((req,res,next)=>{
   res.set("Cache-Control","private, no-store");
   next();
@@ -39,7 +115,7 @@ router.get("/", authenticateCustomer, async (req, res) => {
 // ADD NEW ADDRESS
 // =====================================
 
-router.post("/", authenticateCustomer, async (req, res) => {
+router.post("/", authenticateCustomer, validateAddressInput, async (req, res) => {
   try {
     const {
       label,
@@ -129,7 +205,7 @@ router.post("/", authenticateCustomer, async (req, res) => {
 // UPDATE EXISTING ADDRESS
 // =====================================
 
-router.put("/:addressId", authenticateCustomer, async (req, res) => {
+router.put("/:addressId", authenticateCustomer, validateAddressInput, async (req, res) => {
   try {
     const address = req.user.addresses.id(req.params.addressId);
 

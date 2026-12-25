@@ -38,9 +38,12 @@ function RiderDashboard() {
   const [updatingOrder, setUpdatingOrder] = useState("");
   const [error, setError] = useState("");
 
+  // V1481_GPS_LIFECYCLE
+  const gpsStopRef = useRef(null);
   const token = getToken();
 
   const logout = useCallback(() => {
+    gpsStopRef.current?.();
     clearSession();
     navigate("/rider-login", { replace: true });
   }, [navigate]);
@@ -203,6 +206,14 @@ function RiderDashboard() {
       receipt.amountPaise = Math.round(order.total * 100);
     }
     try {
+      if (status === "Delivered") {
+        gpsStopRef.current?.();
+        setTrackingOrder("");
+        setTrackingMessage(
+          "Location sharing stopped for delivery confirmation."
+        );
+      }
+
       setUpdatingOrder(orderId);
 
       const response = await fetch(
@@ -232,49 +243,193 @@ function RiderDashboard() {
     }
   };
 
-  const shareLocation = (orderId) => {
-    if (!navigator.geolocation) {
-      alert("Location is not supported by your browser.");
-      return;
-    }
 
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
+  // V1481_AUTO_RIDER_TRACKING
+  const [trackingOrder, setTrackingOrder] = useState("");
+  const [trackingMessage, setTrackingMessage] = useState("");
+
+  const trackingAllowed = orders.some(order =>
+    order.orderId === trackingOrder &&
+    order.status === "Out for Delivery" &&
+    (!order.riderAssignmentStatus ||
+      order.riderAssignmentStatus === "PICKED_UP")
+  );
+
+  useEffect(() => {
+    if (!trackingOrder || !trackingAllowed || !token) return;
+
+    if (!navigator.geolocation) return;
+
+    let stopped = false;
+    let sending = false;
+    let lastSent = 0;
+
+    const controller = new AbortController();
+
+    // V1481_GPS_HEARTBEAT
+    const sendPosition = async position => {
+        if (
+          stopped || sending ||
+          document.hidden ||
+          !navigator.onLine ||
+          getToken() !== token
+        ) return;
+
+        if (Date.now() - lastSent < 15000) return;
+
+        if (
+          !Number.isFinite(position.coords.accuracy) ||
+          position.coords.accuracy < 0 ||
+          position.coords.accuracy > 100 ||
+          !Number.isFinite(position.coords.latitude) ||
+          !Number.isFinite(position.coords.longitude) ||
+          Math.abs(position.coords.latitude) > 90 ||
+          Math.abs(position.coords.longitude) > 180
+        ) {
+          setTrackingMessage("Waiting for accurate GPS...");
+          return;
+        }
+
+        sending = true;
+        lastSent = Date.now();
+
         try {
           const response = await fetch(
-            `${API_URL}/orders/rider/${orderId}/location`,
+            API_URL + "/orders/rider/" +
+            encodeURIComponent(trackingOrder) + "/location",
             {
               method: "PATCH",
+              // V1481_GPS_REQUEST_TIMEOUT
+              signal: AbortSignal.any([
+                controller.signal,
+                AbortSignal.timeout(10000)
+              ]),
               headers: {
                 "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
+                Authorization: "Bearer " + token
               },
               body: JSON.stringify({
                 latitude: position.coords.latitude,
                 longitude: position.coords.longitude,
-              }),
+                accuracy: position.coords.accuracy,
+                capturedAt: position.timestamp
+              })
             }
           );
 
-          const data = await response.json();
+          if (stopped) return;
 
-          if (!response.ok) {
-            throw new Error(data.message || "Location update failed.");
+          if (response.status === 401) {
+            logout();
+            return;
           }
 
-          alert("Location shared successfully!");
-        } catch (err) {
-          alert(err.message);
+          if ([403, 404, 409].includes(response.status)) {
+            gpsStopRef.current?.();
+            setTrackingOrder("");
+            setTrackingMessage("Tracking stopped. Refresh orders.");
+            return;
+          }
+
+          if (!response.ok) {
+            throw new Error("Location update failed.");
+          }
+
+          setTrackingMessage("Live location shared");
+        } catch {
+          if (!stopped) {
+            setTrackingMessage("Connection interrupted. Waiting for GPS update.");
+          }
+        } finally {
+          sending = false;
         }
-      },
-      () => {
-        alert("Please allow location permission.");
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 15000,
-      }
+    };
+
+    const handleGpsError = error => {
+        if (stopped) return;
+
+        setTrackingMessage(
+          error.code === 1
+            ? "Location permission denied."
+            : "Waiting for GPS signal..."
+        );
+
+        if (error.code === 1) {
+          gpsStopRef.current?.();
+          setTrackingOrder("");
+        }
+    };
+
+    const gpsOptions = {
+      enableHighAccuracy: true,
+      maximumAge: 0,
+      timeout: 20000
+    };
+
+    const watchId = navigator.geolocation.watchPosition(
+      sendPosition,
+      handleGpsError,
+      gpsOptions
     );
+
+    let acquiring = false;
+
+    const heartbeat = window.setInterval(() => {
+      if (
+        stopped || sending || acquiring ||
+        document.visibilityState !== "visible" ||
+        Date.now() - lastSent < 15000
+      ) return;
+
+      acquiring = true;
+
+      navigator.geolocation.getCurrentPosition(
+        position => {
+          acquiring = false;
+          void sendPosition(position);
+        },
+        error => {
+          acquiring = false;
+          handleGpsError(error);
+        },
+        gpsOptions
+      );
+    }, 20000);
+
+    const stopTracking = () => {
+      stopped = true;
+      controller.abort();
+      window.clearInterval(heartbeat);
+      navigator.geolocation.clearWatch(watchId);
+    };
+
+    gpsStopRef.current = stopTracking;
+
+    return () => {
+      stopTracking();
+
+      if (gpsStopRef.current === stopTracking) {
+        gpsStopRef.current = null;
+      }
+    };
+  }, [trackingOrder, trackingAllowed, token, logout]);
+
+  const shareLocation = orderId => {
+    if (!navigator.geolocation || !window.isSecureContext) {
+      alert("GPS requires a supported secure browser.");
+      return;
+    }
+
+    if (trackingOrder === orderId) {
+      gpsStopRef.current?.();
+      setTrackingOrder("");
+      setTrackingMessage("Location sharing stopped.");
+      return;
+    }
+
+    gpsStopRef.current?.();
+    setTrackingMessage("Connecting to GPS...");
+    setTrackingOrder(orderId);
   };
 
 
@@ -362,6 +517,14 @@ function RiderDashboard() {
           </button>
         </div>
       </header>
+
+      {trackingMessage && (
+        <div role="status" aria-live="polite"
+          style={{padding: "12px", marginBottom: "12px",
+            background: "#edf5ef", borderRadius: "10px"}}>
+          {trackingMessage}
+        </div>
+      )}
 
       {profileError && (
         <div style={styles.error} role="alert">
@@ -567,11 +730,15 @@ function RiderDashboard() {
 
                 {order.status === "Out for Delivery" && (
                   <>
+
+
                     <button
                       style={styles.locationButton}
+                      disabled={Boolean(updatingOrder)}
                       onClick={() => shareLocation(orderId)}
+                      aria-pressed={trackingOrder === orderId && trackingAllowed}
                     >
-                      Share Location
+                      {trackingOrder === orderId && trackingAllowed ? "Stop Live Tracking" : "Start Live Tracking"}
                     </button>
 
                     <button

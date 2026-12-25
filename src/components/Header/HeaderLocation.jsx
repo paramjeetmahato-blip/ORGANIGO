@@ -32,7 +32,9 @@ function HeaderLocation({
     const address = full && full !== "Address could not be identified" ? full : selectedLocation?.name;
     const status = selectedLocation?.available === true ? "Delivery available"
       : selectedLocation?.available === false ? "Delivery unavailable"
-      : address ? "Check delivery" : "Select delivery location";
+      : selectedLocation?.approximate
+          ? "Choose exact delivery pin"
+          : address ? "Check delivery" : "Select delivery location";
     return (
       <button type="button" className="organigo-location-bar shop-location"
         onClick={onOpen} aria-expanded={expanded}

@@ -152,6 +152,28 @@ app.use("/api",(req,res,next)=>{
 // Bounded API request admission
 app.use("/api", trafficProtection);
 
+// V1483_PUBLIC_COMPRESSION
+const compression=require("compression");
+
+app.use(
+  ["/api/products","/api/categories"],
+  compression({
+    threshold:1024,
+    level:4,
+    filter:(req,res)=>{
+      if(req.method!=="GET" ||
+         req.get("Authorization") ||
+         req.get("Cookie") ||
+         req.path.startsWith("/admin")){
+        return false;
+      }
+
+      return compression.filter(req,res);
+    }
+  })
+);
+
+
 // =================================
 // MIDDLEWARE
 // =================================

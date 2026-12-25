@@ -20,6 +20,17 @@ export const getUser = () => {
 
 // SAVE LOGIN SESSION
 export const saveSession = (token, user) => {
+  const previous=getUser();
+
+  const identity=value=>JSON.stringify([
+    value?.role,
+    value?._id || value?.id || value?.userId || value?.phone
+  ]);
+
+  if(identity(previous)!==identity(user)){
+    sessionStorage.removeItem("organigoSelectedLocation");
+    sessionStorage.removeItem("organigoCartExtras");
+  }
   // Remove old shared login data
   localStorage.removeItem("organigoToken");
   localStorage.removeItem("organigoUser");

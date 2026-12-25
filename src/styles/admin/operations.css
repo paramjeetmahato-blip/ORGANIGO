@@ -247,3 +247,111 @@
 }
 
 /* OPERATIONS DASHBOARD V2 END */
+
+
+/* V1481_ADMIN_DELIVERY_MONITOR */
+
+.ops-delivery-monitor {
+  background: #fff;
+  border: 1px solid #e0e8e3;
+  border-radius: 16px;
+  padding: 18px;
+  margin: 18px 0;
+  color: #20372a;
+}
+
+.ops-monitor-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.ops-monitor-heading h2 {
+  font-size: 17px;
+  margin: 0 0 4px;
+}
+
+.ops-monitor-heading small,
+.ops-monitor-row small {
+  color: #69766e;
+  font-size: 12px;
+}
+
+.ops-monitor-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ops-monitor-stats > div {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  border-radius: 12px;
+  background: #f4f8f5;
+}
+
+.ops-monitor-stats strong {
+  font-size: 24px;
+}
+
+.ops-monitor-list {
+  max-height: 420px;
+  overflow-y: auto;
+  margin-top: 12px;
+}
+
+.ops-monitor-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid #edf0ed;
+}
+
+.ops-monitor-row > div {
+  display: grid;
+  gap: 4px;
+  flex: 1;
+  min-width: 120px;
+}
+
+.ops-gps-status {
+  border-radius: 20px;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ops-gps-status.live {
+  color: #146c35;
+  background: #e0f5e5;
+}
+
+.ops-gps-status.delayed {
+  color: #925500;
+  background: #fff0d5;
+}
+
+.ops-gps-status.unavailable {
+  color: #a32323;
+  background: #ffe8e8;
+}
+
+.ops-monitor-row a {
+  color: #16823b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+@media (max-width: 700px) {
+  .ops-monitor-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ops-delivery-monitor {
+    padding: 12px;
+  }
+}

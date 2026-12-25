@@ -44,6 +44,85 @@ const trackingSteps = [
   },
 ];
 
+
+ // V1481_GPS_FRESHNESS
+function RiderLocationStatus({ point }) {
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = window.setInterval(
+      () => setNow(Date.now()), 1000
+    );
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const updatedAt = point?.updatedAt
+    ? new Date(point.updatedAt).getTime()
+    : NaN;
+
+  const valid =
+    Number.isFinite(point?.latitude) &&
+    Number.isFinite(point?.longitude) &&
+    Math.abs(point.latitude) <= 90 &&
+    Math.abs(point.longitude) <= 180 &&
+    Number.isFinite(updatedAt) &&
+    updatedAt <= now + 10000;
+
+  const age = valid
+    ? Math.max(0, Math.floor((now - updatedAt) / 1000))
+    : Infinity;
+
+  const status = age <= 45
+    ? "live"
+    : age <= 120
+      ? "delayed"
+      : "unavailable";
+
+  const labels = {
+    live: "Live GPS",
+    delayed: "Location delayed",
+    unavailable: "Location unavailable"
+  };
+
+  return (
+    <section className="tracking-gps-card">
+      <div className="tracking-gps-heading">
+        <strong>Delivery partner location</strong>
+        <span className={"tracking-gps-badge " + status}
+          role="status">
+          {labels[status]}
+        </span>
+      </div>
+
+      {valid && (
+        <small>
+          Last received {age < 60
+            ? age + " seconds ago"
+            : Math.floor(age / 60) + " minutes ago"}
+        </small>
+      )}
+
+      {status === "unavailable" ? (
+        <p>
+          Waiting for a fresh GPS update.
+          Your order status remains available.
+        </p>
+      ) : (
+        <>
+          <MapAccess point={point}>
+            {status === "live"
+              ? "View rider location"
+              : "View last known location"}
+          </MapAccess>
+          {status === "delayed" && (
+            <p>The rider may have moved since this update.</p>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
 function OrderTracking() {
   const brand = useBrand();
   const { orderId } = useParams();
@@ -101,6 +180,15 @@ function OrderTracking() {
     return () => clearTimeout(timer);
   }, [fetchOrder]);
 
+
+
+  // V1481_UNIFIED_POLLING
+  const trackingActive = Boolean(
+    order &&
+    !["Delivered", "Cancelled"].includes(order.status)
+  );
+
+  const shouldPoll = !order || trackingActive;
 
   const currentStep = trackingSteps.findIndex(
     (step) => step.status === order?.status
@@ -332,6 +420,56 @@ function OrderTracking() {
       color: #555;
     }
 
+
+    .tracking-gps-card {
+      border: 1px solid #dce9df;
+      background: #f8fcf9;
+      border-radius: 14px;
+      padding: 16px;
+      margin: 18px 0;
+      display: grid;
+      gap: 12px;
+    }
+
+    .tracking-gps-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: #173d26;
+      font-size: 14px;
+    }
+
+    .tracking-gps-badge {
+      border-radius: 20px;
+      padding: 6px 10px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .tracking-gps-badge.live {
+      background: #e0f5e5;
+      color: #146c35;
+    }
+
+    .tracking-gps-badge.delayed {
+      background: #fff0d5;
+      color: #925500;
+    }
+
+    .tracking-gps-badge.unavailable {
+      background: #ffe8e8;
+      color: #a32323;
+    }
+
+    .tracking-gps-card small,
+    .tracking-gps-card p {
+      color: #657269;
+      font-size: 12px;
+      margin: 0;
+    }
+
     .tracking-refresh {
       color: #888;
       font-size: 11px;
@@ -360,7 +498,7 @@ function OrderTracking() {
 
       <div className="tracking-page">
         <div className="tracking-container">
-        <OrderUpdates role="Customer" key={orderId} interval={10000} orders={order ? [order] : []} ready={!loading && !error} refresh={fetchOrder} />
+        <OrderUpdates role="Customer" key={orderId} interval={15000} orders={order ? [order] : []} ready={!loading && !error} refresh={shouldPoll ? fetchOrder : undefined} />
 
           <Link to="/my-orders" className="tracking-back">
             ← Back to My Orders
@@ -402,11 +540,11 @@ function OrderTracking() {
               </div>
 
               <PaymentLine order={order} />
-              {order.status === "Out for Delivery" && order.riderLocation?.updatedAt &&
-                Number.isFinite(order.riderLocation.latitude) && Number.isFinite(order.riderLocation.longitude) && (
-                <MapAccess point={order.riderLocation}>
-                  Last rider location &middot; {formatDate(order.riderLocation.updatedAt)}
-                </MapAccess>
+
+              {order.status === "Out for Delivery" && (
+                <RiderLocationStatus
+                  point={order.riderLocation}
+                />
               )}
               {isCancelled ? (
                 <div className="tracking-cancelled">
@@ -515,7 +653,7 @@ function OrderTracking() {
               </div>
 
               <p className="tracking-refresh">
-                Order status automatically refreshes every 10 seconds.
+                {trackingActive ? "Order tracking refreshes automatically." : "Order tracking completed."}
               </p>
 
             </div>

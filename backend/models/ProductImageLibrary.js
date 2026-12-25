@@ -34,6 +34,12 @@ const schema = new mongoose.Schema({
         if (value.length < 1 || value.length > 4) return false;
 
         try {
+          // V1483_IMAGE_STORAGE_GUARD
+          if(value.some(image =>
+            typeof image !== "string" ||
+            /^data:/i.test(image.trim())
+          )) return false;
+
           value.forEach(validateImage);
           return new Set(value).size === value.length;
         } catch {

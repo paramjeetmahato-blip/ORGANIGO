@@ -1,6 +1,7 @@
 import {readLocation} from "./customerLocation.js";
 // Only the public catalogue can fall back to browsing without coordinates.
 export function browseOnly(point = readLocation()) {
+  if (point?.approximate) return true;
   if (!Number.isFinite(point?.latitude) || !Number.isFinite(point?.longitude)) return false;
   try {
     const hub = JSON.parse(localStorage.getItem("organigoDeliverySettings"));
@@ -17,7 +18,11 @@ export function catalogHeaders() {
 export function deliveryHeaders() {
   try {
     const point=readLocation();
-    if (Number.isFinite(point?.latitude) && Number.isFinite(point?.longitude))
+    if (!point?.approximate &&
+        Number.isFinite(point?.latitude) &&
+        Number.isFinite(point?.longitude) &&
+        Math.abs(point.latitude)<=90 &&
+        Math.abs(point.longitude)<=180)
       return {"X-Delivery-Lat":point.latitude.toFixed(5),"X-Delivery-Lng":point.longitude.toFixed(5)};
   } catch { /* A guest can browse the default shop without stored coordinates. */ }
   return {};

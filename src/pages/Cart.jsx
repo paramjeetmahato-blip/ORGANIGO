@@ -218,6 +218,7 @@ function Cart({ drawer = false }) {
 
   // V146_SAFE_BILLING
   const [addressUnconfirmed,setAddressUnconfirmed]=useState(false);
+  const [preview,setPreview]=useState(null);
 
   /* =========================================
      ORDER STATES
@@ -227,6 +228,9 @@ function Cart({ drawer = false }) {
 
   // V146_PERSISTENT_CHECKOUT
   const submissionLock=useRef(false);
+
+  // V1482_CHECKOUT_LOCATION_SAFETY
+  const addressEpoch=useRef(0);
 
   // V146_CHECKOUT_RECOVERY_UI
   const [recoveryLoading,setRecoveryLoading]=useState(false);
@@ -324,18 +328,37 @@ function Cart({ drawer = false }) {
   ========================================= */
 
   useEffect(() => {
+    // V1482_CHECKOUT_ADDRESS_SYNC
     let isMounted = true;
+    let requestVersion = 0;
+    let controller = null;
 
     const loadSavedAddresses = async () => {
+      const version = ++requestVersion;
+      addressEpoch.current++;
+      setAddressLoading(true);
+      setAddressUnconfirmed(true);
+      setPreview(null);
+      controller?.abort();
+      controller = new AbortController();
       const token = getToken();
 
       if (!token) {
-        if (isMounted) setAddressLoading(false);
+        if (isMounted) {
+          setSavedAddresses([]);
+          setSelectedAddress(null);
+          setAddressLoading(false);
+        }
         return;
       }
 
       try {
         const response = await fetch(ADDRESS_API, {
+          cache: "no-store",
+          signal: AbortSignal.any([
+            controller.signal,
+            AbortSignal.timeout(15000)
+          ]),
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -360,19 +383,26 @@ function Cart({ drawer = false }) {
           addresses[0] ||
           null;
 
-        if (isMounted) {
+        if (isMounted &&
+            version === requestVersion &&
+            token === getToken()) {
           setSavedAddresses(addresses);
           setSelectedAddress(selected);
+          setAddressUnconfirmed(!selected);
           setAddressError("");
         }
       } catch (error) {
+        if (error.name === "AbortError") return;
+
         console.error("Address Loading Error:", error);
 
-        if (isMounted) {
+        if (isMounted &&
+            version === requestVersion &&
+            token === getToken()) {
           setAddressError(error.message);
         }
       } finally {
-        if (isMounted) {
+        if (isMounted && version === requestVersion) {
           setAddressLoading(false);
         }
       }
@@ -380,8 +410,30 @@ function Cart({ drawer = false }) {
 
     loadSavedAddresses();
 
+    const syncAddresses = () => {
+      setCheckoutStep(step=>step==="payment"?"address":step);
+      loadSavedAddresses();
+    };
+
+    window.addEventListener(
+      "organigoSavedAddressChanged", syncAddresses
+    );
+
+    window.addEventListener(
+      "organigoSelectedAddressUpdated", syncAddresses
+    );
+
     return () => {
       isMounted = false;
+      controller?.abort();
+
+      window.removeEventListener(
+        "organigoSavedAddressChanged", syncAddresses
+      );
+
+      window.removeEventListener(
+        "organigoSelectedAddressUpdated", syncAddresses
+      );
     };
   }, []);
 
@@ -407,10 +459,9 @@ function Cart({ drawer = false }) {
     : selectedTip;
 
   const [coupon,setCoupon]=useState(savedExtras.coupon||"");
-  const [preview,setPreview]=useState(null);
   const [checkNumber,recheck]=useState(0);
   const extras={tip:Math.round(tipAmount*100),donation:donationAmount*100,coupon};
-  const quoteBody=!addressSelecting && !addressUnconfirmed && selectedAddress && cartItems.length && sync.scope && !sync.busy && !sync.error
+  const quoteBody=!addressLoading && !addressSelecting && !addressUnconfirmed && selectedAddress && cartItems.length && sync.scope && !sync.busy && !sync.error
     ? JSON.stringify({checkNumber,location:getAddressLocation(selectedAddress),extras,scope:sync.scope,version:sync.version})
     : "";
   useEffect(()=>{
@@ -420,7 +471,10 @@ function Cart({ drawer = false }) {
       try{
         const response=await fetch(API_BASE_URL+"/api/commerce/quote",{method:"POST",
           headers:{Authorization:"Bearer "+getToken(),"Content-Type":"application/json"},
-          body:quoteBody,signal:controller.signal});
+          body:quoteBody,signal:AbortSignal.any([
+            controller.signal,
+            AbortSignal.timeout(15000)
+          ])});
         const result=await response.json();
         if(!response.ok) throw new Error(result.message);
         if(!controller.signal.aborted) setPreview({key:quoteBody,...result});
@@ -560,7 +614,8 @@ function Cart({ drawer = false }) {
       (item) => item._id === addressId
     );
 
-    if (!address || addressSelecting || paymentLoading) return;
+    if (!address || addressLoading || addressSelecting ||
+        paymentLoading || submissionLock.current) return;
 
     const token = getToken();
 
@@ -574,6 +629,7 @@ function Cart({ drawer = false }) {
 
     // V146_FAST_CHECKOUT
     const previousAddress = selectedAddress;
+    addressEpoch.current++;
 
     setAddressSelecting(true);
     setAddressUnconfirmed(true);
@@ -657,6 +713,7 @@ function Cart({ drawer = false }) {
   ========================================= */
 
   const handleProceedToPayment = () => {
+    if (addressLoading) return;
     if (
       addressSelecting ||
       addressUnconfirmed ||
@@ -1091,6 +1148,10 @@ function Cart({ drawer = false }) {
   ):null;
 
   const handlePlaceOrder = async () => {
+    if (addressLoading) return;
+
+    const checkoutAddressEpoch=addressEpoch.current;
+
     if (
       submissionLock.current ||
       paymentLoading ||
@@ -1214,6 +1275,13 @@ function Cart({ drawer = false }) {
       setCheckoutMessage("");
 
       await verifyCheckoutBackend(token);
+
+      if(addressEpoch.current!==checkoutAddressEpoch){
+        setCheckoutStep("address");
+        throw new Error(
+          "Delivery address changed. Please confirm your updated bill."
+        );
+      }
 
       const serialized=JSON.stringify(orderPayload);
       const stored=sessionStorage.getItem(pendingKey);

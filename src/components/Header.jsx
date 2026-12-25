@@ -174,22 +174,38 @@ function Header() {
 
     loadSearchProducts();
 
-    const handleProductUpdate = () => loadSearchProducts();
+    // V1482_SEARCH_LOCATION_REFRESH
+    let refreshTimer = null;
+
+    const handleProductUpdate = () => {
+      requestVersion++;
+      setSearchProducts([]);
+      clearTimeout(refreshTimer);
+      refreshTimer = setTimeout(loadSearchProducts,100);
+    };
 
     const handleStorage = event => {
-      if (event.key === "organigoCatalogChanged" || event.key === "organigoSelectedLocation") {
-        loadSearchProducts();
+      if (event.key === "organigoCatalogChanged" ||
+          event.key === "organigoSelectedLocation" ||
+          event.key === "organigoDeliverySettings" ||
+          event.key === null) {
+        handleProductUpdate();
       }
     };
 
     window.addEventListener("storage", handleStorage);
     window.addEventListener("organigoProductsUpdated", handleProductUpdate);
+    window.addEventListener("organigoLocationUpdated", handleProductUpdate);
+    window.addEventListener("organigoDeliverySettingsUpdated", handleProductUpdate);
       window.addEventListener("organigoSelectedAddressUpdated", handleProductUpdate);
 
     return () => {
       active = false;
       window.removeEventListener("storage", handleStorage);
+      clearTimeout(refreshTimer);
       window.removeEventListener("organigoProductsUpdated", handleProductUpdate);
+      window.removeEventListener("organigoLocationUpdated", handleProductUpdate);
+      window.removeEventListener("organigoDeliverySettingsUpdated", handleProductUpdate);
       window.removeEventListener("organigoSelectedAddressUpdated", handleProductUpdate);
     };
   }, []);
@@ -308,6 +324,9 @@ const [savedAddresses, setSavedAddresses] = useState([]);
   // SAVED ADDRESSES
   // =====================================
 
+  // V1482_AUTO_LOCATION
+  const gpsLock = useRef(false);
+  const gpsVersion = useRef(0);
   const addressVersion=useRef(0);
   const showAddress = useCallback(address => {
     const {area,city,state,houseNo,floor,landmark,pincode}=address;
@@ -336,7 +355,13 @@ const [savedAddresses, setSavedAddresses] = useState([]);
     }
     try {
       setAddressesLoading(true);
-      const response=await fetch(API_URL,{signal,cache:"no-store",headers:{Authorization:"Bearer "+token}});
+      const response=await fetch(API_URL,{
+        signal: signal
+          ? AbortSignal.any([signal,AbortSignal.timeout(15000)])
+          : AbortSignal.timeout(15000),
+        cache:"no-store",
+        headers:{Authorization:"Bearer "+token}
+      });
       const data=await response.json();
       if (version!==addressVersion.current || token!==getToken()) return;
       if (!response.ok) throw new Error(data.message || "Unable to load addresses.");
@@ -426,9 +451,14 @@ useEffect(() => {
   // =====================================
 
   const handleLogout = () => {
+    gpsVersion.current++;
+    addressVersion.current++;
     clearSession();
 
-    localStorage.removeItem("organigoSelectedLocation");
+    writeLocation(null);
+    window.dispatchEvent(
+      new Event("organigoSelectedAddressUpdated")
+    );
 
     setUser(null);
     setSelectedLocation(null);
@@ -551,8 +581,26 @@ useEffect(() => {
       const newSettings = getHubSettings();
       const saved = getSavedLocation();
 
+      // V1482_LOCATION_SYNC
+      if (!hasValidCoordinates(saved)) {
+        setSelectedLocation(saved || null);
+        return;
+      }
+
       if (hasValidCoordinates(saved)) {
-        const updated = {...saved,...coverage(newSettings,Number(saved.latitude),Number(saved.longitude))};
+        const result = coverage(
+          newSettings,
+          Number(saved.latitude),
+          Number(saved.longitude)
+        );
+
+        const updated = {
+          ...saved,
+          ...result,
+          distance: saved.approximate ? null : result.distance,
+          available: saved.approximate && result.available
+            ? null : result.available
+        };
 
         writeLocation(updated);
 
@@ -567,6 +615,16 @@ useEffect(() => {
 
     window.addEventListener("organigoLocationUpdated", refreshSettings);
 
+    const syncStorage = event => {
+      if (event.key === "organigoSelectedLocation" ||
+          event.key === "organigoDeliverySettings" ||
+          event.key === null) {
+        setSelectedLocation(getSavedLocation());
+      }
+    };
+
+    window.addEventListener("storage", syncStorage);
+
     return () => {
       window.removeEventListener(
         "organigoDeliverySettingsUpdated",
@@ -574,6 +632,7 @@ useEffect(() => {
       );
 
       window.removeEventListener("organigoLocationUpdated", refreshSettings);
+      window.removeEventListener("storage", syncStorage);
     };
   }, []);
 
@@ -582,6 +641,7 @@ useEffect(() => {
   // =====================================
 
   const saveLocation = (location) => {
+    gpsVersion.current++;
     if (!hasValidCoordinates(location)) {
       setLocationMessage(
         "Valid location coordinates nahi mile. Please select another address."
@@ -596,8 +656,10 @@ useEffect(() => {
 
     const finalLocation = {
       ...location,
-      distance: result.distance,
-      available: result.available,
+      // V1482_PRECISE_DELIVERY
+      distance: location.approximate ? null : result.distance,
+      available: location.approximate && result.available
+        ? null : result.available,
       updatedAt: new Date().toISOString(),
     };
 
@@ -622,6 +684,7 @@ useEffect(() => {
   // =====================================
 
   const selectSavedAddress = async (address) => {
+    gpsVersion.current++;
     const token = getToken();
 
     if (!token) {
@@ -639,6 +702,7 @@ useEffect(() => {
         `${API_URL}/${address._id}/select`,
         {
           method: "PATCH",
+          signal: AbortSignal.timeout(15000),
           headers: {
             Authorization: `Bearer ${token}`,
             "Content-Type": "application/json",
@@ -655,6 +719,12 @@ useEffect(() => {
       }
 
       if(token!==getToken()) return;
+
+      if (!data.selectedAddress ||
+          String(data.selectedAddress._id) !== String(address._id)) {
+        throw new Error("Address confirmation failed.");
+      }
+
       setSelectedAddressId(data.selectedAddressId);
       addressVersion.current++;
       setAddressesLoading(false);
@@ -860,12 +930,16 @@ useEffect(() => {
       latitude: Number(place.lat),
       longitude: Number(place.lon),
       source: "manual",
+      approximate: Boolean(place.approximate),
     });
   };
 
 
  const useCurrentLocation = async (automatic = false) => {
-  if (locationLoading) return;
+  if (gpsLock.current) return;
+   gpsLock.current = true;
+   const version = ++gpsVersion.current;
+   const token = getToken();
 
   try {
     setLocationLoading(true);
@@ -877,6 +951,8 @@ useEffect(() => {
       longitude,
       accuracy,
     } = await getAccurateLocation();
+
+    if (version !== gpsVersion.current || token !== getToken()) return;
 
     let locationName = "Current GPS Location";
     let fullAddress = "Address could not be identified";
@@ -912,9 +988,11 @@ useEffect(() => {
       source: "gps",
     };
 
+    if (version !== gpsVersion.current || token !== getToken()) return;
     saveLocation(locationData);
 
   } catch (error) {
+    if (version !== gpsVersion.current || token !== getToken()) return;
     console.error("GPS Location Error:", error);
 
     setLocationMessage(
@@ -926,6 +1004,7 @@ useEffect(() => {
       setLocationOpen(true);
     }
   } finally {
+    gpsLock.current = false;
     setLocationLoading(false);
   }
 };
@@ -933,6 +1012,34 @@ useEffect(() => {
   // =====================================
   // REQUEST ADDRESS ON WHATSAPP
   // =====================================
+
+  const autoLocationRef = useRef(null);
+
+  useEffect(() => {
+    autoLocationRef.current = useCurrentLocation;
+  });
+
+  useEffect(() => {
+    const request = () => {
+      if (hasValidCoordinates(getSavedLocation())) return;
+      if (getToken()) {
+        setLocationOpen(true);
+        return;
+      }
+      autoLocationRef.current?.(true);
+    };
+
+    window.addEventListener("organigoAutoLocation", request);
+
+    const invalidateGps = () => {
+      gpsVersion.current++;
+    };
+
+    return () => {
+      invalidateGps();
+      window.removeEventListener("organigoAutoLocation", request);
+    };
+  }, []);
 
   const requestAddressOnWhatsApp = () => {
     openWhatsAppMessage("Hi! I want to place an order on "+brand.name+". Please share your delivery address or live location with me so I can use it for delivery.");

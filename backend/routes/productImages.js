@@ -1,3 +1,4 @@
+// V1483_MANDATORY_CDN
 const express = require("express");
 const mongoose = require("mongoose");
 
@@ -8,7 +9,6 @@ const { protect, authorize } = require("../middleware/auth");
 const { assertStoreAccess } = require("../middleware/storeAccess");
 const { buildProductImages } = require("../utils/productImages");
 const {
-  isCloudConfigured,
   uploadProductImages
 } = require("../utils/cloudProductImages");
 
@@ -150,7 +150,7 @@ async function applyData(item, body, userId) {
     item.subCategoryId
   );
 
-  if (body.images !== undefined && isCloudConfigured()) {
+  if (body.images !== undefined) {
     item.images = await uploadProductImages(item.images);
   }
 

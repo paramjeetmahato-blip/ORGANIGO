@@ -38,6 +38,126 @@ const modules = [
   ["payments","Payment History","Review order payment records."]
 ];
 
+
+// V1481_ADMIN_DELIVERY_MONITOR
+function DeliveryMonitor({ orders, loading, error }) {
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const timer = window.setInterval(
+      () => setNow(Date.now()), 1000
+    );
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const rows = orders
+    .filter(order => order.status === "Out for Delivery")
+    .map(order => {
+      const point = order.riderLocation;
+      const timestamp = point?.updatedAt
+        ? new Date(point.updatedAt).getTime()
+        : NaN;
+
+      const valid =
+        Boolean(order.riderId) &&
+        Number.isFinite(point?.latitude) &&
+        Number.isFinite(point?.longitude) &&
+        Math.abs(point.latitude) <= 90 &&
+        Math.abs(point.longitude) <= 180 &&
+        Number.isFinite(timestamp) &&
+        timestamp <= now + 10000;
+
+      const age = valid
+        ? Math.max(0, Math.floor((now - timestamp) / 1000))
+        : Infinity;
+
+      const status = age <= 45
+        ? "live"
+        : age <= 120
+          ? "delayed"
+          : "unavailable";
+
+      return { order, point, age, status };
+    });
+
+  const counts = [
+    ["Active deliveries", rows.length],
+    ["Live GPS", rows.filter(r => r.status === "live").length],
+    ["Delayed", rows.filter(r => r.status === "delayed").length],
+    ["Unavailable", rows.filter(r => r.status === "unavailable").length]
+  ];
+
+  return (
+    <section className="ops-delivery-monitor">
+      <div className="ops-monitor-heading">
+        <div>
+          <h2>Live Delivery Monitor</h2>
+          <small>Current store · Active deliveries</small>
+        </div>
+        <Icon name="delivery"/>
+      </div>
+
+      {error || loading ? (
+        <p role="status">
+          {error || "Refreshing delivery information..."}
+        </p>
+      ) : (
+        <>
+          <div className="ops-monitor-stats">
+            {counts.map(([label, count]) => (
+              <div key={label}>
+                <small>{label}</small>
+                <strong>{count}</strong>
+              </div>
+            ))}
+          </div>
+
+          {!rows.length && (
+            <p>No active deliveries in this store.</p>
+          )}
+
+          <div className="ops-monitor-list">
+            {rows.map(({order, point, age, status}) => (
+              <div className="ops-monitor-row" key={order.orderId}>
+                <div>
+                  <strong>#{order.orderId}</strong>
+                  <small>{order.riderName || "Rider unavailable"}</small>
+                  <small>
+                    {Number.isFinite(age)
+                      ? "Last received " + age + "s ago"
+                      : "Waiting for GPS update"}
+                  </small>
+                </div>
+
+                <span className={"ops-gps-status " + status}>
+                  {status === "live"
+                    ? "Live GPS"
+                    : status === "delayed"
+                      ? "GPS delayed"
+                      : "Unavailable"}
+                </span>
+
+                {status !== "unavailable" && (
+                  <a
+                    href={"https://www.google.com/maps/search/?api=1&query=" +
+                      encodeURIComponent(point.latitude + "," + point.longitude)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {status === "live"
+                      ? "View location"
+                      : "Last location"}
+                  </a>
+                )}
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
 export default function Operations({
   orders = [],
   stores = [],
@@ -240,6 +360,20 @@ export default function Operations({
           </small>
         </>
     }
+
+
+    {access.orders && (
+      <DeliveryMonitor
+        orders={visibleOrders.filter(order =>
+          order.store?.branchId &&
+          String(order.store.branchId) === String(id) &&
+          String(order.store.organizationId) ===
+            String(store.organizationId)
+        )}
+        loading={loading}
+        error={error}
+      />
+    )}
 
     <div className="ops-panels">
 

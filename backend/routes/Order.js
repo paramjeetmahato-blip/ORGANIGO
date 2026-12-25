@@ -560,7 +560,6 @@ router.post("/", protect, authorize("customer"), orderSubmitLimiter, async (req,
       customer,
       location,
       items,
-      mapLink,
       selectedAddressId,
       deliveryAddressType,
     } = req.body;
@@ -823,8 +822,20 @@ router.post("/", protect, authorize("customer"), orderSubmitLimiter, async (req,
           throw new Error("Please provide a valid GPS delivery address.");
         }
 
-        const lat = Number(location?.latitude);
-        const lng = Number(location?.longitude);
+        // V1481_STRICT_GPS_VALIDATION
+        const rawLat = location?.latitude;
+        const rawLng = location?.longitude;
+
+        const validCoordinate = value =>
+          (typeof value === "number" ||
+            (typeof value === "string" &&
+              /^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(value.trim()))) &&
+          Number.isFinite(Number(value));
+
+        const lat = validCoordinate(rawLat)
+          ? Number(rawLat) : NaN;
+        const lng = validCoordinate(rawLng)
+          ? Number(rawLng) : NaN;
 
         if (
           !Number.isFinite(lat) ||
@@ -933,7 +944,11 @@ router.post("/", protect, authorize("customer"), orderSubmitLimiter, async (req,
             },
           ],
 
-          mapLink: typeof mapLink === "string" ? mapLink : "",
+          // V1481_TRUSTED_MAP_LINK
+          mapLink: "https://www.google.com/maps/search/?api=1&query=" +
+            encodeURIComponent(
+              orderLocation.latitude + "," + orderLocation.longitude
+            ),
 
           orderDate: new Date(),
         });
@@ -1988,7 +2003,34 @@ router.patch(
 
       res.set("Cache-Control", "no-store");
 
-      const { latitude, longitude } = req.body || {};
+      const {
+        latitude, longitude, accuracy, capturedAt
+      } = req.body || {};
+
+      // V1481_RIDER_GPS_PROTECTION
+      if (
+        accuracy !== undefined &&
+        (typeof accuracy !== "number" ||
+          !Number.isFinite(accuracy) ||
+          accuracy < 0 || accuracy > 100)
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "GPS accuracy is insufficient."
+        });
+      }
+
+      if (
+        capturedAt !== undefined &&
+        (!Number.isSafeInteger(capturedAt) ||
+          capturedAt < Date.now() - 60000 ||
+          capturedAt > Date.now() + 10000)
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Please provide a fresh GPS location."
+        });
+      }
 
       if (
         typeof latitude !== "number" ||
@@ -2055,6 +2097,17 @@ router.patch(
         return res.status(409).json({
           success: false,
           message: "Verified payment is required."
+        });
+      }
+
+      const previousUpdate = new Date(
+        order.riderLocation?.updatedAt || 0
+      ).getTime();
+
+      if (Date.now() - previousUpdate < 5000) {
+        return res.status(429).json({
+          success: false,
+          message: "Please wait before updating GPS."
         });
       }
 

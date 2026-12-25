@@ -1,3 +1,4 @@
+// V1483_MANDATORY_CDN
 const express = require("express");
 const mongoose = require("mongoose");
 
@@ -7,7 +8,6 @@ const Product = require("../models/Product");
 const Category = require("../models/Category");
 const { buildProductImages } = require("../utils/productImages");
 const {
-  isCloudConfigured,
   uploadProductImages
 } = require("../utils/cloudProductImages");
 
@@ -557,14 +557,14 @@ router.get("/partners", partnerBrowseLimiter, async (req,res)=>{
 router.get("/", productBrowseLimiter, async (req, res) => {
 try {
 const commerce=require("../config/commerce");
-const master = await Product.find({
+const masterQuery = Product.find({
 isActive: true,
 })
 .select("-packTemplates -imageLibraryId -requestedBranch -reviewedBy -reviewState -purchasePrice -variants.purchasePrice -sellerId -supplierName -licenceType -licenceNumber")
-.sort({ createdAt: -1 });
+.sort({ createdAt: -1 }).lean(); // V1483_LEAN_CATALOG
 const market=require("../config/marketplace");
 res.set("Cache-Control","private, no-store");
-const metadata=await categoryMetadataCache.get(
+const metadataQuery=categoryMetadataCache.get(
   "catalog-category-metadata",
   async()=>{
     const [disabled,departments]=await Promise.all([
@@ -579,11 +579,18 @@ const metadata=await categoryMetadataCache.get(
   }
 );
 
+// V1483_PARALLEL_CATALOG
+const [master,metadata,shop]=await Promise.all([
+  masterQuery,
+  metadataQuery,
+  commerce.store()
+]);
+
 const disabled=new Set(
   metadata.disabled.map(c=>String(c._id))
 );
 const active=master.filter(p=>!disabled.has(String(p.categoryId))&&!disabled.has(String(p.subCategoryId)));
-const shop = await commerce.store();
+
 let point = market.locationFromHeaders(req);
 // Public preview only. Cart, quotes and orders always use the actual delivery point.
 if (!point && req.query.browse === "chaibasa") {
@@ -717,9 +724,7 @@ router.post(
 
 const scope=req=>({branchId:req.branch._id,organizationId:req.branch.organizationId,variantId:null});
 async function upload(data) {
-  if (data.imageLibraryId) return;
   if (
-    isCloudConfigured() &&
     Array.isArray(data.images) &&
     data.images.length
   ) {

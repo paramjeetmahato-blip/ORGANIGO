@@ -334,7 +334,21 @@ export function CartProvider({ children }) {
 
       state.run();
     };
+    // V1482_CART_LOCATION_REFRESH
+    let locationTimer=null;
+
+    const refreshLocation=()=>{
+      clearTimeout(locationTimer);
+      locationTimer=setTimeout(refresh,150);
+    };
+
     const storage=e=>{
+      if(e.key==="organigoSelectedLocation" ||
+         e.key==="organigoDeliverySettings" ||
+         e.key===null){
+        refreshLocation();
+        return;
+      }
       if(e.key===catalogKey ||
          (e.key===getCartKey()&&!active.current?.token)) refresh();
     };
@@ -347,7 +361,9 @@ export function CartProvider({ children }) {
     const timer=window.setInterval(()=>{
       if(document.visibilityState==="visible") refresh();
     },60000);
-    window.addEventListener("organigoSelectedAddressUpdated",refresh);
+    window.addEventListener("organigoSelectedAddressUpdated",refreshLocation);
+    window.addEventListener("organigoLocationUpdated",refreshLocation);
+    window.addEventListener("organigoDeliverySettingsUpdated",refreshLocation);
     return ()=>{
       active.current?.cancelBatch?.();
       active.current=null;
@@ -357,7 +373,10 @@ export function CartProvider({ children }) {
       window.removeEventListener("online",refresh);
       window.removeEventListener(catalogEvent,refresh);
       window.clearInterval(timer);
-      window.removeEventListener("organigoSelectedAddressUpdated",refresh);
+      clearTimeout(locationTimer);
+      window.removeEventListener("organigoSelectedAddressUpdated",refreshLocation);
+      window.removeEventListener("organigoLocationUpdated",refreshLocation);
+      window.removeEventListener("organigoDeliverySettingsUpdated",refreshLocation);
     };
   },[]);
   const setCartItems=change=>active.current?.run(change);

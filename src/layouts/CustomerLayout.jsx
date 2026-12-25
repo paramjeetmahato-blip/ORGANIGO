@@ -35,7 +35,7 @@ function requestShopLocation() {
   asked = true;
 
   window.dispatchEvent(
-    new Event("organigoChooseDelivery")
+    new Event("organigoAutoLocation")
   );
 }
 
@@ -79,17 +79,36 @@ function CustomerLayout() {
 
   useEffect(()=>{
     const controller = new AbortController();
+    let syncing=false;
+
     const sync = async ()=>{
+      if(syncing || controller.signal.aborted) return;
+      syncing=true;
       try {
-        const res = await fetch(API+"/api/delivery-settings",{signal:controller.signal});
+        const res = await fetch(API+"/api/delivery-settings",{
+          cache:"no-store",
+          signal:AbortSignal.any([
+            controller.signal,
+            AbortSignal.timeout(15000)
+          ])
+        });
         if (!res.ok) return;
         const {settings:s} = await res.json();
         if (!s || controller.signal.aborted) return;
-        localStorage.setItem("organigoDeliverySettings",JSON.stringify({
-          zones:s.zones||[],latitude:s.hubLatitude,longitude:s.hubLongitude,radius:s.deliveryRadiusKm,active:s.isDeliveryActive
-        }));
+        const nextSettings=JSON.stringify({
+          zones:s.zones||[],
+          latitude:s.hubLatitude,
+          longitude:s.hubLongitude,
+          radius:s.deliveryRadiusKm,
+          active:s.isDeliveryActive
+        });
+
+        if(localStorage.getItem("organigoDeliverySettings")===nextSettings) return;
+
+        localStorage.setItem("organigoDeliverySettings",nextSettings);
         window.dispatchEvent(new Event("organigoDeliverySettingsUpdated"));
-      } catch { /* Keep the last settings offline. The server verifies each delivery. */ }
+      } catch { /* Keep last settings offline. */ }
+      finally { syncing=false; }
     };
     sync();
     window.addEventListener("focus",sync);

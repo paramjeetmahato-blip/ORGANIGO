@@ -861,3 +861,55 @@ button[data-dept="Mart"] .um-card-copy {
     rgba(0,0,0,.16)
   ) !important;
 }
+
+
+/* V1483_INSTANT_MARKETPLACE */
+
+.og-market-skeleton {
+  min-width:0;
+  padding:9px;
+  border:1px solid #e5eae6;
+  border-radius:14px;
+  background:#fff;
+}
+
+.og-skeleton-photo,
+.og-skeleton-line,
+.og-skeleton-bottom {
+  background:linear-gradient(
+    100deg,#edf1ee 20%,#f8faf8 50%,#edf1ee 80%
+  );
+  background-size:220% 100%;
+  animation:og-market-loading 1.5s ease infinite;
+  border-radius:8px;
+}
+
+.og-skeleton-photo {
+  aspect-ratio:1.15;
+}
+
+.og-skeleton-line {
+  height:12px;
+  margin-top:10px;
+}
+
+.og-skeleton-line.short {
+  width:60%;
+  height:9px;
+}
+
+.og-skeleton-bottom {
+  height:28px;
+  margin-top:12px;
+}
+
+@keyframes og-market-loading {
+  from {background-position:200% 0;}
+  to {background-position:-200% 0;}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .og-market-skeleton > div {
+    animation:none;
+  }
+}

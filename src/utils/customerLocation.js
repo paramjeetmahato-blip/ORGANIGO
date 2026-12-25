@@ -4,7 +4,7 @@ const key="organigoSelectedLocation";
 let automaticPoint = null;
 if (typeof window !== "undefined") {
   window.addEventListener("organigoAuthChanged", () => {
-    if (!getUser()) automaticPoint = null;
+    automaticPoint = null;
   });
 }
 function store() {

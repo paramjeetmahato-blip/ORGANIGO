@@ -2,7 +2,7 @@ import { bindSelectedSeller } from "../utils/selectedSeller.mjs";
 import { photoChoices } from "../utils/prepPhotos.mjs";
 import { packLabel } from "../utils/packLabel.mjs";
 import DepartmentPhoto from "../components/DepartmentPhoto";
-import { browseOnly } from "../utils/deliveryZones";
+import { browseOnly, catalogHeaders } from "../utils/deliveryZones";
 import { readLocation } from "../utils/customerLocation";
 import { department, isShop, modes, modeFor, partnerStores } from "../utils/entry.mjs";
 import {useBrand} from "../branding/brand";
@@ -463,11 +463,17 @@ function Home() {
   const [catalogVersion, setCatalogVersion] = useState(0);
   const loadProducts = useCallback(() => setCatalogVersion(value => value + 1), []);
 
-  const [catalogScope, setCatalogScope] = useState([catalogVersion, storefront, requestedStore]);
+  // V1483_SMART_LOCATION_REFRESH
+  const deliveryScope = JSON.stringify(catalogHeaders());
+  const [catalogScope, setCatalogScope] = useState([deliveryScope, storefront, requestedStore]);
 
-  if (!Object.is(catalogScope[0], catalogVersion) || !Object.is(catalogScope[1], storefront) || !Object.is(catalogScope[2], requestedStore)) {
-    setCatalogScope([catalogVersion, storefront, requestedStore]);
+  if (!Object.is(catalogScope[0], deliveryScope) || !Object.is(catalogScope[1], storefront) || !Object.is(catalogScope[2], requestedStore)) {
+    setCatalogScope([deliveryScope, storefront, requestedStore]);
+    setProducts([]);
     setPartnerDirectory([]);
+    setPhotoIds({});
+    setError("");
+    setLoading(true);
   }
 
   useEffect(() => {
@@ -489,7 +495,10 @@ function Home() {
       const lat = point?.latitude, lng = point?.longitude;
       const actual = !browseOnly() && Number.isFinite(lat) && Number.isFinite(lng);
       fetch(API_URL + "/products/partners" + (actual ? "" : "?browse=chaibasa"), {
-        signal: controller.signal, cache: "no-store",
+        signal: AbortSignal.any([
+          controller.signal,
+          AbortSignal.timeout(15000)
+        ]), cache: "no-store",
         headers: actual ? {"X-Delivery-Lat": String(lat), "X-Delivery-Lng": String(lng)} : {}
       }).then(r => r.ok ? r.json() : null).then(data => {
         if (!controller.signal.aborted && data?.success && Array.isArray(data.stores)) setPartnerDirectory(data.stores);
@@ -536,7 +545,7 @@ function Home() {
     });
 
     return () => controller.abort();
-  }, [catalogVersion, storefront, requestedStore]);
+  }, [catalogVersion, storefront, requestedStore, deliveryScope]);
 
   /* =========================================
      CATEGORY NAVIGATION
@@ -625,13 +634,26 @@ function Home() {
   ========================================= */
 
   useEffect(() => {
-    const handleLocation = () => { setLoading(true); setProducts([]); loadProducts(); };
+    // V1482_MARKETPLACE_REFRESH
+    let previousScope = deliveryScope;
+
+    const handleLocation = () => {
+      const nextScope = JSON.stringify(catalogHeaders());
+
+      if(nextScope === previousScope) return;
+
+      previousScope = nextScope;
+      loadProducts();
+    };
     const handleProductUpdate = () => loadProducts();
     const handleStorage = event => {
-      if (event.key === catalogKey || event.key === "organigoSelectedLocation") loadProducts();
+      if (event.key === "organigoSelectedLocation" ||
+          event.key === "organigoDeliverySettings" ||
+          event.key === null) handleLocation();
+      else if (event.key === catalogKey) loadProducts();
     };
     // V146_PRODUCT_REFRESH_THROTTLE
-    let lastRefresh = Date.now();
+    let lastRefresh = 0;
 
     const refreshOnReturn = () => {
       if (document.visibilityState !== "visible") return;
@@ -647,8 +669,8 @@ function Home() {
       window.addEventListener("storage", handleStorage);
       document.addEventListener("visibilitychange", refreshOnReturn);
       window.addEventListener("focus", refreshOnReturn);
-      window.addEventListener("organigoSelectedAddressUpdated", handleProductUpdate);
-      window.addEventListener("organigoDeliverySettingsUpdated", handleProductUpdate);
+      window.addEventListener("organigoSelectedAddressUpdated", handleLocation);
+      window.addEventListener("organigoDeliverySettingsUpdated", handleLocation);
     window.addEventListener("organigoLocationUpdated", handleLocation);
     }
 
@@ -682,8 +704,8 @@ function Home() {
       window.removeEventListener("storage", handleStorage);
       document.removeEventListener("visibilitychange", refreshOnReturn);
       window.removeEventListener("focus", refreshOnReturn);
-      window.removeEventListener("organigoSelectedAddressUpdated", handleProductUpdate);
-      window.removeEventListener("organigoDeliverySettingsUpdated", handleProductUpdate);
+      window.removeEventListener("organigoSelectedAddressUpdated", handleLocation);
+      window.removeEventListener("organigoDeliverySettingsUpdated", handleLocation);
       window.removeEventListener("organigoLocationUpdated", handleLocation);
       window.removeEventListener(
         catalogEvent,
@@ -700,7 +722,7 @@ function Home() {
         handleFooterCategory
       );
     };
-  }, [loadProducts, storefront, changeBrowse, service]);
+  }, [loadProducts, storefront, changeBrowse, service, deliveryScope]);
 
   /* =========================================
      AVAILABLE PRODUCTS
@@ -1283,7 +1305,43 @@ function Home() {
   <span className="um-card-action">{{Fresh:"Shop Fresh",Kitchen:"Order Food",Mart:"Shop Mart"}[m.name]} →</span>
             </button>)}
           </nav>
-          {loading ? <p role="status">Loading marketplace…</p> : error ? <div role="alert">{error} <button type="button" onClick={()=>{setLoading(true);loadProducts();}}>Retry</button></div> : modes.map(m=>{
+          {/* V1483_INSTANT_MARKETPLACE */}
+          {loading ? modes.map(m=>(
+            <section
+              key={m.name}
+              id={"um-"+m.name}
+              className="um-section"
+              data-dept={m.name}
+              aria-busy="true"
+            >
+              <div className="um-heading">
+                <div>
+                  <small>{m.name}</small>
+                  <h2>{{
+                    Fresh:"Fresh from the Farm",
+                    Kitchen:"Kitchen, Restaurants & Hotels",
+                    Mart:"Your Everyday Essentials"
+                  }[m.name]}</h2>
+                  <p role="status">Loading products…</p>
+                </div>
+                <Link to={m.to}>View all →</Link>
+              </div>
+              <div className="um-products organigo-product-grid">
+                {Array.from({length:6},(_,i)=>(
+                  <div
+                    key={i}
+                    className="og-market-skeleton"
+                    aria-hidden="true"
+                  >
+                    <div className="og-skeleton-photo"/>
+                    <div className="og-skeleton-line"/>
+                    <div className="og-skeleton-line short"/>
+                    <div className="og-skeleton-bottom"/>
+                  </div>
+                ))}
+              </div>
+            </section>
+          )) : error ? <div role="alert">{error} <button type="button" onClick={()=>{setLoading(true);loadProducts();}}>Retry</button></div> : modes.map(m=>{
             const rows = marketplaceProducts.filter(p=>p.shelf===m.name);
             // V14.4I: prioritize genuine offers
             const offerScore = p =>

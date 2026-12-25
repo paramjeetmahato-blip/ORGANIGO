@@ -379,14 +379,20 @@ function Panel({
       if (silent !== true) setOrdersLoading(true);
       setOrdersError("");
 
+      // V1481_ADMIN_REFRESH
       const response = await fetch(`${API_URL}/orders`, {
+        cache: "no-store",
+        signal: AbortSignal.timeout(15000),
         headers: {
           Authorization: `Bearer ${token}`,
         },
       });
 
       const data = await response.json();
-      if (request !== sequence.current) return;
+      if (
+        request !== sequence.current ||
+        getToken() !== token
+      ) return;
 
       if (response.status === 401) {
         logoutAdmin(
@@ -396,12 +402,19 @@ function Panel({
       }
 
       if (!response.ok || !data.success) {
+        if (response.status === 403) {
+          setOrders([]);
+        }
         throw new Error(data.message || "Unable to fetch orders.");
       }
 
       setOrders(Array.isArray(data.orders) ? data.orders : []);
     } catch (error) {
-      if (request !== sequence.current) return;
+      if (
+        request !== sequence.current ||
+        getToken() !== token
+      ) return;
+
       console.error("Fetch Orders Error:", error);
       setOrdersError(error.message);
     } finally {
@@ -501,6 +514,9 @@ function Panel({
       }
 
       if (data.order) {
+        ++sequence.current;
+        inFlight.current = false;
+        setOrdersLoading(false);
         setOrders((previousOrders) =>
           previousOrders.map((order) =>
             order.orderId === orderId ? data.order : order
@@ -657,6 +673,7 @@ function Panel({
       onCloseSidebar={() => setSidebarOpen(false)}
     >
         {canViewOrders && <OrderUpdates role="Admin"
+          interval={15000}
           orders={orders}
           ready={!ordersLoading && !ordersError}
           refresh={fetchOrders} />}

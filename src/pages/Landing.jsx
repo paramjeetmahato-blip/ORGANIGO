@@ -14,6 +14,8 @@ function deliveryText() {
     const hub = JSON.parse(localStorage.getItem("organigoDeliverySettings"));
     const point = readLocation();
     if (hub?.active === false) return "Delivery is paused.";
+    if (point?.approximate)
+      return "Choose your exact delivery address to confirm availability.";
     if (hub && Number.isFinite(point?.latitude) && Number.isFinite(point?.longitude)) {
       return coverage(hub,point.latitude,point.longitude).available
         ? "Your selected address is within our delivery area."
@@ -33,11 +35,13 @@ export default function Landing(){
     const refresh=()=>setArea(deliveryText());
     refresh();
     window.addEventListener("organigoLocationUpdated",refresh);
+    window.addEventListener("organigoSelectedAddressUpdated",refresh);
     window.addEventListener("organigoDeliverySettingsUpdated",refresh);
     fetchPublicProducts().then(rows=>{
       if(mounted) setStock(rows.filter(p=>p.isActive!==false && p.stock>0));
     }).catch(()=>{ /* Leave availability unconfirmed. */ });
-    return ()=>{mounted=false;window.removeEventListener("organigoLocationUpdated",refresh);window.removeEventListener("organigoDeliverySettingsUpdated",refresh);};
+    return ()=>{mounted=false;window.removeEventListener("organigoLocationUpdated",refresh);
+      window.removeEventListener("organigoSelectedAddressUpdated",refresh);window.removeEventListener("organigoDeliverySettingsUpdated",refresh);};
   },[]);
   const status=pattern=>stock===null ? "Check availability" :
     stock.some(p=>pattern.test(p.category)) ? "View selection" : "Currently unavailable";
