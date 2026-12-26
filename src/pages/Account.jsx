@@ -330,9 +330,9 @@ function Account() {
     <div className="account-page profile-overview">
       <div className="account-container">
 
-        <h1>My account</h1>
+        <h1>{editing ? "Edit profile" : "My account"}</h1>
         {/* CUSTOMER PROFILE */}
-        <section className="account-profile-card">
+        {!editing && <section className="account-profile-card">
 
           <div className="account-profile-main">
             <div className="account-avatar">
@@ -345,17 +345,6 @@ function Account() {
               </span>
 
               <h2>{customerName}</h2>
-
-              <div className="account-phone">
-                <AccountIcon name="phone" />
-                <span>{user.phone ? "Mobile ending in " + String(user.phone).slice(-4) : "Mobile number not available"}</span>
-                {user.phone && (
-                  <span className="account-verified">
-                    <AccountIcon name="check" />
-                    Registered
-                  </span>
-                )}
-              </div>
 
               {user.email && (
                 <p className="account-email">{user.email}</p>
@@ -386,7 +375,7 @@ function Account() {
                 Edit Profile
               </button>
             )}
-        </section>
+        </section>}
 
         {!editing && <div className="account-history"><NotificationCentre audience="customer" historyLabel /></div>}
 
@@ -411,15 +400,6 @@ function Account() {
                 required
                 maxLength={60}
                 placeholder="Enter your full name"
-              />
-
-              <label htmlFor="account-phone">Mobile Number</label>
-              <input
-                id="account-phone"
-                type="text"
-                value={user.phone || ""}
-                disabled
-                readOnly
               />
 
               <label htmlFor="account-email">Email Address</label>
@@ -458,6 +438,9 @@ function Account() {
           )}
 
         </section>}
+        {editing && loading && <p role="status">Loading profile...</p>}
+        {editing && loadFailed && <button type="button" onClick={retryProfile}>Retry profile</button>}
+        {!editing && <>
         <nav aria-label="My account">
           <div className="account-menu-grid">
             {menuItems.map(item => (
@@ -495,6 +478,7 @@ function Account() {
             <span>Logout</span>
           </button>
         </section>
+        </>}
 
       </div>
     </div>

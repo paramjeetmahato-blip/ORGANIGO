@@ -144,11 +144,6 @@ function HomeRedirect() {
   return <Navigate to={{ pathname: "/", search, hash }} replace state={state} />;
 }
 
-const loginScreen = window.matchMedia("(min-width: 840px)");
-function subscribeLoginScreen(update) {
-  loginScreen.addEventListener("change", update);
-  return () => loginScreen.removeEventListener("change", update);
-}
 
 /* V145_PERSISTENT_CART */
 
@@ -161,7 +156,6 @@ function subscribeCartScreen(update) {
 
 function ApplicationRoutes() {
   const location = useLocation();
-  const desktop = useSyncExternalStore(subscribeLoginScreen, () => loginScreen.matches);
   const login = /^\/login\/?$/i.test(location.pathname);
   const origin = location.state?.shopOrigin;
   const cartDesktop = useSyncExternalStore(
@@ -179,7 +173,7 @@ function ApplicationRoutes() {
       cartOrigin.pathname.startsWith("/product/"))
   );
 
-  const loginBackground = login && desktop &&
+  const loginBackground = login &&
     (origin && isShop(origin.pathname) ? origin : {pathname:"/shop", search:"", hash:"", state:null, key:"login-shop"});
   const background = cartOverlay ? cartOrigin : loginBackground;
 

@@ -390,7 +390,7 @@ function Login({overlay = false}) {
           <button
             type="button"
             className="auth-back-button"
-            aria-label="Go back"
+            aria-label={step === "login" ? "Close login" : "Go back"}
             onClick={() => {
               if (step === "login") {
                 if (location.state?.shopOrigin) navigate(-1);
@@ -402,7 +402,7 @@ function Login({overlay = false}) {
               }
             }}
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d={step === "login" ? "M6 6l12 12M18 6L6 18" : "M20 12H4m7-7-7 7 7 7"}/></svg>
           </button>
 
           {step === "login" && !owner && !invite && (
