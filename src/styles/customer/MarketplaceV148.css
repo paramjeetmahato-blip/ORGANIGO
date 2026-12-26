@@ -1532,3 +1532,41 @@ button[data-dept="Mart"] .um-card-copy {
   .shortcut-art {transition:transform .35s ease;transform-origin:center bottom}
   .market-shortcuts button:is(:hover,:focus-visible) .shortcut-art {transform:translateY(-3px) rotate(-2deg)}
 }
+
+/* Keep the amount separate from the tap target, including long pack prices. */
+#root .customer-layout .organigo-home .product-card-v8 .product-details .product-bottom {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px 14px;
+  padding-top:9px;
+}
+#root .customer-layout .organigo-home .product-card-v8 .product-bottom .product-price {
+  flex:0 0 auto;
+  max-width:100%;
+}
+#root .customer-layout .organigo-home .product-card-v8 .product-price strong {
+  color:#073e28;
+  font-size:clamp(17px, 1.25vw, 20px);
+  font-weight:850;
+  line-height:1.2;
+  font-variant-numeric:tabular-nums;
+}
+#root .customer-layout .organigo-home .product-card-v8 .product-bottom .product-add-button {
+  flex:0 1 auto;
+  min-width:min(74px,100%);
+  min-height:42px;
+  padding:6px 10px;
+  font-size:13px;
+  font-weight:750;
+  border-radius:10px;
+  box-shadow:0 2px 5px #075d3024;
+}
+@media(max-width:760px) {
+  #root .customer-layout .organigo-home .product-card-v8 .product-bottom .product-add-button {
+    flex:1 0 auto;
+    padding-inline:7px;
+    font-size:12px;
+  }
+}

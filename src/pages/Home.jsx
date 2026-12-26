@@ -1764,7 +1764,6 @@ function Home() {
           <section id="shop-categories" className="category-refine category-browser-heading">
             <div className="category-refine-heading">
               <div>
-                <button type="button" aria-label="All categories" onClick={() => changeBrowse("Grocery")}>&larr;</button>
                 <select className="catalog-section-select" aria-label="Browse category or service"
                   value={serviceMenu && selectedCategory === "All" ? "service:"+service : "category:"+selectedCategory}
                   onChange={event => {
