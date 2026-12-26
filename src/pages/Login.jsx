@@ -1,7 +1,7 @@
 import {useBrand} from "../branding/brand";
 import API_BASE_URL from "../services/api";
 import { useEffect, useState, useRef, useLayoutEffect } from "react";
-import { saveSession, clearSession } from "../utils/auth";
+import { startCustomerSession } from "../utils/auth";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import "../styles/customer/CustomerAuth.css";
 
@@ -99,18 +99,15 @@ function Login({overlay = false}) {
   // FINISH CUSTOMER LOGIN
   // =====================================
 
-  const finishLogin = (data) => {
+  const finishLogin = async (data) => {
     if (!data.token || data.user?.role !== "customer") {
       setMessage("Customer authentication failed.");
       return;
     }
 
-    clearSession();
-    saveSession(data.token, data.user);
-
-    window.dispatchEvent(new Event("organigoAuthChanged"));
-
-    setMessage("Login successful!");
+    const persistent = await startCustomerSession(data);
+    setMessage(persistent ? "Login successful!" :
+      "Login successful for this tab. Browser session could not be saved.");
 
     const redirectPath = location.state?.from || "/";
 
@@ -221,7 +218,7 @@ function Login({overlay = false}) {
 
       // EXISTING CUSTOMER
       if (!data.isNewCustomer) {
-        finishLogin(data);
+        await finishLogin(data);
         return;
       }
 
@@ -282,7 +279,7 @@ function Login({overlay = false}) {
         return;
       }
 
-      finishLogin(data);
+      await finishLogin(data);
     } catch (error) {
       console.error("Customer Profile Error:", error);
       setMessage("Server connection failed. Please try again.");

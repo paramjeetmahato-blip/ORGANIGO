@@ -20,7 +20,7 @@ for (const role of ["superadmin", "admin", "customer", "rider"]) {
     assert.equal(decoded.userId, "test-user");
     assert.equal(
       decoded.exp - decoded.iat,
-      role === "superadmin" ? 28800 : 604800
+      ({ superadmin: 28800, admin: 28800, customer: 604800, rider: 43200 })[role]
     );
     assert.equal(
       jwt.decode(token, { complete: true }).header.alg,
@@ -28,3 +28,7 @@ for (const role of ["superadmin", "admin", "customer", "rider"]) {
     );
   });
 }
+
+test("Unknown role never receives a login token", () => {
+  assert.throws(() => createLoginToken({ _id: "test-user", role: "unknown" }, secret), /Unknown login role/);
+});

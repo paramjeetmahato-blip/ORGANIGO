@@ -10,7 +10,8 @@ import CatalogGuide from "../components/CatalogGuide";
 import { imageCandidates } from "../utils/optimizedImage.mjs";
 import "../styles/customer/ImagePerformance.css";
 import { readCategories, rememberCategories } from "../services/categoryCache";
-import { fetchPublicProducts } from "../services/productApi";
+import { fetchPublicProducts, fetchPublicMetadata } from "../services/productApi";
+import { storefrontError } from "../services/publicReadGate.mjs";
 import { useEffectEvent, useEffect, useState, useCallback, useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
@@ -479,8 +480,7 @@ function Home() {
   useEffect(() => {
     const controller = new AbortController();
     if (storefront) {
-      fetch(`${API_URL}/categories`, { signal: controller.signal, cache: "no-store" })
-        .then(response => response.ok ? response.json() : null)
+      fetchPublicMetadata("/categories", {}, 300000)
         .then(data => {
           if (!controller.signal.aborted && Array.isArray(data?.categories)) {
             const active = data.categories.filter(item => item.isActive !== false);
@@ -494,13 +494,10 @@ function Home() {
       const point = readLocation();
       const lat = point?.latitude, lng = point?.longitude;
       const actual = !browseOnly() && Number.isFinite(lat) && Number.isFinite(lng);
-      fetch(API_URL + "/products/partners" + (actual ? "" : "?browse=chaibasa"), {
-        signal: AbortSignal.any([
-          controller.signal,
-          AbortSignal.timeout(15000)
-        ]), cache: "no-store",
-        headers: actual ? {"X-Delivery-Lat": String(lat), "X-Delivery-Lng": String(lng)} : {}
-      }).then(r => r.ok ? r.json() : null).then(data => {
+      fetchPublicMetadata("/products/partners" + (actual ? "" : "?browse=chaibasa"),
+        actual ? {"X-Delivery-Lat": String(lat), "X-Delivery-Lng": String(lng)} : {},
+        60000
+      ).then(data => {
         if (!controller.signal.aborted && data?.success && Array.isArray(data.stores)) setPartnerDirectory(data.stores);
       }).catch(() => {});
     }
@@ -539,7 +536,7 @@ function Home() {
     }).catch(err => {
       if (controller.signal.aborted) return;
       console.error("ORGANIGO Product Error:", err);
-      setError("We couldn't load fresh products right now. Please try again.");
+      setError(storefrontError(err));
     }).finally(() => {
       if (!controller.signal.aborted) setLoading(false);
     });

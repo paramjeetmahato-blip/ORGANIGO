@@ -11,7 +11,7 @@ module.exports = function browserOrigins(env = process.env) {
       throw new Error("CORS_ORIGINS requires exact HTTPS origins without paths");
     allowed.add(value);
   }
-  const share = cors({origin:true, maxAge:600});
+  const share = cors({origin:true, maxAge:600, exposedHeaders:["Retry-After"]});
   return function checkOrigin(req, res, next) {
     res.vary("Origin");
     const origin = req.headers.origin;

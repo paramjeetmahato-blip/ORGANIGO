@@ -6,6 +6,7 @@ import {
   getToken,
   saveSession,
   clearSession,
+  recoverCustomerUnauthorized,
 } from "../utils/auth";
 
 import API_BASE_URL from "../services/api";
@@ -140,8 +141,11 @@ function Account() {
       const data = await response.json();
       if (signal.aborted || getToken() !== token) return;
       if (response.status === 401) {
-        clearSession();
-        goToLogin();
+        const result = await recoverCustomerUnauthorized(token);
+        if (signal.aborted) return;
+        if (result === "signed-out") goToLogin();
+        else if (result === "restored") setRetry(n => n + 1);
+        else setMessage("Account service temporarily unavailable. Please try again.");
         return;
       }
 

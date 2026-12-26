@@ -1,5 +1,6 @@
 const testerSessionValid = require("./testerSessionValid");
 const jwt = require("jsonwebtoken");
+const { validCustomerSession } = require("../utils/customerSessionService");
 const User = require("../models/User");
 const { validateAdminSession } = require("../utils/adminSessionService");
 
@@ -8,6 +9,7 @@ const { validateAdminSession } = require("../utils/adminSessionService");
 // =================================
 
 const protect = async (req, res, next) => {
+  let customerToken = false;
   try {
     const authHeader = req.headers.authorization;
 
@@ -23,6 +25,8 @@ const protect = async (req, res, next) => {
     const decoded = jwt.verify(token, process.env.JWT_SECRET, {
       algorithms: ["HS256"],
     });
+
+    customerToken = decoded.role === "customer" && !decoded.purpose;
 
     // Get latest user from MongoDB
     const user = await User.findById(decoded.userId).select(
@@ -69,6 +73,11 @@ const protect = async (req, res, next) => {
       }
     }
 
+    if (user.role === "customer" && decoded.sessionType === "customer-browser" &&
+        !await validCustomerSession(user, decoded.sid)) {
+      return res.status(401).json({ success: false, message: "Customer session expired." });
+    }
+
     // Always use current database role
     req.user = {
       userId: user._id.toString(),
@@ -84,6 +93,12 @@ const protect = async (req, res, next) => {
 
   } catch (error) {
     console.error("Authentication Error:", error.message);
+
+    if (customerToken && !(error instanceof jwt.JsonWebTokenError) && error.name !== "CastError") {
+      return res.status(503).json({
+        success: false, message: "Authentication temporarily unavailable. Please retry."
+      });
+    }
 
     return res.status(401).json({
       success: false,

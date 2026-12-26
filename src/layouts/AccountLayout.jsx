@@ -1,7 +1,7 @@
 import {useBrand} from "../branding/brand";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useNavigate, useLocation, Link } from "react-router-dom";
-import { getToken, getUser, clearSession } from "../utils/auth";
+import { getToken, getUser, clearSession, recoverCustomerUnauthorized } from "../utils/auth";
 import API_BASE_URL from "../services/api";
 import "../styles/customer/AccountLayout.css";
 
@@ -92,8 +92,10 @@ function AccountLayout() {
 
         if (controller.signal.aborted || getToken()!==token) return;
         if (response.status === 401) {
-          clearSession();
-          navigate("/login", { state: { from: pathname }, replace: true });
+          const result = await recoverCustomerUnauthorized(token);
+          if (controller.signal.aborted) return;
+          if (result === "signed-out") navigate("/login", { state: { from: pathname }, replace: true });
+          else if (result === "restored") setUser(getUser());
           return;
         }
         if (!response.ok) {

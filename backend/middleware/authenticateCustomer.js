@@ -1,5 +1,6 @@
 const testerSessionValid = require("./testerSessionValid");
 const jwt = require("jsonwebtoken");
+const { validCustomerSession } = require("../utils/customerSessionService");
 const User = require("../models/User");
 
 const authenticateCustomer = async (req, res, next) => {
@@ -19,7 +20,7 @@ const authenticateCustomer = async (req, res, next) => {
       algorithms: ["HS256"],
     });
 
-    if (decoded.role !== "customer") {
+    if (decoded.purpose || decoded.role !== "customer") {
       return res.status(403).json({
         success: false,
         message: "Customer access only.",
@@ -40,12 +41,21 @@ const authenticateCustomer = async (req, res, next) => {
     if (!await testerSessionValid(user)) {
       return res.status(401).json({ message: "Testing access ended." });
     }
+    if (decoded.sessionType === "customer-browser" && !await validCustomerSession(user, decoded.sid)) {
+      return res.status(401).json({ success: false, message: "Customer session expired." });
+    }
     req.user = user;
 
     next();
 
   } catch (error) {
     console.error("Customer Authentication Error:", error.message);
+
+    if (!(error instanceof jwt.JsonWebTokenError) && error.name !== "CastError") {
+      return res.status(503).json({
+        success: false, message: "Authentication temporarily unavailable. Please retry."
+      });
+    }
 
     return res.status(401).json({
       success: false,

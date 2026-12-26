@@ -268,3 +268,16 @@
  #root .organigo-floating-cart .floating-cart-icon{border-radius:50%}
  #root .organigo-home:has(~ .organigo-floating-cart){padding-bottom:80px}
 }
+
+/* Mobile touch feedback without Chrome's blue tap overlay.
+   Keyboard focus-visible styling above stays intact. */
+#root :is(.customer-layout,.auth-page,.og-corporate-layout,.tester-access,.v145-cart-dialog),
+#root :is(.customer-layout,.auth-page,.og-corporate-layout,.tester-access,.v145-cart-dialog) * {
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: none) and (pointer: coarse) {
+  #root :is(.customer-layout,.auth-page,.og-corporate-layout,.tester-access,.v145-cart-dialog)
+    :is(button:not(:disabled),a[href],[role="button"]:not([aria-disabled="true"])):active {
+    filter: brightness(.93);
+  }
+}

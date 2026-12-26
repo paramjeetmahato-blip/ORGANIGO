@@ -33,7 +33,7 @@ export default function TesterAccess({ api, invite, onSuccess, onClose }) {
       }
       setValue("");
       if (owner) setLink(location.origin + "/#invite=" + data.code);
-      else onSuccess(data);
+      else await onSuccess(data);
     } catch {
       setMessage("Connection failed. Please try again.");
     } finally {

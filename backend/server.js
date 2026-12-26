@@ -39,24 +39,10 @@ app.disable("x-powered-by");
 
 // V146_SECURE_PROXY_CONFIG
 
-const proxyHops=Number(
-  process.env.TRUST_PROXY_HOPS ?? 0
-);
-
-if(
-  !Number.isInteger(proxyHops) ||
-  proxyHops<0 ||
-  proxyHops>5
-){
-  throw new Error("Invalid TRUST_PROXY_HOPS");
-}
-
-app.set("trust proxy",proxyHops || false);
-
-console.log(
-  "Trusted proxy hops:",proxyHops
-);
-
+const { apiRateLane, proxyHops } = require("./utils/apiRatePolicy");
+const trustedProxyHops = proxyHops(process.env);
+app.set("trust proxy", trustedProxyHops || false);
+console.log("Trusted proxy hops:", trustedProxyHops);
 
 // =================================
 // SECURITY MIDDLEWARE
@@ -92,10 +78,30 @@ const apiLimiter = rateLimit({
   identifier: "general-api",
   standardHeaders: "draft-8",
   legacyHeaders: false,
-  message: {
-    success: false,
-    message: "Too many requests. Please try again later.",
+  handler: (req, res) => {
+    res.set("Cache-Control", "no-store");
+    return res.status(429).json({
+      success: false, code: "RATE_LIMIT_EXCEEDED",
+      message: "Too many requests. Please try again later."
+    });
   },
+});
+
+// Separate public-read budget. Route-level product/partner limits remain
+// active, as do the general, authentication, checkout and concurrency limits.
+const publicReadLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 900,
+  identifier: "public-storefront",
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+  handler: (req, res) => {
+    res.set("Cache-Control", "no-store");
+    return res.status(429).json({
+      success: false, code: "RATE_LIMIT_EXCEEDED",
+      message: "Storefront is busy. Please try again shortly."
+    });
+  }
 });
 
 // V146Q_MONITORING_INTEGRATION
@@ -106,10 +112,6 @@ const performanceMonitor =
 app.use("/api",performanceMonitor.middleware);
 
 // V146S_CHECKOUT_RATE_BUDGET
-
-const {
-  isCheckoutTraffic
-}=require("./utils/checkoutTraffic");
 
 const checkoutIPLimit=Number(
   process.env.API_CHECKOUT_IP_LIMIT ?? 180
@@ -142,9 +144,9 @@ const checkoutIPLimiter=rateLimit({
 });
 
 app.use("/api",(req,res,next)=>{
-  const limiter=isCheckoutTraffic(req)
-    ?checkoutIPLimiter
-    :apiLimiter;
+  const lane = apiRateLane(req);
+  const limiter = lane === "checkout" ? checkoutIPLimiter
+    : lane === "public" ? publicReadLimiter : apiLimiter;
 
   return limiter(req,res,next);
 });

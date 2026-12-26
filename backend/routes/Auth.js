@@ -11,6 +11,10 @@ const SignupOTP = require("../models/SignupOTP");
 const testerSessionValid = require("../middleware/testerSessionValid");
 
 const router = express.Router();
+router.use((req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+});
 
 const JWT_SECRET = process.env.JWT_SECRET;
 
@@ -106,6 +110,8 @@ crypto.timingSafeEqual(submittedHash, savedHash)
 };
 
 const { createLoginToken } = require("../utils/loginToken");
+const { createSessionGrant } = require("../utils/customerSessionService");
+router.use("/customer-session", require("./customerSession"));
 const { createAdminSession } = require("../utils/adminSessionService");
 
 // ADMIN_LOGIN_AUDIT_V1
@@ -494,7 +500,7 @@ async function finishTesterLogin(res, phone, id, shared = false) {
       }], { session });
       return created;
     });
-    return res.json({ success: true, token: createToken(account),
+    return res.json({ success: true, token: createToken(account), sessionGrant: createSessionGrant(account, JWT_SECRET),
       user: { id: account._id, phone, name: account.name, role: "customer", email: account.email } });
   } catch (error) {
     if (error.message === "INVITE_DENIED" || error.code === 11000) return denyTester(res);
@@ -787,6 +793,7 @@ const { phone, otp } = req.body;
       isNewCustomer: false,
       message: "Login successful!",
       token: createToken(existingUser),
+      sessionGrant: createSessionGrant(existingUser, JWT_SECRET),
       user: {
         id: existingUser._id,
         name: existingUser.name,
@@ -894,6 +901,7 @@ const { name, verificationToken } = req.body;
     isNewCustomer: true,
     message: "Your ORGANIGO account has been created successfully!",
     token: createToken(newUser),
+    sessionGrant: createSessionGrant(newUser, JWT_SECRET),
     user: {
       id: newUser._id,
       name: newUser.name,
@@ -967,6 +975,7 @@ const { phone, password } = req.body;
     success: true,
     message: "Customer login successful!",
     token: createToken(user),
+    sessionGrant: createSessionGrant(user, JWT_SECRET),
     user: {
       id: user._id,
       name: user.name,

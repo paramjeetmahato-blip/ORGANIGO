@@ -1,5 +1,6 @@
 import { catalogHeaders } from "../utils/deliveryZones";
 import API_BASE_URL from "./api";
+import { makePublicReadGate } from "./publicReadGate.mjs";
 import { catalogEvent, catalogKey } from "../utils/storeCatalog";
 
 /* ORGANIGO V14.6A SMART PRODUCT CACHE */
@@ -9,6 +10,9 @@ const MAX_CACHE_ENTRIES = 20;
 
 const cache = new Map();
 const pending = new Map();
+const metadataCache = new Map();
+const metadataPending = new Map();
+const publicGate = makePublicReadGate();
 
 let generation = 0;
 
@@ -30,6 +34,8 @@ export function invalidatePublicProducts() {
   generation++;
   cache.clear();
   pending.clear();
+  metadataCache.clear();
+  metadataPending.clear();
 }
 
 export function readCachedPublicProducts(storeId = null) {
@@ -83,6 +89,7 @@ async function fetchCatalogue(
       );
     }
 
+    publicGate.check();
     let response;
 
     try{
@@ -107,6 +114,15 @@ async function fetchCatalogue(
     }
 
     if(response){
+      publicGate.observe(response);
+      if (response.status === 429 || response.status === 503) {
+        // A server-requested cooldown wins over retries from other components.
+        try { publicGate.check(); }
+        catch (error) {
+          if (response.body) await response.body.cancel().catch(() => {});
+          throw error;
+        }
+      }
 
       if(
         attempt!==0 ||
@@ -213,5 +229,31 @@ export function fetchPublicProducts(
 
   pending.set(key, request);
 
+  return request;
+}
+
+// Metadata is shared across Home remounts and periodic catalogue refreshes.
+// Scope (including delivery coordinates) is part of the key.
+export function fetchPublicMetadata(path, headers = {}, ttl = 60000) {
+  const key = JSON.stringify([API_BASE_URL, path, Object.entries(headers).sort()]);
+  const entry = metadataCache.get(key);
+  if (entry && Date.now() - entry.time < ttl) return Promise.resolve(entry.data);
+  if (metadataPending.has(key)) return metadataPending.get(key);
+  const currentGeneration = generation;
+  const request = fetchCatalogue(API_BASE_URL + "/api" + path, headers,
+    () => currentGeneration === generation)
+    .then(async response => {
+      if (!response.ok) throw new Error("Unable to load store information.");
+      const data = await response.json();
+      if (currentGeneration !== generation) throw new DOMException("Catalogue changed", "AbortError");
+      metadataCache.delete(key);
+      metadataCache.set(key, { time: Date.now(), data });
+      while (metadataCache.size > MAX_CACHE_ENTRIES) metadataCache.delete(metadataCache.keys().next().value);
+      return data;
+    })
+    .finally(() => {
+      if (metadataPending.get(key) === request) metadataPending.delete(key);
+    });
+  metadataPending.set(key, request);
   return request;
 }
