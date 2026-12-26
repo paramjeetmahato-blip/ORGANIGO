@@ -1,3 +1,4 @@
+import { packQuote } from "../utils/packQuote.mjs";
 import { bindSelectedSeller } from "../utils/selectedSeller.mjs";
 import ShopIcon from "../components/ShopIcon";
 import { prepPhoto, photoChoices } from "../utils/prepPhotos.mjs";
@@ -132,11 +133,13 @@ function ProductDetails() {
   const [retryCount, setRetryCount] = useState(0);
   const [activeInfo, setActiveInfo] = useState(null);
 
-  const infoScope = JSON.stringify([productId, requestedStore]);
+  const [draftCount, setDraftCount] = useState(1);
+  const infoScope = JSON.stringify([productId, requestedStore, pack?.id]);
   const [previousInfoScope, setPreviousInfoScope] = useState(infoScope);
 
   if (previousInfoScope !== infoScope) {
     setPreviousInfoScope(infoScope);
+    setDraftCount(1);
     setActiveInfo(null);
   }
 
@@ -306,6 +309,9 @@ function ProductDetails() {
 
   // =====================================
   // PRODUCT CONDITIONS
+  const limit = Math.min(100, product?.stock || 0);
+  const count = cartQuantity || Math.min(draftCount, Math.max(1, limit));
+  const quote = pack && packQuote(pack, count);
   // =====================================
 
   const hasDiscount = product
@@ -328,7 +334,7 @@ function ProductDetails() {
     : true;
 
   const maximumQuantityReached = product
-    ? cartQuantity >= product.stock
+    ? cartQuantity >= limit
     : false;
 
   // =====================================
@@ -338,9 +344,10 @@ function ProductDetails() {
   const handleAddToCart = () => {
     if (!product || product.stock <= 0) return;
 
-    if (getCartQuantity(product) >= product.stock) return;
+    if (getCartQuantity(product) >= limit) return;
 
-    addToCart(product);
+    addToCart(product, pack ? count : 1);
+    setDraftCount(1);
   };
 
   const handleIncrease = () => {
@@ -522,12 +529,12 @@ function ProductDetails() {
 
             <h1>{product.name}</h1>
 
-            <p className="product-detail-unit">
+            {!pack && <p className="product-detail-unit">
               {packLabel(product.quantity)}
-            </p>
+            </p>}
 
               {pack && <fieldset className="fresh-options">
-                <legend>Choose your option</legend>
+                <legend>Preparation and weight</legend>
                 <div className="v9-prep-group" role="group" aria-label="Preparation">
                   {[...new Set(listing.packs.map(p=>p.unit.includes('/')?p.unit.split('/')[0].trim():'Standard'))].map(prep=>{
                     const group=listing.packs.filter(p=>(p.unit.includes('/')?p.unit.split('/')[0].trim():'Standard')===prep);
@@ -538,13 +545,25 @@ function ProductDetails() {
                 <div className="v9-weight-group" role="group" aria-label="Pack size">
                   {listing.packs.filter(p=>(p.unit.includes('/')?p.unit.split('/')[0].trim():'Standard')===(pack.unit.includes('/')?pack.unit.split('/')[0].trim():'Standard')).map(option=><button type="button" key={option.id} aria-pressed={pack.id===option.id} onClick={()=>setChoice(option.id)}><span>{option.unit.split('/').at(-1).trim().replace("1000 g","1 kg")}</span><strong>₹{formatPrice(option.price)}</strong></button>)}
                 </div>
-                {pack.bulkMin>0 && <small>Save ₹{formatPrice(pack.bulkOffPaise/100)} per pack on {pack.bulkMin}+ of this option</small>}
-                {pack.minutes>0 && <small>Preparation time {pack.minutes} min</small>}
-                {pack.cuttingPaise>0 && <small>Includes ₹{formatPrice(pack.cuttingPaise/100)} {pack.unit.startsWith("Peeled")?"peeling":"cutting"} per pack</small>}
+                <div className="pack-summary">
+                  <div aria-live="polite">
+                    <strong>{count} {count === 1 ? "pack" : "packs"} {quote.weight && " · " + quote.weight}</strong>
+                    {quote.fee > 0 && <small>Includes ₹{formatPrice(quote.fee)} {pack.unit.startsWith("Peeled") ? "peeling" : "cutting"}</small>}
+                    {pack.minutes > 0 && <small>{pack.minutes} min prep</small>}
+                  </div>
+                  {!cartQuantity && !outOfStock && <div className="pack-stepper" role="group" aria-label="Number of packs">
+                    <button type="button" disabled={count <= 1} aria-label="Fewer packs" onClick={() => setDraftCount(count - 1)}>&minus;</button>
+                    <strong>{count}</strong>
+                    <button type="button" disabled={count >= limit} aria-label="More packs" onClick={() => setDraftCount(count + 1)}>+</button>
+                  </div>}
+                </div>
+                {pack.bulkMin > 0 && <small className="pack-saving">{quote.saved > 0
+                  ? "You save ₹" + formatPrice(quote.saved)
+                  : "Save ₹" + formatPrice(pack.bulkOffPaise / 100) + " per pack on " + pack.bulkMin + "+"}</small>}
               </fieldset>}
 
-
-<section className="v14-info-section" aria-label="Product information">
+<details className="v14-info-section" key={infoScope}>
+  <summary>Product details, delivery, returns &amp; offers</summary>
   <div className="v14-info-grid">
     {[
       ["details", "Product details"],
@@ -629,7 +648,7 @@ function ProductDetails() {
       )}
     </div>}
   </div>
-</section>
+</details>
 {/* PRICE */}
 
 
@@ -660,7 +679,7 @@ function ProductDetails() {
               <div className="v14-price-block"><div className="product-detail-price">
 
               <strong>
-                ₹{formatPrice(product.price)}
+                {pack && count > 1 ? "Total " : ""}₹{formatPrice(quote ? quote.total : product.price)}
               </strong>
 
               {hasDiscount && (
@@ -696,7 +715,7 @@ function ProductDetails() {
                   className="product-add-cart"
                   onClick={handleAddToCart}
                 >
-                  Add to cart
+                  {pack && count > 1 ? "Add " + count + " packs" : "Add to cart"}
                 </button>
 
               ) : (

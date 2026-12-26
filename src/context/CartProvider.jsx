@@ -1,3 +1,4 @@
+import { withQuantity } from "../utils/packQuote.mjs";
 import { deliveryHeaders } from "../utils/deliveryZones";
 import { useEffect, useState, useRef } from "react";
 import API from "../services/api";
@@ -385,7 +386,8 @@ export function CartProvider({ children }) {
   // ADD PRODUCT
   // =====================================
 
-  const addToCart = (product) => {
+  const addToCart = (product, count = 1) => {
+    if (!Number.isInteger(count) || count < 1 || count > 100) return;
     const productId = cartProductId(product);
     const identity = cartIdentity(product);
 
@@ -397,22 +399,14 @@ export function CartProvider({ children }) {
       if (existing) {
         return previousItems.map((item) =>
           cartIdentity(item) === identity
-            ? {
-                ...item,
-                quantity: Number(item.quantity || 0) + 1,
-              }
+            ? withQuantity(item, Number(item.quantity || 0) + count)
             : item
         );
       }
 
       return [
         ...previousItems,
-        {
-          ...product,
-          productId,
-          id: identity,
-          quantity: 1,
-        },
+        withQuantity({ ...product, productId, id: identity }, count),
       ];
     });
   };
@@ -425,10 +419,7 @@ export function CartProvider({ children }) {
     setCartItems((items) =>
       items.map((item) =>
         cartIdentity(item) === String(id)
-          ? {
-              ...item,
-              quantity: Number(item.quantity || 0) + 1,
-            }
+          ? withQuantity(item, Number(item.quantity || 0) + 1)
           : item
       )
     );
@@ -443,10 +434,7 @@ export function CartProvider({ children }) {
       items
         .map((item) =>
           cartIdentity(item) === String(id)
-            ? {
-                ...item,
-                quantity: Number(item.quantity || 0) - 1,
-              }
+            ? withQuantity(item, Number(item.quantity || 0) - 1)
             : item
         )
         .filter((item) => item.quantity > 0)

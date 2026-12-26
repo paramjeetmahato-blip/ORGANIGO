@@ -169,3 +169,37 @@
     font-size: 11px;
   }
 }
+
+/* Keep the selected preparation, net weight and total together. */
+#root .organigo-product-page .product-main-layout {gap:clamp(10px,2vw,26px)}
+#root .organigo-product-page .pig-gallery .pig-main {height:clamp(210px,36vh,340px);aspect-ratio:auto}
+#root .organigo-product-page .pig-image-button {padding:6px}
+#root .organigo-product-page .pig-hint {display:none}
+#root .organigo-product-page .pig-thumbnails {margin-top:5px;gap:6px}
+#root .organigo-product-page .pig-thumbnails button {width:46px;height:46px}
+#root .organigo-product-page .fresh-options {margin:2px 0;padding:0;display:grid;gap:6px;border:0;min-width:0}
+#root .organigo-product-page .fresh-options legend {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+#root .organigo-product-page .fresh-options :is(.v9-prep-group,.v9-weight-group) {display:flex;flex-wrap:wrap;gap:5px;margin:0}
+#root .organigo-product-page .fresh-options button {min-height:36px;font-size:13px;padding:5px 10px;border-radius:10px}
+.pack-summary {display:flex;justify-content:space-between;align-items:center;gap:6px;background:#f1f8f2;padding:6px 9px;border-radius:12px;font-size:13px;color:#124b31}
+.pack-summary small {display:inline-block;font-size:11px;margin-right:7px}
+.pack-summary strong {display:block}
+.pack-stepper {display:flex;align-items:center;gap:6px;background:white;border:1px solid #badac2;border-radius:10px}
+#root .fresh-options .pack-stepper button {background:transparent;color:#116b39;font-size:18px;border:0;width:38px;cursor:pointer}
+#root .fresh-options .pack-stepper button:disabled {opacity:.35;cursor:default}
+#root .fresh-options .pack-saving {color:#116b39;font-size:12px}
+#root .organigo-product-page .v14-info-section {margin:2px 0;padding:0 10px}
+.v14-info-section summary {cursor:pointer;line-height:1.4;font-size:13px;font-weight:650;padding:11px 0;color:#204437}
+.v14-info-section[open] {padding-bottom:8px !important}
+#root .organigo-product-page .product-stock-status {margin:0;font-size:12px}
+#root .organigo-product-page .product-detail-info {gap:5px}
+@media(max-width:767px){
+  #root .organigo-product-page .pig-gallery .pig-main {height:clamp(112px,17svh,150px)}
+  #root .organigo-product-page .pig-thumbnails button {width:40px;height:40px}
+  #root .organigo-product-page .product-detail-info h1 {margin:0;font-size:21px}
+  #root .organigo-product-page .product-detail-price strong {font-size:20px}
+  #root .organigo-product-page .product-detail-actions {margin:0;padding:4px 0 !important}
+}
+#root .fresh-options .pack-summary {grid-column:1/-1;width:100%;box-sizing:border-box}
+#root .fresh-options .pack-summary small {display:inline-block;margin:2px 7px 0 0;font-size:11px;line-height:1.3}
+#root .fresh-options .pack-stepper {flex-shrink:0}
