@@ -88,11 +88,15 @@ export default function CatalogGuide({ title, products, options }) {
     return terms.every(term => text.includes(term));
   });
   return <section className="catalog-guide" aria-label="Buying guide">
-    <div>
-      <h2>{{Fresh:"Choosing fresh produce", Kitchen:"Ordering from the kitchen", Mart:"Shopping for essentials"}[title] || "Buy " + title + " online"}</h2>
+    <div className="buying-notes">
+      <header className="notes-cover">
+        <img src={"/categories/" + ({Fresh:"vegetables.webp",Kitchen:"school-tiffin.webp",Mart:"staples.webp"}[title] || "market.jpg")} alt="" loading="lazy" />
+        <span>Buying guide</span>
+        <h2>{{Fresh:"Choosing fresh produce", Kitchen:"Ordering from the kitchen", Mart:"Shopping for essentials"}[title] || "Buy " + title + " online"}</h2>
+      </header>
       <p>{guide?.intro || "Compare the available packs, prices and stores for your delivery address. Open a product to check its details before adding it to your cart."}</p>
       {guide && <><h3>How to choose</h3>
-        {guide.tips.map(([label, text]) => <p key={label}><strong>{label}</strong> {text}</p>)}</>}
+        {guide.tips.map(([label, text]) => <p className="guide-tip" key={label}><strong>{label}</strong> {text}</p>)}</>}
       {!guide && options.length > 0 && <p>Explore {options.map(item => item.name).join(", ")}.</p>}
       <h3>Frequently asked questions</h3>
       {guide && <details><summary>{guide.question}</summary><p>{guide.answer}</p></details>}
@@ -104,7 +108,7 @@ export default function CatalogGuide({ title, products, options }) {
       <p>Choose a pack to see product details and offers.</p>
       <input type="search" aria-label="Search the price list" placeholder="Search by product, pack or store"
         value={query} onChange={event => setQuery(event.target.value)} />
-      <small role="status">{matches.length} of {rows.length} options</small>
+      <small role="status">{query ? matches.length + " of " : ""}{rows.length} pack options</small>
       <div className="rate-scroll" tabIndex={0} role="region" aria-label={title + " prices"}>
         <table aria-label={title + " price list"}>
           <thead><tr><th scope="col">Product &amp; pack</th><th scope="col">Price</th></tr></thead>

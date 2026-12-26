@@ -11,7 +11,7 @@ import "../styles/customer/ImagePerformance.css";
 import { readCategories, rememberCategories } from "../services/categoryCache";
 import { fetchPublicProducts, fetchPublicMetadata } from "../services/productApi";
 import { storefrontError } from "../services/publicReadGate.mjs";
-import { useEffectEvent, useEffect, useState, useCallback, useMemo } from "react";
+import { useRef, useEffectEvent, useEffect, useState, useCallback, useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
 import API_BASE_URL from "../services/api";
@@ -428,6 +428,47 @@ function revealCard(node) {
   }, {threshold: 0.08});
   shelfObserver.observe(node);
   return () => shelfObserver.unobserve(node);
+}
+
+function ProductShelf({ name, children, seeAll }) {
+  const rail = useRef(null);
+  const [bounds, setBounds] = useState({start:true, end:true});
+  useEffect(() => {
+    const el = rail.current;
+    const update = () => {
+      const start = el.scrollLeft <= 1;
+      const end = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1;
+      setBounds(prev => prev.start === start && prev.end === end ? prev : {start,end});
+    };
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    el.addEventListener("scroll", update, {passive:true});
+    update();
+    return () => {
+      observer.disconnect();
+      el.removeEventListener("scroll", update);
+    };
+  }, [children.length]);
+  function slide(direction) {
+    rail.current.scrollBy({
+      left: direction * rail.current.clientWidth * .9,
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"
+    });
+  }
+  return <section className="market-row">
+    <div className="market-row-title">
+      <h3>{name}</h3>
+      {seeAll}
+      {!(bounds.start && bounds.end) && <div className="rail-controls">
+        <button type="button" disabled={bounds.start} aria-label={"Previous " + name} onClick={() => slide(-1)}>&larr;</button>
+        <button type="button" disabled={bounds.end} aria-label={"Next " + name} onClick={() => slide(1)}>&rarr;</button>
+      </div>}
+    </div>
+    <div ref={rail} className="organigo-product-grid um-products listing-grid shelf-rail"
+      role="region" aria-label={name} tabIndex={bounds.start && bounds.end ? -1 : 0}>
+      {children}
+    </div>
+  </section>;
 }
 
 function Home() {
@@ -1819,15 +1860,14 @@ function Home() {
 
               {overview && !mobile && !sort && shelves.size>0 ? [...shelves].map(([name,items])=>{
                 const sample=items[0];
-                return <section className="market-row" key={name}>
-                  <div className="market-row-title">
-                    <h3>{["Fruits","Vegetables"].includes(name)?"Fresh "+name.toLowerCase():name}</h3>
-                    {!seller && items.length>6 && <button type="button" onClick={()=>selectCategory(sample.category,sample.category!==name?"group-"+name:"")}>See all ({items.length}) &rarr;</button>}
-                  </div>
-                  <div className={storefront ? "organigo-product-grid um-products listing-grid" : "organigo-product-grid"} data-size={items.length}>
-                    {(seller?items:items.slice(0,6)).map(renderProductCard)}
-                  </div>
-                </section>;
+                return <ProductShelf key={name}
+                  name={["Fruits","Vegetables"].includes(name) ? "Fresh "+name.toLowerCase() : name}
+                  seeAll={!seller && items.length > 6 && <button type="button"
+                    onClick={()=>selectCategory(sample.category,sample.category!==name?"group-"+name:"")}>
+                    See all ({items.length}) &rarr;
+                  </button>}>
+                  {items.map(renderProductCard)}
+                </ProductShelf>;
               }) : filteredProducts.length > 0 ? (
                 <div className={storefront ? "organigo-product-grid um-products listing-grid" : "organigo-product-grid"} data-size={filteredProducts.length}>
                   {filteredProducts.map(
