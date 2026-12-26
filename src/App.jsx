@@ -1,5 +1,5 @@
 import { isShop } from "./utils/entry.mjs";
-import { lazy, Suspense, useSyncExternalStore } from "react";
+import { Component, lazy, Suspense, useSyncExternalStore } from "react";
 
 import {
   BrowserRouter,
@@ -346,13 +346,35 @@ function ApplicationRoutes() {
   </>;
 }
 
+// A missing deployment chunk must not strand a customer on a blank screen.
+class CustomerPageBoundary extends Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError(error) {
+    if (!/preload CSS|dynamically imported module|module script|ChunkLoadError/i.test(String(error))) throw error;
+    return { failed: true };
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <main role="alert" style={{maxWidth:400, margin:"12vh auto", padding:24}}>
+        <h2>This page couldn't load</h2>
+        <p>Check your connection and try again.</p>
+        <button type="button" style={{padding:"12px 18px",background:"#126940",color:"white",border:0,borderRadius:10}}
+          onClick={() => window.location.reload()}>Reload page</button>
+      </main>
+    );
+  }
+}
+
 function App() {
   return (
     <BrowserRouter>
       <CartProvider>
         <CheckoutProvider>
           <Suspense fallback={<PageLoader />}>
-            <ApplicationRoutes />
+            <CustomerPageBoundary><ApplicationRoutes /></CustomerPageBoundary>
           </Suspense>
         </CheckoutProvider>
       </CartProvider>

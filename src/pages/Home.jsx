@@ -870,12 +870,12 @@ function Home() {
         p.shelf === mode
       );
     }
-    if (!storefront || searchQuery.trim()) return published;
+    if (!storefront || searchQuery.trim() || selectedCategory === "Special Offers") return published;
     if (overview) return published.filter(p => p.shelf===mode &&
       (seller || p.homepage==="Both" || p.homepage===(mobile?"Mobile":"Desktop")))
       .sort((a,b)=>a.displayOrder-b.displayOrder);
     return published.filter(product => product.shelf === mode && serviceFor(product.category) === service);
-  }, [published, service, storefront, searchQuery, overview, mode, mobile, seller]);
+  }, [published, service, storefront, searchQuery, overview, mode, mobile, seller, selectedCategory]);
 
   const availableProducts = useMemo(() => {
     return catalog.filter(
