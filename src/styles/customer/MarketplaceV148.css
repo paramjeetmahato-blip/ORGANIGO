@@ -1245,7 +1245,7 @@ button[data-dept="Mart"] .um-card-copy {
   object-fit:contain;
   object-position:72% center;
 }
-#root .shop-front[data-shelf] .shop-list-controls > div {display:grid;gap:1px}
+#root .shop-front[data-shelf] .shop-list-controls > div:first-child {display:grid;gap:1px}
 #root .shop-front[data-shelf] .listing-grid .product-card-v8 .product-add-button {
   background:var(--ink) !important;
   border-color:var(--ink) !important;
@@ -1321,14 +1321,13 @@ button[data-dept="Mart"] .um-card-copy {
     animation:shop-draw .4s ease-out;
   }
   .shop-front .product-quantity-control > span,
-  .shop-front .prep-strip button[aria-pressed="true"],
-  .shop-front .product-image-box > .image-ready {
+  .shop-front .prep-strip button[aria-pressed="true"] {
     display:inline-block;
     animation:shop-pop .34s ease-out;
   }
   .shop-front .product-image-box > .image-ready {
     display:block;
-    animation:shop-arrive .38s ease-out;
+
   }
   .shop-front :is(.market-guide button,.market-shortcuts button,.aisle-picks button,.um-categories a,.shop-modes a,.product-quantity-control button,.product-add-button,.market-cover button,.um-heading > a) {
     transition:scale .18s ease,translate .24s ease,box-shadow .24s ease,background-color .2s ease;
@@ -1349,5 +1348,91 @@ button[data-dept="Mart"] .um-card-copy {
   #root .shop-front :is(.market-guide,.market-cover,.market-shortcuts,.um-products,.aisle-picks,.shop-modes,.department-feature) * {
     transition:none !important;
     animation:none !important;
+  }
+}
+
+/* Keep both controls on the same line with a full-size native select. */
+#root .shop-front[data-shelf] .shop-list-controls .shelf-tools {
+  display:flex;
+  flex-wrap:nowrap;
+  align-items:center;
+  gap:6px;
+}
+.shelf-tools .sort-choice {
+  display:inline-flex;
+  position:relative;
+  justify-content:center;
+  align-items:center;
+  gap:5px;
+  border:1px solid #c6d9cd;
+  background:white;
+  color:var(--ink);
+  border-radius:12px;
+  min-height:40px;
+  box-sizing:border-box;
+  padding:0 10px;
+  font-size:13px;
+  font-weight:650;
+  white-space:nowrap;
+}
+.sort-choice:focus-within {outline:2px solid var(--ink);outline-offset:2px}
+#root .shop-front[data-shelf] .shelf-tools .sort-choice select.shop-sort {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  max-width:none;
+  min-width:0;
+  margin:0;
+  opacity:0;
+  cursor:pointer;
+}
+@media(max-width:760px) {
+  #root .shop-front[data-shelf] .shop-list-controls {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:4px;
+    padding:4px 2px;
+    margin:0 0 6px;
+    background:transparent;
+  }
+  #root .shop-front[data-shelf] .shop-list-controls h2 {font-size:clamp(16px,5vw,20px)}
+  #root .shop-front[data-shelf] .shop-list-controls small {font-size:11px;margin:1px 0 0}
+  #root .shop-front[data-shelf] .shelf-tools :is(button,.sort-choice) {font-size:12px;min-height:38px;padding:0 8px;white-space:nowrap}
+  #root .shop-front[data-shelf] .aisle-picks {margin:0;padding:4px 0}
+  #root .shop-front[data-shelf] .shop-modes {margin:0;padding:3px}
+  #root .shop-front .um-products .product-card-v8 .product-image-box {aspect-ratio:1.21}
+  #root .shop-front .um-products .product-card-v8 .product-details {padding-top:4px;gap:3px}
+  #root .shop-front .um-products .product-card-v8 .product-bottom {padding-top:4px}
+  #root .unified-marketplace .um-categories {margin:4px 0 9px !important}
+}
+@media(prefers-reduced-motion:no-preference) {
+  @keyframes product-drift {
+    0% {translate:-3% 3%;scale:.94}
+    42% {translate:1% -2%;scale:1.055}
+    72% {translate:-.6% .5%;scale:.99}
+    100% {translate:0 0;scale:1}
+  }
+  @keyframes title-rise {
+    from {translate:0 6px;opacity:.45;letter-spacing:.015em}
+    to {translate:0 0;opacity:1}
+  }
+  @keyframes name-in {
+    from {translate:-5px 0;opacity:.55}
+    to {translate:0 0;opacity:1}
+  }
+  .shop-front .card-arrival .product-image-box > .image-ready {
+    animation:product-drift 1.45s ease-out both;
+  }
+  .shop-front .card-arrival:nth-child(even) .product-image-box > .image-ready {animation-delay:.14s}
+  .shop-front .card-arrival h3 {animation:name-in .42s .09s ease-out backwards}
+  .shop-front .card-arrival .product-price strong {display:inline-block;animation:shop-pop .4s .22s ease-out backwards}
+  .shop-front .um-heading h2,.shop-front .market-guide strong,.shop-front .market-row-title h3,
+  .shop-front .shop-list-controls h2 {display:inline-block;animation:title-rise .58s ease-out both}
+  .shop-front .product-image-box:active img {transform:scale(.94)}
+  @media(hover:hover) and (pointer:fine) {
+    .shop-front .product-card-v8 h3 a {transition:color .22s ease}
+    .shop-front .product-card-v8:hover h3 a {color:var(--accent,#146739)}
+    .shop-front .product-card-v8:hover .product-image-box img {transform:translateY(-3px) scale(1.07)}
   }
 }

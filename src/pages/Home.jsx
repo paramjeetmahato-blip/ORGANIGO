@@ -1764,15 +1764,19 @@ function Home() {
         >
           {overview && !loading && !error && filteredProducts.length>0 &&
             <div className="shop-list-controls">
-              <div><h2>{mode === "Kitchen" ? "Meals, salads & juices" : mode === "Fresh" ? "Fresh picks" : "Groceries & essentials"}</h2>
+              <div><h2>{mode === "Kitchen" ? "Kitchen menu" : mode === "Fresh" ? "Fresh picks" : "Mart picks"}</h2>
                 <small aria-live="polite">{filteredProducts.length} in stock</small></div>
               <div className="shelf-tools">
                 <button type="button" onClick={() => {
                   jumpToShelf("catalog-prices");
                   document.getElementById("catalog-prices")?.focus({preventScroll:true});
                 }}>Price list &darr;</button>
-                {sortControl}
-              </div>
+                  <label className="sort-choice">
+                    <span aria-hidden="true">{{new:"Newest",low:"Price ↑",high:"Price ↓",discount:"Deals"}[sort] || "Sort"}</span>
+                    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5"/></svg>
+                    {sortControl}
+                  </label>
+                </div>
             </div>}
           {loading ? (
             <section className="organigo-products-section">
