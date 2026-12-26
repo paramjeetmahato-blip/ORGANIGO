@@ -1,7 +1,6 @@
 import { bindSelectedSeller } from "../utils/selectedSeller.mjs";
 import { photoChoices } from "../utils/prepPhotos.mjs";
 import { packLabel } from "../utils/packLabel.mjs";
-import DepartmentPhoto from "../components/DepartmentPhoto";
 import { browseOnly, catalogHeaders } from "../utils/deliveryZones";
 import { readLocation } from "../utils/customerLocation";
 import { department, isShop, modes, modeFor, partnerStores } from "../utils/entry.mjs";
@@ -1258,7 +1257,7 @@ function Home() {
   }, null);
   const featured = deal || filteredProducts.find(item => item.isSpecial && !item.packs?.length)
     || filteredProducts.find(item => !item.packs?.length);
-  const photo = {Fresh:"produce", Kitchen:"meals", Mart:"market"}[mode];
+  const photo = marketplaceImages[mode];
   const hasArea = overview && Boolean(readLocation());
   const heading = {Fresh:"Fruit & vegetables", Kitchen:"Meals, salads & juices", Mart:"Groceries & home care"}[mode];
   const alternatives = overview && !loading && !error
@@ -1411,11 +1410,11 @@ function Home() {
           </section>
         </div> : <>
         {storefront && <nav className="shop-modes" aria-label="Shopping modes">
-          <Link to="/shop" onClick={()=>{setSearchQuery("");setSort("");window.dispatchEvent(new Event("organigoSearchReset"));}}>All departments</Link>
+          <Link to="/shop" onClick={()=>{setSearchQuery("");setSort("");window.dispatchEvent(new Event("organigoSearchReset"));}}>&larr; Shop</Link>
           {modes.map(item => <Link key={item.name} to={item.to} data-dept={item.name}
             aria-current={!searchQuery.trim() && item.name === mode ? "page" : undefined}
             onClick={() => { setSort(""); setSearchQuery(""); window.dispatchEvent(new Event("organigoSearchReset")); }}>
-            <DepartmentPhoto name={item.name} collection="tabs" width={200} priority />
+            <SafeImage src={marketplaceImages[item.name]} alt="" preset="thumbnail" />
             {item.name}
           </Link>)}
         </nav>}
@@ -1435,7 +1434,7 @@ function Home() {
         </section>}
         {overview && <>
           {!seller && <section className="department-feature">
-            <img className="department-scene" src={"/categories/" + photo + ".jpg"} alt="" fetchPriority="high" />
+            <SafeImage className="department-scene" src={featured?.image || photo} extras={[...(featured?.images || []), photo]} alt="" lazy={false} />
             <div className="department-copy">
               <span>{brand.name} &nbsp; / &nbsp; {mode}</span>
               <h1>{deal ? getDiscount(deal) + "% off " + deal.name : heading}</h1>
@@ -1452,30 +1451,35 @@ function Home() {
               </>}
             </div>
           </section>}
-          {!loading && !error && !seller && renderPartnerCards(mode, availableProducts)}
-          {!loading && !error && partners.size > 0 && <nav className="shop-partners" aria-label="Partner stores">
+          {!loading && !error && !seller && partners.size > 0 && renderPartnerCards(mode, availableProducts)}
+          {!loading && !error && seller && partners.size > 0 && <nav className="shop-partners" aria-label="Partner stores">
             <strong>Partner stores</strong>
             <Link to={modeLink} aria-current={!seller}>All stores</Link>
             {[...partners].map(([id,name])=><Link key={id} aria-current={seller===id} to={modeLink+"?seller="+encodeURIComponent(id)}>{name}</Link>)}
           </nav>}
-          {!loading && !error && groups.size > 0 && <section className="shop-aisles" id="shop-categories">
-            <h2 className="marketplace-category-title">Shop by category</h2><div role="region" aria-label="Shop by category" tabIndex={0}>{[...groups].map(([name, sample]) => <button key={name} type="button" onClick={() => selectCategory(sample.category, sample.category !== name ? "group-"+name : "")}>
-              <CatalogPhoto category={name} photos={sample.shelfPhoto && !sample.shelfPhoto.startsWith("/categories/") ? [sample.shelfPhoto,sample.image] : tileNames.includes(name) ? [] : [sample.image,...(Array.isArray(sample.images) ? sample.images : [])]} />
-              <span>{name}</span>
-            </button>)}</div>
-          </section>}
+          {!loading && !error && groups.size > 0 && (
+            <nav className="aisle-picks" id="shop-categories" aria-label="Shop by category">
+              {[...groups].map(([name, sample]) => (
+                <button key={name} type="button" onClick={() =>
+                  selectCategory(sample.category, sample.category !== name ? "group-" + name : "")}>
+                  <SafeImage src={sample.image} extras={sample.images} alt="" preset="thumbnail" />
+                  <span>{name}</span>
+                </button>
+              ))}
+            </nav>
+          )}
         </>}
 
 
         {/* MARKETPLACE_COMPACT_V3 */}
-        {overview && !loading && !error && deal && (
+        {overview && !loading && !error && deal && (seller || filteredProducts.some(item => item !== deal && item.isOnOffer && !item.packs?.length && getDiscount(item) > 0)) && (
           <section className="marketplace-deals compact-deals" aria-label="Best deals">
             <div className="marketplace-deals-heading">
               <div><span className="marketplace-deal-label">SPECIAL OFFERS</span>
               <h2>Big savings, fresh picks</h2></div>
             </div>
             <div className="compact-deals-grid">
-              {filteredProducts.filter(item => item.isOnOffer && !item.packs?.length && getDiscount(item)>0).sort((a,b)=>getDiscount(b)-getDiscount(a)).slice(0,6).map(item => (
+              {filteredProducts.filter(item => (seller || item !== deal) && item.isOnOffer && !item.packs?.length && getDiscount(item)>0).sort((a,b)=>getDiscount(b)-getDiscount(a)).slice(0,6).map(item => (
                 <Link className="compact-deal" key={item.id} to={"/product/"+item.id} state={{product:item}}>
                   <SafeImage src={item.image} extras={item.images} alt={item.name}/>
                   <div className="compact-deal-copy"><span className="compact-discount">{getDiscount(item)}% OFF</span><strong>{item.name}</strong><small>{packLabel(item.quantity)}</small><div><b>₹{item.price}</b> <del>₹{item.oldPrice}</del></div><span className="compact-cta">View deal →</span></div>
@@ -1679,10 +1683,7 @@ function Home() {
             </div>
           </section>
         )}
-        <div className={browsingMenu ? "category-browser catalog-shelf" : overview && mobile ? "v10-department-layout" : ""}>
-          {overview && mobile && !loading && !error && groups.size>0 && <nav className="v10-category-rail" aria-label="Department categories">
-            {[...groups].map(([name,sample])=><button key={name} type="button" onClick={()=>selectCategory(sample.category,sample.category!==name?"group-"+name:"")}><SafeImage src={sample.image} extras={sample.images} alt="" preset="thumbnail"/><span>{name}</span></button>)}
-          </nav>}
+        <div className={browsingMenu ? "category-browser catalog-shelf" : ""}>
           {browsingMenu && subcategories.length > 0 && <nav key={service + selectedCategory} className="category-sidebar" aria-label="Subcategories">
             {[{_id:"",name:"All",image:""}, ...subcategories].map(item => <button key={item._id} type="button"
               aria-pressed={effectiveSubcategory === String(item._id)}
@@ -1715,7 +1716,7 @@ function Home() {
               </div>
 
               <div
-                className="organigo-product-grid"
+                className="organigo-product-grid listing-grid"
                 aria-busy="true"
               >
                 {Array.from({ length: 6 }).map(
@@ -1799,12 +1800,12 @@ function Home() {
                     <h3>{["Fruits","Vegetables"].includes(name)?"Fresh "+name.toLowerCase():name}</h3>
                     {!seller && items.length>6 && <button type="button" onClick={()=>selectCategory(sample.category,sample.category!==name?"group-"+name:"")}>See all ({items.length}) &rarr;</button>}
                   </div>
-                  <div className="organigo-product-grid" data-size={items.length}>
+                  <div className={storefront ? "organigo-product-grid um-products listing-grid" : "organigo-product-grid"} data-size={items.length}>
                     {(seller?items:items.slice(0,6)).map(renderProductCard)}
                   </div>
                 </section>;
               }) : filteredProducts.length > 0 ? (
-                <div className="organigo-product-grid" data-size={filteredProducts.length}>
+                <div className={storefront ? "organigo-product-grid um-products listing-grid" : "organigo-product-grid"} data-size={filteredProducts.length}>
                   {filteredProducts.map(
                     renderProductCard
                   )}
