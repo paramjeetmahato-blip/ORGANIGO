@@ -1,3 +1,6 @@
+// Each integration suite owns an isolated test signing key.
+process.env.JWT_SECRET = require("node:crypto").randomBytes(32).toString("hex");
+
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const mongoose = require("mongoose");
