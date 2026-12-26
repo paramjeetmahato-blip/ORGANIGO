@@ -281,3 +281,25 @@
     filter: brightness(.93);
   }
 }
+
+/* Flat customer account rows, including the mobile theme. */
+#root .customer-layout .account-overview,
+#root .account-overview .profile-overview,
+#root .account-overview .profile-overview :is(.account-profile-card,.account-menu-grid,.account-menu-card,.account-menu-icon,.account-logout-button,.account-edit-button,.nc-bell,.account-edit-section),
+#root .organigo-account-page .addresses-page :is(.addresses-container,.organigo-address-card,.book-actions,.addresses-list) {
+  background:white;border:0;border-radius:0;box-shadow:none;
+}
+#root .account-overview .profile-overview :is(.account-profile-card,.account-menu-card,.nc-bell),
+#root .organigo-account-page .addresses-page .organigo-address-card {
+  padding:12px 0;border-bottom:1px solid #e7ede8;
+}
+#root .account-overview .profile-overview .account-menu-card {min-height:54px;gap:12px}
+#root .account-overview .profile-overview .account-menu-content p {display:none}
+#root .account-overview .profile-overview .account-menu-content h3 {font-size:15px;margin:0;font-weight:550}
+#root .account-overview .profile-overview .account-menu-icon {min-width:26px;width:26px;height:26px;color:#176642}
+#root .account-overview .profile-overview .account-history {margin:0;padding:0}
+#root .account-overview .profile-overview .nc-bell {display:flex;justify-content:flex-start;gap:12px;font-size:15px;font-weight:550;min-height:52px}
+#root .account-overview .profile-overview .nc-badge {position:static;margin-left:auto;transform:none}
+#root .account-overview .profile-overview .account-menu-card:hover {background:#f6fbf7}
+#root .organigo-account-page .addresses-page .organigo-address-actions {display:flex;flex-wrap:wrap;gap:6px}
+#root .organigo-account-page .addresses-page .organigo-address-actions button {min-height:40px;padding:6px 9px;font-size:13px;text-transform:none;width:auto}

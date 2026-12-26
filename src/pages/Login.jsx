@@ -408,6 +408,7 @@ function Login({overlay = false}) {
           {step === "login" && !owner && !invite && (
             <div className="signin-cover" aria-hidden="true">
               <img src="/services/table.jpg" alt="" fetchPriority="high" />
+              <strong>Fresh picks.<br/><em>Happy plates.</em></strong>
             </div>
           )}
           <div className="login-panel" key={step}>
@@ -423,8 +424,8 @@ function Login({overlay = false}) {
             )}
             {!invite && !owner && step === "login" && (
               <>
-                <h1 className="login-title">{brand.tagline}</h1>
-                <p className="signin-action">Log in or sign up</p>
+                <h1 className="login-title">Log in or sign up</h1>
+                
                 {!share && <p className="signin-guide">We&rsquo;ll send a 4-digit code to your mobile.</p>}
                 {share && <p className="auth-subtitle">Test login - your OTP will appear here</p>}
 
@@ -443,11 +444,11 @@ function Login({overlay = false}) {
                       value={phone}
                       onChange={(e) => {
                         setPhone(
-                          e.target.value.replace(/\D/g, "").slice(0, 10)
+                          e.target.value.replace(/\D/g, "").replace(/^(?:91|0)(?=[6-9]\d{9}$)/, "").slice(0, 10)
                         );
                         setMessage("");
                       }}
-                      maxLength={10}
+                      maxLength={20}
                       required
                     />
                   </label>

@@ -39,7 +39,7 @@ function requestShopLocation() {
   );
 }
 
-function CustomerLayout() {
+function CustomerLayout({loginOpen}) {
   const [seen] = useState(() => {
     try { return localStorage.getItem("organigoWelcomeSeen") === "1"; }
     catch { return false; }
@@ -61,7 +61,7 @@ function CustomerLayout() {
   }, [location.key,location.pathname,location.hash]);
   useEffect(() => {
 
-    if (!isShop(location.pathname)) return;
+    if (loginOpen || !isShop(location.pathname)) return;
 
     if (showLanding(location, seen, Boolean(getToken()))) return;
 
@@ -72,7 +72,7 @@ function CustomerLayout() {
 
     return () => window.clearTimeout(timer);
 
-  }, [location, seen]);
+  }, [location, seen, loginOpen]);
   const isCartPage = location.pathname === "/cart";
 
 

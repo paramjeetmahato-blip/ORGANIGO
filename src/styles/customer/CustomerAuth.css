@@ -1177,3 +1177,37 @@ body:has(.customer-login-dialog[open]) {overflow:hidden}
   outline:2px solid var(--brand-primary,#16823b);
   outline-offset:-2px;
 }
+
+@media(min-width:840px) {
+  #root .customer-login-dialog.over-shop {width:min(398px,92vw);border:0;border-radius:18px}
+  #root .customer-login-dialog.over-shop .signin-cover {display:none}
+  #root .customer-login-dialog.over-shop .auth-card .login-panel {margin:auto;padding:22px 25px 16px}
+  #root .customer-login-dialog.over-shop .auth-brand {margin-bottom:8px}
+  #root .customer-login-dialog.over-shop .auth-brand img {width:132px}
+  #root .customer-login-dialog.over-shop .login-title {font-size:22px;margin:6px 0}
+  #root .customer-login-dialog.over-shop .auth-back-button {width:36px;height:36px;background:#f3f6f3}
+}
+#root .customer-login-dialog .signin-cover strong {display:none}
+@media(max-width:839px) and (min-height:576px) {
+  #root .customer-login-dialog .auth-card .signin-cover {
+    position:relative;height:clamp(170px,32svh,320px);isolation:isolate;
+  }
+  #root .customer-login-dialog .signin-cover::after {
+    content:"";position:absolute;inset:0;background:linear-gradient(55deg,#042d21ed,#06362588 38%,transparent 78%);
+  }
+  #root .customer-login-dialog .signin-cover strong {
+    display:block;position:absolute;z-index:1;left:7%;bottom:38px;text-align:left;
+    color:white;font:700 clamp(30px,8.5vw,44px)/1.03 Georgia,serif;letter-spacing:-.035em;
+  }
+  #root .customer-login-dialog .signin-cover em {color:#ffd68f}
+  #root .customer-login-dialog .auth-card .signin-cover + .login-panel {
+    margin:-24px auto 0;border-radius:26px 26px 0 0;padding:20px 22px;
+  }
+  #root .customer-login-dialog .auth-brand img {width:145px}
+  #root .customer-login-dialog .login-title {font-size:24px;margin-bottom:6px}
+  #root .customer-login-dialog .phone-input-wrapper {border-radius:13px}
+}
+@media(prefers-reduced-motion:no-preference) {
+  #root .customer-login-dialog .signin-cover strong {animation:loginRise .55s .12s backwards}
+  #root .customer-login-dialog .signin-cover em {display:inline-block;animation:loginRise .55s .32s backwards}
+}

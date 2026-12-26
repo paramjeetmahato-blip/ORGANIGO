@@ -590,21 +590,25 @@ function Addresses() {
   // SELECT DEFAULT ADDRESS
   // =====================================
 
-  const handleSetDefault = async (addressId) => {
+  const handleSetDefault = async (addressId, selectOnly = false) => {
+    if (saving) return;
+    setSaving(true);
     try {
       const data = await request(
-        `${API_URL}/${addressId}/default`,
+        `${API_URL}/${addressId}/${selectOnly ? "select" : "default"}`,
         { method: "PATCH" }
       );
       setSelectedAddressId(data.selectedAddressId);
       setAddresses(data.addresses);
       notifyAddressChanged();
 
-      setMessage("Default address updated successfully.");
+      setMessage(selectOnly ? "Delivery address selected." : "Default address updated successfully.");
       setMessageType("success");
     } catch (error) {
       setMessage(error.message);
       setMessageType("error");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -1225,6 +1229,9 @@ function Addresses() {
                   </p>
 
                   <div className="organigo-address-actions">
+                    {String(selectedAddressId) !== String(address._id) && (
+                      <button type="button" disabled={saving} onClick={() => handleSetDefault(address._id, true)}>Deliver here</button>
+                    )}
 
                     <button
                       type="button"

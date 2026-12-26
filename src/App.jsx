@@ -229,7 +229,7 @@ function ApplicationRoutes() {
 
               {/* CUSTOMER WEBSITE */}
 
-              <Route element={<CustomerLayout />}>
+              <Route element={<CustomerLayout loginOpen={login} />}>
                 <Route element={<LazyOutlet />}>
 
                   {["/", "/welcome", "/shop", "/fresh", "/kitchen", "/mart", "/food", "/market"].map(path =>
@@ -291,12 +291,7 @@ function ApplicationRoutes() {
                       <Route
                         path="offers"
                         element={
-                          <div className="organigo-account-placeholder">
-                            <h1>Offers & Coupons</h1>
-                            <p>
-                              No offers are available right now.
-                            </p>
-                          </div>
+                          <Navigate replace to="/shop?category=Special%20Offers" />
                         }
                       />
 

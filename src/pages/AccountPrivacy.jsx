@@ -1,96 +1,83 @@
-import {useBrand} from "../branding/brand";
-import { Link } from "react-router-dom";
+import {useEffect, useState} from "react";
+import {Link, useNavigate} from "react-router-dom";
+import API_BASE_URL from "../services/api";
+import {clearSession, getToken, getUser} from "../utils/auth";
 import "../styles/customer/AccountPrivacy.css";
 
-function AccountPrivacy() {
-  const brand = useBrand();
+export default function AccountPrivacy() {
+  const navigate = useNavigate();
+  const [code, setCode] = useState("");
+  const [requested, setRequested] = useState(false);
+  const [testCode, setTestCode] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
+  const [error, setError] = useState("");
+  const [seconds, setSeconds] = useState(0);
+  const [session] = useState(getToken);
 
-  return (
-    <div className="account-privacy-page">
+  useEffect(() => {
+    if (!seconds) return;
+    const timer = setTimeout(() => setSeconds(n => n - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [seconds]);
 
-      <header className="account-privacy-header">
+  async function submit(verify) {
+    if (busy || (verify ? !confirmed || !/^\d{6}$/.test(code) : seconds > 0)) return;
+    if (!session || session !== getToken()) return navigate("/login", {replace:true});
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch(API_BASE_URL + "/api/customer/account-deletion/" +
+        (verify ? "verify-otp" : "request-otp"), {
+        method:"POST",
+        headers:{"Content-Type":"application/json", Authorization:"Bearer " + session},
+        body:JSON.stringify(verify ? {otp:code, confirmDelete:true} : {}),
+        cache:"no-store"
+      });
+      const data = await response.json();
+      if (session !== getToken()) return;
+      if (!response.ok || !data.success) {
+        setError(data.message || "Please try again.");
+        return;
+      }
+      if (verify) {
+        clearSession();
+        navigate("/shop", {replace:true});
+        return;
+      }
+      setRequested(true);
+      setCode("");
+      setConfirmed(false);
+      setTestCode(data.devOtp || "");
+      setSeconds(60);
+    } catch {
+      setError(verify ? "Could not confirm deletion. Check your account before retrying." : "Unable to request a code. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
-        <div>
-          <h1>Account & Privacy</h1>
-          <span>Manage your account preferences</span>
-        </div>
-      </header>
-
-      <main className="account-privacy-container">
-
-        <section className="account-delete-card">
-
-          <div className="account-delete-top">
-            <div className="account-delete-icon">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M4 7h16" />
-                <path d="M10 11v6M14 11v6" />
-                <path d="M5 7l1 14h12l1-14" />
-                <path d="M9 7V4h6v3" />
-              </svg>
-            </div>
-
-            <span className="account-delete-label">
-              ACCOUNT MANAGEMENT
-            </span>
-          </div>
-
-          <h2>Delete Your Account</h2>
-
-          <p className="account-delete-description">
-            We're sorry to see you go. If you decide to leave {brand.name},
-            you can request the permanent deletion of your customer account.
-          </p>
-
-          <div className="account-delete-divider" />
-
-          <div className="account-delete-warning">
-            <div className="account-warning-icon">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M12 3L2.8 20h18.4L12 3z" />
-                <path d="M12 9v5" />
-                <path d="M12 17.5h.01" />
-              </svg>
-            </div>
-
-            <div>
-              <h3>Before you continue</h3>
-              <p>
-                Account deletion may permanently remove your account
-                information and access. Any applicable pending orders
-                or obligations may need to be resolved first.
-              </p>
-            </div>
-          </div>
-
-          <div className="account-delete-actions">
-            <Link
-              to="/account/support"
-              className="account-delete-button"
-            >
-              Request Account Deletion
-
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M5 12h14M13 6l6 6-6 6" />
-              </svg>
-            </Link>
-
-            <span className="account-delete-helper">
-              Your request will be directed to {brand.name} support.
-            </span>
-          </div>
-
-        </section>
-
-        <footer className="account-privacy-footer">
-          <span className="account-footer-brand">{brand.name}</span>
-          <span className="account-footer-dot">•</span>
-          Freshness • Trust • Convenience
-        </footer>
-
-      </main>
-    </div>
-  );
+  return <main className="privacy-settings">
+    <h1>Account &amp; privacy</h1>
+    <Link to="/account?edit=profile">Edit profile</Link>
+    <Link to="/about/privacy">Privacy policy</Link>
+    <h2>Delete account</h2>
+    <p>This permanently deletes your account and saved addresses. Complete active orders and resolve any organisation links first.</p>
+    {requested && <>
+      <p role="status">{testCode ? "Developer OTP: " + testCode : "Enter the code sent to your mobile ending in " + String(getUser()?.phone || "").slice(-4)}. Valid for 5 minutes.</p>
+      <label>6-digit deletion code
+        <input type="text" inputMode="numeric" autoComplete="one-time-code" value={code}
+          disabled={busy} onChange={e => setCode(e.target.value.replace(/\D/g,"").slice(0,6))}/>
+      </label>
+      <label><input type="checkbox" disabled={busy} checked={confirmed}
+        onChange={e => setConfirmed(e.target.checked)}/> I understand this cannot be undone.</label>
+      <button className="erase-account" disabled={busy || !confirmed || code.length !== 6}
+        onClick={() => submit(true)}>Verify &amp; permanently delete</button>
+    </>}
+    {error && <p role="alert">{error} <Link to="/account/support">Get help</Link></p>}
+    <button disabled={busy || seconds > 0} onClick={() => submit(false)}>
+      {busy ? "Please wait..." : seconds ? "Resend in " + seconds + "s" : requested ? "Resend code" : "Request deletion OTP"}
+    </button>
+    <Link to="/account">Cancel</Link>
+  </main>;
 }
-
-export default AccountPrivacy;
