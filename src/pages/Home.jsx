@@ -397,11 +397,22 @@ function getDiscount(product) {
 
 /* ORGANIGO V14.4G MARKETPLACE IMAGES */
 const marketplaceImages = {
-  "Fresh": "/categories/produce.jpg",
-  "Kitchen": "/categories/meals.jpg",
-  "Mart": "/categories/market.jpg",
-  "Hero": "/categories/produce.jpg"
+  "Fresh": "/categories/fruits.webp",
+  "Kitchen": "/categories/school-tiffin.webp",
+  "Mart": "/categories/staples.webp",
+  "Hero": "/services/table.jpg"
 };
+
+const shelfTitles = {
+  Fresh: "Fruit & vegetables",
+  Kitchen: "From our kitchen",
+  Mart: "Groceries & essentials"
+};
+
+function jumpToShelf(id) {
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.getElementById(id)?.scrollIntoView({behavior: reduced ? "instant" : "smooth"});
+}
 
 function Home() {
   const [photoIds, setPhotoIds] = useState({});
@@ -1275,32 +1286,32 @@ function Home() {
         )}
         {/* UNIFIED_MARKETPLACE_V4 */}
         {unified ? <div className="unified-marketplace marketplace-premium">{/* MARKETPLACE_PREMIUM_V5 */}
-          <header className="um-intro"><span>{brand.name} / LOCAL MARKETPLACE</span><h1>Everything you need, closer to home.</h1><p>Fresh produce, local meals and everyday essentials.</p></header>
-          <section className="v14-desktop-banner">
-    <div>
-      <small>YOUR LOCAL MARKETPLACE</small>
-      <h2>Freshness delivered to your doorstep.</h2>
-      <p>Fresh produce, local meals and everyday essentials.</p>
-      <button type="button"
-        onClick={() => document.getElementById("um-Fresh")?.scrollIntoView({behavior:"smooth"})}>
-        Explore products
-      </button>
-    </div>
-    <SafeImage src={marketplaceImages.Hero} alt="Fresh produce" lazy={false} />
-  </section>
-  <nav className="um-departments" aria-label="Marketplace departments">
-            {modes.map(m => <button type="button" key={m.name} data-dept={m.name} onClick={()=>document.getElementById('um-'+m.name)?.scrollIntoView({behavior:'smooth',block:'start'})}>
-              {/* MARKETPLACE_CARDS_V6 */}
-              <div className="um-card-copy"><strong>{m.name}</strong><small>{{Fresh:"Naturally fresh",Kitchen:"Local flavours",Mart:"Everyday needs"}[m.name]}</small></div>
-
-  <div className="um-natural-photo" aria-hidden="true">
-    <SafeImage
-      src={marketplaceImages[m.name]}
-      alt=""
-    />
-  </div>
-  <span className="um-card-action">{{Fresh:"Shop Fresh",Kitchen:"Order Food",Mart:"Shop Mart"}[m.name]} →</span>
-            </button>)}
+          <section className="market-cover">
+            <div>
+              <small>{brand.name} / MARKETPLACE</small>
+              <h1>Fresh picks. <em>Ready meals.</em></h1>
+              <p>Stock your pantry or let our kitchen take care of lunch.</p>
+              <button type="button" onClick={() => jumpToShelf("um-Kitchen")}>Explore the kitchen &rarr;</button>
+            </div>
+            <SafeImage src={marketplaceImages.Hero} alt="" lazy={false} />
+          </section>
+          <nav className="market-guide" aria-label="Marketplace departments">
+            {modes.map(m => (
+              <button type="button" key={m.name} data-dept={m.name} onClick={() => jumpToShelf("um-"+m.name)}>
+                <SafeImage src={marketplaceImages[m.name]} alt="" lazy={false} />
+                <span><strong>{m.name}</strong><small>{{Fresh:"Fruit & veg",Kitchen:"Our menu",Mart:"Groceries"}[m.name]}</small></span>
+              </button>
+            ))}
+          </nav>
+          <nav className="market-shortcuts" aria-label="More ways to shop">
+            <button type="button" onClick={() => jumpToShelf("nearby-stores")}>
+              <SafeImage src="/categories/bakery.webp" alt="" />
+              <span>Nearby stores<small>Restaurants &amp; shops</small></span>
+            </button>
+            <button type="button" onClick={() => jumpToShelf("daily-plans")}>
+              <SafeImage src="/categories/dairy.webp" alt="" />
+              <span>Daily plans<small>Subscriptions</small></span>
+            </button>
           </nav>
           {/* V1483_INSTANT_MARKETPLACE */}
           {loading ? modes.map(m=>(
@@ -1314,11 +1325,7 @@ function Home() {
               <div className="um-heading">
                 <div>
                   <small>{m.name}</small>
-                  <h2>{{
-                    Fresh:"Fresh from the Farm",
-                    Kitchen:"Kitchen, Restaurants & Hotels",
-                    Mart:"Your Everyday Essentials"
-                  }[m.name]}</h2>
+                  <h2>{shelfTitles[m.name]}</h2>
                   <p role="status">Loading products…</p>
                 </div>
                 <Link to={m.to}>View all →</Link>
@@ -1339,7 +1346,9 @@ function Home() {
               </div>
             </section>
           )) : error ? <div role="alert">{error} <button type="button" onClick={()=>{setLoading(true);loadProducts();}}>Retry</button></div> : modes.map(m=>{
-            const rows = marketplaceProducts.filter(p=>p.shelf===m.name);
+            const listings = marketplaceProducts.filter(p => p.shelf === m.name);
+            const own = listings.filter(p => !p.isPartner);
+            const rows = own.length && m.name === "Kitchen" ? own : listings;
             // V14.4I: prioritize genuine offers
             const offerScore = p =>
               p.isOnOffer && !p.packs?.length
@@ -1352,31 +1361,45 @@ function Home() {
 
             const cats = new Map();
             for(const p of rows) if(!cats.has(p.aisle || p.category)) cats.set(p.aisle || p.category,p);
-            const title = {Fresh:'Fresh from the Farm',Kitchen:'Kitchen, Restaurants & Hotels',Mart:'Your Everyday Essentials'}[m.name];
+            const title = own.length ? shelfTitles[m.name] : m.name === "Kitchen" ? "Local meals" : shelfTitles[m.name];
             return <section key={m.name} id={'um-'+m.name} className="um-section" data-dept={m.name}>
-              <div className="um-heading"><div><small>{m.name}</small><h2>{title}</h2><p>{rows.length} products available</p></div><Link to={m.to}>View all →</Link></div>
+              <div className="um-heading"><div><small className="market-kicker">{own.length && m.name === "Kitchen" ? brand.name + " " : ""}{m.name}</small><h2>{title}</h2><p>{rows.length} products available</p></div><Link to={m.to}>View all →</Link></div>
               {cats.size>0 && <div className="um-categories">{[...cats].map(([name,p])=>{
                 const q = new URLSearchParams({category:p.category});
                 const svc = serviceFor(p.category); if(svc!=='Grocery')q.set('service',svc);
                 if(name!==p.category)q.set('subcategory','group-'+name);
                 return <Link key={name} to={m.to+'?'+q.toString()}><SafeImage src={p.image || p.shelfPhoto} extras={[p.shelfPhoto,...(p.images || [])]} alt="" preset="thumbnail"/><strong>{name}</strong></Link>;
               })}</div>}
-              {renderPartnerCards(m.name, rows)}
               {rows.length ? <div className="um-products organigo-product-grid">{featuredRows.slice(0,6).map(renderProductCard)}</div> : <p className="um-empty">Products are not available here yet.</p>}
             </section>;
           })}
-          <section className="v14-subscriptions">
-            <div className="v14-section-title">
-              <h2>Everyday subscriptions</h2>
-              <small>Coming soon</small>
-            </div>
-            <p>Flexible plans for your everyday needs.</p>
-            <div className="v14-subscription-grid">
+          <section id="nearby-stores" className="market-nearby">
+            <small className="market-kicker">LOCAL PARTNERS</small>
+            <h2>Nearby stores</h2>
+            {loading ? <p>Finding stores...</p> : error ? <p>Store listings unavailable. Retry above.</p> :
+              modes.map(m => {
+                const items = marketplaceProducts.filter(p => p.shelf === m.name && p.isPartner);
+                const ids = partnerStores(items);
+                if (partnerDirectory.some(store => ids.has(store.storeId))) {
+                  return <div key={m.name}>{renderPartnerCards(m.name, items)}</div>;
+                }
+                return <div key={m.name} className="market-unavailable">
+                  <SafeImage src={marketplaceImages[m.name]} alt="" preset="thumbnail"/>
+                  <strong>{{Fresh:"Produce shops",Kitchen:"Restaurants & hotels",Mart:"Grocery shops & marts"}[m.name]}</strong>
+                  <small>No stores listed</small>
+                </div>;
+              })}
+          </section>
+          <section id="daily-plans" className="market-plans">
+            <small className="market-kicker">COMING SOON</small>
+            <h2>Daily subscriptions</h2>
+            <p>From morning milk to school lunches and monthly pantry refills.</p>
+            <div className="plan-grid">
               {[
                 ["Milk & dairy", "Daily essentials", "dairy.webp"],
-                ["Fresh produce", "Fruit & vegetables", "produce.jpg"],
+                ["Fresh produce", "Fruit & vegetables", "vegetables.webp"],
                 ["School tiffin", "Meal plans", "school-tiffin.webp"],
-                ["Monthly grocery", "Household essentials", "market.jpg"]
+                ["Monthly grocery", "Pantry refills", "staples.webp"]
               ].map(([title, description, photo]) => (
                 <article key={title}>
                   <SafeImage src={"/categories/" + photo} alt="" />
