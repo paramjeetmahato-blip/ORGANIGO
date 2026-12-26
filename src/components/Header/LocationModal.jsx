@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef } from "react";
+import "../../styles/header/DeliverySheet.css";
 import DeliveryPin from "./DeliveryPin";
 import MapAccess from "../../components/MapAccess";
 import PlaceSearch from "./PlaceSearch";
@@ -43,65 +45,87 @@ function LocationModal({
   onRequestAddress,
 }) {
   const brand = useBrand();
+  const panel = useRef(null);
+  const drag = useRef(null);
+  useLayoutEffect(() => {
+    if (!locationOpen) return;
+    const node = panel.current;
+    const previous = document.activeElement;
+    const trigger = document.querySelector(".organigo-location-bar[aria-expanded=true]");
+    function position() {
+      const anchor = trigger?.getBoundingClientRect();
+      if (anchor) {
+        node.style.setProperty("--anchor-x", anchor.left + "px");
+        node.style.setProperty("--anchor-y", Math.max(12, anchor.bottom + 10) + "px");
+      }
+      const view = window.visualViewport;
+      node.parentElement.style.height = (view?.height || window.innerHeight) + "px";
+      node.parentElement.style.setProperty("top", (view?.offsetTop || 0) + "px", "important");
+    }
+    position();
+    node.focus({preventScroll:true});
+    window.addEventListener("resize",position);
+    window.visualViewport?.addEventListener("resize",position);
+    window.visualViewport?.addEventListener("scroll",position);
+    return () => {
+      window.removeEventListener("resize",position);
+      window.visualViewport?.removeEventListener("resize",position);
+      window.visualViewport?.removeEventListener("scroll",position);
+      previous?.focus?.({preventScroll:true});
+    };
+  }, [locationOpen]);
+
+  function keepFocus(event) {
+    if (event.key !== "Tab") return;
+    const controls = [...panel.current.querySelectorAll("button:not(:disabled),input:not(:disabled),a[href],[tabindex='0']")]
+      .filter(el => el.getClientRects().length);
+    const first = controls[0], last = controls.at(-1);
+    if (event.shiftKey && (event.target === first || event.target === panel.current)) {
+      event.preventDefault();
+      last?.focus();
+    } else if (!event.shiftKey && event.target === last) {
+      event.preventDefault();
+      first?.focus();
+    }
+  }
   if (!locationOpen) return null;
 
   return (
     <div
-      className="location-modal-backdrop"
+      className="location-modal-backdrop delivery-overlay"
       onClick={onClose}
     >
       <div
-        className="location-modal"
+        className="location-modal delivery-sheet"
+        ref={panel} tabIndex={-1} onKeyDown={keepFocus}
         role="dialog"
         aria-modal="true"
         aria-labelledby="location-modal-title"
         onClick={(event) => event.stopPropagation()}
       >
-        <button
-          type="button"
-          className="location-modal-close"
-          aria-label="Close location dialog"
-          onClick={onClose}
-        >
-          ×
-        </button>
-
-        <div className="location-modal-heading">
-          <div>
-            <h2 id="location-modal-title">
-              Where should we deliver?
-            </h2>
-
-            <p>
-              Enable your device location or enter your delivery area manually to find nearby stores and products.
-            </p>
-          </div>
-
-          <img
-            className="location-modal-logo"
-            src={brand.logo}
-            alt={brand.name}
+        <div className="delivery-heading">
+          <div className="sheet-grip" aria-hidden="true"
+            onPointerDown={event => {
+              drag.current = event.clientY;
+              event.currentTarget.setPointerCapture(event.pointerId);
+            }}
+            onPointerMove={event => {
+              if (drag.current !== null) panel.current.style.translate = "0 " + Math.max(0,event.clientY-drag.current) + "px";
+            }}
+            onPointerCancel={() => { drag.current = null; panel.current.style.translate = ""; }}
+            onPointerUp={event => {
+              const dismiss = drag.current !== null && event.clientY - drag.current > 68;
+              drag.current = null;
+              panel.current.style.translate = "";
+              if (dismiss) onClose();
+            }}
           />
+          <span className="delivery-emblem"><LocationIcon /></span>
+          <div><h2 id="location-modal-title">Delivery location</h2>
+            <p>Find stores that deliver to you.</p>
+          </div>
+          <button type="button" aria-label="Close location dialog" onClick={onClose}>&times;</button>
         </div>
-
-        {/* GPS LOCATION */}
-
-        <button
-          type="button"
-          className="use-current-location-btn"
-          onClick={() => onUseCurrentLocation(false)}
-          disabled={locationLoading || searchingArea}
-          aria-busy={locationLoading}
-          aria-live="polite"
-        >
-          <LocationIcon />
-
-          {locationLoading
-            ? "Detecting current location..."
-            : "Use current location"}
-        </button>
-
-        {!locationLoading && <DeliveryPin selected={selectedLocation} onSelect={onSelectAddress}/>}
 
         {/* ADDRESS SEARCH */}
 
@@ -135,6 +159,28 @@ function LocationModal({
         </div>
 
         </PlaceSearch>
+        <div className="delivery-actions">
+        {/* GPS LOCATION */}
+
+        <button
+          type="button"
+          className="use-current-location-btn"
+          onClick={() => onUseCurrentLocation(false)}
+          disabled={locationLoading || searchingArea}
+          aria-busy={locationLoading}
+          aria-live="polite"
+        >
+          <LocationIcon />
+
+          {locationLoading
+            ? "Locating..."
+            : "Use my location"}
+        </button>
+
+        {!locationLoading && <DeliveryPin selected={selectedLocation} onSelect={onSelectAddress}/>}
+
+        </div>
+
         {searchingArea && <p className="location-loading" role="status">Searching addresses…</p>}
         {!locationLoading && !searchingArea && locationMessage && (
           <div className="location-error" role="alert">
@@ -173,8 +219,8 @@ function LocationModal({
         {/* SELECTED LOCATION */}
 
         {selectedLocation && (
-          <div className="current-selected-location">
-            <strong>Currently selected location</strong>
+          <div className="current-selected-location" data-available={selectedLocation.available}>
+            <strong>Selected location</strong>
 
             <p>{selectedLocation.name}</p>
             <MapAccess point={selectedLocation}/>
