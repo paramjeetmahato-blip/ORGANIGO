@@ -3,7 +3,6 @@ import "../../styles/header/DeliverySheet.css";
 import DeliveryPin from "./DeliveryPin";
 import MapAccess from "../../components/MapAccess";
 import PlaceSearch from "./PlaceSearch";
-import {useBrand} from "../../branding/brand";
 import { Link } from "react-router-dom";
 
 function LocationIcon({ className = "" }) {
@@ -44,7 +43,6 @@ function LocationModal({
   selectingAddressId,
   onRequestAddress,
 }) {
-  const brand = useBrand();
   const panel = useRef(null);
   const drag = useRef(null);
   useLayoutEffect(() => {
@@ -121,14 +119,17 @@ function LocationModal({
             }}
           />
           <span className="delivery-emblem"><LocationIcon /></span>
-          <div><h2 id="location-modal-title">Delivery location</h2>
-            <p>Find stores that deliver to you.</p>
-          </div>
-          <button type="button" aria-label="Close location dialog" onClick={onClose}>&times;</button>
+          <h2 id="location-modal-title">Select delivery location</h2>
+          <button type="button" className="sheet-close" aria-label="Close location dialog" onClick={onClose}>
+            <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
+              <path d="M4 4l12 12M16 4 4 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"/>
+            </svg>
+          </button>
         </div>
 
         {/* ADDRESS SEARCH */}
 
+        <div className="sheet-content">
         <PlaceSearch onSelect={onSelectAddress}>
         <div className="location-search-box">
           <LocationIcon />
@@ -255,12 +256,10 @@ function LocationModal({
 
           {!user ? (
             <div className="location-login-prompt">
-              <p>
-                Login to view and select your saved addresses.
-              </p>
+              
 
               <Link to="/login" onClick={onClose}>
-                Login to your account
+                Log in to see saved addresses
               </Link>
             </div>
           ) : addressesLoading ? (
@@ -342,24 +341,11 @@ function LocationModal({
           type="button"
           className="location-browse-only"
           onClick={onClose}
-          style={{
-            width: "100%",
-            padding: "12px",
-            border: "1px solid #dce7df",
-            borderRadius: "10px",
-            background: "#fff",
-            color: "#526458",
-            cursor: "pointer"
-          }}
         >
           Continue browsing
         </button>
 
-        <p className="location-modal-footer">
-
-          Delivery availability is checked using your selected
-          location and {brand.name} delivery radius.
-        </p>
+        </div>
       </div>
     </div>
   );

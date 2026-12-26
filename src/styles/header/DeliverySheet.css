@@ -17,13 +17,15 @@
   max-width:none !important;
   max-height:calc(100% - var(--anchor-y,86px) - 14px) !important;
   margin:var(--anchor-y,86px) 0 0 clamp(16px,var(--anchor-x,12vw),calc(100vw - var(--sheet-width) - 16px)) !important;
-  padding:0 18px 14px !important;
+  padding:0 !important;
   border:0 !important;
   border-radius:20px !important;
   background:white !important;
   box-shadow:0 18px 60px #07171138 !important;
   outline:none;
-  overflow:auto !important;
+  overflow:visible !important;
+  display:flex !important;
+  flex-direction:column;
   scrollbar-width:thin;
   animation:delivery-open .2s ease-out !important;
 }
@@ -31,14 +33,15 @@
   display:flex;
   align-items:center;
   gap:11px;
-  padding:18px 0 14px;
+  padding:10px 15px 8px;
+  flex:none;
+  border-radius:inherit;
   position:sticky;
   top:0;
   z-index:12;
   background:white;
 }
-.delivery-heading h2 {font:bold 21px/1.15 Georgia,serif;color:#143e30;margin:0}
-.delivery-heading p {font-size:12px;color:#53675d;margin:4px 0 0}
+.delivery-heading h2 {font:750 18px/1.2 system-ui;color:#143e30;margin:0}
 .delivery-heading button,.delivery-emblem {
   display:grid;place-items:center;flex:none;
   width:40px;height:40px;border-radius:50%;
@@ -65,10 +68,9 @@
 .delivery-sheet .current-selected-location {padding:12px !important;margin:10px 0 !important;border-radius:13px !important}
 .delivery-sheet .current-selected-location[data-available=false] {background:#fff7e9 !important;border:1px solid #f1d4a2 !important}
 .delivery-sheet .current-selected-location[data-available=false] :is(strong,small) {color:#864515 !important}
-.delivery-sheet .saved-addresses-section {margin:14px 0 !important}
+.delivery-sheet .saved-addresses-section {margin:8px 0 !important}
 .delivery-sheet .saved-address-item {border-radius:13px !important}
 .delivery-sheet .location-browse-only {margin-top:8px;font-weight:600}
-.delivery-sheet .location-modal-footer {margin:10px 0 0 !important}
 @keyframes delivery-open {from {opacity:0;transform:translateY(-9px)}}
 @keyframes delivery-rise {from {transform:translateY(100%)}to {transform:translateY(0)}}
 @media(max-width:760px) {
@@ -76,15 +78,54 @@
   .delivery-overlay .location-modal.delivery-sheet {
     width:100% !important;
     margin:0 !important;
-    max-height:min(92dvh,100%) !important;
-    padding:0 15px calc(12px + env(safe-area-inset-bottom)) !important;
+    max-height:calc(100% - 62px - env(safe-area-inset-top)) !important;
+    padding:0 !important;
     border-radius:24px 24px 0 0 !important;
     animation:delivery-rise .32s cubic-bezier(.22,.85,.28,1) !important;
   }
-  .delivery-heading {padding:26px 0 12px}
-  .sheet-grip {display:grid;place-items:center;position:absolute;inset:0 0 auto;height:26px;touch-action:none}
+  .delivery-heading {padding:18px 14px 8px;gap:8px;position:relative}
+  .delivery-heading h2 {font-size:17px}
+  .delivery-emblem {width:30px;height:30px}
+  .delivery-emblem svg {width:19px;height:19px}
+  .delivery-heading .sheet-close {
+    position:absolute;
+    left:50%;
+    transform:translateX(-50%);
+    top:-53px;
+    width:44px;
+    height:44px;
+    background:#12241ef5;
+    color:white;
+    box-shadow:0 3px 12px #0003;
+  }
+  .sheet-grip {display:grid;place-items:center;position:absolute;inset:0 0 auto;height:19px;touch-action:none}
   .sheet-grip::before {content:"";width:42px;height:5px;background:#cad7d0;border-radius:9px}
 }
 @media(prefers-reduced-motion:reduce) {
   .delivery-overlay .location-modal.delivery-sheet {animation:none !important}
 }
+.delivery-sheet .sheet-content {
+  min-height:0;
+  overflow-y:auto;
+  overflow-x:hidden;
+  overscroll-behavior:contain;
+  scrollbar-width:thin;
+  padding:2px 14px calc(7px + env(safe-area-inset-bottom));
+}
+.delivery-sheet .location-login-prompt {margin:0 !important;padding:2px 0 6px !important}
+.delivery-sheet .location-login-prompt a {display:inline-flex;align-items:center;min-height:36px}
+.delivery-sheet .saved-addresses-heading {margin:0 !important}
+.delivery-sheet .delivery-actions {margin:8px 0}
+.delivery-sheet .location-search-box {margin:0 0 8px !important}
+.delivery-sheet .request-address-btn {margin:0 !important;min-height:42px !important;padding:6px 9px !important}
+.delivery-sheet .location-browse-only {
+  width:100%;
+  min-height:38px;
+  margin:3px 0 0;
+  background:none;
+  border:0;
+  color:#32604a;
+  font-size:13px;
+  cursor:pointer;
+}
+.delivery-sheet .sheet-close:focus-visible {outline:3px solid #e5a33b;outline-offset:2px}
