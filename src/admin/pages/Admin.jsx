@@ -12,6 +12,7 @@ import OrganizationManagement from "../features/organization/pages/OrganizationM
 
 import { useState, useEffect, useCallback } from "react";
 import Operations from "../Operations";
+import Dispatch from "./Dispatch";
 import { showOperations } from "../utils/workspaceAccess.mjs";
 import Workspace from "../Workspace";
 import "../../styles/admin/MobileWorkspace.css";
@@ -141,7 +142,7 @@ function Panel({
   const canManageDelivery =
     hasPermission(permissions, "MANAGE_DELIVERY");
 
-  const canViewOperations = showOperations(
+  const canViewOperations = (canViewOrders || hasPermission(permissions,"MANAGE_INVENTORY")) && showOperations(
     stores?.[0]?.managementMode,
     permissions
   );
@@ -623,7 +624,11 @@ function Panel({
   const isSuperAdmin = currentUser.role === "superadmin";
 
   const menuItems = [
-    { id: "dashboard", label: isSuperAdmin ? "Business overview" : partner ? "Partner overview" : franchise ? "Franchise overview" : "Dispatch desk", group: "Workspace" },
+    { id: "dashboard", label: isSuperAdmin ? "Business overview" : partner ? "Partner overview" : franchise ? "Franchise overview" : "Store overview", group: "Workspace" },
+    ...(!isSuperAdmin && canViewOperations ? [
+      {id:"dispatch",label:"Dispatch desk"},
+      {id:"tracking",label:"Live deliveries"}
+    ] : []),
 
     ...(isSuperAdmin ? [
       { id: "organization", label: "Organizations", group: "Business Management" },
@@ -708,6 +713,11 @@ function Panel({
           </section>
       )}
 
+      {!isSuperAdmin && canViewOperations && canViewOrders &&
+        ["dispatch","tracking"].includes(activeTab) && (
+          <Dispatch store={stores[0]} orders={orders} tracking={activeTab==="tracking"}
+            refresh={fetchOrders} onChangeTab={changeTab} loading={ordersLoading} error={ordersError}/>
+      )}
       {activeTab === "dashboard" && !isSuperAdmin &&
         canViewOperations && (
         <Operations permissions={permissions} orders={orders} stores={stores} partner={partner} franchise={franchise} refresh={fetchOrders} onChangeTab={changeTab} loading={ordersLoading} error={ordersError}/>

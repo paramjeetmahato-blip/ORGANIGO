@@ -1,5 +1,5 @@
 const paths={dashboard:"",orders:"orders",payments:"payments",riders:"riders",about:"about",kitchen:"kitchen"};
-const branch={...paths,inventory:"products",add:"products/new",sales:"sales",accounts:"accounts",packing:"packing"};
+const branch={...paths,dispatch:"dispatch",tracking:"live-deliveries",inventory:"products",add:"products/new",sales:"sales",accounts:"accounts",packing:"packing"};
 const owner={...paths,master:"catalog",support:"support",branding:"branding","website-management":"website-management",security:"security",organization:"organizations","store-admins":"stores",categories:"categories","product-images":"product-images",delivery:"delivery-settings"};
 export function adminTab(root,pathname){
   const routes=root==="/super-admin"?owner:branch;

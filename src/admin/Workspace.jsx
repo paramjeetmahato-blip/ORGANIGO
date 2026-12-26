@@ -1,3 +1,4 @@
+import {showOperations} from "./utils/workspaceAccess.mjs";
 import {useEffect,useState} from "react";
 import AdminSessionGuard from "./features/security/components/AdminSessionGuard";
 import {Navigate,useLocation} from "react-router-dom";
@@ -132,7 +133,9 @@ export default function Workspace({panel:Panel}) {
   const selected=stores.find(s=>s._id===selection[path]) || stores[0];
   const permissions = selected.permissions || [];
 
-  if (!canAccessTab(adminTab(path,pathname), permissions)) {
+  const tab = adminTab(path,pathname);
+  if (!canAccessTab(tab, permissions) ||
+      (["dispatch","tracking"].includes(tab) && !showOperations(selected.managementMode,permissions))) {
     return <Navigate replace to={path}/>;
   }
 

@@ -19,6 +19,8 @@ export function canAccessTab(tab, permissions, superAdmin = false) {
       return has("MANAGE_PRODUCTS") &&
         has("MANAGE_ORDERS");
 
+    case "dispatch":
+    case "tracking":
     case "orders":
       return has("VIEW_ORDERS");
 

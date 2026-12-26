@@ -13,150 +13,7 @@ const BusinessAnalytics = lazy(
   () => import("./components/BusinessAnalytics")
 );
 
-const stages = [
-  "Order Placed",
-  "Confirmed",
-  "Packed",
-  "Out for Delivery"
-];
-
-const labels = [
-  "New orders",
-  "To pack",
-  "Ready for pickup",
-  "On the way"
-];
-
-const modules = [
-  ["orders","Manage Orders","Review and process customer orders."],
-  ["packing","Packing Desk","Prepare orders for dispatch."],
-  ["inventory","Products & Stock","Manage your store catalogue and inventory."],
-  ["add","Add Product","Create a new product listing."],
-  ["riders","Delivery Management","Manage your delivery team."],
-  ["accounts","Accounts & COD","Review collections and financial records."],
-  ["sales","Sales Reports","Review store performance."],
-  ["payments","Payment History","Review order payment records."]
-];
-
-
-// V1481_ADMIN_DELIVERY_MONITOR
-function DeliveryMonitor({ orders, loading, error }) {
-  const [now, setNow] = useState(() => Date.now());
-
-  useEffect(() => {
-    const timer = window.setInterval(
-      () => setNow(Date.now()), 1000
-    );
-    return () => window.clearInterval(timer);
-  }, []);
-
-  const rows = orders
-    .filter(order => order.status === "Out for Delivery")
-    .map(order => {
-      const point = order.riderLocation;
-      const timestamp = point?.updatedAt
-        ? new Date(point.updatedAt).getTime()
-        : NaN;
-
-      const valid =
-        Boolean(order.riderId) &&
-        Number.isFinite(point?.latitude) &&
-        Number.isFinite(point?.longitude) &&
-        Math.abs(point.latitude) <= 90 &&
-        Math.abs(point.longitude) <= 180 &&
-        Number.isFinite(timestamp) &&
-        timestamp <= now + 10000;
-
-      const age = valid
-        ? Math.max(0, Math.floor((now - timestamp) / 1000))
-        : Infinity;
-
-      const status = age <= 45
-        ? "live"
-        : age <= 120
-          ? "delayed"
-          : "unavailable";
-
-      return { order, point, age, status };
-    });
-
-  const counts = [
-    ["Active deliveries", rows.length],
-    ["Live GPS", rows.filter(r => r.status === "live").length],
-    ["Delayed", rows.filter(r => r.status === "delayed").length],
-    ["Unavailable", rows.filter(r => r.status === "unavailable").length]
-  ];
-
-  return (
-    <section className="ops-delivery-monitor">
-      <div className="ops-monitor-heading">
-        <div>
-          <h2>Live Delivery Monitor</h2>
-          <small>Current store · Active deliveries</small>
-        </div>
-        <Icon name="delivery"/>
-      </div>
-
-      {error || loading ? (
-        <p role="status">
-          {error || "Refreshing delivery information..."}
-        </p>
-      ) : (
-        <>
-          <div className="ops-monitor-stats">
-            {counts.map(([label, count]) => (
-              <div key={label}>
-                <small>{label}</small>
-                <strong>{count}</strong>
-              </div>
-            ))}
-          </div>
-
-          {!rows.length && (
-            <p>No active deliveries in this store.</p>
-          )}
-
-          <div className="ops-monitor-list">
-            {rows.map(({order, point, age, status}) => (
-              <div className="ops-monitor-row" key={order.orderId}>
-                <div>
-                  <strong>#{order.orderId}</strong>
-                  <small>{order.riderName || "Rider unavailable"}</small>
-                  <small>
-                    {Number.isFinite(age)
-                      ? "Last received " + age + "s ago"
-                      : "Waiting for GPS update"}
-                  </small>
-                </div>
-
-                <span className={"ops-gps-status " + status}>
-                  {status === "live"
-                    ? "Live GPS"
-                    : status === "delayed"
-                      ? "GPS delayed"
-                      : "Unavailable"}
-                </span>
-
-                {status !== "unavailable" && (
-                  <a
-                    href={"https://www.google.com/maps/search/?api=1&query=" +
-                      encodeURIComponent(point.latitude + "," + point.longitude)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {status === "live"
-                      ? "View location"
-                      : "Last location"}
-                  </a>
-                )}
-              </div>
-            ))}
-          </div>
-        </>
-      )}
-    </section>
-  );
-}
+import {dispatchRows} from "./utils/dispatchQueue.mjs";
 
 export default function Operations({
   orders = [],
@@ -176,7 +33,7 @@ export default function Operations({
 
   const [stockResult,setStockResult] = useState(null);
   const [tick,reload] = useState(0);
-  const [stage,filter] = useState("");
+
 
   const stockKey = id + ":" + tick;
 
@@ -233,16 +90,7 @@ export default function Operations({
 
   const visibleOrders = access.orders ? orders : [];
 
-  const open = visibleOrders.filter(
-    order => stages.includes(order.status)
-  );
-
-  const queue = open.filter(
-    order => !stage || order.status === stage
-  ).sort(
-    (a,b)=>new Date(a.orderDate||a.createdAt) -
-      new Date(b.orderDate||b.createdAt)
-  );
+  const open = dispatchRows(visibleOrders,store);
 
   const {todayOrders,todaySales} =
     summarizeOrders(visibleOrders);
@@ -260,12 +108,12 @@ export default function Operations({
   if (access.orders) {
     stats.push(
       ["Orders today",todayOrders,"orders"],
-      ["New orders",open.filter(
+      ["Awaiting confirmation",open.filter(
         order=>order.status==="Order Placed"
-      ).length,"orders"],
+      ).length,"dispatch"],
       ["Ready for pickup",open.filter(
         order=>order.status==="Packed"
-      ).length,"orders"]
+      ).length,"dispatch"]
     );
   }
 
@@ -307,7 +155,7 @@ export default function Operations({
   const today = new Date().toLocaleDateString("en-IN", {
     timeZone:"Asia/Kolkata",weekday:"short",day:"numeric",month:"short",year:"numeric"
   });
-  const actions = modules.filter(([tab])=>access[tab]);
+
   return <section className={"ops desk "+type}>
     <header className="desk-banner">
       <div className="desk-emblem"><Icon name="store"/></div>
@@ -348,7 +196,7 @@ export default function Operations({
                 onClick={()=>onChangeTab(tab)}
               >
                 <span>{label}</span>
-                <i><Icon name={({"Orders today":"orders","New orders":"clock","Ready for pickup":"delivery","Pending packing":"packing","Delivered sales today":"sales"})[label]||"rupee"}/></i>
+                <i><Icon name={({"Orders today":"orders","Awaiting confirmation":"clock","Ready for pickup":"delivery","Pending packing":"packing","Delivered sales today":"sales"})[label]||"rupee"}/></i>
                 <strong>{value}</strong>
               </button>
             )}
@@ -362,70 +210,8 @@ export default function Operations({
     }
 
 
-    {access.orders && (
-      <DeliveryMonitor
-        orders={visibleOrders.filter(order =>
-          order.store?.branchId &&
-          String(order.store.branchId) === String(id) &&
-          String(order.store.organizationId) ===
-            String(store.organizationId)
-        )}
-        loading={loading}
-        error={error}
-      />
-    )}
-
-    <div className="ops-panels">
-
-      {access.orders && <article>
-        <h2>Open orders {!loading && !error && <span className="desk-count">{open.length}</span>}</h2>
-
-        {!error && !loading && <>
-          <div className="ops-stages">
-            {["",...stages].map((key,index)=>
-              <button
-                key={key}
-                aria-pressed={stage===key}
-                onClick={()=>filter(key)}
-              >
-                {index?labels[index-1]:"All"}
-                {" ("}
-                {open.filter(
-                  order=>!key||order.status===key
-                ).length}
-                {")"}
-              </button>
-            )}
-          </div>
-
-          {!queue.length &&
-            <p>No orders in this queue.</p>}
-
-          {queue.slice(0,8).map(order=>
-            <div className="ops-line" key={order.orderId}>
-              <div>
-                <b>{order.orderId}</b>
-                <small>
-                  {order.status}
-                  {" · "}
-                  {order.riderName||"Rider not assigned"}
-                </small>
-              </div>
-
-              <b>{money(order.total)}</b>
-            </div>
-          )}
-
-          <button
-            className="st-link"
-            onClick={()=>onChangeTab("orders")}
-          >
-            Manage all orders &rarr;
-          </button>
-        </>}
-      </article>}
-
-      {stockAllowed && <article>
+    {stockAllowed && <div className="ops-panels">
+      <article>
         <h2>Stock alerts</h2>
 
         {failed
@@ -469,17 +255,8 @@ export default function Operations({
                 </button>
               </>
         }
-      </article>}
-
-    </div>
-    {!!actions.length && <details className="desk-links" open={!access.orders && !stockAllowed}>
-      <summary>Manage your store</summary>
-      <div>{actions.map(([tab,title,description])=>
-        <button key={tab} type="button" title={description} onClick={()=>onChangeTab(tab)}>
-          {title}<Icon name="arrow"/>
-        </button>)}</div>
-    </details>}
-
+      </article>
+    </div>}
     {access.orders && (
       <Suspense fallback={
         <div className="st-panel" role="status">
