@@ -430,6 +430,51 @@ function revealCard(node) {
   return () => shelfObserver.unobserve(node);
 }
 
+function StoreStreet() {
+  return <svg className="shortcut-art" viewBox="0 0 180 110" aria-hidden="true">
+    <ellipse cx="91" cy="98" rx="84" ry="7" fill="#bc6931" opacity=".18"/>
+    <path fill="#875bc0" d="M71 23h83v72H71z"/>
+    <path fill="#b59ee9" d="M154 23l14 8v64h-14z"/>
+    <path fill="#523584" d="M67 18h90v9H67z"/>
+    {[32,51,70].map(y=><path key={y} d={"M85 "+y+"h60v13H85z"} fill="#cbf3fa"/>)}
+    <path stroke="#875bc0" strokeWidth="4" d="M105 28v63m20-63v63"/>
+    <path fill="#fff4d5" d="M18 43h88v53H18z"/>
+    <path fill="#155246" d="M26 57h42v29H26zm49 0h22v39H75z"/>
+    <path fill="#b2e5df" d="M30 61h34v21H30zm49 0h14v22H79z"/>
+    <path fill="#bc4528" d="M20 30h84v6H20z"/>
+    {Array.from({length:7},(_,i)=><path key={i} fill={i%2?"#fff8df":"#f56838"}
+      d={`M${20+i*12} 36h12L${9+(i+1)*15} 50v2a7.5 7.5 0 0 1-15 0v-2Z`}/>)}
+    <path fill="#b66031" d="M14 80h53l-3 17H17z"/>
+    {[22,33,44,55].map((x,i)=><circle key={x} cx={x} cy="79" r="6" fill={["#5aab43","#ffa61b","#ee4a24","#8fbc30"][i]}/>)}
+    <path stroke="#ffcc80" strokeWidth="3" d="M17 87h48m-47 6h46"/>
+    <path fill="#126558" d="M130 7c-15 0-19 18 0 33 19-15 15-33 0-33"/>
+    <circle cx="130" cy="19" r="5" fill="white"/>
+  </svg>;
+}
+
+function PlanBasket() {
+  return <svg className="shortcut-art" viewBox="0 0 180 110" aria-hidden="true">
+    <ellipse cx="93" cy="97" rx="77" ry="7" fill="#275a81" opacity=".16"/>
+    <g transform="rotate(-8 59 55)">
+      <rect x="15" y="19" width="85" height="72" rx="9" fill="#85aad9"/>
+      <rect x="15" y="15" width="85" height="72" rx="9" fill="#fff"/>
+      <path fill="#3866af" d="M15 36V24q0-9 9-9h67q9 0 9 9v12z"/>
+      <path stroke="#193959" strokeWidth="6" strokeLinecap="round" d="M33 9v13m48-13v13"/>
+      {[47,62,77].map(y=><path key={y} stroke="#ccdef4" strokeWidth="8" strokeDasharray="9 6" d={"M25 "+y+"h59"}/>)}
+      <circle cx="45" cy="61" r="13" fill="#088060"/>
+      <path fill="none" stroke="white" strokeWidth="3" d="M38 60l5 5 9-10"/>
+    </g>
+    <path fill="#24865c" d="M103 68Q68 51 78 23q23 3 25 28 7-32 27-35 8 30-27 52"/>
+    <path fill="#fffefa" stroke="#bbd4dc" strokeWidth="2" d="M113 66V43l6-12V19h16v12l6 12v23z"/>
+    <rect x="117" y="16" width="20" height="8" rx="3" fill="#3974be"/>
+    <path fill="#7bb4e7" d="M114 45h26v15h-26z"/>
+    <circle cx="94" cy="59" r="16" fill="#f55735"/><circle cx="145" cy="58" r="15" fill="#ffb222"/>
+    <path fill="#df7e1a" d="M68 63h98l-8 32H76z"/>
+    <path stroke="#ffd873" strokeWidth="5" strokeLinecap="round" d="M85 73l2 13m13-13 1 13m15-13v13m16-13-1 13m16-13-2 13"/>
+    <rect x="64" y="59" width="106" height="9" rx="4" fill="#ffb732"/>
+  </svg>;
+}
+
 function ProductShelf({ name, children, seeAll }) {
   const rail = useRef(null);
   const [bounds, setBounds] = useState({start:true, end:true});
@@ -1363,11 +1408,11 @@ function Home() {
           </nav>
           <nav className="market-shortcuts" aria-label="More ways to shop">
             <button type="button" onClick={() => jumpToShelf("nearby-stores")}>
-              <SafeImage src="/categories/bakery.webp" alt="" />
-              <span>Nearby stores<small>Restaurants &amp; shops</small></span>
+              <StoreStreet />
+              <span>Nearby stores<small>Food &amp; groceries</small></span>
             </button>
             <button type="button" onClick={() => jumpToShelf("daily-plans")}>
-              <SafeImage src="/categories/dairy.webp" alt="" />
+              <PlanBasket />
               <span>Daily plans<small>Subscriptions</small></span>
             </button>
           </nav>
