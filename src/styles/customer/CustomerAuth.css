@@ -1135,23 +1135,42 @@ body:has(.customer-login-dialog[open]) {overflow:hidden}
 #root .customer-login-dialog .auth-primary-button:disabled {background:#e6ebe7;color:#526259;opacity:1}
 #root .customer-login-dialog.over-shop {width:min(554px,92vw);height:fit-content;max-height:calc(100dvh - 40px);border-radius:20px;box-shadow:0 18px 72px #06170a35}
 #root .customer-login-dialog.over-shop .customer-signin {height:auto;min-height:0}
-.over-shop .signin-cover {display:none}
+
+#root .customer-login-dialog .signin-cover {
+  display:block;height:clamp(125px,22svh,210px);background:#174531;
+}
+#root .customer-login-dialog .signin-cover img {object-position:center 55%}
+#root .customer-login-dialog .signin-cover + .login-panel {
+  margin:-18px auto 0;border-radius:22px 22px 0 0;box-sizing:border-box;
+}
+#root .customer-login-dialog .signin-action {color:#135637}
+#root .customer-login-dialog .auth-primary-button:enabled {
+  background:linear-gradient(110deg,#076137,#168645);box-shadow:0 6px 16px #08633722;
+}
+@media(min-width:840px) {
+  #root .customer-login-dialog:not(.over-shop) .auth-card:has(.signin-cover) {
+    display:grid;grid-template-columns:1fr 1fr;min-height:100dvh;align-items:center;
+  }
+  #root .customer-login-dialog:not(.over-shop) .signin-cover {height:100%;position:relative}
+  #root .customer-login-dialog:not(.over-shop) .signin-cover img {position:absolute;inset:0}
+  #root .customer-login-dialog:not(.over-shop) .signin-cover + .login-panel {margin:auto}
+}
 @media(max-width:839px) {
- #root .customer-login-dialog .auth-container {margin:auto}
- #root .customer-login-dialog .auth-card:has(.signin-cover) {display:flex;flex-direction:column;min-height:100svh}
- #root .customer-login-dialog .signin-cover {
-   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));
-   flex:1 0 clamp(182px,34svh,370px);gap:6px;width:100%;padding:6px;background:#fff;box-sizing:border-box;
- }
- #root .customer-login-dialog .signin-cover > * {min-height:0;min-width:0;border-radius:12px;overflow:hidden;background:#eff6ed}
- #root .customer-login-dialog .signin-cover > :nth-child(2) {grid-area:1/2/3/4}
- #root .customer-login-dialog .signin-cover > :nth-child(4) {grid-area:2/1/4/2}
- #root .customer-login-dialog .signin-cover > :nth-child(6) {grid-area:3/2/4/4}
- #root .customer-login-dialog .login-panel {padding:28px 24px max(18px,env(safe-area-inset-bottom))}
+  #root .customer-login-dialog .login-panel {padding:24px 20px max(18px,env(safe-area-inset-bottom))}
+  #root .customer-login-dialog:not(.over-shop) .signin-cover {height:clamp(155px,31svh,340px)}
 }
 @media(max-height:575px) {
- #root .customer-login-dialog .signin-cover {display:none}
+  #root .customer-login-dialog.over-shop .signin-cover {display:none}
+  #root .customer-login-dialog .signin-cover + .login-panel {margin:auto;padding-top:48px}
 }
+@media(prefers-reduced-motion:no-preference) {
+  #root .customer-login-dialog .login-panel {animation:loginRise .38s ease-out}
+  #root .customer-login-dialog .signin-cover img {animation:loginFocus 3s ease-out}
+  #root .customer-login-dialog .auth-primary-button {transition:transform .18s}
+  #root .customer-login-dialog .auth-primary-button:active {transform:scale(.98)}
+}
+@keyframes loginRise {from {opacity:0;transform:translateY(12px)}}
+@keyframes loginFocus {from {transform:scale(1.075)}}
 
 #root .customer-signin .phone-input-wrapper:focus-within {
   border-color:var(--brand-primary,#16823b);

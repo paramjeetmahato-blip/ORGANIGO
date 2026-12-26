@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
   getToken,
+  getUser,
   saveSession,
   clearSession,
   recoverCustomerUnauthorized,
@@ -98,7 +99,11 @@ function Account() {
     navigate("/login", { state: { from: "/account" }, replace: true });
   }, [navigate]);
 
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    const cached = getToken() && getUser();
+    return cached?.role === "customer" ? cached : null;
+  });
+  const [loadFailed, setLoadFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const location = useLocation();
   const editing = new URLSearchParams(location.search).get("edit") === "profile";
@@ -124,6 +129,7 @@ function Account() {
   const [retry, setRetry] = useState(0);
   const loadProfile = useCallback(async (signal) => {
     const token = getToken();
+    let restoring = false;
     try {
 
       if (!token) {
@@ -132,7 +138,8 @@ function Account() {
       }
 
       const response = await fetch(`${API_URL}/profile`, {
-        signal,
+        signal: AbortSignal.any && AbortSignal.timeout
+          ? AbortSignal.any([signal, AbortSignal.timeout(12000)]) : signal,
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -144,8 +151,11 @@ function Account() {
         const result = await recoverCustomerUnauthorized(token);
         if (signal.aborted) return;
         if (result === "signed-out") goToLogin();
-        else if (result === "restored") setRetry(n => n + 1);
-        else setMessage("Account service temporarily unavailable. Please try again.");
+        else if (result === "restored") {
+          restoring = true;
+          setRetry(n => n + 1);
+        }
+        else setLoadFailed(true);
         return;
       }
 
@@ -161,10 +171,10 @@ function Account() {
       });
 
       saveSession(token, data.user);
-    } catch (error) {
-      if (!signal.aborted && getToken() === token) setMessage(error.message);
+    } catch {
+      if (!signal.aborted && getToken() === token) setLoadFailed(true);
     } finally {
-      if (!signal.aborted) setLoading(false);
+      if (!signal.aborted && !restoring) setLoading(false);
     }
   }, [goToLogin]);
 
@@ -241,7 +251,13 @@ function Account() {
     navigate("/", { replace: true });
   };
 
-  if (loading) {
+  const retryProfile = () => {
+    setLoadFailed(false);
+    setLoading(true);
+    setRetry(n => n + 1);
+  };
+
+  if (loading && !user) {
     return (
       <div className="account-loading">
         <div className="account-loader" />
@@ -255,7 +271,7 @@ function Account() {
       <div className="account-loading">
         <div className="account-error-box">
           <p>{message || "Unable to load your account."}</p>
-          <button type="button" onClick={() => { setLoading(true); setMessage(""); setRetry(n => n + 1); }}>
+          <button type="button" onClick={retryProfile}>
             Try again
           </button>
         </div>
@@ -347,7 +363,13 @@ function Account() {
             </div>
           </div>
 
-            {!editing && (
+            {loading ? (
+              <small role="status">Updating...</small>
+            ) : loadFailed ? (
+              <button type="button" className="account-edit-button" onClick={retryProfile}>
+                Retry profile
+              </button>
+            ) : !editing && (
               <button
                 type="button"
                 className="account-edit-button"
@@ -368,14 +390,14 @@ function Account() {
 
         {!editing && <div className="account-history"><NotificationCentre audience="customer" historyLabel /></div>}
 
-        {(editing || message) && <section className="account-edit-section">
+        {((editing && !loading && !loadFailed) || message) && <section className="account-edit-section">
           {message && (
             <div className="account-message" role="status">
               {message}
             </div>
           )}
 
-          {editing && (
+          {editing && !loading && !loadFailed && (
             <form className="account-profile-form" onSubmit={handleSave}>
 
               <label htmlFor="account-name">Full Name</label>
@@ -436,21 +458,9 @@ function Account() {
           )}
 
         </section>}
-        <nav className="customer-shortcuts" aria-label="Account shortcuts">
-          {menuItems.slice(0,3).map(item => (
-            <Link key={item.link} to={item.link}>
-              <AccountIcon name={item.icon} />
-              <span><strong>{item.title}</strong><small>{item.description}</small></span>
-            </Link>
-          ))}
-        </nav>
-        <section className="account-options-section">
-          <div className="account-section-heading">
-            <h2>More for you</h2>
-          </div>
-
+        <nav aria-label="My account">
           <div className="account-menu-grid">
-            {menuItems.slice(3).map(item => (
+            {menuItems.map(item => (
               <Link
                 key={item.link}
                 to={item.link}
@@ -471,7 +481,7 @@ function Account() {
               </Link>
             ))}
           </div>
-        </section>
+        </nav>
 
         {/* LOGOUT */}
 
@@ -484,10 +494,6 @@ function Account() {
             <AccountIcon name="logout" />
             <span>Logout</span>
           </button>
-
-          <p className="account-logout-note">
-            You can securely sign in again whenever you want.
-          </p>
         </section>
 
       </div>

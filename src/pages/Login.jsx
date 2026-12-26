@@ -6,7 +6,6 @@ import { Link, useNavigate, useLocation } from "react-router-dom";
 import "../styles/customer/CustomerAuth.css";
 
 import TesterAccess from "./TesterAccess";
-import DepartmentPhoto from "../components/DepartmentPhoto";
 
 const API_URL = `${API_BASE_URL}/api/auth`;
 
@@ -408,16 +407,10 @@ function Login({overlay = false}) {
 
           {step === "login" && !owner && !invite && (
             <div className="signin-cover" aria-hidden="true">
-              <DepartmentPhoto collection="cards" name="Kitchen" width={320}/>
-              <DepartmentPhoto collection="login" name="Fresh" width={560} priority/>
-              <img src="/services/grocery.jpg" alt="" />
-              <img src="/services/fresh-cut.jpg" alt="" />
-              <img src="/services/school-tiffin.jpg" alt="" />
-              <img src="/categories/meals.jpg" alt="" />
-              <img src="/services/salads-juices.jpg" alt="" />
+              <img src="/services/table.jpg" alt="" fetchPriority="high" />
             </div>
           )}
-          <div className="login-panel">
+          <div className="login-panel" key={step}>
             <div className="auth-brand"><img src={brand.logo} alt={brand.name}/></div>
 
             {/* =====================================
