@@ -413,6 +413,23 @@ function jumpToShelf(id) {
   document.getElementById(id)?.scrollIntoView({behavior: reduced ? "instant" : "smooth"});
 }
 
+// Animate each card once, when it reaches the viewport. Cards stay readable
+// before hydration and if the browser does not support IntersectionObserver.
+let shelfObserver;
+function revealCard(node) {
+  if (!node || !window.IntersectionObserver ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  shelfObserver ??= new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      shelfObserver.unobserve(entry.target);
+      entry.target.classList.add("card-arrival");
+    }
+  }, {threshold: 0.08});
+  shelfObserver.observe(node);
+  return () => shelfObserver.unobserve(node);
+}
+
 function Home() {
   const [photoIds, setPhotoIds] = useState({});
   const brand = useBrand();
@@ -1020,6 +1037,7 @@ function Home() {
 
     return (
       <article
+        ref={storefront ? revealCard : undefined}
         className="organigo-product-card product-card-v8"
         key={product.id}
       >
@@ -1125,7 +1143,7 @@ function Home() {
                   −
                 </button>
 
-                <span>{quantity}</span>
+                <span key={quantity}>{quantity}</span>
 
                 <button
                   type="button"

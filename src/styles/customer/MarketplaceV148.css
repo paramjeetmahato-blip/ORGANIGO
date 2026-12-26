@@ -913,7 +913,7 @@ button[data-dept="Mart"] .um-card-copy {
     animation:none;
   }
 }
-
+ 
 /* Home shelves share six featured products, grouped in full rows. */
 #root .organigo-home .unified-marketplace {
   max-width: 1380px;
@@ -1226,11 +1226,11 @@ button[data-dept="Mart"] .um-card-copy {
   }
   @keyframes cover-in {from {transform:scale(1.055)} to {transform:scale(1)}}
   .market-cover img,.department-scene {animation:cover-in 1.2s ease-out}
-  .market-guide button,.aisle-picks button,.um-products .product-card-v8 {
+  .market-guide button,.aisle-picks button {
     animation:shelf-in .38s ease-out backwards;
   }
-  .market-guide button:nth-child(2),.um-products .product-card-v8:nth-child(2) {animation-delay:55ms}
-  .market-guide button:nth-child(3),.um-products .product-card-v8:nth-child(3) {animation-delay:110ms}
+  .market-guide button:nth-child(2) {animation-delay:55ms}
+  .market-guide button:nth-child(3) {animation-delay:110ms}
   .market-guide img,.aisle-picks img,.um-products .product-image-box img,.um-products .product-add-button {
     transition:transform .28s ease;
   }
@@ -1260,5 +1260,94 @@ button[data-dept="Mart"] .um-card-copy {
   #root .shop-front[data-shelf] .market-row .organigo-product-grid.listing-grid {
     grid-template-columns:repeat(6,minmax(0,1fr)) !important;
     gap:10px !important;
+  }
+}
+
+
+/* Storefront motion: one-shot entrances and interaction feedback. */
+@media (prefers-reduced-motion:no-preference) {
+  @keyframes shop-arrive {
+    from {opacity:.55;translate:0 17px;scale:.974}
+    to {opacity:1;translate:0 0;scale:1}
+  }
+  @keyframes shop-pop {
+    0% {scale:.82}
+    55% {scale:1.09}
+    100% {scale:1}
+  }
+  @keyframes shop-glint {
+    from {transform:translateX(-160%) skewX(-24deg)}
+    to {transform:translateX(530%) skewX(-24deg)}
+  }
+  @keyframes shop-draw {
+    from {scale:0 1}
+    to {scale:1 1}
+  }
+  .shop-front .card-arrival {
+    animation:shop-arrive .52s cubic-bezier(.18,.72,.23,1) backwards;
+  }
+  .shop-front .card-arrival:nth-child(even) {animation-delay:65ms}
+  @media(min-width:900px) {
+    .shop-front .card-arrival:nth-child(3n) {animation-delay:110ms}
+  }
+  .market-cover h1,.department-copy h1,.shop-front .shop-list-controls h2 {
+    animation:shelf-in .55s ease-out backwards;
+  }
+  .market-cover p,.market-cover button,.market-shortcuts button {
+    animation:shelf-in .5s .16s ease-out backwards;
+  }
+  .market-guide button,.market-cover button,.shop-front .shop-modes a {
+    position:relative;
+    overflow:hidden;
+  }
+  .market-guide button::after,.market-cover button::after {
+    content:"";
+    position:absolute;
+    inset:0 auto 0 0;
+    width:32%;
+    background:linear-gradient(90deg,transparent,#ffffff73,transparent);
+    pointer-events:none;
+    animation:shop-glint 1.1s .42s ease-in-out both;
+  }
+  .market-guide button:nth-child(2)::after {animation-delay:.64s}
+  .market-guide button:nth-child(3)::after {animation-delay:.86s}
+  .shop-front .shop-modes a[aria-current="page"]::after {
+    content:"";
+    position:absolute;
+    inset:auto 25% 3px;
+    height:2px;
+    background:currentColor;
+    border-radius:4px;
+    animation:shop-draw .4s ease-out;
+  }
+  .shop-front .product-quantity-control > span,
+  .shop-front .prep-strip button[aria-pressed="true"],
+  .shop-front .product-image-box > .image-ready {
+    display:inline-block;
+    animation:shop-pop .34s ease-out;
+  }
+  .shop-front .product-image-box > .image-ready {
+    display:block;
+    animation:shop-arrive .38s ease-out;
+  }
+  .shop-front :is(.market-guide button,.market-shortcuts button,.aisle-picks button,.um-categories a,.shop-modes a,.product-quantity-control button,.product-add-button,.market-cover button,.um-heading > a) {
+    transition:scale .18s ease,translate .24s ease,box-shadow .24s ease,background-color .2s ease;
+  }
+  .shop-front :is(.market-guide button,.market-shortcuts button,.aisle-picks button,.um-categories a,.shop-modes a,.product-quantity-control button,.market-cover button,.um-heading > a):active {
+    scale:.955;
+  }
+  @media(hover:hover) and (pointer:fine) {
+    .shop-front :is(.market-guide button,.market-shortcuts button,.aisle-picks button,.um-categories a,.market-cover button,.um-heading > a):hover {
+      translate:0 -3px;
+      box-shadow:0 7px 16px #143c2920;
+    }
+    .shop-front .product-add-button:hover {translate:0 -2px;box-shadow:0 5px 12px #124c3226}
+    .shop-front .product-card-v8:hover .product-image-box img {transform:scale(1.055)}
+  }
+}
+@media(prefers-reduced-motion:reduce) {
+  #root .shop-front :is(.market-guide,.market-cover,.market-shortcuts,.um-products,.aisle-picks,.shop-modes,.department-feature) * {
+    transition:none !important;
+    animation:none !important;
   }
 }
