@@ -1,6 +1,34 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 
 const guides = {
+  Fresh: {
+    intro: "Compare fruit, vegetables and ready-to-cook packs by net weight. Open a pack to choose how you want it prepared.",
+    tips: [
+      ["Whole or cut?", "Choose whole produce for later or select a peeled, sliced or diced pack for your next meal."],
+      ["Compare pack sizes", "Two 250 g packs give you 500 g. Check the preparation and price before comparing them with a whole 500 g pack."]
+    ],
+    question: "Is the cutting fee included?",
+    answer: "Yes. The listed pack price includes its preparation fee. Open the pack to see the fee and any savings for larger quantities."
+  },
+  Kitchen: {
+    intro: "Browse meals, tiffins, snacks and drinks. Compare portions and check the kitchen or restaurant name before ordering.",
+    tips: [
+      ["Choose a portion", "Check the number of pieces or the drink volume beside the price. Open a combo to see what comes with it."],
+      ["Dietary needs", "If ingredient or allergy information is missing, confirm it with the kitchen before ordering."]
+    ],
+    question: "Does ordering a tiffin start a subscription?",
+    answer: "No. A tiffin added to your cart is for this order only."
+  },
+  Mart: {
+    intro: "Compare pantry staples, dairy, snacks and household essentials by pack size and store.",
+    tips: [
+      ["Check the pack", "Compare the same weight or volume across brands. For multipacks, check how many units are included."],
+      ["Review your basket", "Open a listing to check its details and select the quantity you need."]
+    ],
+    question: "Is the price for one piece or the whole pack?",
+    answer: "The price applies to the full pack described in that row. Adding another pack increases the quantity in your cart."
+  },
   "Fruits & Vegetables": {
     intro: "Planning a sabzi, a salad or a fruit bowl? Start with the dish, then compare pack weights before you add anything to your basket.",
     tips: [
@@ -46,9 +74,22 @@ const guides = {
 const rupees = new Intl.NumberFormat("en-IN", {style:"currency",currency:"INR",minimumFractionDigits:0,maximumFractionDigits:2});
 export default function CatalogGuide({ title, products, options }) {
   const guide = guides[title];
+  const [query, setQuery] = useState("");
+  const terms = query.trim().toLowerCase().split(/\s+/);
+  const rows = products.flatMap(item => {
+    const packs = item.packs?.length ? item.packs.filter(p => p.stock > 0) : [null];
+    return packs.map(pack => ({
+      item, pack, unit: pack?.unit || item.quantity || item.unit,
+      price: pack?.price ?? item.price
+    }));
+  });
+  const matches = rows.filter(({item, unit}) => {
+    const text = [item.name, item.brand, item.storeName, unit].join(" ").toLowerCase();
+    return terms.every(term => text.includes(term));
+  });
   return <section className="catalog-guide" aria-label="Buying guide">
     <div>
-      <h2>Buy {title} online</h2>
+      <h2>{{Fresh:"Choosing fresh produce", Kitchen:"Ordering from the kitchen", Mart:"Shopping for essentials"}[title] || "Buy " + title + " online"}</h2>
       <p>{guide?.intro || "Compare the available packs, prices and stores for your delivery address. Open a product to check its details before adding it to your cart."}</p>
       {guide && <><h3>How to choose</h3>
         {guide.tips.map(([label, text]) => <p key={label}><strong>{label}</strong> {text}</p>)}</>}
@@ -58,14 +99,29 @@ export default function CatalogGuide({ title, products, options }) {
       <details><summary>Why does availability change?</summary><p>Products depend on your delivery location and the stock available at nearby stores. Select your address to see what you can order.</p></details>
       <details><summary>Where can I check the final total?</summary><p>Review your cart for quantities, item prices and any additional charges before placing your order.</p></details>
     </div>
-    {products.length > 0 && <div className="catalog-rates">
+    {rows.length > 0 && <div className="catalog-rates" id="catalog-prices" tabIndex={-1}>
       <h3>{title} price list</h3>
-      <p>Showing in-stock items for the current selection.</p>
-      <table><thead><tr><th>Item and pack</th><th>Price</th></tr></thead>
-        <tbody>{products.map(item => <tr key={item.id}><td><Link to={"/product/"+item.id} state={{product:item}}>{item.name}</Link>
-          <small>{[item.quantity,item.storeName].filter(Boolean).join(" · ")}</small></td>
-          <td>{rupees.format(item.price)}</td></tr>)}</tbody>
-      </table>
+      <p>Choose a pack to see product details and offers.</p>
+      <input type="search" aria-label="Search the price list" placeholder="Search by product, pack or store"
+        value={query} onChange={event => setQuery(event.target.value)} />
+      <small role="status">{matches.length} of {rows.length} options</small>
+      <div className="rate-scroll" tabIndex={0} role="region" aria-label={title + " prices"}>
+        <table aria-label={title + " price list"}>
+          <thead><tr><th scope="col">Product &amp; pack</th><th scope="col">Price</th></tr></thead>
+          <tbody>{matches.map(({item,pack,unit,price}) => {
+            const seller = item.requestedStoreId;
+            return <tr key={[item.id, seller, pack?.id].join(":")}>
+              <td><Link to={"/product/" + item.id + (seller ? "?seller=" + encodeURIComponent(seller) : "")}
+                state={{product:item, packId:pack?.id}}>
+                {item.name}
+                <small>{[unit,item.storeName].filter(Boolean).join(" \u00b7 ")}</small>
+              </Link></td>
+              <td>{rupees.format(price)}</td>
+            </tr>;
+          })}</tbody>
+        </table>
+      </div>
+      {!matches.length && <button type="button" onClick={() => setQuery("")}>No matches. Show all packs</button>}
     </div>}
   </section>;
 }

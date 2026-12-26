@@ -206,3 +206,57 @@
 @media (min-width:540px) and (max-width:767px) {
   .shop-front .catalog-shelf .organigo-product-grid[data-size] {grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+
+#root .shop-front .shelf-tools {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.shelf-tools button,.catalog-rates button {
+  border:1px solid #c6d9cd;
+  padding:0 11px;
+  border-radius:12px;
+  background:white;
+  color:var(--ink,#195d34);
+  min-height:40px;
+  font:inherit;
+  font-size:13px;
+  font-weight:650;
+  cursor:pointer;
+}
+#root .shop-front .catalog-guide {
+  width:100%;
+  box-sizing:border-box;
+  margin:22px auto;
+  background:white;
+  border:1px solid #dfe9e1;
+  border-radius:18px;
+  align-items:start;
+}
+.catalog-guide > div {min-width:0}
+.catalog-rates {scroll-margin-top:120px}
+.catalog-rates input {
+  box-sizing:border-box;
+  width:100%;
+  padding:11px 12px;
+  border:1px solid #cbdcd1;
+  border-radius:10px;
+  font-size:16px;
+  background:white;
+  color:#173927;
+}
+.catalog-rates > small {margin:7px 0 10px}
+.rate-scroll {max-height:min(58svh,540px);overflow:auto;border:1px solid #e1eae2;border-radius:12px}
+.rate-scroll th {position:sticky;top:0;background:var(--wash,#eff6ef)}
+.rate-scroll td:first-child {padding:0;overflow-wrap:anywhere}
+.rate-scroll a {display:block;padding:11px 10px;text-decoration:none}
+.rate-scroll tr:hover {background:#f7faf7}
+.rate-scroll small {font-weight:400;line-height:1.4}
+@media(max-width:760px) {
+  #root .shop-front .catalog-guide {grid-template-columns:minmax(0,1fr);gap:20px;padding:16px 12px}
+  .catalog-guide .catalog-rates {grid-row:1}
+  #root .shop-front[data-shelf] .shop-list-controls .shelf-tools {gap:5px}
+  #root .shop-front[data-shelf] .shelf-tools .shop-sort {width:85px}
+  .shelf-tools button {font-size:12px;padding:0 8px}
+}

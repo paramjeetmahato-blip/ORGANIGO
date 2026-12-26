@@ -1725,7 +1725,13 @@ function Home() {
             <div className="shop-list-controls">
               <div><h2>{mode === "Kitchen" ? "Meals, salads & juices" : mode === "Fresh" ? "Fresh picks" : "Groceries & essentials"}</h2>
                 <small aria-live="polite">{filteredProducts.length} in stock</small></div>
-              {sortControl}
+              <div className="shelf-tools">
+                <button type="button" onClick={() => {
+                  jumpToShelf("catalog-prices");
+                  document.getElementById("catalog-prices")?.focus({preventScroll:true});
+                }}>Price list &darr;</button>
+                {sortControl}
+              </div>
             </div>}
           {loading ? (
             <section className="organigo-products-section">
@@ -1873,7 +1879,13 @@ function Home() {
 
         </div>
 
-        {browsingMenu && !loading && !error && <CatalogGuide title={menuTitle} products={filteredProducts} options={subcategories} />}
+        {(overview || browsingMenu) && !loading && !error && (
+          <CatalogGuide key={location.pathname + location.search}
+            title={overview ? mode : menuTitle}
+            products={filteredProducts}
+            options={overview ? [] : subcategories}
+          />
+        )}
         {/* ORGANIGO BENEFITS */}
 
         {!storefront && <section className="organigo-benefits">
