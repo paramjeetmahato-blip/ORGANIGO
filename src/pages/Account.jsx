@@ -1,5 +1,4 @@
 import NotificationCentre from "../components/notifications/NotificationCentre";
-import {useBrand} from "../branding/brand";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
@@ -51,12 +50,6 @@ const iconPaths = {
       <path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3" />
     </>
   ),
-  about: (
-    <>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 11v5m0-8h.01" />
-    </>
-  ),
   arrow: <path d="m9 18 6-6-6-6" />,
   phone: (
     <path d="M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm4 15h2" />
@@ -93,7 +86,6 @@ function AccountIcon({ name, className = "" }) {
 }
 
 function Account() {
-  const brand = useBrand();
   const navigate = useNavigate();
   const goToLogin = useCallback(() => {
     navigate("/login", { state: { from: "/account" }, replace: true });
@@ -317,12 +309,6 @@ function Account() {
       title: "Account & Privacy",
       description: "Manage your account privacy",
       link: "/account/privacy",
-    },
-    {
-      icon: "about",
-      title: "About "+brand.name,
-      description: "Company details and policies",
-      link: "/account/about",
     },
   ];
 

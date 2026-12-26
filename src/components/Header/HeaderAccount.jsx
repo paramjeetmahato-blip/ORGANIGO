@@ -28,11 +28,6 @@ const menuItems = [
     path: "/account/privacy", hint: "Manage your personal data",
     icon: <><rect x="5" y="10" width="14" height="11" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /><path d="m10 15 1.5 1.5L14 14" /></>,
   },
-  {
-    title: "About ORGANIGO",
-    path: "/account/about", hint: "Services and company information",
-    icon: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5m0-9h.01" /></>,
-  },
 ];
 
 function HeaderAccount({

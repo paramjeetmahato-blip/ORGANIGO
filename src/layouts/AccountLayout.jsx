@@ -13,7 +13,6 @@ const menuItems = [
   { label: "Offers & Coupons", path: "/account/offers", icon: "offers" },
   { label: "Help & Support", path: "/account/support", icon: "support" },
   { label: "Account & Privacy", path: "/account/privacy", icon: "privacy" },
-  { label: "About ORGANIGO", path: "/account/about", icon: "about" },
 ];
 
 const icons = {
@@ -22,7 +21,6 @@ const icons = {
   offers: <><path d="M20 13 13 20 3 10V3h7l10 10Z" /><circle cx="7.5" cy="7.5" r="1" /></>,
   support: <><path d="M4 13v-2a8 8 0 0 1 16 0v2" /><rect x="3" y="12" width="4" height="7" rx="2" /><rect x="17" y="12" width="4" height="7" rx="2" /></>,
   privacy: <><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 1 1 8 0v3" /></>,
-  about: <><circle cx="12" cy="12" r="9" /><path d="M12 11v5m0-8h.01" /></>,
 };
 
 function SidebarIcon({ name }) {
