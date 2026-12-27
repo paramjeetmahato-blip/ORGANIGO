@@ -261,3 +261,33 @@ test("A published seller cannot resell a branch-owned product via a mismatched p
   t.mock.method(commerce,"delivery",async()=>({isDeliveryActive:true,hubLatitude:10,hubLongitude:70,deliveryRadiusKm:1}));
   assert.deepEqual(await market.catalog([{_id:"sku",catalogBranch:"owner"}],{},point),[]);
 });
+
+test("Preview cart uses the catalogue branch but never grants checkout without an address",async t=>{
+  const id="a".repeat(24), branchId="b".repeat(24), organizationId="c".repeat(24);
+  const location={latitude:22.55,longitude:85.8};
+  const product={_id:id,name:"Banana (half dozen)",stock:0,price:40};
+  const shop={scope:"CHAIBASA_MAIN"};
+  const line={productId:id,quantity:1};
+  const key={branchId,organizationId,productId:id};
+  function rows(model,values){
+    t.mock.method(require("../models/"+model),"find",()=>({
+      select(){return this;},session(){return this;},lean:async()=>values
+    }));
+  }
+  rows("Branch",[{_id:branchId,organizationId,location,deliveryRadiusKm:5}]);
+  rows("Organization",[{_id:organizationId}]);
+  rows("Inventory",[{...key,stockUnit:"PIECE",quantityOnHand:2}]);
+  rows("StorePrice",[{...key,sellingPaise:4000,mrpPaise:4000}]);
+  t.mock.method(require("../config/freshPacks"),"products",async()=>[product]);
+  t.mock.method(commerce,"delivery",async()=>({
+    hubLatitude:location.latitude,hubLongitude:location.longitude,isDeliveryActive:true,deliveryRadiusKm:5
+  }));
+  const [listing]=await market.catalog([product],shop,location);
+  const [item]=await market.cartLines([line],shop,null);
+  assert.equal(item.available,true);
+  assert.equal(item.stock,2);
+  assert.equal(item.storeId,listing.storeId);
+  assert.equal((await market.cartLines([{...line,quantity:3}],shop,null))[0].available,false);
+  assert.equal((await market.cartLines([line],shop,{latitude:23,longitude:85}))[0].available,false);
+  await assert.rejects(market.quote([line],shop,null),/valid delivery location/);
+});

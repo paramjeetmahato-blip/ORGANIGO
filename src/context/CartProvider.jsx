@@ -1,5 +1,5 @@
 import { withQuantity } from "../utils/packQuote.mjs";
-import { deliveryHeaders } from "../utils/deliveryZones";
+import { catalogHeaders } from "../utils/deliveryZones";
 import { useEffect, useState, useRef } from "react";
 import API from "../services/api";
 import { catalogEvent, catalogKey } from "../utils/storeCatalog";
@@ -110,7 +110,7 @@ export function CartProvider({ children }) {
         token===(getUser()?.role==="customer"?getToken():null);
       const request=async body=>{
         const response=await fetch(API+"/api/commerce/cart",{
-          method:body?"PUT":"GET",headers:{...deliveryHeaders(),Authorization:"Bearer "+token,"Content-Type":"application/json"},
+          method:body?"PUT":"GET",headers:{...catalogHeaders(),Authorization:"Bearer "+token,"Content-Type":"application/json"},
           body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(18000)
         });
         const result=await response.json();

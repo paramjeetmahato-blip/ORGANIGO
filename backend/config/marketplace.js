@@ -270,6 +270,11 @@ async function selectedLegacy(items,shop,point,session) {
   });
 }
 async function cartLines(items,shop,point) {
+  // Match the Chaibasa preview catalogue. Quotes still require a real address.
+  if (items.length && point == null) {
+    const settings=await commerce.delivery(shop);
+    point={latitude:settings.hubLatitude,longitude:settings.hubLongitude};
+  }
   return (await selected(items,shop,point,null)) ?? commerce.lines(items,shop,null,false);
 }
 
