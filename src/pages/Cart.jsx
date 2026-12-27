@@ -512,33 +512,6 @@ function Cart({ drawer = false }) {
   </>;
 
   /* =========================================
-     SHARE CART
-  ========================================= */
-
-  const handleShare = async () => {
-    const shareData = {
-      title: brand.name+" Cart",
-      text: `My ${brand.name} cart has ${itemCount} items worth ${formatPrice(subtotal)}.`,
-      url: window.location.href,
-    };
-
-    try {
-      if (navigator.share) {
-        await navigator.share(shareData);
-      } else if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(shareData.text);
-        window.alert("Cart details copied!");
-      } else {
-        window.alert(shareData.text);
-      }
-    } catch (error) {
-      if (error.name !== "AbortError") {
-        console.error(error);
-      }
-    }
-  };
-
-  /* =========================================
      TIP SELECTION
   ========================================= */
 
@@ -1459,16 +1432,6 @@ function Cart({ drawer = false }) {
               : "Payment"}
           </h1>
 
-          {checkoutStep === "cart" && (
-            <button
-              type="button"
-              className="cart-share-button"
-              onClick={handleShare}
-            >
-              <span><ShopIcon name="share"/></span>
-              Share
-            </button>
-          )}
         </header>
         {recoveryPanel}
         <ol className="basket-progress" aria-label="Checkout progress">
@@ -1488,10 +1451,10 @@ function Cart({ drawer = false }) {
             <section className="cart-main-column">
 
               <div className="cart-delivery-card">
-                <img src={brand.logo} alt={brand.name} width="88"/>
+
 
                 <div className="cart-delivery-copy">
-                  <strong>{quote?.store?.name || "Your delivery"}</strong>
+                  <strong>{split ? "Your deliveries" : quote?.store?.name || cartItems[0]?.storeName || "Your items"}</strong>
 
                   <span>
                     {itemCount}{" "}
@@ -1500,7 +1463,7 @@ function Cart({ drawer = false }) {
                 </div>
 
                 <span className="cart-delivery-tag">
-                  {charges ? quote.distance.toFixed(1)+" km" : brand.name}
+                  {charges && !split && Number.isFinite(quote.distance) ? quote.distance.toFixed(1)+" km" : null}
                 </span>
               </div>
 
@@ -1541,7 +1504,7 @@ function Cart({ drawer = false }) {
                     <div className="cart-product-details">
                       <h2>{item.name}</h2>
 
-                      {item.storeName && (
+                      {split && item.storeName && (
                         <div className="cart-seller-label">
                           {item.storeName}
                         </div>
@@ -1552,32 +1515,19 @@ function Cart({ drawer = false }) {
                       </p>
 
                       <strong className="cart-product-price">
-                        {formatPrice(item.price)}
+                        {formatPrice(item.price * item.quantity)}
+                        {item.quantity > 1 && <small> · {formatPrice(item.price)} each</small>}
                         {item.bulkSavingPaise>0 && <small> · Bulk saving {formatPrice(item.bulkSavingPaise*item.quantity/100)}</small>}
                       </strong>
 
-                      <span className="cart-item-line-total" hidden={item.quantity===1}>
-                        Item total:{" "}
-                        {formatPrice(
-                          Number(item.price) *
-                          Number(item.quantity)
-                        )}
-                      </span>
-
-                      <button
-                        type="button"
-                        className="cart-remove-button"
-                        onClick={() => removeFromCart(identity)}
-                      >
-                        Remove
-                      </button>
                     </div>
 
                     <div className="cart-quantity-control">
                       <button
                         type="button"
-                        onClick={() => decreaseQuantity(identity)}
-                        aria-label="Decrease quantity"
+                        onClick={() => item.quantity === 1 ? removeFromCart(identity) : decreaseQuantity(identity)}
+                        aria-label={(item.quantity === 1 ? "Remove " : "Decrease quantity of ") + item.name}
+
                       >
                         −
                       </button>
@@ -1588,7 +1538,7 @@ function Cart({ drawer = false }) {
                         type="button"
                         disabled={item.stock!=null && item.quantity>=item.stock}
                         onClick={() => increaseQuantity(identity)}
-                        aria-label="Increase quantity"
+                        aria-label={"Increase quantity of " + item.name}
                       >
                         +
                       </button>
@@ -1600,12 +1550,15 @@ function Cart({ drawer = false }) {
 
               </section>
             <section className="cart-side-column">
-              {!split && quote?.groups?.[0]?.charges && <OfferSummary bill={quote.groups[0].charges} coupon={coupon}/>}
-              <label className="cart-coupon">Have a coupon?
+
+              <details className="cart-fold">
+                <summary>Offers &amp; coupons <strong>{coupon}</strong></summary>
+                {!split && quote?.groups?.[0]?.charges && <OfferSummary bill={quote.groups[0].charges} coupon={coupon}/>}
+                <label className="cart-coupon">Coupon code
                 <input maxLength={24} autoComplete="off" placeholder="Enter coupon code" value={coupon} onChange={e=>setCoupon(e.target.value.trim().toUpperCase())}/>
                 <small>Eligible savings appear in your bill automatically.</small>
               </label>
-
+              </details>
               <section className="cart-bill-card">
                 <h2>Bill details</h2>
 
@@ -1622,26 +1575,17 @@ function Cart({ drawer = false }) {
                   <strong>{formatPrice(payableTotal)}</strong>
                 </div>
 
-                <p className="cart-bill-note">
-                  Final order amount is calculated by the server.
-                </p>
               </section>
 
-              {/* DONATION */}
+              <details className="cart-fold">
+                <summary>Rider tip &amp; donation <strong>{tipAmount + donationAmount > 0 ? formatPrice(tipAmount + donationAmount) : "Optional"}</strong></summary>
 
               <section className="cart-donation-card">
                 <div className="cart-donation-icon">
                   <ShopIcon name="heart"/>
                 </div>
 
-                <div className="cart-donation-copy">
-                  <strong>Feed a Cow & Buffalo</strong>
-
-                  <p>
-                    Support animal feeding with fresh fodder
-                    and nutritious food.
-                  </p>
-                </div>
+                <div className="cart-donation-copy"><strong>Donate for animal feed</strong></div>
 
                 <strong className="cart-donation-amount">
                   ₹1
@@ -1661,10 +1605,6 @@ function Cart({ drawer = false }) {
 
               <section className="cart-tip-card">
                 <h2>Tip your delivery partner</h2>
-
-                <p>
-                  Your kindness means a lot to your delivery partner.
-                </p>
 
                 <div className="cart-tip-options">
                   {[20, 30, 50].map((amount) => (
@@ -1711,7 +1651,7 @@ function Cart({ drawer = false }) {
                   </label>
                 )}
               </section>
-
+              </details>
               <details className="cart-policy-card">
                 <summary>Cancellation Policy</summary>
 

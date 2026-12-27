@@ -1908,7 +1908,7 @@ router.patch(
         updatedAt: new Date(),
       });
 
-      const result = await Order.updateOne(
+      const saveStatus = session => Order.updateOne(
         {
           _id: order._id,
           riderId: req.user.userId,
@@ -1945,8 +1945,18 @@ router.patch(
             }
           }
         },
-        { runValidators: true }
+        { runValidators: true, session }
       );
+
+      const result = status === "Delivered"
+        ? await mongoose.connection.transaction(async session => {
+            const updated = await saveStatus(session);
+            if (updated.modifiedCount === 1) {
+              await require("../services/riderFinance").creditDelivery(order, req.user.userId, actionTime, session);
+            }
+            return updated;
+          })
+        : await saveStatus(null);
 
       if (result.modifiedCount !== 1) {
         return res.status(409).json({

@@ -1358,13 +1358,26 @@ function Home() {
             </div>
             <SafeImage src={marketplaceImages.Hero} alt="" lazy={false} />
           </section>
-          <nav className="market-guide" aria-label="Marketplace departments">
-            {modes.map(m => (
-              <button type="button" key={m.name} data-dept={m.name} onClick={() => jumpToShelf("um-"+m.name)}>
-                <SafeImage src={marketplaceImages[m.name]} alt="" lazy={false} />
-                <span><strong>{m.name}</strong><small>{{Fresh:"Fruit & veg",Kitchen:"Our menu",Mart:"Groceries"}[m.name]}</small></span>
-              </button>
-            ))}
+          <nav className="shop-windows" aria-label="Marketplace departments">
+            {modes.map(m => {
+              const [action, description, fallback] = {
+                Fresh: ["Shop Fresh", "Fruit & veg", "vegetables.webp"],
+                Kitchen: ["Order Food", "Local restaurants", "meals.jpg"],
+                Mart: ["Shop Groceries", "Daily essentials", "snacks.webp"]
+              }[m.name];
+              const backup = "/categories/" + fallback;
+              const photos = [...new Set(marketplaceProducts.filter(p => p.shelf === m.name)
+                .map(p => p.image).filter(Boolean))].slice(0,6);
+              return <Link key={m.name} to={m.to} data-dept={m.name}>
+                <div className="window-photos" aria-hidden="true">
+                  {photos.length >= 6 ? photos.map(src =>
+                    <SafeImage key={src} src={src} extras={[backup]} alt="" lazy={false} preset="thumbnail"/>
+                  ) : <SafeImage src={backup} alt="" lazy={false}/>}
+                </div>
+                <b>{action}</b>
+                <div className="window-caption"><strong>{m.name}</strong><small>{description}</small></div>
+              </Link>;
+            })}
           </nav>
           <nav className="market-shortcuts" aria-label="More ways to shop">
             <button type="button" aria-controls="nearby-stores" aria-expanded={panel === "stores"} onClick={() => togglePanel("stores")}>

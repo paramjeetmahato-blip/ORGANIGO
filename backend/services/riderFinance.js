@@ -252,7 +252,31 @@ async function requestWithdrawal(profile, input) {
   return result;
 }
 
+// Called only after the assigned rider wins the guarded delivery update.
+async function creditDelivery(order, actorId, verifiedAt, session) {
+  check(session?.inTransaction() && actorId && String(order.riderId) === String(actorId),
+    "Invalid delivery credit.", 409);
+  const { organizationId, branchId } = order.store;
+  const scope = { riderId: order.riderId, organizationId, branchId };
+  const { rates, revision } = await getRates(scope, session);
+  const distanceMeters = Math.round((order.deliveryDistance ?? 0) * 1000);
+  const tipPaise = order.charges?.tip ?? 0;
+  check(Number.isSafeInteger(tipPaise) && tipPaise >= 0 && tipPaise <= Math.round(order.total * 100),
+    "Invalid order tip.", 409);
+  const amounts = require("../config/riderEarnings").calculateEarnings({ distanceMeters, tipPaise, rates });
+  // The unique orderId index is a second guard against duplicate credits.
+  await Earning.create([{
+    ...scope, ...amounts, orderId: order._id, distanceMeters,
+    rateRevision: revision, verifiedBy: actorId, verifiedAt
+  }], { session });
+  const wallet = await Wallet.findOne(scope).session(session) || new Wallet(scope);
+  wallet.totalEarnedPaise += amounts.totalPaise;
+  wallet.availablePaise += amounts.totalPaise;
+  await wallet.save({ session });
+}
+
 module.exports = {
+  creditDelivery,
   getRates,
   getSummary,
   walletScope,

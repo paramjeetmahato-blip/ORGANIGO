@@ -189,6 +189,10 @@ export default function RiderEarnings({
           <div className="rf-row" key={item._id}>
             <div>
               <b>Delivery earning</b>
+              <small style={{display:"block"}}>
+                Base {money(item.basePaise)} · Distance {money(item.distancePaise)} · Tip {money(item.tipPaise)}
+                {item.incentivePaise > 0 && <> · Bonus {money(item.incentivePaise)}</>}
+              </small>
               <small>
                 {new Date(item.verifiedAt).toLocaleDateString("en-IN")}
               </small>

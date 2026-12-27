@@ -1592,17 +1592,6 @@ button[data-dept="Mart"] .um-card-copy {
 }
 
 /* Department photos and service links have separate visual hierarchies. */
-#root .marketplace-premium .market-guide {
-  gap:clamp(7px,1vw,16px);margin:8px 0 14px;
-}
-#root .marketplace-premium .market-guide button[data-dept] {
-  --tone:#00834c;background:white;border:1px solid #e3ebe7;box-shadow:0 4px 12px #15332b0b;
-  color:var(--tone);isolation:isolate;
-}
-#root .marketplace-premium .market-guide button[data-dept=Kitchen] {--tone:#cf490f}
-#root .marketplace-premium .market-guide button[data-dept=Mart] {--tone:#394acb}
-#root .marketplace-premium .market-guide button[data-dept] img {mix-blend-mode:normal}
-#root .marketplace-premium .market-guide button small {color:#4f5c57}
 #root .marketplace-premium .market-shortcuts {gap:14px;margin:0 0 20px}
 #root .marketplace-premium .market-shortcuts button {
   --tone:#ad3b66;position:relative;display:flex;align-items:center;justify-content:flex-start;
@@ -1626,19 +1615,6 @@ button[data-dept="Mart"] .um-card-copy {
 #root .marketplace-premium .shelf-word {display:inline-block;white-space:pre}
 #root .marketplace-premium .shelf-word:last-child {color:var(--ink,#096742)}
 @media(max-width:760px) {
-  #root .marketplace-premium .market-guide button[data-dept] {
-    display:flex;flex-direction:row;align-items:center;justify-content:center;gap:5px;
-    padding:5px 1px;min-height:52px;height:auto;min-width:0;border-radius:14px;
-    border-bottom:3px solid var(--tone);
-  }
-  #root .marketplace-premium .market-guide button img {
-    order:0;width:clamp(27px,9vw,44px);height:auto;aspect-ratio:1;border-radius:50%;
-    object-fit:cover;object-position:30% 70%;mask-image:none;
-  }
-  #root .marketplace-premium .market-guide span {padding:0}
-  #root .marketplace-premium .market-guide strong {font:750 clamp(12px,3.55vw,16px)/1.1 system-ui}
-  #root .marketplace-premium .market-guide small,
-  #root .marketplace-premium .market-guide button span::after,
   #root .marketplace-premium .market-shortcuts button img.shortcut-art {display:none}
   #root .marketplace-premium .market-shortcuts {
     gap:0;border-block:1px solid #e4ebe8;padding:4px 0;margin:0 0 12px;
@@ -1659,9 +1635,6 @@ button[data-dept="Mart"] .um-card-copy {
   #root .marketplace-premium .um-section {padding:4px 0 0!important}
 }
 @media(prefers-reduced-motion:no-preference) {
-  #root .marketplace-premium .market-guide button img {animation:photoTurn .72s ease-out both}
-  #root .marketplace-premium .market-guide button:nth-child(2) img {animation-delay:.12s}
-  #root .marketplace-premium .market-guide button:nth-child(3) img {animation-delay:.24s}
   #root .marketplace-premium .market-shortcuts button::after {transition:transform .25s}
   #root .marketplace-premium .market-shortcuts button[aria-expanded=true] .service-symbol {animation:photoTurn .5s ease-out}
   #root .marketplace-premium :is(.market-nearby,.market-plans):not([hidden]) {animation:serviceOpen .32s ease-out}
@@ -1681,3 +1654,31 @@ button[data-dept="Mart"] .um-card-copy {
 @keyframes photoTurn {from {scale:.8;rotate:-12deg} 65% {scale:1.05;rotate:3deg} to {scale:1;rotate:0deg}}
 @keyframes wordRise {from {opacity:.3;translate:0 6px;clip-path:inset(0 0 60%)} to {clip-path:inset(0)}}
 @keyframes serviceOpen {from {opacity:.4;translate:0 -8px;clip-path:inset(0 0 40%)} to {clip-path:inset(0)}}
+
+.shop-windows {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1vw,14px);margin:7px 0 12px}
+.shop-windows a {
+  --glass:#075839df;position:relative;isolation:isolate;overflow:hidden;border-radius:15px;
+  height:clamp(98px,26vw,122px);background:#fff;color:white;text-decoration:none;
+  box-shadow:0 2px 8px #102a2112,0 0 0 1px #18352412;
+}
+.shop-windows a[data-dept=Kitchen] {--glass:#973305e0}
+.shop-windows a[data-dept=Mart] {--glass:#183e8cda}
+.window-photos {position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,minmax(0,1fr));z-index:-1}
+.shop-windows .window-photos img {width:100%;height:100%;object-fit:cover;min-width:0;mix-blend-mode:normal}
+.window-photos > :only-child {grid-area:1/1/-1/-1}
+.shop-windows b {position:absolute;right:5px;top:6px;background:#fffffff2;color:#172a24;padding:4px 6px;border-radius:20px;font:700 clamp(9px,2.5vw,13px)/1.2 system-ui;box-shadow:0 1px 6px #16281620}
+.shop-windows b::after {content:" ↗"}
+.window-caption {position:absolute;inset:auto 4px 4px;padding:5px 7px;border-radius:11px;background:linear-gradient(110deg,var(--glass) 40%,#121d2647),#0002;backdrop-filter:blur(9px);border:1px solid #ffffff66}
+.window-caption strong,.window-caption small {display:block;color:white;font:750 clamp(15px,4vw,23px)/1.12 system-ui;letter-spacing:-.03em}
+.window-caption small {font:500 clamp(9px,2.5vw,13px)/1.3 system-ui;letter-spacing:-.025em;margin-top:2px}
+@media(max-width:350px){.window-caption small{display:none}.shop-windows b::after{content:none}}
+@media(min-width:761px){.window-caption{inset:auto auto 7px 7px;padding:8px 14px;min-width:47%}.shop-windows a{height:142px}.shop-windows b{right:9px;top:9px;padding:6px 10px}.shop-windows .window-photos img{object-fit:contain}}
+@media(prefers-reduced-motion:no-preference){
+  .shop-windows a:nth-child(2){--delay:.12s}
+  .shop-windows a:nth-child(3){--delay:.24s}
+  .shop-windows .window-photos {animation:photoTurn .7s var(--delay,0s) backwards;transition:scale .36s}
+  .shop-windows .window-caption strong {animation:wordRise .5s var(--delay,0s) backwards}
+  .shop-windows :is(a:hover,a:focus-visible,a:active) .window-photos {scale:1.09}
+  #root .shop-front article .product-image-box img {transition:transform .35s}
+  #root .shop-front article:is(:hover,:active,:focus-within) .product-image-box img {transform:scale(1.055) rotate(-2deg)}
+}
