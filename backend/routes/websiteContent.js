@@ -571,17 +571,30 @@ router.post(
         ? process.env.CMS_IMAGE_UPLOAD_PRESET
         : process.env.CMS_VIDEO_UPLOAD_PRESET;
 
-      if (!preset) {
-        return res.status(503).json({
-          success: false,
-          message: "CMS upload preset is not configured."
-        });
+      const formats = type === "image" ? ["jpg","jpeg","png","webp"] : ["mp4","webm"];
+      let signedPreset = preset;
+      if (!signedPreset) {
+        // Provision only our dedicated signed presets. Never modify a shared preset.
+        signedPreset = "organigo_cms_" + type + "_v1";
+        let existing;
+        try {
+          existing = await cmsCloudinary.api.upload_preset(signedPreset);
+        } catch (error) {
+          if ((error?.error?.http_code ?? error?.http_code) !== 404) throw error;
+          await cmsCloudinary.api.create_upload_preset({
+            name: signedPreset, unsigned: false, overwrite: false, allowed_formats: formats
+          });
+        }
+        if (existing && existing.unsigned !== false) {
+          return res.status(503).json({success:false,message:"A signed CMS upload preset is required."});
+        }
       }
 
       const params = {
         timestamp: Math.floor(Date.now() / 1000),
         public_id: "organigo/website/" + type + "/" + randomUUID(),
-        upload_preset: preset,
+        upload_preset: signedPreset,
+        allowed_formats: formats.join(","),
         overwrite: false
       };
 
