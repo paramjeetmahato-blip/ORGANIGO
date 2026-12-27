@@ -20,6 +20,8 @@ const ALLOWED_PAGES = new Set([
   "footer"
 ]);
 
+export const isInfoPage = slug => ALLOWED_PAGES.has(slug) && slug !== "footer";
+
 export async function getPublishedWebsiteContent(
   slug,
   signal

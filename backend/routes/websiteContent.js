@@ -62,6 +62,7 @@ const {
   verifyContentMedia
 } = require("../utils/websiteMediaSecurity");
 
+const { pages: defaults, publicPage } = require("../config/websiteDefaults");
 const router = express.Router();
 
 router.use((req,res,next)=>{
@@ -163,7 +164,8 @@ router.get("/admin/:slug",checkSlug,async(req,res)=>{
 
     res.json({
       success:true,
-      content:content||null
+      content:content||null,
+      template:content ? null : defaults[req.params.slug]
     });
   }catch(error){
     handleError(res,error);
@@ -333,6 +335,10 @@ router.post(
             );
           }
 
+          if (!["footer", "licenses"].includes(record.slug) &&
+              !content.sections.some(section => section.enabled)) {
+            throw cmsError(400, "Include at least one visible section.");
+          }
           record.published = content;
           record.version += 1;
           record.publishedAt = new Date();
@@ -616,20 +622,15 @@ router.get("/:slug",checkSlug,async(req,res)=>{
     .select("slug published version publishedAt -_id")
     .lean();
 
-    if(!record?.published){
-      return res.status(404).json({
-        success:false,
-        message:"Published content not available."
-      });
+    const { slug, title, sections, version, publishedAt } = publicPage(req.params.slug, record);
+    const content = { title, sections };
+    if (slug === "footer") {
+      const titles = await WebsiteContent.find({ publishedAt: { $ne:null } })
+        .select("slug published.title -_id").lean();
+      content.titles = Object.fromEntries(titles.filter(p => p.published?.title)
+        .map(p => [p.slug, p.published.title]));
     }
-
-    res.json({
-      success:true,
-      slug:record.slug,
-      content:{...record.published, sections:record.published.sections.filter(section=>section.enabled!==false)},
-      version:record.version,
-      publishedAt:record.publishedAt
-    });
+    res.json({success:true, slug, content, version, publishedAt});
 
   }catch(error){
     handleError(res,error);

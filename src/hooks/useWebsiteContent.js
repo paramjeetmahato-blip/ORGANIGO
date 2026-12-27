@@ -4,6 +4,7 @@ import {
 } from "../services/websiteContentApi";
 
 export default function useWebsiteContent(slug) {
+  const [attempt, retry] = useState(0);
   const [state, setState] = useState({
     slug: null,
     content: null,
@@ -52,7 +53,7 @@ export default function useWebsiteContent(slug) {
 
     return () => controller.abort();
 
-  }, [slug]);
+  }, [slug, attempt]);
 
   if (state.slug !== slug) {
     return {
@@ -62,5 +63,8 @@ export default function useWebsiteContent(slug) {
     };
   }
 
-  return state;
+  return {...state, retry: () => {
+    setState({slug, content:null, loading:true, error:null});
+    retry(value => value + 1);
+  }};
 }

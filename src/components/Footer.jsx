@@ -1,4 +1,5 @@
-import WebsiteContentSlot from "./website/WebsiteContentSlot";
+import useWebsiteContent from "../hooks/useWebsiteContent";
+import PublishedWebsiteContent from "./website/PublishedWebsiteContent";
 import BrandContacts from "../branding/BrandContacts";
 import {useBrand} from "../branding/brand";
 import { Link } from "react-router-dom";
@@ -49,20 +50,21 @@ function topOfPage() {
 
 export default function Footer({landing=false}) {
   const brand=useBrand();
+  const {content} = useWebsiteContent("footer");
   const sections=[
     ["Shop", <div key="shop">
       {["Fresh","Kitchen","Mart"].map(name=><Link key={name} to={"/"+name.toLowerCase()} onClick={topOfPage}>{brand.name} {name}</Link>)}
       <Link to="/shop" onClick={topOfPage}>All departments</Link>
     </div>],
     ...groups.map(([title,ids])=>[title,<div key={title}>
-      {ids.map(id=>usefulLinks[id]).map(item=><Link key={item.path} to={item.path} onClick={topOfPage}>{item.name}</Link>)}
+      {ids.map(id=>usefulLinks[id]).map(item=><Link key={item.path} to={item.path} onClick={topOfPage}>{content?.titles?.[item.path.split("/")[2] || "overview"] || item.name}</Link>)}
     </div>])
   ];
   return <footer className="store-directory">
     <div className="directory-inner">
       <div className="directory-intro">
         <Link to="/shop" onClick={topOfPage}><img src={brand.logo} loading="lazy" alt={brand.name}/></Link>
-        <strong>{brand.tagline || "Freshness delivered to your doorstep."}</strong>
+        <strong>{brand.tagline}</strong>
         <button onClick={topOfPage} aria-label="Back to top">↑</button>
       </div>
       <nav className="directory-shortcuts" aria-label="Quick help">
@@ -78,8 +80,8 @@ export default function Footer({landing=false}) {
         {categories.concat({name:"See all",value:"All"}).map(item=><button key={item.value} onClick={()=>window.dispatchEvent(new CustomEvent("organigoCategorySelect",{detail:item.value}))}>{item.name}</button>)}
       </details>}
       <BrandContacts />
-      <WebsiteContentSlot slug="footer" showTitle={false}>{brand.company && <p>{brand.company}</p>}</WebsiteContentSlot>
-      <div className="directory-end"><span>© {new Date().getFullYear()} {brand.name}. {brand.footer}</span><span>Made with care in India</span></div>
+      <PublishedWebsiteContent content={content} showTitle={false} />
+      <div className="directory-end"><span>© {new Date().getFullYear()} {brand.name}. {brand.footer}</span></div>
     </div>
   </footer>;
 }

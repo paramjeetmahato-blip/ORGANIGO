@@ -682,3 +682,20 @@
   font-size: 14px;
   line-height: 1.7;
 }
+
+.website-cms .wc-writing {display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:12px 0;font-size:13px;color:#506357}
+.wc-writing a {color:#126436;font-weight:650}
+.wc-writing select {max-width:100%;width:min(100%,235px);margin-left:auto;padding:9px;background:white;border:1px solid var(--wc-border);border-radius:8px}
+.website-cms .wc-section {scroll-margin-top:100px;background:white;border:0;border-top:1px solid var(--wc-border);border-radius:0;padding:18px 0}
+.website-cms .wc-section textarea {font:400 16px/1.65 system-ui;padding:14px;background:#fafcfb;min-height:104px}
+.website-cms .wc-section input[type=checkbox] {width:18px;height:18px;accent-color:#126436}
+.website-cms .wc-section-header {flex-wrap:wrap}
+.website-cms .wc-count {display:block;text-align:right;color:#536858;font-size:12px;font-weight:400}
+.wc-attachments summary {cursor:pointer;color:#146636;font-weight:600;padding:8px 0;font-size:14px}
+.website-cms .wc-actions {position:sticky;bottom:0;background:white;z-index:3;padding:12px 0;flex-wrap:wrap}
+.wc-actions small {margin-right:auto;font-size:12px;color:#526358}
+.wc-preview {scroll-margin-top:85px;overflow-wrap:anywhere}
+.website-cms .wc-preview-page.mobile {margin-inline:auto;background:white}
+.website-cms .wc-sidebar input[type=search] {margin:10px 0}
+@media(min-width:960px){.website-cms .wc-sidebar{position:sticky;top:84px;max-height:calc(100dvh - 102px);overflow:auto;align-self:start}}
+@media(max-width:650px){.website-cms .wc-actions small{display:none}.website-cms .wc-actions button{min-height:40px}.website-cms .wc-writing select{width:100%}}

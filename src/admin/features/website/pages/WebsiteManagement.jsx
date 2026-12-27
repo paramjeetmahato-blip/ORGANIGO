@@ -40,6 +40,11 @@ export default function WebsiteManagement() {
   const [cursor, setCursor] = useState(null);
   const [reload, setReload] = useState(0);
 
+  const [search, setSearch] = useState("");
+  const matching = WEBSITE_PAGES.filter(p =>
+    (p.label + " " + p.group + " " + p.slug).toLowerCase().includes(search.trim().toLowerCase()));
+  const visibleCount = draft?.sections.filter(s => s.enabled !== false).length || 0;
+  const customerPath = slug === "overview" ? "/about" : slug === "footer" ? "/shop" : "/about/" + slug;
   const lock = useRef(false);
 
   const selected = WEBSITE_PAGES.find(
@@ -89,7 +94,7 @@ export default function WebsiteManagement() {
 
         const content = result.content;
 
-        setDraft(content?.draft || {
+        setDraft(content?.draft || result.template || {
           title: selected.label,
           sections: [emptySection()]
         });
@@ -184,6 +189,12 @@ export default function WebsiteManagement() {
   }
 
   function saveDraft() {
+    if (!draft.title.trim()) return setError("Enter a page title before saving.");
+    const missing = draft.sections.findIndex(s => !s.heading.trim() || !s.text.trim());
+    if (missing >= 0) {
+      document.getElementById("wc-block-" + missing)?.scrollIntoView({block:"center"});
+      return setError("Complete the heading and text in section " + (missing + 1) + ".");
+    }
     return runAction(async () => {
       const result = await api.saveDraft(
         slug, draft, revision
@@ -291,13 +302,16 @@ export default function WebsiteManagement() {
       <div className="wc-workspace">
         <aside className="wc-sidebar">
           <h2>Website pages</h2>
+          <input type="search" aria-label="Search website pages" placeholder="Find a page or policy"
+            value={search} onChange={e => setSearch(e.target.value)} />
+          {!matching.length && <p>No matching pages</p>}
 
-          {[...new Set(WEBSITE_PAGES.map(p => p.group))]
+          {[...new Set(matching.map(p => p.group))]
             .map(group => (
               <div className="wc-group" key={group}>
                 <small>{group}</small>
 
-                {WEBSITE_PAGES.filter(
+                {matching.filter(
                   p => p.group === group
                 ).map(page => (
                   <button
@@ -329,7 +343,7 @@ export default function WebsiteManagement() {
               <small>
                 {version
                   ? "Published version " + version
-                  : "Not published"}
+                  : "Using site defaults"}
                 {dirty ? " · Unsaved changes" : ""}
               </small>
             </div>
@@ -363,9 +377,18 @@ export default function WebsiteManagement() {
 
           {!loading && draft && (
             <>
+              <div className="wc-writing">
+                <span>{visibleCount} visible · {draft.sections.length - visibleCount} hidden</span>
+                <a href={customerPath} target="_blank" rel="noopener noreferrer">Open live page ↗</a>
+                {draft.sections.length > 1 && <select value="" aria-label="Go to section" onChange={e =>
+                  document.getElementById("wc-block-" + e.target.value)?.scrollIntoView({block:"start"})}>
+                  <option value="">Jump to section</option>
+                  {draft.sections.map((s,i) => <option key={i} value={i}>{i+1}. {s.heading || "Untitled"}</option>)}
+                </select>}
+              </div>
               <fieldset disabled={busy}>
                 <label>
-                  Page title
+                  {slug === "footer" ? "Internal footer title" : "Page title and footer link"}
                   <input
                     value={draft.title}
                     maxLength={160}
@@ -377,7 +400,7 @@ export default function WebsiteManagement() {
                 </label>
 
                 {draft.sections.map((section, index) => (
-                  <article className="wc-section" key={index}>
+                  <article className="wc-section" id={"wc-block-" + index} key={index}>
                     <div className="wc-section-header">
                       <strong>Section {index + 1}</strong>
                       <label style={{display:"flex",alignItems:"center",gap:8}}>
@@ -421,7 +444,7 @@ export default function WebsiteManagement() {
                     </div>
 
                     <label>
-                      Heading
+                      {slug === "faqs" ? "Question" : "Heading"}
                       <input
                         maxLength={160}
                         value={section.heading}
@@ -432,18 +455,20 @@ export default function WebsiteManagement() {
                     </label>
 
                     <label>
-                      Description
+                      {slug === "faqs" ? "Answer" : "Body text"}
                       <textarea
-                        rows={5}
+                        rows={Math.min(14,Math.max(3,section.text.split("\n").length + Math.ceil(section.text.length / 75)))}
+                        placeholder="Write a paragraph here. Press Enter to start a new line."
                         maxLength={12000}
                         value={section.text}
                         onChange={e => updateSection(
                           index, "text", e.target.value
                         )}
                       />
+                      <small className="wc-count">{section.text.length.toLocaleString()} / 12,000</small>
                     </label>
-
-
+<details className="wc-attachments">
+<summary>{section.image || section.video ? "Manage attached media" : "Add image or video"}</summary>
 <div className="wc-media">
   {["image", "video"].map(type => (
     <MediaUpload
@@ -498,7 +523,7 @@ export default function WebsiteManagement() {
     })
   }
 />
-
+</details>
                   </article>
                 ))}
 
@@ -516,9 +541,13 @@ export default function WebsiteManagement() {
               </fieldset>
 
               <div className="wc-actions">
+                <small>{dirty ? "Save changes before publishing" : revision === null ? "Save a draft to start" : "Only published changes are public"}</small>
                 <button
                   disabled={busy}
-                  onClick={() => setPreview(v => !v)}
+                  onClick={() => {
+                    setPreview(v => !v);
+                    if (!preview) requestAnimationFrame(() => document.querySelector(".wc-preview")?.scrollIntoView({block:"start"}));
+                  }}
                 >
                   {preview ? "Close preview" : "Preview"}
                 </button>
@@ -539,7 +568,7 @@ export default function WebsiteManagement() {
 
                 <button
                   className="wc-primary"
-                  disabled={busy || dirty || revision === null}
+                  disabled={busy || dirty || revision === null || (!visibleCount && !["footer","licenses"].includes(slug))}
                   onClick={publish}
                 >
                   Publish
@@ -567,7 +596,8 @@ export default function WebsiteManagement() {
                       ? "wc-preview-page mobile"
                       : "wc-preview-page"
                   }>
-                    <h2>{draft.title}</h2>
+                    {slug !== "footer" && <h2>{draft.title}</h2>}
+                    {!visibleCount && <p>No visible sections.</p>}
 
                     {draft.sections.map((section, i) => (
                       <WebsiteSection
