@@ -6,7 +6,7 @@ import "../styles/StoreManagementCentre.css";
 export default function StoreManagementCentre({
   onLogout
 }) {
-  const [section, setSection] = useState("overview");
+  const [section, setSection] = useState(()=>new URLSearchParams(window.location.search).get("service")==="staff"?"management":"overview");
 
   return (
     <div className="og-store-centre">

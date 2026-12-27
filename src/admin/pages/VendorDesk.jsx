@@ -1,3 +1,4 @@
+import VendorNetwork from "./VendorNetwork";
 import {useState,useEffect} from "react";
 import API from "../../services/api";
 import {getToken} from "../../utils/auth";
@@ -8,7 +9,7 @@ const money=n=>n==null?"—":(n/100).toLocaleString("en-IN",{style:"currency",cu
 const percent=n=>n==null?"Not set":(n/100)+"%";
 async function request(path,method="GET",body){
   const token=getToken();
-  const res=await fetch(API+"/api/vendor-desk"+path,{
+  const res=await fetch(API+(path==="/create"?"/api/store-admins/partner":"/api/vendor-desk"+path),{
     method,cache:"no-store",signal:AbortSignal.timeout(16000),
     headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
     body:body&&JSON.stringify(body)
@@ -112,6 +113,7 @@ export default function VendorDesk({owner,manage,branchId,navigateTab}){
   const [version,refresh]=useState(0);
   const [notice,notify]=useState("");
   function reset(id,message=""){select(id);move("");notify(message);refresh(v=>v+1);}
+  if(manage)return <VendorNetwork owner={owner} branchId={branchId} navigateTab={navigateTab} request={request} Statement={Statement}/>;
   return <section className="vd">
     <div className="vd-title"><h2>{manage?"Vendor management":owner?"Vendor settlements":"My settlements"}</h2>
       <div><button className="vd-link" onClick={()=>reset(selected)}>Refresh</button>

@@ -3,11 +3,11 @@ const branch={...paths,support:"support",dispatch:"dispatch",tracking:"live-deli
 const owner={...paths,master:"catalog",support:"support",branding:"branding","website-management":"website-management",security:"security",organization:"organizations","store-admins":"stores",categories:"categories","product-images":"product-images",delivery:"delivery-settings"};
 Object.assign(owner,{vendors:"vendors",incentives:"rider-incentives",customers:"customers",offers:"offers",subscriptions:"subscriptions",analytics:"analytics",monitoring:"system-health"});
 export function adminTab(root,pathname){
-  const routes=root==="/super-admin"?owner:branch;
+  const routes=root==="/super-admin"?owner:root==="/franchise"?{...branch,vendors:"vendors"}:branch;
   return Object.keys(routes).find(tab=>adminPath(root,tab)===pathname.replace(/\/+$/,""));
 }
 export function adminPath(root,tab){
-  const routes=root==="/super-admin"?owner:branch;
+  const routes=root==="/super-admin"?owner:root==="/franchise"?{...branch,vendors:"vendors"}:branch;
   return Object.hasOwn(routes,tab)&&routes[tab]?root+"/"+routes[tab]:root;
 }
 export const riderPages=["orders","earnings","help","profile","orders/history","orders/all"];

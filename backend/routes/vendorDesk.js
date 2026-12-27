@@ -15,6 +15,7 @@ router.use(protect,authorize("superadmin","admin"),(req,res,next)=>{
   res.set("Cache-Control","private, no-store");
   next();
 });
+require("../services/franchiseVendors").install(router);
 router.get("/",authorize("superadmin"),async(req,res)=>{
   const branches=await Branch.find({branchType:"PARTNER"}).select(fields).sort({branchName:1}).lean();
   res.json({branches:branches.map(summary)});
@@ -75,6 +76,7 @@ router.post("/:id/transfers",authorize("superadmin"),async(req,res)=>{
 router.use((err,req,res,next)=>{
   if(res.headersSent)return next(err);
   const code=err.code===11000?409:err.status||err.statusCode;
+  if(err.publicMessage)return res.status(code).json({message:err.publicMessage});
   if(code===409)return res.status(409).json({message:conflict().message});
   if(code===403)return res.sendStatus(403);
   res.status(503).json({message:"Vendor records unavailable. Refresh before retrying."});

@@ -346,8 +346,11 @@ router.post("/partner", run(async req => {
     }
     const [branch] = await Branch.create([{
       organizationId: organization._id, branchName: branchName.trim(), branchCode: code,
-      branchType, phone, address, managementMode, isDefault: false, ...terms
+      branchType, phone, address, managementMode, isDefault: false, ...terms, ...(branchType==="PARTNER"&&req.body.franchiseId?{franchiseId:req.body.franchiseId}:{})
     }], { session });
+    if(branchType==="PARTNER"){
+      await require("../services/franchiseVendors").assign(req.body,address,branch._id,req.user.userId,session);
+    }
     return { branchId: branch._id, message: "Store added. Choose an administrator below." };
   });
 }));

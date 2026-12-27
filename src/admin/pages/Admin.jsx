@@ -665,6 +665,7 @@ function Panel({
     { id: "orders", label: "Orders", group: "Operations" },
     { id: "riders", label: "Rider Management" },
     { id: "payments", label: "Payments" },
+    ...(franchise?[{id:"vendors",label:"Local vendors"}]:[]),
     ...(partner?[{id:"settlements",label:"My settlements"}]:[]),
     { id: "support", label: "Customer support" },
 
@@ -868,7 +869,7 @@ function Panel({
         )}
 
       {activeTab === "support" && canAccessTab("support",permissions,isSuperAdmin) && <SupportInbox owner={isSuperAdmin} branch={isSuperAdmin?"":stores[0]?._id}/>}
-      {(activeTab==="vendors" || activeTab==="settlements") && (isSuperAdmin || (partner && activeTab==="settlements" && hasPermission(permissions,"VIEW_ACCOUNTS"))) &&
+      {(activeTab==="vendors" || activeTab==="settlements") && (isSuperAdmin || (franchise && activeTab==="vendors" && hasPermission(permissions,"MANAGE_VENDORS")) || (partner && activeTab==="settlements" && hasPermission(permissions,"VIEW_ACCOUNTS"))) &&
         <VendorDesk key={activeTab+(stores?.[0]?._id||"")} manage={activeTab==="vendors"} owner={isSuperAdmin} branchId={stores?.[0]?._id} navigateTab={changeTab}/>}
       {activeTab === "incentives" && isSuperAdmin && <RiderRates/>}
       {activeTab === "branding" && isSuperAdmin && <BrandManagement />}

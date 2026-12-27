@@ -1,3 +1,4 @@
+import {useNavigate} from "react-router-dom";
 import {vendorTypes} from "../../../utils/vendorTypes.mjs";
 import { request } from "../services/storeAdminApi";
 import MapAccess from "../../../../components/MapAccess";
@@ -30,6 +31,7 @@ const initialForm = {
 };
 
 export default function StoreAdminManagement() {
+  const navigate=useNavigate();
   const [organizations, setOrganizations] = useState([]);
   const [members, setMembers] = useState([]);
   const [stores, setStores] = useState([]);
@@ -361,7 +363,7 @@ export default function StoreAdminManagement() {
         <div className="sam-actions">
           <button disabled={busy || loading} onClick={() => openForm("own")}>+ Own Store</button>
           <button disabled={busy || loading} onClick={() => openForm("franchise")}>+ Franchise</button>
-          <button disabled={busy || loading} onClick={() => openForm("partner")}>+ Partner Store</button>
+          <button disabled={busy || loading} onClick={() => navigate("/super-admin/vendors?add=1")}>+ Add vendor</button>
           <button disabled={busy || loading || !admins.length || !stores.length}
             onClick={() => openForm("assign")}>
             Assign Existing Admin

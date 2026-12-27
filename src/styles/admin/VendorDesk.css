@@ -31,3 +31,28 @@
 .vd input[type=checkbox]{width:19px;height:19px;margin-right:8px;accent-color:#137246;vertical-align:middle}
 .vd [role=alert]{color:#952d18}
 @media(max-width:800px){.vd-split{grid-template-columns:1fr}.vd-list{max-height:180px}.vd article{padding:12px}.vd-terms button{width:100%}}
+
+.vn-tabs,.vn-filter,.vn-assign{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.vn-tabs button{display:flex;align-items:center;gap:10px;background:white;color:#405952;border:1px solid #dfe7e2}
+.vn-tabs b{font-size:13px;border-radius:6px;padding:2px 7px;background:#edf6ef;color:#185239}
+.vn-tabs button[aria-pressed=true]{background:#104f3b;color:#fff}
+.vn-tabs button:last-child b{background:#fff0d8;color:#874912}
+.vn-filter>*:not(button){flex:1 1 145px;min-width:0}
+.vn-filter input[type=search]{flex-grow:1.6}
+.vn-row{display:grid;grid-template-columns:1.4fr 1.25fr 1fr 1fr auto;align-items:center;gap:14px;border-top:1px solid #e0eae4;padding:14px 4px;overflow-wrap:anywhere}
+.vn-row a{color:#146749;font-variant-numeric:tabular-nums}
+.vn-empty{text-align:center;padding:35px 10px}
+.vn-drawer{position:fixed;margin:0 0 0 auto;inset:0;width:min(670px,100%);height:100dvh;max-width:100%;max-height:100dvh;padding:0 22px 32px;border:0;color:#193b32;overscroll-behavior:contain}
+.vn-drawer::backdrop{background:#0c251e77}
+.vn-drawer header{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;background:white;border-bottom:1px solid #dfebe5;padding:14px 0;margin-bottom:16px;z-index:1}
+.vn-drawer header button{font-size:23px}
+.vn-form fieldset{border:0;padding:0;margin:0 0 22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;min-width:0}
+.vn-form legend{font-weight:750;padding:0 0 12px;color:#126344}
+.vn-form .wide{grid-column:1/-1}
+.vn-form input[readonly]{background:#eef5f1}
+.vn-form>button{width:100%;margin-top:14px}
+.vn-assign{align-items:end}
+.vn-assign label{flex:1;min-width:160px}
+.vn-drawer [role=alert]{position:sticky;bottom:0;padding:12px;background:#fff3eb}
+@media(prefers-reduced-motion:no-preference){.vn-drawer[open]{animation:vn-in .2s ease-out}@keyframes vn-in{from{opacity:0;transform:translateX(28px)}}}
+@media(max-width:800px){.vn-tabs{flex-wrap:nowrap;overflow:auto}.vn-tabs button{white-space:nowrap}.vn-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vn-row button{grid-column:1/-1;background:#edf6ef}.vn-drawer{padding:0 14px 24px}.vn-form fieldset{gap:10px}.vn-filter>*:not(button){flex-basis:125px}}

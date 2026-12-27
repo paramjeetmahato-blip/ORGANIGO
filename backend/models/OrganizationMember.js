@@ -83,6 +83,7 @@ const organizationMemberSchema = new mongoose.Schema(
           "MANAGE_INVENTORY",
           "VIEW_PURCHASES",
           "MANAGE_PURCHASES",
+          "MANAGE_VENDORS",
           "VIEW_SUPPLIERS",
           "MANAGE_SUPPLIERS",
           "VIEW_ACCOUNTS",
