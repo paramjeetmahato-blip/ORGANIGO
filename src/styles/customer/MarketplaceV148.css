@@ -1590,3 +1590,52 @@ button[data-dept="Mart"] .um-card-copy {
   #root .shop-front .market-shortcuts img.shortcut-art {height:78%;width:45%;mask-image:linear-gradient(120deg,transparent 20%,#000 68%)}
   #root .shop-front .um-categories a img {width:28px;height:28px}
 }
+
+/* Compact department navigation and expandable local services */
+#root .marketplace-premium .market-shortcuts button {
+  position:relative;display:flex;align-items:center;justify-content:flex-start;
+  min-height:84px;padding:12px 24px;overflow:hidden;isolation:isolate;
+  background:#fff1d8;color:#67340e;border:1px solid #edcf9e;border-radius:16px;
+  font:700 22px/1.15 Georgia,serif;text-align:left;
+}
+#root .marketplace-premium .market-shortcuts button+button {color:#124c50;background:#dff5f1;border-color:#b0e2da}
+#root .marketplace-premium .market-shortcuts button[aria-expanded=true] {box-shadow:inset 0 0 0 2px currentColor}
+#root .marketplace-premium .market-shortcuts button::after {
+  content:"";display:block;position:absolute;right:10px;top:calc(50% - 11px);width:22px;height:22px;
+  background:linear-gradient(currentColor,currentColor) center / 10px 2px no-repeat,
+    linear-gradient(currentColor,currentColor) center / 2px 10px no-repeat,white;
+  border-radius:50%;margin:0;opacity:1;transform:none;animation:none;
+}
+#root .marketplace-premium .market-shortcuts button[aria-expanded=true]::after {transform:rotate(45deg)}
+#root .marketplace-premium :is(.market-nearby,.market-plans)[hidden] {display:none}
+#root .marketplace-premium .market-shortcuts button img.shortcut-art {height:100%;width:44%;right:0;bottom:0;mask-image:linear-gradient(90deg,transparent,#000 50%)}
+@media(max-width:760px) {
+  #root .marketplace-premium :is(.market-guide,.market-shortcuts) {gap:6px;margin-block:0}
+  #root .marketplace-premium .market-guide button[data-dept] {
+    display:flex;flex-direction:row;justify-content:center;align-items:center;
+    min-width:0;min-height:48px;height:auto;gap:5px;padding:5px 2px;border-radius:14px;
+    background:linear-gradient(120deg,var(--tile),#fff 155%);
+  }
+  #root .marketplace-premium .market-guide button img {
+    width:clamp(27px,8.7vw,40px);height:auto;aspect-ratio:1;mask-image:none;
+    border-radius:50%;object-fit:cover;object-position:36% 66%;mix-blend-mode:normal;order:0;
+  }
+  #root .marketplace-premium .market-guide span {padding:0}
+  #root .marketplace-premium .market-guide strong {font:750 clamp(12px,3.5vw,16px)/1.2 system-ui;letter-spacing:-.03em}
+  #root .marketplace-premium .market-guide :is(small,span::after),#root .marketplace-premium .market-guide button span::after {display:none}
+  #root .marketplace-premium .market-shortcuts button {min-height:56px;padding:8px;border-radius:13px;font:750 clamp(12px,3.3vw,15px)/1.2 system-ui;letter-spacing:-.02em}
+  #root .marketplace-premium .market-shortcuts button span {max-width:74%}
+  #root .marketplace-premium .market-shortcuts small {font-size:10px;max-width:none;line-height:1.2;margin-top:3px}
+  #root .marketplace-premium .market-shortcuts button::after {right:5px;width:18px;height:18px;top:calc(50% - 9px)}
+}
+@media(prefers-reduced-motion:no-preference) {
+  #root .marketplace-premium .market-guide button img {animation:marketRoll .62s cubic-bezier(.2,.85,.35,1.2) both}
+  #root .marketplace-premium .market-guide button:nth-child(2) img {animation-delay:.1s}
+  #root .marketplace-premium .market-guide button:nth-child(3) img {animation-delay:.2s}
+  #root .marketplace-premium .market-shortcuts button::after {transition:transform .24s}
+  #root .marketplace-premium .market-shortcuts button img {transition:scale .38s}
+  #root .marketplace-premium .market-shortcuts button[aria-expanded=true] img {scale:1.12}
+  #root .marketplace-premium :is(.market-nearby,.market-plans):not([hidden]) {animation:marketUnfold .32s ease-out}
+}
+@keyframes marketRoll {from {rotate:-16deg;scale:.72;translate:-6px 0} 65% {rotate:4deg;scale:1.04} to {rotate:0deg;scale:1;translate:0 0}}
+@keyframes marketUnfold {from {opacity:.3;transform:translateY(-8px);clip-path:inset(0 0 45% round 14px)} to {clip-path:inset(0 round 14px)}}

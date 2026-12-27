@@ -475,6 +475,8 @@ function ProductShelf({ name, children, seeAll }) {
 }
 
 function Home() {
+  const [panel,setPanel] = useState("");
+  const togglePanel = name => setPanel(open => open === name ? "" : name);
   const [photoIds, setPhotoIds] = useState({});
   const brand = useBrand();
   const navigate = useNavigate();
@@ -1365,15 +1367,51 @@ function Home() {
             ))}
           </nav>
           <nav className="market-shortcuts" aria-label="More ways to shop">
-            <button type="button" onClick={() => jumpToShelf("nearby-stores")}>
+            <button type="button" aria-controls="nearby-stores" aria-expanded={panel === "stores"} onClick={() => togglePanel("stores")}>
               <img className="shortcut-art" src="/services/grocery.jpg" alt="" />
-              <span>Nearby stores<small>Food &amp; groceries</small></span>
+              <span>Nearby stores<small>Local shops &amp; kitchens</small></span>
             </button>
-            <button type="button" onClick={() => jumpToShelf("daily-plans")}>
+            <button type="button" aria-controls="daily-plans" aria-expanded={panel === "plans"} onClick={() => togglePanel("plans")}>
               <img className="shortcut-art" src="/services/school-tiffin.jpg" alt="" />
-              <span>Daily plans<small>Subscriptions</small></span>
+              <span>Daily plans<small>Preview subscriptions</small></span>
             </button>
           </nav>
+          <section hidden={panel !== "stores"} id="nearby-stores" className="market-nearby">
+            <small className="market-kicker">LOCAL PARTNERS</small>
+            <h2>Nearby stores</h2>
+            {loading ? <p>Finding stores...</p> : error ? <p>Store listings unavailable. Retry above.</p> :
+              modes.map(m => {
+                const items = marketplaceProducts.filter(p => p.shelf === m.name && p.isPartner);
+                const ids = partnerStores(items);
+                if (partnerDirectory.some(store => ids.has(store.storeId))) {
+                  return <div key={m.name}>{renderPartnerCards(m.name, items)}</div>;
+                }
+                return <div key={m.name} className="market-unavailable">
+                  <SafeImage src={marketplaceImages[m.name]} alt="" preset="thumbnail"/>
+                  <strong>{{Fresh:"Produce shops",Kitchen:"Restaurants & hotels",Mart:"Grocery shops & marts"}[m.name]}</strong>
+                  <small>No stores listed</small>
+                </div>;
+              })}
+          </section>
+          <section hidden={panel !== "plans"} id="daily-plans" className="market-plans">
+            <small className="market-kicker">COMING SOON</small>
+            <h2>Daily subscriptions</h2>
+            <p>From morning milk to school lunches and monthly pantry refills.</p>
+            <div className="plan-grid">
+              {[
+                ["Milk & dairy", "Daily essentials", "dairy.webp"],
+                ["Fresh produce", "Fruit & vegetables", "vegetables.webp"],
+                ["School tiffin", "Meal plans", "school-tiffin.webp"],
+                ["Monthly grocery", "Pantry refills", "staples.webp"]
+              ].map(([title, description, photo]) => (
+                <article key={title}>
+                  <SafeImage src={"/categories/" + photo} alt="" />
+                  <strong>{title}</strong>
+                  <small>{description}</small>
+                </article>
+              ))}
+            </div>
+          </section>
           {/* V1483_INSTANT_MARKETPLACE */}
           {loading ? modes.map(m=>(
             <section
@@ -1434,42 +1472,6 @@ function Home() {
               {rows.length ? <div className="um-products organigo-product-grid">{featuredRows.slice(0,6).map(renderProductCard)}</div> : <p className="um-empty">Products are not available here yet.</p>}
             </section>;
           })}
-          <section id="nearby-stores" className="market-nearby">
-            <small className="market-kicker">LOCAL PARTNERS</small>
-            <h2>Nearby stores</h2>
-            {loading ? <p>Finding stores...</p> : error ? <p>Store listings unavailable. Retry above.</p> :
-              modes.map(m => {
-                const items = marketplaceProducts.filter(p => p.shelf === m.name && p.isPartner);
-                const ids = partnerStores(items);
-                if (partnerDirectory.some(store => ids.has(store.storeId))) {
-                  return <div key={m.name}>{renderPartnerCards(m.name, items)}</div>;
-                }
-                return <div key={m.name} className="market-unavailable">
-                  <SafeImage src={marketplaceImages[m.name]} alt="" preset="thumbnail"/>
-                  <strong>{{Fresh:"Produce shops",Kitchen:"Restaurants & hotels",Mart:"Grocery shops & marts"}[m.name]}</strong>
-                  <small>No stores listed</small>
-                </div>;
-              })}
-          </section>
-          <section id="daily-plans" className="market-plans">
-            <small className="market-kicker">COMING SOON</small>
-            <h2>Daily subscriptions</h2>
-            <p>From morning milk to school lunches and monthly pantry refills.</p>
-            <div className="plan-grid">
-              {[
-                ["Milk & dairy", "Daily essentials", "dairy.webp"],
-                ["Fresh produce", "Fruit & vegetables", "vegetables.webp"],
-                ["School tiffin", "Meal plans", "school-tiffin.webp"],
-                ["Monthly grocery", "Pantry refills", "staples.webp"]
-              ].map(([title, description, photo]) => (
-                <article key={title}>
-                  <SafeImage src={"/categories/" + photo} alt="" />
-                  <strong>{title}</strong>
-                  <small>{description}</small>
-                </article>
-              ))}
-            </div>
-          </section>
         </div> : <>
         {storefront && <nav className="shop-modes" aria-label="Shopping modes">
           <Link to="/shop" onClick={()=>{setSearchQuery("");setSort("");window.dispatchEvent(new Event("organigoSearchReset"));}}>&larr; Shop</Link>
