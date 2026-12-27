@@ -1360,22 +1360,20 @@ function Home() {
           </section>
           <nav className="shop-windows" aria-label="Marketplace departments">
             {modes.map(m => {
-              const [action, description, fallback] = {
-                Fresh: ["Shop Fresh", "Fruit & veg", "vegetables.webp"],
-                Kitchen: ["Order Food", "Local restaurants", "meals.jpg"],
-                Mart: ["Shop Groceries", "Daily essentials", "snacks.webp"]
+              const [action, description, sheet] = {
+                Fresh: ["Shop Fresh", "Fruit & veg", "produce"],
+                Kitchen: ["Order Food", "Local restaurants", "meals"],
+                Mart: ["Shop Groceries", "Daily essentials", "market"]
               }[m.name];
-              const backup = "/categories/" + fallback;
-              const photos = [...new Set(marketplaceProducts.filter(p => p.shelf === m.name)
-                .map(p => p.image).filter(Boolean))].slice(0,6);
               return <Link key={m.name} to={m.to} data-dept={m.name}>
                 <div className="window-photos" aria-hidden="true">
-                  {photos.length >= 6 ? photos.map(src =>
-                    <SafeImage key={src} src={src} extras={[backup]} alt="" lazy={false} preset="thumbnail"/>
-                  ) : <SafeImage src={backup} alt="" lazy={false}/>}
+                  <img src={"/categories/" + sheet + ".jpg"} alt="" width="1254" height="1254" />
                 </div>
-                <b>{action}</b>
-                <div className="window-caption"><strong>{m.name}</strong><small>{description}</small></div>
+                <div className="window-caption">
+                  <strong>{m.name}</strong>
+                  <small>{description}</small>
+                  <b>{action} <i aria-hidden="true">→</i></b>
+                </div>
               </Link>;
             })}
           </nav>
