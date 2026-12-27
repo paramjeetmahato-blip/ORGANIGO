@@ -1668,8 +1668,17 @@ button[data-dept="Mart"] .um-card-copy {
 .window-photos {grid-area:1/2;overflow:hidden;align-self:stretch;position:relative;mix-blend-mode:multiply}
 .shop-windows .window-photos img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0}
 .window-caption {grid-area:1/1;padding:10px 0 10px clamp(10px,1.2vw,20px);color:var(--ink)}
-.window-caption strong {display:block;font:700 clamp(23px,2.3vw,34px)/1 Georgia,serif;letter-spacing:-.045em}
-.window-caption small {display:block;font:500 12px/1.35 system-ui;margin:4px 0 11px}
+.window-label {
+  --glass:#287912;display:block;position:relative;z-index:1;margin:0 -12px 7px -5px;
+  padding:7px 10px;border-radius:12px;text-align:left;color:white;
+  background:linear-gradient(115deg,color-mix(in srgb,var(--glass) 94%,transparent),color-mix(in srgb,var(--glass) 76%,transparent) 60%,color-mix(in srgb,var(--glass) 36%,transparent));
+  backdrop-filter:blur(9px) saturate(145%);box-shadow:inset 0 0 0 1px #ffffff85,0 2px 5px #14252118;
+  text-shadow:0 1px 3px #14231660
+}
+[data-dept=Kitchen] .window-label {--glass:#ac4907}
+[data-dept=Mart] .window-label {--glass:#205bb1}
+.window-caption strong {display:block;font:650 clamp(19px,1.9vw,27px)/1.15 system-ui;letter-spacing:-.035em}
+.window-caption small {display:block;font:500 12px/1.35 system-ui;margin-top:3px}
 .window-caption b {display:inline-flex;align-items:center;gap:5px;background:var(--ink);color:white;padding:7px 11px;border-radius:20px;font:650 12px/1.2 system-ui}
 .window-caption i {font:inherit}
 @media(min-width:1000px){
@@ -1681,8 +1690,9 @@ button[data-dept="Mart"] .um-card-copy {
   .shop-windows a {grid-template-columns:100%;grid-template-rows:auto auto;border-radius:12px}
   .window-photos {grid-area:1/1;aspect-ratio:2;width:100%}
   .window-caption {grid-area:2/1;padding:4px 2px 7px;text-align:center}
-  .window-caption strong {font:800 clamp(15px,4vw,21px)/1.1 system-ui;letter-spacing:-.035em}
-  .window-caption small {display:none}
+  .window-label {margin:-17px 2px 0;padding:5px 7px;border-radius:10px}
+  .window-caption strong {font-size:clamp(14px,4vw,21px)}
+  .window-caption small {font-size:clamp(9px,2.3vw,12px);letter-spacing:-.02em}
   .window-caption b {padding:0;background:none;color:inherit;font:600 clamp(10px,2.65vw,13px)/1.25 system-ui;gap:3px}
   .shop-windows a[data-dept=Kitchen] img{object-position:center 60%}
 }

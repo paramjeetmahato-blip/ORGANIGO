@@ -1361,17 +1361,19 @@ function Home() {
           <nav className="shop-windows" aria-label="Marketplace departments">
             {modes.map(m => {
               const [action, description, sheet] = {
-                Fresh: ["Shop Fresh", "Fruit & veg", "produce"],
-                Kitchen: ["Order Food", "Local restaurants", "meals"],
-                Mart: ["Shop Groceries", "Daily essentials", "market"]
+                Fresh: ["Shop Fresh", "Naturally fresh", "produce"],
+                Kitchen: ["Order Food", "Local flavours", "meals"],
+                Mart: ["Shop Groceries", "Everyday needs", "market"]
               }[m.name];
               return <Link key={m.name} to={m.to} data-dept={m.name}>
                 <div className="window-photos" aria-hidden="true">
                   <img src={"/categories/" + sheet + ".jpg"} alt="" width="1254" height="1254" />
                 </div>
                 <div className="window-caption">
-                  <strong>{m.name}</strong>
-                  <small>{description}</small>
+                  <span className="window-label">
+                    <strong>{m.name}</strong>
+                    <small>{description}</small>
+                  </span>
                   <b>{action} <i aria-hidden="true">→</i></b>
                 </div>
               </Link>;
