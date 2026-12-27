@@ -1369,11 +1369,19 @@ function Home() {
           <nav className="market-shortcuts" aria-label="More ways to shop">
             <button type="button" aria-controls="nearby-stores" aria-expanded={panel === "stores"} onClick={() => togglePanel("stores")}>
               <img className="shortcut-art" src="/services/grocery.jpg" alt="" />
-              <span>Nearby stores<small>Local shops &amp; kitchens</small></span>
+              <svg className="service-symbol" viewBox="0 0 28 28" aria-hidden="true">
+                <path d="M23 12c0 6-9 13-9 13S5 18 5 12a9 9 0 1 1 18 0Z"/>
+                <circle cx="14" cy="12" r="3.5"/>
+              </svg>
+              <span>Nearby stores<small>Shops &amp; kitchens</small></span>
             </button>
             <button type="button" aria-controls="daily-plans" aria-expanded={panel === "plans"} onClick={() => togglePanel("plans")}>
               <img className="shortcut-art" src="/services/school-tiffin.jpg" alt="" />
-              <span>Daily plans<small>Preview subscriptions</small></span>
+              <svg className="service-symbol" viewBox="0 0 28 28" aria-hidden="true">
+                <rect x="4" y="6" width="20" height="18" rx="4"/>
+                <path d="M9 3v6m10-6v6M4 12h20m-14 6 3 3 6-6"/>
+              </svg>
+              <span>Daily plans<small>Plan preview</small></span>
             </button>
           </nav>
           <section hidden={panel !== "stores"} id="nearby-stores" className="market-nearby">
@@ -1462,7 +1470,8 @@ function Home() {
             for(const p of rows) if(!cats.has(p.aisle || p.category)) cats.set(p.aisle || p.category,p);
             const title = own.length ? shelfTitles[m.name] : m.name === "Kitchen" ? "Local meals" : shelfTitles[m.name];
             return <section key={m.name} id={'um-'+m.name} className="um-section" data-dept={m.name}>
-              <div className="um-heading"><div><small className="market-kicker">{own.length && m.name === "Kitchen" ? brand.name + " " : ""}{m.name}</small><h2>{title}</h2><p>{rows.length} products available</p></div><Link to={m.to}>View all →</Link></div>
+              <div className="um-heading"><div><small className="market-kicker">{own.length && m.name === "Kitchen" ? brand.name + " " : ""}{m.name}</small><h2 ref={revealCard}>{title.split(" ").map((word,i) =>
+                <span className="shelf-word" key={i} style={{"--word":i}}>{word} </span>)}</h2><p>{rows.length} products available</p></div><Link to={m.to}>View all →</Link></div>
               {cats.size>0 && <div className="um-categories">{[...cats].map(([name,p])=>{
                 const q = new URLSearchParams({category:p.category});
                 const svc = serviceFor(p.category); if(svc!=='Grocery')q.set('service',svc);
