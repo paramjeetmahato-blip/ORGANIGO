@@ -474,6 +474,10 @@ function ProductShelf({ name, children, seeAll }) {
   </section>;
 }
 
+function clearDepartmentPress(event) {
+  delete event.currentTarget.dataset.pressed;
+}
+
 function Home() {
   const [panel,setPanel] = useState("");
   const togglePanel = name => setPanel(open => open === name ? "" : name);
@@ -1360,22 +1364,26 @@ function Home() {
           </section>
           <nav className="shop-windows" aria-label="Marketplace departments">
             {modes.map(m => {
-              const [action, description, sheet] = {
-                Fresh: ["Shop Fresh", "Naturally fresh", "produce"],
-                Kitchen: ["Order Food", "Local flavours", "meals"],
-                Mart: ["Shop Groceries", "Everyday needs", "market"]
-              }[m.name];
-              return <Link key={m.name} to={m.to} data-dept={m.name}>
-                <div className="window-photos" aria-hidden="true">
-                  <img src={"/categories/" + sheet + ".jpg"} alt="" width="1254" height="1254" />
-                </div>
-                <div className="window-caption">
-                  <span className="window-label">
-                    <strong>{m.name}</strong>
-                    <small>{description}</small>
-                  </span>
-                  <b>{action} <i aria-hidden="true">→</i></b>
-                </div>
+              const action = {Fresh: "Shop Fresh", Kitchen: "Order Food", Mart: "Shop Groceries"}[m.name];
+              return <Link key={m.name} to={m.to} data-dept={m.name}
+                onPointerDown={e => {
+                  if (e.pointerType === "touch") e.currentTarget.dataset.pressed = "true";
+                }}
+                onPointerUp={clearDepartmentPress}
+                onPointerCancel={clearDepartmentPress}
+                onPointerLeave={clearDepartmentPress}
+                onLostPointerCapture={clearDepartmentPress}>
+                <img src={"/categories/window-" + m.name.toLowerCase() + ".webp"}
+                  alt="" width="960" height="320" decoding="async" />
+                <span className="window-caption">
+                  <strong>{m.name}</strong>
+                  <b>{action}
+                    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"
+                      stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M2 8h12m-5-5 5 5-5 5" />
+                    </svg>
+                  </b>
+                </span>
               </Link>;
             })}
           </nav>
