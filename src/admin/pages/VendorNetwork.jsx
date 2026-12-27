@@ -1,10 +1,11 @@
+import {Wizard,Profile} from "./VendorProfile";
 import {useEffect,useRef,useState} from "react";
 import {vendorTypes} from "../utils/vendorTypes.mjs";
 
 const place=b=>[b.address?.city,b.address?.state].filter(Boolean).join(", ");
 const norm=s=>s.trim().replace(/\s+/g," ").toLowerCase();
-const label=b=>b.branchName+" / "+b.branchCode;
-const status=b=>!b.isActive?"Inactive":b.marketplaceEnabled?"Delivery on":"Delivery off";
+const label=b=>b.branchName+" / "+b.branchCode+(b.branchType==="OWN"?" (Own)":"");
+const status=b=>!b.isActive?"Inactive":b.marketplaceEnabled?"Zone enabled":"Zone off";
 function OfficeOptions({offices}){
   return offices.map(o=><option key={o._id} value={o._id}>{label(o)} / {place(o)}</option>);
 }
@@ -15,22 +16,14 @@ function Drawer({title,close,children,busy}){
   const ref=useRef(null);
   useEffect(()=>{const dialog=ref.current;dialog.showModal();return ()=>dialog.close();},[]);
   return <dialog className="vn-drawer" ref={ref} aria-label={title} onCancel={e=>{e.preventDefault();if(!busy)close();}}>
-    <header><h3>{title}</h3><button className="vd-link" disabled={busy} aria-label="Close" onClick={close}>/</button></header>
+    <header><h3>{title}</h3><button className="vd-link" disabled={busy} aria-label="Close" onClick={close}>&times;</button></header>
     {children}
   </dialog>;
 }
 function Form({owner,data,initial,branchId,busy,submit}){
   const [office,set]=useState(initial.franchiseId||(!owner&&branchId)||"");
   const branch=data.offices.find(o=>o._id===office);
-  return <form className="vn-form" onSubmit={event=>{
-    event.preventDefault();
-    const body=Object.fromEntries(new FormData(event.currentTarget));
-    if(owner){
-      if(!window.confirm("Approve "+body.branchName+" in "+body.city+" at "+body.commission+"% commission?"))return;
-      submit("/create","POST",{...body,branchType:"PARTNER",franchiseId:office,applicationId:initial._id});
-    }else submit("/applications","POST",{...body,franchiseId:branchId});
-  }}>
-    <fieldset disabled={busy}>
+  const fields=<>    <fieldset disabled={busy}>
       <legend>Location & ownership</legend>
       {owner?<label className="wide">Managed by<select value={office} disabled={!!initial._id} onChange={e=>set(e.target.value)}>
         <option value="">Direct / ORGANIGO</option><OfficeOptions offices={data.offices.filter(o=>o.isActive)}/>
@@ -48,23 +41,26 @@ function Form({owner,data,initial,branchId,busy,submit}){
       <label>PIN code<input name="pincode" inputMode="numeric" pattern="[1-9][0-9]{5}" defaultValue={initial.pincode} required/></label>
       {owner&&<>
         <label>Store code<input required name="branchCode" pattern="[a-zA-Z0-9_\-]{2,30}" placeholder="e.g. CHA-101"/></label>
-        <label>Commission (%)<input type="number" required name="commission" min="0" max="100" step="0.01"/></label>
+
         <label>Staff setup<select name="managementMode"><option value="TEAM">Team</option><option value="SINGLE_PERSON">Single person</option><option value="DEPARTMENT">Departments</option></select></label>
       </>}
     </fieldset>
-    <small>{owner?"Commission applies after item discounts. Delivery stays off until you configure staff, delivery area, prices and stock.":"Super Admin will review this store and set commercial terms."}</small>
-    <button disabled={busy}>{busy?"Saving/":owner?"Approve & add vendor":"Submit for approval"}</button>
-  </form>;
+</>;
+  if(owner)return <Wizard initial={initial} busy={busy} save={body=>submit("/create","POST",{...body,branchType:"PARTNER",franchiseId:office,applicationId:initial._id})}>{fields}</Wizard>;
+  return <form className="vn-form" onSubmit={e=>{e.preventDefault();submit("/applications","POST",{...Object.fromEntries(new FormData(e.currentTarget)),franchiseId:branchId});}}>
+    {fields}<button disabled={busy}>Submit for approval</button></form>;
 }
 
-export default function VendorNetwork({owner,branchId,navigateTab,request,Statement}){
+export default function VendorNetwork({owner,section,permissions=[],partner,franchise,branchId,navigateTab,request,Statement,Terms}){
   const [data,set]=useState(null);
   const [query,search]=useState("");
   const [city,choose]=useState("");
   const [office,filter]=useState("");
   const [type,category]=useState("");
-  const [tab,show]=useState("All");
-  const [panel,open]=useState(()=>owner&&new URLSearchParams(window.location.search).get("add")==="1"?{form:true,row:{}}:null);
+  const canAdd=owner||(!partner&&(permissions.includes("VENDOR_CREATE")||franchise&&permissions.includes("MANAGE_VENDORS")));
+  const [page,paginate]=useState(0);
+  const [tab,show]=useState(({vendorPending:"Pending",vendorDocuments:"Under Review",vendorSuspended:"Suspended"})[section]||"All");
+  const [panel,open]=useState(()=>owner&&(section==="vendorAdd"||new URLSearchParams(window.location.search).get("add")==="1")?{form:true,row:{}}:null);
   const [busy,lock]=useState(false);
   const [notice,inform]=useState("");
   const [error,fail]=useState("");
@@ -92,26 +88,30 @@ export default function VendorNetwork({owner,branchId,navigateTab,request,Statem
   const pending=data?.applications||[];
   const cities=[...new Map([...all,...offices].map(b=>[norm(place(b)),place(b)]).filter(([k])=>k)).entries()];
   const matches=b=>(!city||norm(place(b))===city)&&(!office||(b.franchiseId||"direct")===office)&&
-    (!type||type===b.vendorCategory)&&norm([b.branchName,b.phone,b.branchCode,place(b)].join(" ")).includes(norm(query));
+    (!type||type===b.vendorCategory)&&norm([b.branchName,b.phone,b.vendorCode,b.branchCode,place(b)].join(" ")).includes(norm(query));
   const list=all.filter(matches);
   const requests=pending.map(b=>({...b,address:{city:b.city,state:b.state}})).filter(matches);
-  const rows=tab==="Requests"?requests:list.filter(b=>tab==="All"||status(b)===tab);
+  const stage=b=>b.vendorStatus||"Active";
+  const queue=[...requests,...list.filter(b=>["Draft","Pending Verification","Under Review","Approved"].includes(stage(b)))];
+  const rows=tab==="Requests"?requests:tab==="Pending"?queue:list.filter(b=>tab==="All"||stage(b)===tab);
+  const index=Math.min(page,Math.max(0,Math.ceil(rows.length/15)-1));
   const current=panel?.row;
   const add=()=>open({form:true,row:{city:cities.find(([k])=>k===city)?.[1].split(", ")[0],state:cities.find(([k])=>k===city)?.[1].split(", ")[1],franchiseId:owner?(office==="direct"?"":office):branchId,vendorCategory:type}});
   return <section className="vd vn">
-    <div className="vd-title"><div><small>{owner?"Business management":offices[0]?.branchName}</small><h2>{owner?"Vendor network":"Local vendors"}</h2></div>
+    <div className="vd-title"><div><small>{owner?"Business management":offices[0]?.branchName}</small><h2>{owner?({vendorOverview:"Vendor overview",vendorPending:"Pending approvals",vendorDocuments:"Document verification",vendorDetails:"Vendor details",vendorRates:"Commission settings",vendorActivity:"Vendor activity history",vendorSuspended:"Suspended vendors",vendorAdd:"Add vendor"})[section]||"All vendors":partner?"My business":"Local vendors"}</h2></div>
       <div>{owner&&<button className="vd-link" onClick={()=>navigateTab("store-admins","staff")}>Franchises & staff</button>}
-        <button onClick={add} disabled={!data}>+ {owner?"Add vendor":"Request vendor"}</button></div></div>
+        {canAdd&&<button onClick={add} disabled={!data}>+ {owner?"Add vendor":"Request vendor"}</button>}</div></div>
     {notice&&<p role="status">{notice}</p>}
     {error&&!panel&&<p role="alert">{error} <button onClick={()=>reset()}>Retry</button></p>}
-    {!data&&!error&&<p role="status">Loading vendors/</p>}
+    {!data&&!error&&<p role="status">Loading vendors…</p>}
     {data&&<>
       <nav className="vn-tabs" aria-label="Vendor status">
-        {["All","Delivery on","Delivery off","Inactive","Requests"].map(k=>
-          <button key={k} aria-pressed={tab===k} onClick={()=>show(k)}>{k}<b>{k==="Requests"?requests.length:k==="All"?list.length:list.filter(b=>status(b)===k).length}</b></button>)}
+        {["All","Active","Pending","Suspended","Requests"].map(k=>
+          <button key={k} aria-pressed={tab===k} onClick={()=>{show(k);paginate(0);}}>{k}<b>{k==="Requests"?requests.length:k==="Pending"?queue.length:k==="All"?list.length:list.filter(b=>stage(b)===k).length}</b></button>)}
       </nav>
       <article>
         <div className="vn-filter">
+          <select value={tab} onChange={e=>{show(e.target.value);paginate(0);}} aria-label="Status">{["All","Pending","Draft","Pending Verification","Under Review","Approved","Active","Rejected","Inactive","Suspended","Requests"].map(t=><option key={t}>{t}</option>)}</select>
           <input type="search" aria-label="Find vendor" placeholder="Name, phone or code" value={query} onChange={e=>search(e.target.value)}/>
           {owner&&<><select aria-label="City" value={city} onChange={e=>{choose(e.target.value);filter("");}}><option value="">All cities</option>{cities.map(([k,v])=><option key={k} value={k}>{v}</option>)}</select>
           <select aria-label="Franchise" value={office} onChange={e=>filter(e.target.value)}><option value="">All franchises & direct</option><option value="direct">Direct / ORGANIGO</option>
@@ -119,27 +119,29 @@ export default function VendorNetwork({owner,branchId,navigateTab,request,Statem
           <select aria-label="Vendor category" value={type} onChange={e=>category(e.target.value)}><option value="">All categories</option><CategoryOptions/></select>
           <button className="vd-link" onClick={()=>{choose("");filter("");search("");category("");show("All");}}>Clear</button>
         </div>
-        {!rows.length&&<div className="vn-empty"><h3>{tab==="Requests"?"No pending requests":"No matching vendors"}</h3><p>{owner?"Add a vendor directly or assign it to a local franchise.":"Send the store details for approval."}</p><button onClick={add}>{owner?"Add vendor":"Request vendor"}</button></div>}
-        {rows.map(b=><div className="vn-row" key={b._id}>
+        {!rows.length&&<div className="vn-empty"><h3>{tab==="Requests"?"No pending requests":"No matching vendors"}</h3><p>{owner?"Add a vendor directly or assign it to a local franchise.":"Send the store details for approval."}</p>{canAdd&&<button onClick={add}>{owner?"Add vendor":"Request vendor"}</button>}</div>}
+        {rows.slice(index*15,index*15+15).map(b=><div className="vn-row" key={b._id}>
           <div><strong>{b.branchName}</strong><small>{vendorTypes[b.vendorCategory]||"Partner"} / {b.branchCode||"Application"}</small></div>
           <div>{place(b)}<small>{b.franchiseId?names.get(b.franchiseId)||"Unavailable franchise":"Direct / ORGANIGO"}</small></div>
           <a href={"tel:"+b.phone}>{b.phone||"/"}</a>
-          <div>{b.status||status(b)}{owner&&!b.status&&<small>{b.commissionBps==null?"Rate not set":b.commissionBps/100+"% commission"}</small>}</div>
-          {owner?<button className="vd-link" onClick={()=>open({form:!!b.status,row:b})}>{b.status?"Review":"Manage"} &rarr;</button>:<small>{b.addressLine||b.address?.addressLine}</small>}
+          <div><b className="vx-stage">{b.status||stage(b)}</b>{!b.status&&<small>{status(b)}</small>}{owner&&!b.status&&<small>{b.fixedPaise!=null?"INR "+b.fixedPaise/100:b.commissionBps==null?"Rate not set":b.commissionBps/100+"% commission"}</small>}</div>
+          {owner||(!b.status&&permissions.includes("VENDOR_VIEW"))?<button className="vd-link" onClick={()=>open({form:!!b.status,row:b})}>{b.status?"Review":"Manage"} &rarr;</button>:<small>{b.addressLine||b.address?.addressLine}</small>}
         </div>)}
+        {rows.length>15&&<div className="vx-actions"><button disabled={!index} onClick={()=>paginate(index-1)}>Previous</button> Page {index+1} of {Math.ceil(rows.length/15)} <button disabled={(index+1)*15>=rows.length} onClick={()=>paginate(index+1)}>Next</button></div>}
       </article>
     </>}
     {data&&panel&&<Drawer title={panel.form?(current._id?"Review application":owner?"Add vendor":"Request vendor"):current.branchName} busy={busy} close={()=>{open(null);fail("");move("");}}>
       {panel.form?<><Form {...{owner,data,branchId,busy,submit}} initial={current}/>
         {current._id&&<button className="vd-link" disabled={busy} onClick={()=>{if(window.confirm("Reject this request?"))submit("/applications/"+current._id+"/reject","POST",{});}}>Reject request</button>}</>:
-        <><form className="vn-assign" onSubmit={e=>{
+        <><Profile row={current} {...{request,owner,navigateTab,section,Terms,Statement,before,move}} done={reset}/>
+        {owner&&<form className="vn-assign" onSubmit={e=>{
           e.preventDefault();
           const franchiseId=new FormData(e.currentTarget).get("office")||null;
           if(window.confirm("Move "+current.branchName+" to "+(names.get(franchiseId)||"direct management")+"?"))submit("/network/"+current._id,"PUT",{franchiseId,previous:current.franchiseId||null});
         }}><label>Managed by / {place(current)}<select name="office" defaultValue={current.franchiseId||""}><option value="">Direct / ORGANIGO</option>
           <OfficeOptions offices={offices.filter(o=>o._id===current.franchiseId||(o.isActive&&norm(place(o))===norm(place(current))))}/></select></label>
-          <button disabled={busy}>Save assignment</button></form>
-          <Statement id={current._id} owner manage done={reset} before={before} move={move}/></>}
+          <button disabled={busy}>Save assignment</button></form>}
+          {owner&&<Statement id={current._id} owner manage done={reset} before={before} move={move}/>}</>}
       {error&&<p role="alert">{error}</p>}
     </Drawer>}
   </section>;

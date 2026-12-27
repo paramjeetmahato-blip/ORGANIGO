@@ -28,15 +28,17 @@ function useData(path){
   return result||{};
 }
 function Terms({branch:b,done}){
+  const [fixed,toggle]=useState(b.fixedPaise!=null);
   const [busy,lock]=useState(false);
   const [error,fail]=useState("");
   async function save(event){
     event.preventDefault();
     const form=new FormData(event.currentTarget);
-    const rateBps=Math.round(Number(form.get("commission"))*100);
-    if(busy||!window.confirm("Set "+percent(rateBps)+" commission for new orders at "+b.name+" ("+b.code+")?"))return;
+    const amount=Math.round(Number(form.get("commission"))*100);
+    const rateBps=fixed?0:amount;
+    if(busy||!window.confirm("Set "+(fixed?money(amount):percent(rateBps))+" commission for new orders at "+b.name+" ("+b.code+")?"))return;
     lock(true);
-    try{done((await request("/"+b.id,"PUT",{category:form.get("category"),rateBps,revision:b.revision})).message);}
+    try{done((await request("/"+b.id,"PUT",{category:form.get("category"),rateBps,fixedPaise:fixed?amount:null,revision:b.revision})).message);}
     catch(err){fail(err.message);lock(false);}
   }
   return <form className="vd-terms" onSubmit={save}>
@@ -44,7 +46,7 @@ function Terms({branch:b,done}){
       <option value="">Select type</option>
       {Object.entries(vendorTypes).map(([k,v])=><option value={k} key={k}>{v}</option>)}
     </select></label>
-    <label>Commission (%)<input type="number" name="commission" required min="0" max="100" step="0.01" defaultValue={b.rateBps==null?"":b.rateBps/100}/></label>
+    <label>Calculation<select value={fixed?"fixed":"percent"} onChange={e=>toggle(e.target.value==="fixed")}><option value="percent">Percentage</option><option value="fixed">Fixed per order</option></select></label><label>{fixed?"Fee (INR)":"Commission (%)"}<input key={String(fixed)} type="number" name="commission" required min="0" max={fixed?100000:100} step="0.01" defaultValue={fixed?(b.fixedPaise??0)/100:b.rateBps==null?"":b.rateBps/100}/></label>
     <button disabled={busy||!b.active}>Save terms</button>
     <small>Applies to future orders only. Calculated on item value after discounts, excluding service fees, tips and donations.</small>
     {error&&<p role="alert">{error}</p>}
@@ -83,7 +85,7 @@ function Statement({id,owner,manage,done,before,move}){
   return <article>
     <div className="vd-title"><div><small>{b.code} · {b.city}</small><h3>{b.name}</h3></div>
       <span>{!b.active?"Inactive":b.enabled?"Delivery enabled":"Delivery off"}</span></div>
-    {manage?<Terms branch={b} done={done}/>:<p>Current rate {percent(b.rateBps)} · {vendorTypes[b.category]||"Partner"}</p>}
+    {manage?<Terms branch={b} done={done}/>:<p>Current rate {b.fixedPaise!=null?money(b.fixedPaise):percent(b.rateBps)} · {vendorTypes[b.category]||"Partner"}</p>}
     <h4>Order statement</h4>
     <small>New partner orders only. Ready means delivered and paid by COD. Unpriced orders require separate review.</small>
     {!rows.length?<p>No recorded orders for this branch yet.</p>:<div className="vd-table"><table>
@@ -92,7 +94,7 @@ function Statement({id,owner,manage,done,before,move}){
         <td><label>{owner&&!manage&&r.state==="Ready"&&<input type="checkbox" disabled={busy} checked={picked.includes(r.id)}
           onChange={e=>pick(e.target.checked?[...picked,r.id]:picked.filter(v=>v!==r.id))}/>}
           {r.number}</label><small>{new Date(r.createdAt).toLocaleDateString("en-IN")}</small></td>
-        <td>{money(r.net)}</td><td>{money(r.commission)}<small>{percent(r.rateBps)}</small></td>
+        <td>{money(r.net)}</td><td>{money(r.commission)}<small>{r.fixedPaise!=null?money(r.fixedPaise):percent(r.rateBps)}</small></td>
         <td><strong>{money(r.due)}</strong></td><td>{r.state}{r.transfer&&<small>{r.transfer} · {new Date(r.recordedAt).toLocaleDateString("en-IN")}</small>}</td>
       </tr>)}</tbody>
     </table></div>}
@@ -107,13 +109,13 @@ function Statement({id,owner,manage,done,before,move}){
     {next&&<button disabled={busy} onClick={()=>move(next)}>Older orders →</button>}
   </article>;
 }
-export default function VendorDesk({owner,manage,branchId,navigateTab}){
+export default function VendorDesk({owner,manage,branchId,navigateTab,section,permissions,partner,franchise}){
   const [selected,select]=useState(owner?"":branchId);
   const [before,move]=useState("");
   const [version,refresh]=useState(0);
   const [notice,notify]=useState("");
   function reset(id,message=""){select(id);move("");notify(message);refresh(v=>v+1);}
-  if(manage)return <VendorNetwork owner={owner} branchId={branchId} navigateTab={navigateTab} request={request} Statement={Statement}/>;
+  if(manage)return <VendorNetwork {...{section,permissions,partner,franchise}} owner={owner} branchId={branchId} navigateTab={navigateTab} request={request} Statement={Statement} Terms={Terms}/>;
   return <section className="vd">
     <div className="vd-title"><h2>{manage?"Vendor management":owner?"Vendor settlements":"My settlements"}</h2>
       <div><button className="vd-link" onClick={()=>reset(selected)}>Refresh</button>

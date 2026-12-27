@@ -26,7 +26,12 @@ async function franchise(id,address,session=null){
   return b;
 }
 async function assign(body,address,branchId,actor,session){
-  if(body.franchiseId)await franchise(body.franchiseId,address,session);
+  if(body.franchiseId){
+    const office=valid(body.franchiseId)&&await Branch.findById(body.franchiseId).session(session);
+    if(office?.branchType==="OWN"){
+      if(!office.isActive||clean(office.address.city)!==clean(address.city)||clean(office.address.state)!==clean(address.state))fail("Invalid managing store.");
+    }else await franchise(body.franchiseId,address,session);
+  }
   if(body.applicationId){
     if(!valid(body.applicationId)||!body.franchiseId)fail("Invalid application.");
     const result=await Lead.updateOne({_id:body.applicationId,status:"Pending",franchiseId:body.franchiseId},
@@ -34,26 +39,40 @@ async function assign(body,address,branchId,actor,session){
     if(!result.modifiedCount)fail("Application already reviewed or reassigned.",409);
   }
 }
-async function authorized(req,id){
-  await assertStoreAccess(req.user,id,"MANAGE_VENDORS");
-  return franchise(id);
+async function authorized(req,id,create=false){
+  const permission=create?"VENDOR_CREATE":"VENDOR_VIEW";
+  let branch;
+  try{branch=await assertStoreAccess(req.user,id,permission);}
+  catch(err){
+    if(err.status!==403)throw err;
+    if(!create){
+      const stores=await require("../middleware/storeAccess").getAuthorizedStores(req.user,"VENDOR_CREATE");
+      if(stores.some(o=>o.branchType!=="PARTNER"&&String(o._id)===String(id)))return {...await Branch.findById(id).lean(),createOnly:true};
+    }
+    branch=await assertStoreAccess(req.user,id,"MANAGE_VENDORS");
+    if(branch.branchType!=="FRANCHISE")fail("Permission required.",403);
+  }
+  if(branch.branchType==="FRANCHISE")return franchise(id);
+  if(branch.branchType==="PARTNER"&&create)fail("Only a managing store can request a vendor.",403);
+  return Branch.findById(id).lean();
 }
 function install(router){
   router.get("/network",async(req,res)=>{
     const owner=req.user.role==="superadmin";
-    const scope=owner?{}:{franchiseId:(await authorized(req,req.query.branch))._id};
+    const selected=owner?null:await authorized(req,req.query.branch);
+    const scope=owner?{}:selected.createOnly?{_id:null}:selected.branchType==="PARTNER"?{_id:selected._id}:{franchiseId:selected._id};
     const branches=await Branch.find({branchType:"PARTNER",...scope})
-      .select("branchName branchCode address city phone vendorCategory franchiseId marketplaceEnabled isActive "+(owner?"+commissionBps":""))
+      .select("branchName branchCode vendorStatus vendorCode vendorExpiry address city phone vendorCategory franchiseId marketplaceEnabled isActive "+(owner?"+commissionBps +fixedPaise":""))
       .sort({branchName:1}).lean();
-    const offices=await Branch.find({branchType:"FRANCHISE",...(owner?{}:{_id:scope.franchiseId})})
-      .select("branchName branchCode address.city address.state isActive").lean();
-    const applications=await Lead.find({...scope,status:"Pending"}).select("-actor").sort({createdAt:-1}).lean();
+    const offices=await Branch.find(owner?{branchType:{$in:["FRANCHISE","OWN"]}}:{_id:selected._id})
+      .select("branchName branchType branchCode address.city address.state isActive").lean();
+    const applications=selected?.createOnly||selected?.branchType==="PARTNER"?[]:await Lead.find({...scope,status:"Pending"}).select("-actor").sort({createdAt:-1}).lean();
     const organizations=owner?await Organization.find({isActive:true,approvalStatus:"APPROVED"}).select("businessName organizationCode").lean():[];
     res.json({branches,offices,applications,organizations});
   });
   router.post("/applications",authorize("admin"),async(req,res)=>{
     const data=req.body||{};
-    const office=await authorized(req,data.franchiseId);
+    const office=await authorized(req,data.franchiseId,true);
     const {branchName,phone,addressLine,pincode,vendorCategory}=data;
     if(![branchName,addressLine].every(x=>typeof x==="string"&&x.trim().length>=2&&x.length<=90)||
       typeof phone!=="string"||!/^[6-9]\d{9}$/.test(phone)||typeof pincode!=="string"||!/^[1-9]\d{5}$/.test(pincode)||
@@ -74,9 +93,10 @@ function install(router){
     await mongoose.connection.transaction(async session=>{
       const branch=await Branch.findOne({_id:req.params.id,branchType:"PARTNER",franchiseId:previous}).session(session);
       if(!branch)fail("Assignment changed. Refresh and try again.",409);
-      if(franchiseId)await franchise(franchiseId,branch.address||{},session);
+      if(franchiseId)await assign({franchiseId},branch.address||{},branch._id,req.user.userId,session);
       branch.franchiseId=franchiseId;
       await branch.save({session});
+      await require("./vendorProfile").audit(branch,req.user.userId,"ASSIGN",session);
     });
     res.json({message:"Vendor assignment updated."});
   });

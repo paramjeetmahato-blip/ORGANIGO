@@ -170,6 +170,7 @@ router.post(
         });
       }
 
+      if(req.body.branchType==="PARTNER")return res.status(403).json({message:"Submit through Vendor & Partners."});
       const validationError = validateBranchData(req.body);
 
       if (validationError) {

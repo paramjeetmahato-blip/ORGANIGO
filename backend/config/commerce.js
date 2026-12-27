@@ -57,7 +57,7 @@ function normalize(items) {
 async function store(session=null, id=process.env.COMMERCE_BRANCH_ID) {
   if (!id) return {scope:"CHAIBASA_MAIN",name:"ORGANIGO Chaibasa"};
   check(mongoose.isObjectIdOrHexString(id),"Invalid store selection.");
-  const branch=await Branch.findOne({_id:id,isActive:true}).session(session);
+  const branch=await Branch.findOne({_id:id,isActive:true}).select("+vendorSchedule").session(session);
   check(branch,"Store unavailable.");
   check(await require("../models/Organization").exists({_id:branch.organizationId,isActive:true,approvalStatus:"APPROVED"}).session(session),"Store organization unavailable.");
   return {scope:businessId("store",id),name:branch.branchName,branch,
@@ -175,6 +175,7 @@ function bill(items,rules,distance,extras={},firstOrder=false) {
   return {subtotal,delivery,handling,packing,platform,discount,coupon:firstApplied?"":code,firstApplied,firstBps,firstAbove:f.firstAbove,freeAbove:f.freeAbove,gstBps,gst,tip,donation,total};
 }
 async function quote(items,shop,location,extras,session=null,firstOrder=false) {
+  check(require("./vendorAvailability")(shop.branch),"Vendor not accepting orders.");
   const settings=await delivery(shop,session);
   const {latitude,longitude}=location||{};
   check(Number.isFinite(latitude)&&Number.isFinite(longitude)&&Math.abs(latitude)<=90&&Math.abs(longitude)<=180,"Select a delivery location.");

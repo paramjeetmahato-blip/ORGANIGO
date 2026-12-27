@@ -83,8 +83,16 @@ managementMode: {
   default: DEFAULT_MANAGEMENT_MODE
 },
 
+vendorStatus:{type:String,enum:["Draft","Pending Verification","Under Review","Approved","Active","Rejected","Suspended","Inactive"]},
+vendorRevision:{type:Number,default:0},
+vendorCode:String,
+vendorFingerprint:{type:String,select:false},
+vendorPrivate:{type:String,select:false},
+vendorSchedule:{type:mongoose.Schema.Types.Mixed,select:false},
+vendorExpiry:Date,
+fixedPaise:{type:Number,select:false,min:0},
 franchiseId: {type:mongoose.Schema.Types.ObjectId,ref:"Branch",index:true},
-vendorCategory: {type:String,enum:["RESTAURANT","HOTEL","BAKERY","GROCERY","SUPERMARKET","FRUIT_VEGETABLE","DAIRY","CAFE","DHABA","OTHER"]},
+vendorCategory: {type:String,enum:["GENERAL","RESTAURANT","HOTEL","BAKERY","GROCERY","SUPERMARKET","FRUIT_VEGETABLE","DAIRY","CAFE","DHABA","OTHER"]},
 commissionBps: {type:Number,min:0,max:10000,validate:Number.isSafeInteger,select:false},
 termsRevision: {type:Number,default:0,select:false},
 termsBy: {type:mongoose.Schema.Types.ObjectId,select:false},
@@ -146,6 +154,8 @@ isActive: 1,
 // EXPORT MODEL
 // =====================================
 
+for(const key of ["vendorCode","vendorFingerprint"])branchSchema.index({[key]:1},{unique:true,sparse:true});
+branchSchema.index({branchType:1,vendorStatus:1,branchName:1});
 const {expose}=require("../utils/businessId");
 expose(branchSchema,"store");
 // V146_SCALABLE_QUERY_INDEX

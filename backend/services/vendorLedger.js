@@ -4,7 +4,7 @@ const Order=require("../models/Order");
 const ref={type:mongoose.Schema.Types.ObjectId,required:true};
 const amount={type:Number,required:true,min:0,validate:Number.isSafeInteger};
 const schema=new mongoose.Schema({
-  _id:ref,branchId:ref,organizationId:ref,orderNumber:String,rateBps:Number,revision:Number,
+  _id:ref,branchId:ref,organizationId:ref,orderNumber:String,fixedPaise:Number,rateBps:Number,revision:Number,
   net:amount,commission:amount,due:amount,transfer:String,recordedAt:Date
 },{timestamps:true});
 schema.index({branchId:1,_id:-1});
@@ -13,7 +13,7 @@ const Transfer=mongoose.model("VendorTransfer",new mongoose.Schema({
   _id:String,branchId:ref,organizationId:ref,actor:ref,entries:[ref],total:amount
 },{timestamps:true}));
 const History=mongoose.model("VendorTermsChange",new mongoose.Schema({
-  branchId:ref,actor:ref,previousRate:Number,rateBps:Number,category:String,revision:Number
+  organizationId:ref,action:String,from:String,to:String,fields:[String],branchId:ref,actor:ref,previousRate:Number,rateBps:Number,category:String,revision:Number
 },{timestamps:true}));
 
 function amounts({subtotal,discount},bps){
@@ -27,12 +27,17 @@ async function capture(order,session){
   if(!order.store?.branchId)return;
   if(!session?.inTransaction())throw Error("Checkout transaction required.");
   const {branchId,organizationId}=order.store;
-  const branch=await Branch.findOne({_id:branchId,organizationId}).select("branchType +commissionBps +termsRevision").session(session).lean();
+  const branch=await Branch.findOne({_id:branchId,organizationId}).select("branchType +fixedPaise +commissionBps +termsRevision").session(session).lean();
   if(!branch)throw Error("Store unavailable.");
   if(branch.branchType!=="PARTNER")return;
   const rateBps=branch.commissionBps??null;
+  const snapshot=amounts(order.charges,rateBps??0);
+  if(branch.fixedPaise!=null){
+    snapshot.commission=Math.min(snapshot.net,branch.fixedPaise);
+    snapshot.due=snapshot.net-snapshot.commission;
+  }
   await Entry.create([{_id:order._id,branchId,organizationId,orderNumber:order.orderId,
-    rateBps,revision:branch.termsRevision||0,...amounts(order.charges,rateBps??0)}],{session});
+    rateBps,revision:branch.termsRevision||0,fixedPaise:branch.fixedPaise,...snapshot}],{session});
 }
 function state(entry,order){
   if(entry.transfer)return "Recorded";
@@ -52,7 +57,7 @@ async function statusRows(entries,session=null){
     const match=order&&String(order.store?.branchId)===String(e.branchId)&&
       String(order.store?.organizationId)===String(e.organizationId);
     return {id:e._id,number:e.orderNumber,net:e.net,commission:e.rateBps==null?null:e.commission,
-      due:e.rateBps==null?null:e.due,rateBps:e.rateBps,state:state(e,match?order:null),
+      due:e.rateBps==null?null:e.due,fixedPaise:e.fixedPaise,rateBps:e.rateBps,state:state(e,match?order:null),
       createdAt:e.createdAt,transfer:e.transfer,recordedAt:e.recordedAt};
   });
 }

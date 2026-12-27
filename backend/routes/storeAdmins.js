@@ -303,6 +303,7 @@ router.get("/", run(async () => {
 }));
 
 router.post("/partner", run(async req => {
+  if(req.body?.franchiseId && !validId(req.body.franchiseId)) fail("Invalid managing branch.");
   const managementMode =
     req.body?.managementMode ?? DEFAULT_MANAGEMENT_MODE;
 
@@ -320,11 +321,12 @@ router.post("/partner", run(async req => {
   const branchType = ["OWN","FRANCHISE"].includes(req.body.branchType) ? req.body.branchType : "PARTNER";
   const terms={};
   if(branchType==="PARTNER"){
-    const {vendorCategory,commission}=req.body;
+    const legacy=!req.body.profile&&req.body.commission===undefined&&req.body.vendorCategory===undefined;
+    const {vendorCategory,commission}=legacy?{vendorCategory:"OTHER",commission:"0"}:req.body;
     if(!Branch.schema.path("vendorCategory").enumValues.includes(vendorCategory) ||
       typeof commission!=="string" || !/^\d{1,3}(?:\.\d{1,2})?$/.test(commission) || Number(commission)>100)
       fail("Select a vendor type and enter a commission between 0 and 100%.");
-    Object.assign(terms,{vendorCategory,commissionBps:Math.round(Number(commission)*100),
+    Object.assign(terms,{vendorCategory,commissionBps:legacy?undefined:Math.round(Number(commission)*100),
       termsRevision:1,termsBy:req.user.userId,termsAt:new Date()});
   }
   const address = { addressLine: addressLine.trim(), city: city.trim(), state: state.trim(), pincode };
@@ -334,7 +336,7 @@ router.post("/partner", run(async req => {
       const [created] = await Organization.create([{
         organizationCode: branchType + "-" + code, businessName: branchName.trim(),
         approvalStatus: "APPROVED", phone, address, onlineStoreEnabled: false,
-        ...(terms.vendorCategory && {businessType:["HOTEL","CAFE","DHABA"].includes(terms.vendorCategory)?"RESTAURANT":terms.vendorCategory})
+        ...(terms.vendorCategory && {businessType:["HOTEL","CAFE","DHABA"].includes(terms.vendorCategory)?"RESTAURANT":terms.vendorCategory==="GENERAL"?"OTHER":terms.vendorCategory})
       }], { session });
       organization = created;
     } else {
@@ -349,9 +351,10 @@ router.post("/partner", run(async req => {
       branchType, phone, address, managementMode, isDefault: false, ...terms, ...(branchType==="PARTNER"&&req.body.franchiseId?{franchiseId:req.body.franchiseId}:{})
     }], { session });
     if(branchType==="PARTNER"){
+      await require("../services/vendorProfile").creation(branch,req.body,req.user.userId,session);
       await require("../services/franchiseVendors").assign(req.body,address,branch._id,req.user.userId,session);
     }
-    return { branchId: branch._id, message: "Store added. Choose an administrator below." };
+    return { branchId: branch._id, message: branchType==="PARTNER"?"Vendor draft saved. Complete verification before activation.":"Store added. Choose an administrator below." };
   });
 }));
 
@@ -437,6 +440,10 @@ router.post("/", run(async req => {
 
   return mongoose.connection.transaction(async session => {
     const branch = await activeStore(branchId, session);
+    if (branch.branchType === "PARTNER" && branch.vendorStatus && !["Approved","Active"].includes(branch.vendorStatus)
+        && await Branch.exists({_id:branch._id,vendorPrivate:{$exists:true}}).session(session)) {
+      fail("Approve this vendor before assigning an account.",403);
+    }
 
     if (await User.exists({ phone }).session(session)) {
       fail("Mobile number already registered.", 409);
@@ -479,6 +486,10 @@ router.post("/assign", run(async req => {
 
   return mongoose.connection.transaction(async session => {
     const branch = await activeStore(branchId, session);
+    if (branch.branchType === "PARTNER" && branch.vendorStatus && !["Approved","Active"].includes(branch.vendorStatus)
+        && await Branch.exists({_id:branch._id,vendorPrivate:{$exists:true}}).session(session)) {
+      fail("Approve this vendor before assigning an account.",403);
+    }
 
     const user = await User.findOne({
       _id: userId,

@@ -56,3 +56,26 @@
 .vn-drawer [role=alert]{position:sticky;bottom:0;padding:12px;background:#fff3eb}
 @media(prefers-reduced-motion:no-preference){.vn-drawer[open]{animation:vn-in .2s ease-out}@keyframes vn-in{from{opacity:0;transform:translateX(28px)}}}
 @media(max-width:800px){.vn-tabs{flex-wrap:nowrap;overflow:auto}.vn-tabs button{white-space:nowrap}.vn-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.vn-row button{grid-column:1/-1;background:#edf6ef}.vn-drawer{padding:0 14px 24px}.vn-form fieldset{gap:10px}.vn-filter>*:not(button){flex-basis:125px}}
+
+.vx-steps,.vx-actions,.vx-days{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:14px 0}
+.vx-steps{background:#f2f6f4;border-radius:12px;padding:5px;gap:3px}
+.vx-steps span{flex:1;font-size:12px;text-align:center;padding:10px 4px;font-weight:600}
+.vx-steps [aria-current=step]{background:#134e38;color:white;border-radius:9px}
+.vn-form [hidden]{display:none!important}
+.vn-form fieldset{margin-top:16px}
+.vn-form input[type=checkbox]{width:17px;vertical-align:middle}
+.vx-profile{margin-bottom:20px}
+.vx-profile img{width:92px;height:82px;object-fit:cover;border-radius:10px;margin:4px}
+.vx-profile details{border-top:1px solid #d2e7db;padding:14px 0;margin:0}
+.vx-profile summary{cursor:pointer;font-weight:650}
+.vx-actions span{flex:1 1 180px;overflow-wrap:anywhere}
+.vx-actions button{font-size:13px}
+.vn-row .vx-stage{font-size:12px;color:#125c44;background:#e8f5ec;border-radius:8px;padding:4px 7px;display:inline-block;margin-bottom:4px}
+.vn .vn-tabs{display:grid;grid-template-columns:repeat(5,minmax(105px,1fr));overflow-x:auto}
+.vn .vn-tabs button{flex-direction:column;align-items:flex-start;gap:6px;border-radius:13px;padding:13px;font-size:13px}
+.vn .vn-tabs b{font-size:22px;padding:0;background:none;color:inherit}
+.vn .vn-tabs button:last-child:not([aria-pressed=true]){background:#fff7e6;color:#83410d}
+.vn-form label,.vn-row,.vn article,.vx-profile{overflow-wrap:anywhere;min-width:0}
+.vn-form input[type=file]{font-size:12px}
+.vn-drawer{font:14px/1.45 system-ui,sans-serif}
+@media(max-width:550px){.vn .vn-tabs{grid-template-columns:repeat(5,95px)}.vn .vn-tabs button{padding:10px}.vn-form fieldset{grid-template-columns:minmax(0,1fr)}.vn .vn-filter>*:not(button){flex:1 1 126px}.vn-drawer{width:100%}.vx-steps span{font-size:11px}}

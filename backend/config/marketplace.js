@@ -16,13 +16,13 @@ function validLocation(point) {
 
 async function published(session=null) {
   const branches = await Branch.find({isActive:true,marketplaceEnabled:true})
-    .select("organizationId branchName branchCode location deliveryRadiusKm address branchType vendorCategory")
+    .select("organizationId branchName branchCode location deliveryRadiusKm address branchType vendorCategory vendorStatus vendorExpiry +vendorSchedule")
     .session(session).lean();
   if (!branches.length) return [];
   const approved = await Organization.find({_id:{$in:branches.map(b=>b.organizationId)},
     approvalStatus:"APPROVED",isActive:true,onlineStoreEnabled:true}).select("_id").session(session).lean();
   const ids = new Set(approved.map(o=>String(o._id)));
-  return branches.filter(b=>ids.has(String(b.organizationId)) && validLocation(b.location) && b.deliveryRadiusKm>0);
+  return branches.filter(b=>require("./vendorAvailability")(b) && ids.has(String(b.organizationId)) && validLocation(b.location) && b.deliveryRadiusKm>0);
 }
 
 function locationFromHeaders(req) {

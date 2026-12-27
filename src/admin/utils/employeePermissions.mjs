@@ -15,7 +15,7 @@ export function canAccessTab(tab, permissions, superAdmin = false) {
     case "about":
       return true;
 
-    case "vendors": return has("MANAGE_VENDORS");
+    case "vendors": return has("MANAGE_VENDORS")||has("VENDOR_VIEW")||has("VENDOR_CREATE");
     case "support": return has("MANAGE_SUPPORT");
     case "kitchen":
       return has("MANAGE_PRODUCTS") &&
@@ -40,7 +40,7 @@ export function canAccessTab(tab, permissions, superAdmin = false) {
     case "sales":
       return has("VIEW_REPORTS");
 
-    case "settlements":
+    case "settlements": return has("VIEW_ACCOUNTS")||has("VENDOR_SETTLEMENT_VIEW");
     case "accounts":
       return has("VIEW_ACCOUNTS");
 

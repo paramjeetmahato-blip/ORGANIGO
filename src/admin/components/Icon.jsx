@@ -47,5 +47,5 @@ const paths = {
   download:"M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"
 };
 export default function Icon({name}) {
-  return <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]}/></svg>;
+  return <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]||(name?.startsWith("vendor")?paths.vendors:paths.dashboard)}/></svg>;
 }

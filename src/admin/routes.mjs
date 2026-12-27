@@ -1,7 +1,7 @@
 const paths={settlements:"settlements",dashboard:"",orders:"orders",payments:"payments",riders:"riders",about:"about",kitchen:"kitchen"};
-const branch={...paths,support:"support",dispatch:"dispatch",tracking:"live-deliveries",inventory:"products",add:"products/new",sales:"sales",accounts:"accounts",packing:"packing"};
+const branch={...paths,vendors:"vendors",support:"support",dispatch:"dispatch",tracking:"live-deliveries",inventory:"products",add:"products/new",sales:"sales",accounts:"accounts",packing:"packing"};
 const owner={...paths,master:"catalog",support:"support",branding:"branding","website-management":"website-management",security:"security",organization:"organizations","store-admins":"stores",categories:"categories","product-images":"product-images",delivery:"delivery-settings"};
-Object.assign(owner,{vendors:"vendors",incentives:"rider-incentives",customers:"customers",offers:"offers",subscriptions:"subscriptions",analytics:"analytics",monitoring:"system-health"});
+Object.assign(owner,{vendorOverview:"vendors/overview",vendorAdd:"vendors/new",vendorPending:"vendors/pending",vendorDocuments:"vendors/documents",vendorDetails:"vendors/details",vendorRates:"vendors/commission",vendorSuspended:"vendors/suspended",vendorActivity:"vendors/activity",vendors:"vendors",incentives:"rider-incentives",customers:"customers",offers:"offers",subscriptions:"subscriptions",analytics:"analytics",monitoring:"system-health"});
 export function adminTab(root,pathname){
   const routes=root==="/super-admin"?owner:root==="/franchise"?{...branch,vendors:"vendors"}:branch;
   return Object.keys(routes).find(tab=>adminPath(root,tab)===pathname.replace(/\/+$/,""));

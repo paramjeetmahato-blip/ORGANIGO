@@ -84,6 +84,7 @@ const organizationMemberSchema = new mongoose.Schema(
           "VIEW_PURCHASES",
           "MANAGE_PURCHASES",
           "MANAGE_VENDORS",
+          ...require("../config/organizationPermissions").VENDOR_PERMISSIONS,
           "VIEW_SUPPLIERS",
           "MANAGE_SUPPLIERS",
           "VIEW_ACCOUNTS",

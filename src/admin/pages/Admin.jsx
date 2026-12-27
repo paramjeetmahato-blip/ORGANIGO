@@ -631,9 +631,18 @@ function Panel({
     {id:"dashboard",label:"Business overview",group:"Workspace"},
     {id:"analytics",label:"Business analytics"},
     {id:"organization",label:"Organizations",group:"Business management"},
-    {id:"vendors",label:"Vendor management"},
     {id:"store-admins",label:"Stores & branches"},
     {id:"kitchen",label:"Kitchen management"},
+    {id:"vendorOverview",label:"Vendor overview",group:"Vendor & Partners"},
+    {id:"vendors",label:"All vendors"},
+    {id:"vendorAdd",label:"Add vendor"},
+    {id:"vendorPending",label:"Pending approvals"},
+    {id:"vendorDocuments",label:"Document verification"},
+    {id:"vendorDetails",label:"Vendor details"},
+    {id:"vendorRates",label:"Commission settings"},
+    {id:"settlements",label:"Settlement overview"},
+    {id:"vendorSuspended",label:"Suspended vendors"},
+    {id:"vendorActivity",label:"Vendor activity history"},
     {id:"customers",label:"All customers",group:"Customer management"},
     {id:"support",label:"Customer support"},
     {id:"orders",label:"Orders",group:"Operations"},
@@ -646,7 +655,6 @@ function Panel({
     {id:"subscriptions",label:"Daily subscriptions"},
     {id:"payments",label:"Payments & collections",group:"Finance"},
     {id:"incentives",label:"Rider incentives"},
-    {id:"settlements",label:"Vendor settlements"},
     {id:"branding",label:"Brand management",group:"Website"},
     {id:"website-management",label:"Website management"},
     {id:"about",label:"About ORGANIGO"},
@@ -665,7 +673,7 @@ function Panel({
     { id: "orders", label: "Orders", group: "Operations" },
     { id: "riders", label: "Rider Management" },
     { id: "payments", label: "Payments" },
-    ...(franchise?[{id:"vendors",label:"Local vendors"}]:[]),
+    ...(franchise||permissions.some(p=>["VENDOR_CREATE","VENDOR_VIEW"].includes(p))?[{id:"vendors",label:partner?"My business":"Local vendors"}]:[]),
     ...(partner?[{id:"settlements",label:"My settlements"}]:[]),
     { id: "support", label: "Customer support" },
 
@@ -869,8 +877,8 @@ function Panel({
         )}
 
       {activeTab === "support" && canAccessTab("support",permissions,isSuperAdmin) && <SupportInbox owner={isSuperAdmin} branch={isSuperAdmin?"":stores[0]?._id}/>}
-      {(activeTab==="vendors" || activeTab==="settlements") && (isSuperAdmin || (franchise && activeTab==="vendors" && hasPermission(permissions,"MANAGE_VENDORS")) || (partner && activeTab==="settlements" && hasPermission(permissions,"VIEW_ACCOUNTS"))) &&
-        <VendorDesk key={activeTab+(stores?.[0]?._id||"")} manage={activeTab==="vendors"} owner={isSuperAdmin} branchId={stores?.[0]?._id} navigateTab={changeTab}/>}
+      {(activeTab?.startsWith("vendor") || activeTab==="settlements") && (isSuperAdmin || (activeTab==="vendors" && canAccessTab("vendors",permissions)) || (partner && activeTab==="settlements" && canAccessTab("settlements",permissions))) &&
+        <VendorDesk key={activeTab+(stores?.[0]?._id||"")} section={activeTab} permissions={permissions} partner={partner} franchise={franchise} manage={activeTab.startsWith("vendor")} owner={isSuperAdmin} branchId={stores?.[0]?._id} navigateTab={changeTab}/>}
       {activeTab === "incentives" && isSuperAdmin && <RiderRates/>}
       {activeTab === "branding" && isSuperAdmin && <BrandManagement />}
 
