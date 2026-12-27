@@ -151,6 +151,8 @@ export default function RiderEarnings({
 
       <section className="rf-card">
         <h3>Your delivery rates</h3>
+        <div className="rf-row"><span>Bonus per delivery</span><strong>{money(rates.perDropPaise ?? 0)}</strong></div>
+        {rates.dailyTarget > 0 && <div className="rf-row"><span>Today · {totals.todayCount ?? 0} / {rates.dailyTarget} deliveries (IST)</span><strong>Target bonus {money(rates.targetBonusPaise)}</strong></div>}
 
         <div className="rf-row">
           <span>Base delivery payment</span>

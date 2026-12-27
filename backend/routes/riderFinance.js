@@ -173,18 +173,27 @@ router.put("/:branchId/rates", async (req, res) => {
     const store = await assertStoreAccess(
       req.user,
       req.params.branchId,
-      "MANAGE_ACCOUNTS"
+      "MANAGE_ACCOUNTS", {allowSuperAdmin:true}
     );
 
+    const filter = {organizationId:store.organizationId,branchId:store._id};
+    let settings = await Settings.findOne(filter);
+    const current = rateValues(settings);
+    const bonusKeys = ["perDropPaise","dailyTarget","targetBonusPaise"];
+    if(req.user.role!=="superadmin" && bonusKeys.some(key=>
+      req.body?.rates?.[key]!==undefined && req.body.rates[key]!==current[key]
+    )) return res.status(403).json({message:"Only Super Admin can change incentives."});
     const rates = Object.fromEntries(
       RATE_KEYS.map(key => [
         key,
-        req.body.rates?.[key],
+        bonusKeys.includes(key) && req.body?.rates?.[key]===undefined ? current[key] : req.body?.rates?.[key],
       ])
     );
 
     try {
       validateRates(rates);
+      if (rates.basePaise > 100000 || rates.extraPerKmPaise > 100000 || rates.baseDistanceMeters > 100000 ||
+          rates.minimumWithdrawalPaise > 10000000) throw new Error("Rate exceeds the allowed limit.");
 
       if (
         rates.withdrawalChargePaise >=
@@ -206,13 +215,6 @@ router.put("/:branchId/rates", async (req, res) => {
         message: error.message,
       });
     }
-
-    const filter = {
-      organizationId: store.organizationId,
-      branchId: store._id,
-    };
-
-    let settings = await Settings.findOne(filter);
 
     const revision = settings?.revision ?? 0;
 

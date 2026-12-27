@@ -1,4 +1,5 @@
 const paths = {
+  incentives:"M5 4h14M5 9h14M7 4c10 0 10 9 0 9l8 8",
   customers:"M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M3 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2",
   analytics:"M3 3v18h18M8 16v-5m5 5V5m5 11V8",
   monitoring:"M2 12h5l3-8 4 16 3-8h5",

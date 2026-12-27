@@ -19,3 +19,16 @@
  .care-inbox aside {max-height:24dvh}
  .care-thread {padding:9px}
 }
+
+.care-panel{min-width:0;color:#173427}
+.care-panel select,.care-rates input,.oc>select{display:block;width:100%;max-width:100%;border:1px solid #ceded4;border-radius:10px;min-height:44px;background:white;color:#143d2e;padding:9px 12px;margin:6px 0}
+.care-panel .care-thread{margin-top:10px}
+.care-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0}
+.care-actions h2{margin:0 auto 0 0}
+.care-actions select,.oc>select{width:min(100%,300px)}
+#root .care-actions button,#root .care-rates button{color:white;background:#126542;border:0;border-radius:10px;font-weight:650;min-height:42px;padding:8px 14px;cursor:pointer}
+.care-actions b{background:#eef6ef;color:#125335;padding:6px 10px;border-radius:12px;text-transform:capitalize;font-size:13px}
+#root .oc form.care-rates{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));align-items:end;gap:14px;margin-top:20px}
+.care-rates label{font-size:14px;font-weight:600;min-width:0}
+.care-rates input{box-sizing:border-box}
+@media(max-width:680px){.care-inbox aside{max-height:24dvh}.care-inbox{grid-template-columns:1fr;gap:6px}}

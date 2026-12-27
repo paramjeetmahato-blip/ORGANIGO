@@ -3,6 +3,7 @@ const {rateLimit} = require("express-rate-limit");
 const {protect,authorize} = require("../middleware/auth");
 const Thread = require("../models/SupportThread");
 
+router.use("/tickets",require("./orderSupport"));
 router.use(protect, authorize("customer","superadmin"), (req,res,next)=>{
   res.set("Cache-Control","private, no-store");
   next();

@@ -91,6 +91,7 @@ async function getSummary(profile) {
           $group: {
             _id: null,
 
+            todayCount: {$sum:{$cond:[{$gte:["$verifiedAt",dayStart]},1,0]}},
             todayPaise: {
               $sum: {
                 $cond: [
@@ -263,10 +264,25 @@ async function creditDelivery(order, actorId, verifiedAt, session) {
   const tipPaise = order.charges?.tip ?? 0;
   check(Number.isSafeInteger(tipPaise) && tipPaise >= 0 && tipPaise <= Math.round(order.total * 100),
     "Invalid order tip.", 409);
-  const amounts = require("../config/riderEarnings").calculateEarnings({ distanceMeters, tipPaise, rates });
+  // All credits for this rider and branch write the same wallet in this transaction.
+  let targetBonusPaise = 0;
+  if (rates.dailyTarget) {
+    const offset = 330 * 60000;
+    const start = Math.floor((new Date(verifiedAt).getTime()+offset)/86400000)*86400000-offset;
+    const today = {...scope, verifiedAt:{$gte:new Date(start), $lt:new Date(start+86400000)}};
+    const count = await Earning.countDocuments(today).session(session);
+    if (count + 1 === rates.dailyTarget &&
+        !await Earning.exists({...today,targetBonusPaise:{$gt:0}}).session(session)) {
+      targetBonusPaise = rates.targetBonusPaise;
+    }
+  }
+  const incentivePaise = rates.perDropPaise + targetBonusPaise;
+  const amounts = require("../config/riderEarnings").calculateEarnings({
+    distanceMeters, tipPaise, rates, incentivePaise
+  });
   // The unique orderId index is a second guard against duplicate credits.
   await Earning.create([{
-    ...scope, ...amounts, orderId: order._id, distanceMeters,
+    ...scope, ...amounts, targetBonusPaise, orderId: order._id, distanceMeters,
     rateRevision: revision, verifiedBy: actorId, verifiedAt
   }], { session });
   const wallet = await Wallet.findOne(scope).session(session) || new Wallet(scope);

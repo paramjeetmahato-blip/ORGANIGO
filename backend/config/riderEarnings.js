@@ -1,5 +1,8 @@
 const DEFAULT_RATES = Object.freeze({
   basePaise: 2000,
+  perDropPaise: 0,
+  dailyTarget: 0,
+  targetBonusPaise: 0,
   baseDistanceMeters: 2000,
   extraPerKmPaise: 500,
   tipPercent: 100,
@@ -15,6 +18,11 @@ function validateRates(rates) {
     ) {
       throw new Error("Invalid earning rate: " + key);
     }
+  }
+
+  if (rates.dailyTarget > 500 || rates.perDropPaise > 100000 || rates.targetBonusPaise > 1000000 ||
+      Boolean(rates.dailyTarget) !== Boolean(rates.targetBonusPaise)) {
+    throw new Error("Set both daily target and bonus, or set both to zero. Check the incentive limits.");
   }
 
   if (rates.tipPercent > 100) {

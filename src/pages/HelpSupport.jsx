@@ -1,4 +1,4 @@
-import {Conversation} from "../components/SupportConversation";
+import {CustomerCare} from "../components/SupportConversation";
 import {getUser,getToken} from "../utils/auth";
 import {useBrand} from "../branding/brand";
 import BrandContacts from "../branding/BrandContacts";
@@ -9,7 +9,7 @@ import "../styles/customer/HelpSupport.css";
 const topics = [
   [/refund|payment|paisa|paise|upi|charged/i, "Check the refund policy and keep your order ID and payment reference handy.", "/about/refund", "Refund policy"],
   [/cancel|radd/i, "Open your order and choose Cancel if it is still available. This chat cannot cancel orders.", "/account/orders", "My orders"],
-  [/missing|wrong|damaged|kharab|galat|kam mila/i, "Keep your order ID and a photo of the items. Check contact options to report the issue. This chat does not file a complaint.", "/about/contact", "Contact options"],
+  [/missing|wrong|damaged|kharab|galat|kam mila/i, "Keep your order ID and a photo of the items. Check contact options to report the issue. Choose Contact support and select your order to report it.", "/about/contact", "Contact options"],
   [/address|location|pata|pin code/i, "Add or edit your address, check the map pin and save it before checkout.", "/account/addresses", "Manage addresses"],
   [/place order|order kaise|checkout|cart/i, "Add items to your cart, select a delivery address, then review payment and confirm.", "/cart", "View cart"],
   [/track|status|order|late|kab|kaha|nahi aaya/i, "Open My Orders and select your order to see its latest status.", "/account/orders", "My orders"],
@@ -38,9 +38,9 @@ function SupportChat() {
 
       <div className="care-modes">
         <button aria-pressed={!live} onClick={()=>setLive(false)}>Quick answers</button>
-        <button aria-pressed={live} onClick={()=>setLive(true)}>Live chat</button>
+        <button aria-pressed={live} onClick={()=>setLive(true)}>Contact support</button>
       </div>
-      {live ? (getToken() && getUser()?.role==="customer" ? <Conversation/> :
+      {live ? (getToken() && getUser()?.role==="customer" ? <CustomerCare/> :
         <Link to="/login" state={{from:"/account/support"}}>Sign in for live chat</Link>) : <>
       <small>Automated answers in English or Hinglish. Never share OTPs or payment details.</small>
       <div role="log" aria-label="Help conversation" ref={log}>

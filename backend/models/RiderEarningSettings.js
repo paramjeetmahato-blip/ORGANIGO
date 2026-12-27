@@ -32,6 +32,9 @@ const schema = new mongoose.Schema(
       immutable: true,
     },
 
+    perDropPaise: rateField("perDropPaise"),
+    dailyTarget: rateField("dailyTarget"),
+    targetBonusPaise: rateField("targetBonusPaise"),
     basePaise: rateField("basePaise"),
 
     baseDistanceMeters: rateField("baseDistanceMeters"),

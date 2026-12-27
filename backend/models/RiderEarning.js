@@ -38,6 +38,7 @@ const schema = new mongoose.Schema({
   distancePaise: money(),
   tipPaise: money(),
   incentivePaise: money(),
+  targetBonusPaise: {...money(), default:0},
   totalPaise: money(),
   distanceMeters: money(),
   rateRevision: money(),

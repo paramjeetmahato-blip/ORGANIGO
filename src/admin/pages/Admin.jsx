@@ -1,3 +1,4 @@
+import RiderRates from "./RiderRates";
 import KitchenManagement from "../features/kitchen/pages/KitchenManagement";
 import {SupportInbox} from "../../components/SupportConversation";
 import OrderUpdates from "../../components/OrderUpdates";
@@ -642,6 +643,7 @@ function Panel({
     {id:"offers",label:"Offers, coupons & fees",group:"Promotions & plans"},
     {id:"subscriptions",label:"Daily subscriptions"},
     {id:"payments",label:"Payments & collections",group:"Finance"},
+    {id:"incentives",label:"Rider incentives"},
     {id:"branding",label:"Brand management",group:"Website"},
     {id:"website-management",label:"Website management"},
     {id:"about",label:"About ORGANIGO"},
@@ -660,6 +662,7 @@ function Panel({
     { id: "orders", label: "Orders", group: "Operations" },
     { id: "riders", label: "Rider Management" },
     { id: "payments", label: "Payments" },
+    { id: "support", label: "Customer support" },
 
     ...(!isSuperAdmin ? [
       { id: "packing", label: "Packing Desk", group: "Fulfilment" },
@@ -860,7 +863,8 @@ function Panel({
           />
         )}
 
-      {activeTab === "support" && isSuperAdmin && <SupportInbox />}
+      {activeTab === "support" && canAccessTab("support",permissions,isSuperAdmin) && <SupportInbox owner={isSuperAdmin} branch={isSuperAdmin?"":stores[0]?._id}/>}
+      {activeTab === "incentives" && isSuperAdmin && <RiderRates/>}
       {activeTab === "branding" && isSuperAdmin && <BrandManagement />}
 
       {/* V147_WEBSITE_MANAGEMENT */}
