@@ -6,12 +6,24 @@ import NotificationCentre from "../../components/notifications/NotificationCentr
 export default function AdminLayout({ canAddProducts = false, menuItems, activeTab, sidebarOpen, currentUser, onChangeTab, onLogout, onOpenSidebar, onCloseSidebar, children }) {
   const [compact, setCompact] = useState(false);
   const [query, setQuery] = useState("");
+  const [folds,setFolds] = useState({});
+  const owner = currentUser.role === "superadmin";
+  const groups = [];
+  if (owner) for (const item of menuItems) {
+    if (item.group) groups.push({title:item.group,items:[]});
+    groups.at(-1).items.push(item);
+  }
+  const search = query.trim().toLowerCase();
+  const matches = groups.map(g=>({...g,items:g.items.filter(item=>
+    (g.title+" "+item.label).toLowerCase().includes(search))})).filter(g=>g.items.length);
 
   const visibleItems = menuItems.filter(item =>
     item.label.toLowerCase().includes(query.trim().toLowerCase())
   );
 
   function selectPage(id) {
+    const group=groups.find(g=>g.items.some(item=>item.id===id));
+    if(group) setFolds(prev=>({...prev,[group.title]:true}));
     setQuery("");
     onChangeTab(id);
     onCloseSidebar();
@@ -61,8 +73,21 @@ export default function AdminLayout({ canAddProducts = false, menuItems, activeT
     </div>
 
     <nav aria-label="Administration navigation">
-      {!visibleItems.length && <p className="st-search-empty">No matching pages</p>}
-        {visibleItems.map(({id,label,group})=><div key={id}>
+      {!(owner?matches:visibleItems).length && <p className="st-search-empty">No matching pages</p>}
+      {owner ? matches.map(({title,items},index)=>{
+        const current=items.some(item=>item.id===activeTab);
+        const expanded=!!search || (folds[title] ?? (current || title==="Workspace"));
+        return <div className="owner-group" key={title}>
+          <button className="owner-fold" type="button" aria-expanded={expanded} aria-controls={"owner-group-"+index}
+            disabled={!!search} onClick={()=>setFolds(prev=>({...prev,[title]:!expanded}))}>
+            <span>{title}</span><Icon name="arrow"/>
+          </button>
+          <div className="owner-links" id={"owner-group-"+index} data-open={expanded}>
+            {items.map(({id,label})=><button key={id} aria-current={activeTab===id?"page":undefined}
+              title={label} aria-label={label} onClick={()=>selectPage(id)}><Icon name={id}/><span>{label}</span></button>)}
+          </div>
+        </div>;
+      }) : visibleItems.map(({id,label,group})=><div key={id}>
           {group && <small>{group}</small>}
           <button aria-current={activeTab===id || (id==="inventory" && activeTab==="add")?"page":undefined} title={label} aria-label={label} onClick={()=>selectPage(id)}><Icon name={id}/><span>{label}</span></button>
         </div>)}

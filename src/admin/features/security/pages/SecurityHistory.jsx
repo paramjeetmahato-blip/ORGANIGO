@@ -14,6 +14,8 @@ const EVENTS = {
   PASSWORD_CHANGED: "Password changed",
   PERMISSION_CHANGED: "Permissions changed",
   SETTINGS_CHANGED: "Settings changed",
+  CUSTOMER_BLOCKED: "Customer blocked",
+  CUSTOMER_UNBLOCKED: "Customer unblocked",
   RECOVERY_USED: "Recovery code used",
   NEW_DEVICE_LOGIN: "New device login",
   ORGANIZATION_APPROVED: "Organization approved",

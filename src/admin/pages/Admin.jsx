@@ -47,10 +47,12 @@ import AdminLayout from "../components/AdminLayout";
 // ADMIN PAGES
 // =============================================
 
-import Dashboard from "./Dashboard";
+import Dashboard, {AnalyticsPage} from "./Dashboard";
 import ProductInventory from "./ProductInventory";
 import CustomerOrders from "./CustomerOrders";
-import StoreCommerce from "./StoreCommerce";
+import StoreCommerce, {MasterRates} from "./StoreCommerce";
+import {CustomerDirectory, SystemHealth} from "./OwnerTools";
+import "../../styles/admin/OwnerTools.css";
 import DeliverySettings from "./DeliverySettings";
 import AboutOrganigo from "./AboutOrganigo";
 import BrandManagement from "./BrandManagement";
@@ -623,17 +625,35 @@ function Panel({
 
   const isSuperAdmin = currentUser.role === "superadmin";
 
-  const menuItems = [
+  const menuItems = isSuperAdmin ? [
+    {id:"dashboard",label:"Business overview",group:"Workspace"},
+    {id:"analytics",label:"Business analytics"},
+    {id:"organization",label:"Organizations & partners",group:"Business management"},
+    {id:"store-admins",label:"Stores & branches"},
+    {id:"kitchen",label:"Kitchen management"},
+    {id:"customers",label:"All customers",group:"Customer management"},
+    {id:"support",label:"Customer support"},
+    {id:"orders",label:"Orders",group:"Operations"},
+    {id:"riders",label:"Rider management"},
+    {id:"delivery",label:"Delivery settings"},
+    {id:"master",label:"Master catalogue",group:"Catalogue"},
+    {id:"categories",label:"Website categories"},
+    {id:"product-images",label:"Product image library"},
+    {id:"offers",label:"Offers, coupons & fees",group:"Promotions & plans"},
+    {id:"subscriptions",label:"Daily subscriptions"},
+    {id:"payments",label:"Payments & collections",group:"Finance"},
+    {id:"branding",label:"Brand management",group:"Website"},
+    {id:"website-management",label:"Website management"},
+    {id:"about",label:"About ORGANIGO"},
+    {id:"security",label:"Security Centre",group:"Security & system"},
+    {id:"monitoring",label:"System health"}
+  ] : [
     { id: "dashboard", label: isSuperAdmin ? "Business overview" : partner ? "Partner overview" : franchise ? "Franchise overview" : "Store overview", group: "Workspace" },
     ...(!isSuperAdmin && canViewOperations ? [
       {id:"dispatch",label:"Dispatch desk"},
       {id:"tracking",label:"Live deliveries"}
     ] : []),
 
-    ...(isSuperAdmin ? [
-      { id: "organization", label: "Organizations", group: "Business Management" },
-      { id: "store-admins", label: "Stores & Branches" }
-    ] : []),
 
     ...(!isSuperAdmin ? [{id:"inventory",label:"Products & stock",group:"Catalogue"}] : []),
     { id: "kitchen", label: "Kitchen Management", group: "Food Services" },
@@ -647,16 +667,6 @@ function Panel({
       { id: "accounts", label: "Accounts & Transactions" }
     ] : []),
 
-    ...(isSuperAdmin ? [
-      { id: "support", label: "Customer support", group: "Operations" },
-      { id: "branding", label: "Brand management", group: "Platform settings" },
-      { id: "website-management", label: "Website Management" },
-      { id: "security", label: "Security Centre" },
-      { id:"master", label:"Master catalogue", group:"Catalogue" },
-      { id: "categories", label: "Website categories" },
-      { id: "product-images", label: "Product image library" },
-      { id: "delivery", label: "Delivery Settings", group: "Settings" }
-    ] : []),
 
     { id: "about", label: "About ORGANIGO" }
   ].filter(item =>
@@ -726,6 +736,11 @@ function Panel({
         {[["categories","Categories"],["master","Catalogue"],["store-admins","Stores"]].map(([key,label])=>
           <button key={key} onClick={()=>changeTab(key)}>{label}</button>)}
       </nav>}
+      {activeTab === "analytics" && isSuperAdmin && <AnalyticsPage orders={orders} loading={ordersLoading} error={ordersError}/>}
+      {activeTab === "customers" && isSuperAdmin && <CustomerDirectory/>}
+      {activeTab === "monitoring" && isSuperAdmin && <SystemHealth/>}
+      {activeTab === "offers" && isSuperAdmin && <StoreCommerce/>}
+      {activeTab === "subscriptions" && isSuperAdmin && <MasterRates subscriptionsOnly/>}
       {activeTab === "dashboard" && isSuperAdmin && (
         <Dashboard
           currentUser={currentUser}
@@ -814,7 +829,6 @@ function Panel({
           saveDeliverySettings={saveDeliverySettings}
           settingsMessage={settingsBusy?"Saving...":settingsMessage}
         />
-        {currentUser?.role==="superadmin" && <StoreCommerce/>}
         </>
       )}
 

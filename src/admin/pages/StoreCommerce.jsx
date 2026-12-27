@@ -156,7 +156,7 @@ export function SharedStock({branchId}){
   </details>;
 }
 
-export function MasterRates(){
+export function MasterRates({subscriptionsOnly=false}={}){
   const [stores,setStores]=useState([]);
   const [id,select]=useState("");
   const [error,setError]=useState("");
@@ -168,15 +168,16 @@ export function MasterRates(){
     return ()=>controller.abort();
   },[]);
   return <section className="st-panel store-commerce">
-    <label>Store pricing and availability
+    <label>{subscriptionsOnly ? "Choose a store to manage daily plans" : "Store pricing and availability"}
       <select value={id} onChange={e=>select(e.target.value)}>
         <option value="">Select a store</option>
         {stores.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}
       </select>
     </label>
     {error && <p role="alert">{error}</p>}
-    {id && <SharedStock key={id} branchId={id}/>}
-    {id && (
+    {id && !subscriptionsOnly && <SharedStock key={id} branchId={id}/>}
+    {id && subscriptionsOnly && <SubscriptionEditor key={id} branchId={id}/>}
+    {id && !subscriptionsOnly && (
       <details className="st-panel subscription-management">
         <summary>Subscription Management</summary>
         <SubscriptionEditor
@@ -203,7 +204,7 @@ export default function StoreCommerce(){
     return ()=>controller.abort();
   },[]);
   return <section className="st-panel store-commerce">
-    <h2>Store service charges</h2>
+    <h2>Offers, coupons &amp; service charges</h2>
     {error && <p role="alert">{error}</p>}
     {selected && <>
       <label>Manage store<select value={selected} onChange={e=>{select(e.target.value)}}>

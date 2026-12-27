@@ -27,6 +27,8 @@ const securityAuditSchema = new mongoose.Schema({
       "PASSWORD_CHANGED",
       "PERMISSION_CHANGED",
       "SETTINGS_CHANGED",
+      "CUSTOMER_BLOCKED",
+      "CUSTOMER_UNBLOCKED",
       "RECOVERY_USED",
       "NEW_DEVICE_LOGIN",
       "ORGANIZATION_APPROVED",

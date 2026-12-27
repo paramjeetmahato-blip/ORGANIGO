@@ -1,0 +1,42 @@
+.studio .st-rail nav .owner-fold {
+  display:flex;align-items:center;justify-content:space-between;gap:4px;
+  min-height:40px;padding:10px 8px;margin:3px 0;border:0;border-radius:8px;
+  color:#485d55;background:transparent;font:700 11px/1.3 system-ui;
+  text-transform:uppercase;letter-spacing:.05em;text-align:left;
+}
+.studio .st-rail nav .owner-fold[aria-expanded=true]{color:#086237;background:#f0f7f2}
+.studio .st-rail nav .owner-fold svg{width:14px;height:14px;flex:none;transition:transform .18s}
+.studio .st-rail nav .owner-fold[aria-expanded=true] svg{transform:rotate(90deg)}
+.studio .st-rail nav .owner-fold:disabled{opacity:1;cursor:default}
+.studio .st-rail .owner-links[data-open=false]{display:none}
+.studio .st-rail .owner-links button{min-height:40px;padding:9px 10px;gap:10px}
+.studio .st-rail .owner-links button svg{flex:none}
+@media(min-width:991px){
+  .studio.st-compact .st-rail nav .owner-fold{display:none}
+  .studio.st-compact .st-rail .owner-links[data-open=false]{display:block}
+}
+.oc form,.oc footer,.oc-metric,.oc-history>div {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.oc form{padding-bottom:16px}
+.oc form input,.oc form select,.oc footer button,.oc-block{min-height:42px;border:1px solid #dce6df;border-radius:9px;background:white;padding:8px 12px;color:#234035;font:inherit}
+.oc form input{flex:1 1 240px;min-width:0}
+.oc article,.oc-metric,.oc-history>div{border-top:1px solid #e4ebe6;padding:14px 0}
+.oc-row{display:grid;grid-template-columns:minmax(0,1fr) 95px 120px 96px;align-items:center;gap:12px;overflow-wrap:anywhere}
+.oc small{display:block;color:#586d63;font-size:12px;margin-top:4px}
+.oc-good,.oc-bad{justify-self:start;border-radius:20px;background:#e4f7ea;color:#136333;padding:5px 10px;font-size:12px;font-weight:650}
+.oc-bad,.oc-block{color:#9f3427;background:#fff4ef;border-color:#f5d3ca}
+.oc button{cursor:pointer}
+.oc button:disabled{opacity:.55;cursor:default}
+.oc-metric,.oc-history>div,.oc footer{justify-content:space-between}
+.oc-history{margin-top:14px;padding:14px;background:#f5f9f6;border-radius:12px;overflow-wrap:anywhere}
+.oc-history>div{margin-top:10px;font-size:13px}
+@media(max-width:760px){
+  .oc-row{grid-template-columns:minmax(0,1fr) auto;gap:10px}
+  .oc-row .st-link{justify-self:start;min-height:42px}
+  .oc form{gap:8px}
+  .oc form input{flex-basis:100%}
+  .oc form select{flex:1;min-width:0}
+}
+@media(prefers-reduced-motion:no-preference){
+  .owner-links[data-open=true],.oc-history{animation:ownerReveal .18s ease-out}
+  @keyframes ownerReveal{from{opacity:.3;transform:translateY(-3px)}}
+}

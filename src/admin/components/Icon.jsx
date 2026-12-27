@@ -1,4 +1,10 @@
 const paths = {
+  customers:"M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M3 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2",
+  analytics:"M3 3v18h18M8 16v-5m5 5V5m5 11V8",
+  monitoring:"M2 12h5l3-8 4 16 3-8h5",
+  subscriptions:"M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 5 3 3 5-5",
+  offers:"M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4zM9 15l6-6M9 9h.1M15 15h.1",
+  "website-management":"M3 4h18v16H3zM3 9h18M9 9v11",
   dispatch:"M3 5h12M3 12h8M3 19h8M14 12h7m-3-3 3 3-3 3",
   tracking:"M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0M9 10a3 3 0 1 0 6 0 3 3 0 1 0-6 0",
   kitchen: "M3 11a4 4 0 0 1 3-7 6 6 0 0 1 12 0 4 4 0 0 1 3 7l-3 2v8H6v-8zM6 17h12",

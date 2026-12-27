@@ -6,6 +6,12 @@ const BusinessAnalytics = lazy(
 import Icon from "../components/Icon";
 import { money, paymentState } from "../utils/store";
 
+export function AnalyticsPage(props) {
+  return <Suspense fallback={<p role="status">Loading analytics…</p>}>
+    <BusinessAnalytics {...props}/>
+  </Suspense>;
+}
+
 export default function Dashboard({currentUser, orders, ordersLoading, ordersError, pendingOrders,
   deliveredOrders, totalRevenue, onRefreshOrders, onChangeTab, todayOrders, todaySales, delivery, riders}) {
   const collected = orders.filter(o=>paymentState(o)==="Collected").reduce((n,o)=>n+o.total,0);
@@ -36,17 +42,7 @@ export default function Dashboard({currentUser, orders, ordersLoading, ordersErr
         <strong>{ordersError || ordersLoading?"—":value}</strong><small>{ordersError || ordersLoading?"":note}</small>
       </button>)}</div>
 
-    <Suspense fallback={
-      <section className="st-panel" role="status">
-        Loading business analytics...
-      </section>
-    }>
-      <BusinessAnalytics
-      orders={orders}
-      loading={ordersLoading}
-      error={ordersError}
-    />
-    </Suspense>
+    <button className="st-btn" onClick={()=>onChangeTab("analytics")}><Icon name="analytics"/>View business analytics</button>
     <section className="st-panel">
       <div className="st-head"><h2>Store performance</h2>
         <button className="st-link" onClick={()=>onChangeTab("store-admins")}>Stores &amp; admins <Icon name="arrow"/></button>

@@ -236,6 +236,7 @@ app.use("/api/auth", require("./routes/Auth"));
 
 // CUSTOMER
 app.use("/api/customer", require("./routes/Customer"));
+app.use("/api/super-admin/customers", require("./routes/ownerCustomers"));
 
 // ADDRESSES
 app.use("/api/addresses", require("./routes/Addresses"));
