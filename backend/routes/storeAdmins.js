@@ -318,13 +318,23 @@ router.post("/partner", run(async req => {
     fail("Check the partner name, code, mobile and address.");
   const code = branchCode.toUpperCase();
   const branchType = ["OWN","FRANCHISE"].includes(req.body.branchType) ? req.body.branchType : "PARTNER";
+  const terms={};
+  if(branchType==="PARTNER"){
+    const {vendorCategory,commission}=req.body;
+    if(!Branch.schema.path("vendorCategory").enumValues.includes(vendorCategory) ||
+      typeof commission!=="string" || !/^\d{1,3}(?:\.\d{1,2})?$/.test(commission) || Number(commission)>100)
+      fail("Select a vendor type and enter a commission between 0 and 100%.");
+    Object.assign(terms,{vendorCategory,commissionBps:Math.round(Number(commission)*100),
+      termsRevision:1,termsBy:req.user.userId,termsAt:new Date()});
+  }
   const address = { addressLine: addressLine.trim(), city: city.trim(), state: state.trim(), pincode };
   return mongoose.connection.transaction(async session => {
     let organization;
     if (organizationId === "new") {
       const [created] = await Organization.create([{
         organizationCode: branchType + "-" + code, businessName: branchName.trim(),
-        approvalStatus: "APPROVED", phone, address, onlineStoreEnabled: false
+        approvalStatus: "APPROVED", phone, address, onlineStoreEnabled: false,
+        ...(terms.vendorCategory && {businessType:["HOTEL","CAFE","DHABA"].includes(terms.vendorCategory)?"RESTAURANT":terms.vendorCategory})
       }], { session });
       organization = created;
     } else {
@@ -336,7 +346,7 @@ router.post("/partner", run(async req => {
     }
     const [branch] = await Branch.create([{
       organizationId: organization._id, branchName: branchName.trim(), branchCode: code,
-      branchType, phone, address, managementMode, isDefault: false
+      branchType, phone, address, managementMode, isDefault: false, ...terms
     }], { session });
     return { branchId: branch._id, message: "Store added. Choose an administrator below." };
   });

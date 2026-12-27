@@ -1,7 +1,7 @@
-const paths={dashboard:"",orders:"orders",payments:"payments",riders:"riders",about:"about",kitchen:"kitchen"};
+const paths={settlements:"settlements",dashboard:"",orders:"orders",payments:"payments",riders:"riders",about:"about",kitchen:"kitchen"};
 const branch={...paths,support:"support",dispatch:"dispatch",tracking:"live-deliveries",inventory:"products",add:"products/new",sales:"sales",accounts:"accounts",packing:"packing"};
 const owner={...paths,master:"catalog",support:"support",branding:"branding","website-management":"website-management",security:"security",organization:"organizations","store-admins":"stores",categories:"categories","product-images":"product-images",delivery:"delivery-settings"};
-Object.assign(owner,{incentives:"rider-incentives",customers:"customers",offers:"offers",subscriptions:"subscriptions",analytics:"analytics",monitoring:"system-health"});
+Object.assign(owner,{vendors:"vendors",incentives:"rider-incentives",customers:"customers",offers:"offers",subscriptions:"subscriptions",analytics:"analytics",monitoring:"system-health"});
 export function adminTab(root,pathname){
   const routes=root==="/super-admin"?owner:branch;
   return Object.keys(routes).find(tab=>adminPath(root,tab)===pathname.replace(/\/+$/,""));

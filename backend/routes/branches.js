@@ -453,8 +453,8 @@ router.put(
             branch.branchName = updateData.branchName;
           }
 
-          if (updateData.branchType !== undefined) {
-            branch.branchType = updateData.branchType;
+          if (updateData.branchType !== undefined && updateData.branchType !== branch.branchType) {
+            throw Object.assign(new Error("Store ownership cannot be changed here."),{statusCode:403});
           }
 
           if (updateData.phone !== undefined) {

@@ -1,3 +1,4 @@
+import {vendorTypes} from "../../../utils/vendorTypes.mjs";
 import { request } from "../services/storeAdminApi";
 import MapAccess from "../../../../components/MapAccess";
 import { useEffect, useState, useCallback } from "react";
@@ -413,6 +414,13 @@ export default function StoreAdminManagement() {
                 {organizations.map(org => <option key={org._id} value={org._id}>{org.businessName} · {org.organizationCode}</option>)}
               </select>
             </label>
+            {mode==="partner"&&<>
+              <label>Vendor type<select name="vendorCategory" required defaultValue="">
+                <option value="">Choose type</option>
+                {Object.entries(vendorTypes).map(([key,value])=><option key={key} value={key}>{value}</option>)}
+              </select></label>
+              <label>Commission (%) on discounted items<input type="number" name="commission" required min="0" max="100" step="0.01" placeholder="Enter agreed rate"/></label>
+            </>}
             <label>Store name<input name="branchName" minLength={2} maxLength={90} required /></label>
 
             <label>Store Management Mode

@@ -1289,7 +1289,7 @@ function Home() {
       </section>
     );
 
-    const labels = {RESTAURANT:"Restaurant", GROCERY:"Grocery store", SUPERMARKET:"Supermarket", FRUIT_VEGETABLE:"Fresh produce", DAIRY:"Dairy", BAKERY:"Bakery", MALL:"Retail store", OTHER:"Local partner"};
+    const labels = {HOTEL:"Hotel",CAFE:"Café",DHABA:"Dhaba",RESTAURANT:"Restaurant", GROCERY:"Grocery store", SUPERMARKET:"Supermarket", FRUIT_VEGETABLE:"Fresh produce", DAIRY:"Dairy", BAKERY:"Bakery", MALL:"Retail store", OTHER:"Local partner"};
     return <section className="partner-v12" data-dept={dept} aria-label="Partner stores">
       <h3>{{Fresh:"Fresh produce partners",Kitchen:"Partner hotels & restaurants",Mart:"Partner grocery stores"}[dept]}</h3>
       <div className="partner-v12-grid">{stores.map(store => {

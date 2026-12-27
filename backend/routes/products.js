@@ -553,7 +553,7 @@ router.get("/partners", partnerBrowseLimiter, async (req,res)=>{
       orgs.map(o=>[String(o._id),o.businessType])
     );
     const stores=nearby.filter(b=>types.has(String(b.organizationId))).map(b=>({
-      storeId:businessId("store",b._id),name:b.branchName,businessType:types.get(String(b.organizationId)),city:b.address?.city||"",isPartner:true
+      storeId:businessId("store",b._id),name:b.branchName,businessType:b.vendorCategory||types.get(String(b.organizationId)),city:b.address?.city||"",isPartner:true
     })).sort((a,b)=>a.name.localeCompare(b.name)||a.storeId.localeCompare(b.storeId));
     return res.json({success:true,count:stores.length,stores,preview});
   } catch(error) { return sendError(res,error,"Unable to fetch partner stores."); }

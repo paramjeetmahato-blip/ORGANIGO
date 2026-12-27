@@ -959,6 +959,7 @@ router.post("/", protect, authorize("customer"), orderSubmitLimiter, async (req,
           { session }
         );
 
+        await require("../services/vendorLedger").capture(createdOrders[0],session);
         savedOrders.push(createdOrders[0]);
       }
       cart.items=[];

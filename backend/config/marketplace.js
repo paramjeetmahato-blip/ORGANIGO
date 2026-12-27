@@ -16,7 +16,7 @@ function validLocation(point) {
 
 async function published(session=null) {
   const branches = await Branch.find({isActive:true,marketplaceEnabled:true})
-    .select("organizationId branchName branchCode location deliveryRadiusKm address branchType commissionBps")
+    .select("organizationId branchName branchCode location deliveryRadiusKm address branchType vendorCategory")
     .session(session).lean();
   if (!branches.length) return [];
   const approved = await Organization.find({_id:{$in:branches.map(b=>b.organizationId)},

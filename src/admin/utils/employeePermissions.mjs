@@ -39,6 +39,7 @@ export function canAccessTab(tab, permissions, superAdmin = false) {
     case "sales":
       return has("VIEW_REPORTS");
 
+    case "settlements":
     case "accounts":
       return has("VIEW_ACCOUNTS");
 

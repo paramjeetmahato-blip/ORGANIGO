@@ -83,6 +83,11 @@ managementMode: {
   default: DEFAULT_MANAGEMENT_MODE
 },
 
+vendorCategory: {type:String,enum:["RESTAURANT","HOTEL","BAKERY","GROCERY","SUPERMARKET","FRUIT_VEGETABLE","DAIRY","CAFE","DHABA","OTHER"]},
+commissionBps: {type:Number,min:0,max:10000,validate:Number.isSafeInteger,select:false},
+termsRevision: {type:Number,default:0,select:false},
+termsBy: {type:mongoose.Schema.Types.ObjectId,select:false},
+termsAt: {type:Date,select:false},
 marketplaceEnabled: { type: Boolean, default: false },
 
 // Delivery Configuration

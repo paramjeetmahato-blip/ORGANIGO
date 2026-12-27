@@ -1,4 +1,6 @@
 const paths = {
+  vendors:"M4 10v11h16V10M2 9l3-6h14l3 6c0 4-5 4-5 0-1 4-5 4-5 0-1 4-5 4-5 0-1 4-5 4-5 0M9 21v-6h6v6",
+  settlements:"M5 3h14v18l-3-2-4 2-4-2-3 2zM8 8h8M8 12h8M8 16h4",
   incentives:"M5 4h14M5 9h14M7 4c10 0 10 9 0 9l8 8",
   customers:"M15 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M3 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2",
   analytics:"M3 3v18h18M8 16v-5m5 5V5m5 11V8",

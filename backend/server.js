@@ -252,6 +252,7 @@ app.use("/api/licenses", require("./routes/licenses"));
 app.use("/api/commerce", require("./routes/commerce"));
 app.use("/api/orders", require("./routes/Order"));
 app.use("/api/riders", require("./routes/riders"));
+app.use("/api/vendor-desk", require("./routes/vendorDesk"));
 app.use("/api/rider-finance", require("./routes/riderFinance"));
 
 // PRODUCTS

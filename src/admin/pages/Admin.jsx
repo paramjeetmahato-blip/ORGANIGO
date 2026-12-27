@@ -1,3 +1,4 @@
+import VendorDesk from "./VendorDesk";
 import RiderRates from "./RiderRates";
 import KitchenManagement from "../features/kitchen/pages/KitchenManagement";
 import {SupportInbox} from "../../components/SupportConversation";
@@ -629,7 +630,8 @@ function Panel({
   const menuItems = isSuperAdmin ? [
     {id:"dashboard",label:"Business overview",group:"Workspace"},
     {id:"analytics",label:"Business analytics"},
-    {id:"organization",label:"Organizations & partners",group:"Business management"},
+    {id:"organization",label:"Organizations",group:"Business management"},
+    {id:"vendors",label:"Vendor management"},
     {id:"store-admins",label:"Stores & branches"},
     {id:"kitchen",label:"Kitchen management"},
     {id:"customers",label:"All customers",group:"Customer management"},
@@ -644,6 +646,7 @@ function Panel({
     {id:"subscriptions",label:"Daily subscriptions"},
     {id:"payments",label:"Payments & collections",group:"Finance"},
     {id:"incentives",label:"Rider incentives"},
+    {id:"settlements",label:"Vendor settlements"},
     {id:"branding",label:"Brand management",group:"Website"},
     {id:"website-management",label:"Website management"},
     {id:"about",label:"About ORGANIGO"},
@@ -662,6 +665,7 @@ function Panel({
     { id: "orders", label: "Orders", group: "Operations" },
     { id: "riders", label: "Rider Management" },
     { id: "payments", label: "Payments" },
+    ...(partner?[{id:"settlements",label:"My settlements"}]:[]),
     { id: "support", label: "Customer support" },
 
     ...(!isSuperAdmin ? [
@@ -864,6 +868,8 @@ function Panel({
         )}
 
       {activeTab === "support" && canAccessTab("support",permissions,isSuperAdmin) && <SupportInbox owner={isSuperAdmin} branch={isSuperAdmin?"":stores[0]?._id}/>}
+      {(activeTab==="vendors" || activeTab==="settlements") && (isSuperAdmin || (partner && activeTab==="settlements" && hasPermission(permissions,"VIEW_ACCOUNTS"))) &&
+        <VendorDesk key={activeTab+(stores?.[0]?._id||"")} manage={activeTab==="vendors"} owner={isSuperAdmin} branchId={stores?.[0]?._id} navigateTab={changeTab}/>}
       {activeTab === "incentives" && isSuperAdmin && <RiderRates/>}
       {activeTab === "branding" && isSuperAdmin && <BrandManagement />}
 
