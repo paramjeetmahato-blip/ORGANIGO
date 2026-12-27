@@ -79,6 +79,9 @@ export default function WebsiteMedia({
   const photoUrl = safeMediaUrl(image, "image");
   const videoUrl = safeMediaUrl(video, "video");
   const posterUrl = safeMediaUrl(poster, "image");
+  const cover = /\.(mp4|webm)$/i.test(videoUrl)
+    ? videoUrl.replace("/video/upload/", "/video/upload/so_1,w_960/").replace(/\.(mp4|webm)$/i, ".jpg")
+    : "";
 
   if (!photoUrl && !videoUrl) return null;
 
@@ -113,7 +116,7 @@ export default function WebsiteMedia({
           src={videoUrl}
           type="video"
           title={title}
-          poster={posterUrl || photoUrl}
+          poster={posterUrl || photoUrl || cover}
         />
       )}
 

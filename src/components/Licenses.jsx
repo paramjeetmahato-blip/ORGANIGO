@@ -48,7 +48,7 @@ export default function Licenses({ editable = false }) {
         return;
       }
       setData(result);
-      setMessage("Saved and published on the customer Licences page.");
+      setMessage("Saved. Published Website Management sections take priority on the customer page.");
     } catch {
       setMessage("Could not confirm the update. Check your connection and retry.");
     } finally {
@@ -72,7 +72,7 @@ export default function Licenses({ editable = false }) {
   return (
     <form className="about-organigo-card licence-editor" onSubmit={save}>
       <h2>Licences &amp; registrations</h2>
-      <p>These details are public. Check each number before publishing. Clear a field to remove it.</p>
+      <p>These public details appear when Website Management has no visible licence sections. Check each number before saving.</p>
       {fields.map(([key, label, maxLength]) => (
         <label key={key}>{label}
           <input value={data[key]} disabled={saving} maxLength={maxLength}

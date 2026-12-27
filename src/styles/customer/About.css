@@ -509,3 +509,20 @@
     font-size: 12px;
   }
 }
+
+[data-info-page="licenses"] .og-published-content {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
+  gap:16px;
+}
+[data-info-page="licenses"] .og-cms-section:first-child {grid-column:1/-1}
+[data-info-page="licenses"] .og-cms-section:not(:first-child) {
+  padding:18px;
+  border:1px solid #d9e7df;
+  border-top:3px solid #167248;
+  background:linear-gradient(130deg,#f0f9f3,white);
+  border-radius:12px;
+}
+[data-info-page="licenses"] .og-cms-section-copy h3 {font:700 18px/1.35 system-ui}
+[data-info-page="licenses"] .og-cms-section-text {font-size:14px;line-height:1.75}
+.market-story .og-cms-media {max-width:840px;margin-inline:auto}

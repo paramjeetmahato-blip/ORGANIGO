@@ -60,12 +60,12 @@ function AboutDetails() {
 
       {/* PAGE CONTENT */}
       <AboutNav />
-      <div className="about-detail-content">
+      <div className="about-detail-content" data-info-page={section}>
 
         {/* ORGANIGO BRAND CARD */}
         <AboutBrand title={corporate ? title : undefined} />
 
-        {section === "licenses" && <Licenses />}
+        {section === "licenses" && published?.sections.length === 0 && <Licenses />}
 
         {loading ? <p role="status">Loading page…</p> : error || !published ?
             <p role="alert">This page could not be loaded. <button onClick={retry}>Try again</button></p> :
