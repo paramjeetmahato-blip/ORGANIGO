@@ -576,13 +576,14 @@ router.post(
       if (!signedPreset) {
         // Provision only our dedicated signed presets. Never modify a shared preset.
         signedPreset = "organigo_cms_" + type + "_v1";
+        const credentials = {cloud_name:cloudName, api_key:apiKey, api_secret:apiSecret, timeout:10000};
         let existing;
         try {
-          existing = await cmsCloudinary.api.upload_preset(signedPreset);
+          existing = await cmsCloudinary.api.upload_preset(signedPreset, credentials);
         } catch (error) {
           if ((error?.error?.http_code ?? error?.http_code) !== 404) throw error;
           await cmsCloudinary.api.create_upload_preset({
-            name: signedPreset, unsigned: false, overwrite: false, allowed_formats: formats
+            ...credentials, name: signedPreset, unsigned: false, overwrite: false, allowed_formats: formats
           });
         }
         if (existing && existing.unsigned !== false) {
