@@ -15,3 +15,19 @@ test("Try optimized, original and gallery images once each",()=>{
   retryOriginal({currentTarget:img},src,()=>{failed=true});
   assert.equal(failed,true);
 });
+
+import {suggestFoodType} from "../src/utils/suggestFoodType.mjs";
+import {responsiveImageSet} from "../src/utils/optimizedImage.mjs";
+
+test("Food suggestions distinguish common dishes and leave uncertain products unmarked",()=>{
+  assert.equal(suggestFoodType("Veg Thali"),"VEG");
+  assert.equal(suggestFoodType("Non-veg Thali"),"NON_VEG");
+  assert.equal(suggestFoodType("Egg roll"),"NON_VEG");
+  assert.equal(suggestFoodType("Plant based chicken"),"");
+  assert.equal(suggestFoodType("Soap"),"");
+});
+test("Responsive photos preserve aspect ratio and only transform trusted uploads",()=>{
+  const src="https://res.cloudinary.com/oz9kr1te/image/upload/v123/organigo/products/"+"b".repeat(64)+".jpg";
+  for(const size of [160,400,800])assert.ok(responsiveImageSet(src).includes("c_fit,h_"+size+",w_"+size));
+  assert.equal(responsiveImageSet("/services/table.jpg"),undefined);
+});

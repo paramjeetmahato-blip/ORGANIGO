@@ -1570,3 +1570,23 @@ button[data-dept="Mart"] .um-card-copy {
     font-size:12px;
   }
 }
+
+#root .shop-front .market-shortcuts img.shortcut-art {
+  right:0;bottom:0;height:100%;width:48%;border-radius:0;object-fit:cover;
+  mix-blend-mode:normal;mask-image:linear-gradient(90deg,transparent,#000 42%);
+}
+#root .shop-front .market-shortcuts span {position:relative;z-index:1}
+#root .customer-layout .organigo-home .um-products .product-card-v8 .product-image-box {
+  aspect-ratio:1;padding:0;overflow:hidden;border-radius:12px;background:white;
+}
+#root .customer-layout .organigo-home .product-card-v8 .product-image-box img {
+  display:block;width:100%;height:100%;max-height:none;padding:0;
+  object-fit:contain;mix-blend-mode:normal;
+}
+#root .shop-front .um-categories a img {
+  width:36px;height:36px;object-fit:contain;border-radius:9px;background:white;
+}
+@media(max-width:650px) {
+  #root .shop-front .market-shortcuts img.shortcut-art {height:78%;width:45%;mask-image:linear-gradient(120deg,transparent 20%,#000 68%)}
+  #root .shop-front .um-categories a img {width:28px;height:28px}
+}

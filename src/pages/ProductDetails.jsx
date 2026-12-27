@@ -1,3 +1,4 @@
+import FoodMark from "../components/FoodMark";
 import { packQuote } from "../utils/packQuote.mjs";
 import { bindSelectedSeller } from "../utils/selectedSeller.mjs";
 import ShopIcon from "../components/ShopIcon";
@@ -527,7 +528,7 @@ function ProductDetails() {
 
             </div>
 
-            <h1>{product.name}</h1>
+            <h1><FoodMark type={product.foodType}/>{product.name}</h1>
 
             {!pack && <p className="product-detail-unit">
               {packLabel(product.quantity)}
@@ -878,7 +879,7 @@ function ProductDetails() {
                           openSimilarProduct(item)
                         }
                       >
-                        {item.name}
+                        <FoodMark type={item.foodType}/>{item.name}
                       </h3>
 
                       <p className="similar-product-unit">

@@ -33,7 +33,7 @@ export function optimizedImage(src, preset = "card") {
     if (!match) return src;
 
     const transformation =
-      "b_white,c_pad,h_" + size +
+      "c_fit,h_" + size +
       ",w_" + size +
       "/f_auto,q_auto:good/";
 

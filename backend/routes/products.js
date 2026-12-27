@@ -284,6 +284,7 @@ const allowedFields = [
 "supplierName",
 "licenceType",
 "licenceNumber",
+"foodType",
 "productType",
 "pricingMode",
 "purchasePrice",
@@ -360,6 +361,10 @@ null,
 
 Object.assign(data, categoryData);
 
+}
+
+if (data.foodType !== undefined && !["", "VEG", "NON_VEG"].includes(data.foodType)) {
+  throwValidationError("Invalid food classification.");
 }
 
 // PRODUCT TYPE
@@ -957,7 +962,7 @@ message: "Invalid product ID.",
   }
 
   const updateData = await buildProductData(
-    {price:req.body.price,purchasePrice:req.body.purchasePrice,originalPrice:req.body.originalPrice,stock:req.body.stock},
+    {foodType:req.body.foodType,price:req.body.price,purchasePrice:req.body.purchasePrice,originalPrice:req.body.originalPrice,stock:req.body.stock},
     existingProduct
   );
 

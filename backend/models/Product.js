@@ -305,6 +305,8 @@ const productSchema = new mongoose.Schema(
 
     // PRODUCT TYPE
 
+    foodType: { type: String, enum: ["", "VEG", "NON_VEG"], default: "" },
+
     productType: {
       type: String,
       enum: ["retail", "wholesale", "both"],

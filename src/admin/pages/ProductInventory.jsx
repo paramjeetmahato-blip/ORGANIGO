@@ -1,3 +1,4 @@
+import {suggestFoodType} from "../../utils/suggestFoodType.mjs";
 import Icon from "../components/Icon";
 import "../../styles/admin/storeDesk.css";
 import AdvancedProductConfig from "../components/AdvancedProductConfig";
@@ -22,7 +23,7 @@ import { compressProductImage } from "../../utils/compressProductImage";
 const API_URL = `${API_BASE_URL}/api`;
 
 const initialForm = {
-  name: "",brand:"",gstRate:"",
+  name: "",foodType:"",brand:"",gstRate:"",
   description: "",
   packTemplates:[], sku:"", barcode:"", hsn:"",
   supplierName: "",
@@ -385,6 +386,7 @@ function BranchProducts({
   // FORM CHANGE
   // =====================================
 
+  const foodSuggestion = suggestFoodType(form.name);
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
 
@@ -885,6 +887,18 @@ function BranchProducts({
             <label className="pi-field">GST % (optional)<input name="gstRate" type="number" min="0" max="100" step="0.01" value={form.gstRate??""} onChange={handleChange}/></label>
           </div>}
           <fieldset className="catalog-identity" disabled={!master && !!editingId}>
+          <label className="pi-field">
+            Food classification
+            <select name="foodType" value={form.foodType || ""} onChange={handleChange}>
+              <option value="">Not specified / Non-food</option>
+              <option value="VEG">Veg</option>
+              <option value="NON_VEG">Non-veg</option>
+            </select>
+          </label>
+          {!form.foodType && foodSuggestion && <button type="button" className="st-link"
+            onClick={() => setForm(current => ({...current, foodType:foodSuggestion}))}>
+            Suggested from name: {foodSuggestion === "VEG" ? "Veg" : "Non-veg"} &middot; Apply after checking ingredients
+          </button>}
           {/* BASIC DETAILS */}
 
 
