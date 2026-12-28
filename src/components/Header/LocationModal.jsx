@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef } from "react";
 import "../../styles/header/DeliverySheet.css";
 import DeliveryPin from "./DeliveryPin";
 import MapAccess from "../../components/MapAccess";
-import PlaceSearch from "./PlaceSearch";
 import { Link } from "react-router-dom";
 
 function LocationIcon({ className = "" }) {
@@ -130,7 +129,6 @@ function LocationModal({
         {/* ADDRESS SEARCH */}
 
         <div className="sheet-content">
-        <PlaceSearch onSelect={onSelectAddress}>
         <div className="location-search-box">
           <LocationIcon />
 
@@ -159,7 +157,6 @@ function LocationModal({
           )}
         </div>
 
-        </PlaceSearch>
         <div className="delivery-actions">
         {/* GPS LOCATION */}
 

@@ -52,4 +52,18 @@ test("Ola service validates requests, normalizes responses and keeps credentials
   reply=new Response("image",{headers:{"content-type":"image/png"}});
   assert.equal((await tile()).status,200);
   assert.equal((await localFetch(base+"/tiles/3/8/2")).status,400);
+  const vector=path=>localFetch(base+"/vector?path="+encodeURIComponent(path));
+  assert.equal((await vector("/tiles/vector/../secret.json")).status,400);
+  assert.equal((await vector("https://example.org/style.json")).status,400);
+  reply=Response.json({version:8,sprite:"https://api.olamaps.io/tiles/vector/sprite?api_key=test-only-secret"});
+  const style=await vector("/tiles/vector/v1/styles/default-light-standard/style.json");
+  assert.equal(style.status,200);
+  assert(!(await style.text()).includes("test-only-secret"));
+  const directions=body=>localFetch(base+"/directions",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  assert.equal((await directions({})).status,400);
+  reply=Response.json({routes:[{overview_polyline:"abcd",legs:[{distance:500,duration:100,steps:[{instructions:"Turn left"}]}]}]});
+  const pin={latitude:22.55,longitude:85.8};
+  assert.deepEqual(await (await directions({from:pin,to:{...pin,latitude:22.56}})).json(),
+    {meters:500,seconds:100,line:"abcd",steps:["Turn left"]});
+  assert.equal(upstream.mock.calls.at(-1).arguments[1].method,"POST");
 });

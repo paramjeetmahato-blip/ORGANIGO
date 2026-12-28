@@ -291,3 +291,14 @@ test("Preview cart uses the catalogue branch but never grants checkout without a
   assert.equal((await market.cartLines([line],shop,{latitude:23,longitude:85}))[0].available,false);
   await assert.rejects(market.quote([line],shop,null),/valid delivery location/);
 });
+
+test("Directory and allocation use the same eligible stores in distance order",()=>{
+  const point={latitude:22.55,longitude:85.8};
+  const shop={_id:"b",location:point,deliveryRadiusKm:2};
+  const farther={...shop,_id:"c",location:{...point,latitude:22.56}};
+  const rows=[farther,shop,{...shop,_id:"a"},{...farther,deliveryRadiusKm:0.1},{...shop,location:null}];
+  assert.deepEqual(market.nearbyStores(rows,point).map(b=>b._id),["a","b","c"]);
+  assert.deepEqual(market.nearbyStores(rows,null),[]);
+  assert.equal(market.locationFromHeaders({get:()=>"  "}),null);
+  assert.equal(shop.km,undefined);
+});

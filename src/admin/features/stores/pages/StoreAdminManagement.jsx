@@ -496,7 +496,7 @@ export default function StoreAdminManagement() {
             <label>Longitude<input type="number" name="longitude" step="any" min="-180" max="180" onChange={e=>setPickup({...zoneStore.location,...pickup,longitude:e.target.value})} defaultValue={zoneStore.location?.longitude} required /></label>
             <label>Radius (km)<input type="number" name="radius" min="0.1" max="100" step="0.1" defaultValue={zoneStore.deliveryRadiusKm} required /></label>
           </div>
-          <MapAccess point={pickup || zoneStore.location}>Check pickup pin on Google Maps</MapAccess>
+          <MapAccess point={pickup || zoneStore.location}>Check pickup pin on Ola Maps</MapAccess>
             <label><input type="checkbox" name="enabled" defaultChecked={zoneStore.marketplaceEnabled} style={{width:"auto"}} /> Enable marketplace delivery</label>
           <div className="sam-actions"><button type="button" disabled={busy} onClick={()=>setMode("")}>Cancel</button>
             <button className="sam-primary" disabled={busy}>Save delivery zone</button></div>

@@ -1,3 +1,4 @@
+import {mapUrl as pinUrl} from "../../../../utils/mapUrl.mjs";
 import { useEffect, useRef } from "react";
 import Icon from "../../../components/Icon";
 import "../styles/StoreDetails.css";
@@ -86,12 +87,7 @@ export default function StoreDetails({
     Math.abs(location.latitude) <= 90 &&
     Math.abs(location.longitude) <= 180;
 
-  const mapUrl = hasLocation
-    ? "https://www.google.com/maps/search/?api=1&query=" +
-      encodeURIComponent(
-        location.latitude + "," + location.longitude
-      )
-    : null;
+  const mapUrl = hasLocation ? pinUrl(location) : null;
 
   return (
     <dialog
@@ -189,7 +185,7 @@ export default function StoreDetails({
                 rel="noopener noreferrer"
               >
                 <Icon name="external" />
-                Open in Google Maps
+                Open in Ola Maps
               </a>
             )}
 

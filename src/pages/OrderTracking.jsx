@@ -1,3 +1,4 @@
+import MapPicker from "../components/Header/MapPicker";
 import MapAccess from "../components/MapAccess";
 import {useBrand} from "../branding/brand";
 import { formatTrackingDate as formatDate } from "../utils/formatters.mjs";
@@ -109,6 +110,7 @@ function RiderLocationStatus({ point }) {
         </p>
       ) : (
         <>
+          <div style={{height:240}}><MapPicker latitude={point.latitude} longitude={point.longitude}/></div>
           <MapAccess point={point}>
             {status === "live"
               ? "View rider location"

@@ -27,9 +27,17 @@ async function published(session=null) {
 
 function locationFromHeaders(req) {
   const lat=req.get("X-Delivery-Lat"), lng=req.get("X-Delivery-Lng");
-  if (!lat || !lng) return null;
+  if (!lat?.trim() || !lng?.trim()) return null;
   const point={latitude:Number(lat),longitude:Number(lng)};
   return validLocation(point) ? point : null;
+}
+
+function nearbyStores(branches, point) {
+  if (!validLocation(point)) return [];
+  return branches.filter(b=>validLocation(b.location) && Number.isFinite(b.deliveryRadiusKm) && b.deliveryRadiusKm>0)
+    .map(b=>({...b,km:calculateDistance(b.location.latitude,b.location.longitude,point.latitude,point.longitude)}))
+    .filter(b=>b.km<=b.deliveryRadiusKm)
+    .sort((a,b)=>a.km-b.km || String(a._id).localeCompare(String(b._id)));
 }
 
 function choose(options, quantity) {
@@ -57,8 +65,8 @@ async function resolve(products,shop,point,quantities,session=null,storeId=null,
     for (const p of await commerce.catalog(products,shop,session))
       choices.get(String(p._id)).push({scope:shop.scope,branch:shop.branch,price:p.price,stock:p.stock,distance:mainKm,product:p});
   }
-  const nearby=branches.map(b=>({...b,km:distance(b.location.latitude,b.location.longitude)}))
-    .filter(b=>b.km<=b.deliveryRadiusKm &&
+  const nearby=nearbyStores(branches,point)
+    .filter(b=>
       (!discovery || b.branchType==="PARTNER") &&
       (!storeId || (b.branchType==="PARTNER" &&
       businessId("store",b._id)===storeId)));
@@ -332,4 +340,4 @@ async function quote(items,shop,point,extras={},session=null,userId=null) {
   }
   return combine(groups);
 }
-module.exports={discoverPartners,published,locationFromHeaders,catalog,cartLines,quote,combine,choose,groupLines};
+module.exports={nearbyStores,discoverPartners,published,locationFromHeaders,catalog,cartLines,quote,combine,choose,groupLines};

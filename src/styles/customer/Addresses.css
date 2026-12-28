@@ -201,43 +201,13 @@
   z-index: 1;
 }
 
-.organigo-map-picker .leaflet-container {
-  width: 100%;
-  height: 100%;
-  font-family: inherit;
-  z-index: 1;
-}
 
-.organigo-map-picker .leaflet-control-attribution {
-  font-size: 9px;
-}
 
-.organigo-map-picker .leaflet-control-zoom {
-  border: 0 !important;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
-}
 
-.organigo-map-picker .leaflet-control-zoom a {
-  color: var(--org-green-dark) !important;
-}
 
-.organigo-map-picker .leaflet-popup-content-wrapper {
-  border-radius: 10px;
-}
 
-.organigo-map-picker .leaflet-popup-content {
-  font-size: 12px;
-}
 
-.organigo-map-picker .leaflet-control-layers {
-  border: 0;
-  border-radius: 9px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.14);
-}
 
-.organigo-map-picker .leaflet-control-layers-expanded {
-  padding: 9px 12px;
-}
 
 .organigo-address-gps-button {
   position: absolute;
@@ -1369,9 +1339,6 @@
 }
 .organigo-address-map-area .organigo-address-gps-button { left: 12px; right: auto; bottom: 26px; }
 .organigo-address-map-area .pin-help { z-index: 3; }
-.organigo-address-map-area .leaflet-control-layers-toggle { background-image: none; display: grid; place-items: center; }
-.organigo-address-map-area .leaflet-control-layers-toggle::after { content: "Tiles"; color: #075b3c; font-weight: 700; }
-.organigo-address-map-area .leaflet-control-layers-expanded .leaflet-control-layers-toggle { display:none; }
 .organigo-map-status {
   position: absolute;
   bottom: 0;

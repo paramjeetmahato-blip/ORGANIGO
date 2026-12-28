@@ -104,7 +104,7 @@ function OrderDetailsModal({ order, onClose }) {
               <p>Latitude: {location.latitude}</p>
               <p>Longitude: {location.longitude}</p>
 
-              <MapAccess point={location}>Open customer location in Google Maps</MapAccess>
+              <MapAccess point={location}>Open customer location in Ola Maps</MapAccess>
             </>
           ) : (
             <p>Customer has not shared GPS location.</p>

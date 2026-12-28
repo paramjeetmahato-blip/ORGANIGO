@@ -945,10 +945,7 @@ router.post("/", protect, authorize("customer"), orderSubmitLimiter, async (req,
           ],
 
           // V1481_TRUSTED_MAP_LINK
-          mapLink: "https://www.google.com/maps/search/?api=1&query=" +
-            encodeURIComponent(
-              orderLocation.latitude + "," + orderLocation.longitude
-            ),
+          mapLink: "/map#" + orderLocation.latitude + "," + orderLocation.longitude,
 
           orderDate: new Date(),
         });

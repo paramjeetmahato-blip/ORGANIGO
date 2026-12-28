@@ -1,3 +1,4 @@
+import OlaView from "./components/OlaView";
 import { isShop } from "./utils/entry.mjs";
 import { Component, lazy, Suspense, useSyncExternalStore } from "react";
 
@@ -179,6 +180,7 @@ function ApplicationRoutes() {
 
   return <>
             <Routes location={background || location}>
+              <Route path="/map" element={<OlaView/>}/>
               {["super-admin","store-admin","franchise","partner"].map(role=><Route key={role} path={"/"+role+"/login"} element={<AdminLogin/>}/>)}
               <Route path="/home" element={<HomeRedirect />} />
 

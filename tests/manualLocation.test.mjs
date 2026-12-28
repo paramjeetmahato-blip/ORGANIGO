@@ -7,12 +7,11 @@ test("Manual address checks PIN before requesting coordinates",async t=>{
   await assert.rejects(findAddressPin({...address,pincode:"000000"}),/six-digit PIN/);
   assert.equal(call.mock.callCount(),0);
 });
-test("Fallback geocodes only locality and returns a candidate for manual confirmation",async t=>{
-  t.mock.method(globalThis,"fetch",async url=>{
-    const params=new URL(url).searchParams;
-    assert.equal(params.get("countrycodes"),"in");
-    assert.equal(params.get("q"),"Pulhatu, Chaibasa, Jharkhand, 833201");
-    return {ok:true,json:async()=>[{lat:"22.55",lon:"85.8",display_name:"Chaibasa"}]};
+test("Ola geocodes only locality and returns a candidate for manual confirmation",async t=>{
+  t.mock.method(globalThis,"fetch",async (url,options)=>{
+    assert.ok(url.endsWith("/api/ola-maps/places"));
+    assert.deepEqual(JSON.parse(options.body),{query:"Pulhatu, Chaibasa, Jharkhand, 833201"});
+    return {ok:true,json:async()=>[{lat:22.55,lon:85.8,display_name:"Chaibasa"}]};
   });
   assert.deepEqual(await findAddressPin(address),{latitude:22.55,longitude:85.8,label:"Chaibasa"});
 });

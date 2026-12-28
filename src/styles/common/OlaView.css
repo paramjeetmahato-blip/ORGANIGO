@@ -1,0 +1,11 @@
+.ola-view{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100dvh;background:white;color:#123d30}
+.ola-view header,.ola-view footer{display:grid;gap:6px;padding:16px 20px;max-height:30dvh;overflow:auto}
+.ola-view li{padding:6px}
+.ola-surface{position:relative;width:100%;height:320px;isolation:isolate}
+.ola-view .ola-surface,.organigo-address-map-area .ola-surface{height:100%}
+.ola-surface .organigo-map-picker,.ola-surface .organigo-map-canvas{position:relative;height:100%;width:100%;overflow:hidden}
+.ola-pin,.ola-notice{position:absolute;z-index:4;pointer-events:none;background:#085938;color:white;padding:6px 12px;border-radius:14px;font:600 13px system-ui}
+.ola-pin{left:50%;top:50%;transform:translate(-50%,calc(-100% - 18px));box-shadow:0 0 0 2px white}
+.ola-pin:after{content:"";position:absolute;left:50%;top:100%;width:3px;height:18px;background:#085938;transform:translateX(-50%)}
+.ola-notice{top:10px;left:10px;right:10px;text-align:center}
+.ola-surface .maplibregl-ctrl button{width:28px;min-height:28px;padding:0}

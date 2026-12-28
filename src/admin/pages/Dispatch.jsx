@@ -1,3 +1,4 @@
+import {mapUrl} from "../../utils/mapUrl.mjs";
 import {useEffect,useState} from "react";
 import Icon from "../components/Icon";
 import {money} from "../utils/store";
@@ -103,8 +104,7 @@ function DeliveryMonitor({ orders, loading, error }) {
 
                 {status !== "unavailable" && (
                   <a
-                    href={"https://www.google.com/maps/search/?api=1&query=" +
-                      encodeURIComponent(point.latitude + "," + point.longitude)}
+                    href={mapUrl(point)}
                     target="_blank"
                     rel="noopener noreferrer"
                   >

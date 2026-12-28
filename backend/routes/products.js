@@ -536,7 +536,6 @@ router.get("/partners", partnerBrowseLimiter, async (req,res)=>{
   try {
     const commerce=require("../config/commerce");
     const market=require("../config/marketplace");
-    const {calculateDistance}=require("../config/delivery");
     const {businessId}=require("../utils/businessId");
     const shop=await commerce.store();
     const settings=await commerce.delivery(shop);
@@ -547,14 +546,14 @@ router.get("/partners", partnerBrowseLimiter, async (req,res)=>{
     if(preview) point={latitude:settings.hubLatitude,longitude:settings.hubLongitude};
     if(!point || !settings.isDeliveryActive) return res.json({success:true,count:0,stores:[],preview});
     const branches=(await market.published()).filter(b=>b.branchType==="PARTNER" && String(b._id)!==String(shop.branch?._id));
-    const nearby=branches.filter(b=>calculateDistance(b.location.latitude,b.location.longitude,point.latitude,point.longitude)<=b.deliveryRadiusKm);
+    const nearby=market.nearbyStores(branches,point);
     const orgs=await require("../models/Organization").find({_id:{$in:nearby.map(b=>b.organizationId)},approvalStatus:"APPROVED",isActive:true,onlineStoreEnabled:true}).select("businessType").lean();
     const types=new Map(
       orgs.map(o=>[String(o._id),o.businessType])
     );
     const stores=nearby.filter(b=>types.has(String(b.organizationId))).map(b=>({
       storeId:businessId("store",b._id),name:b.branchName,businessType:b.vendorCategory||types.get(String(b.organizationId)),city:b.address?.city||"",isPartner:true
-    })).sort((a,b)=>a.name.localeCompare(b.name)||a.storeId.localeCompare(b.storeId));
+    }));
     return res.json({success:true,count:stores.length,stores,preview});
   } catch(error) { return sendError(res,error,"Unable to fetch partner stores."); }
 });

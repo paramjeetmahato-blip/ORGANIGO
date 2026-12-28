@@ -1,9 +1,7 @@
 import MapAccess from "../components/MapAccess";
 import {readLocation} from "../utils/customerLocation";
 import {mapUrl} from "../utils/mapUrl.mjs";
-import {findAddressPin,lookupPin,mapsEnabled,olaSearch} from "../services/maps";
-import PlaceSearch from "../components/Header/PlaceSearch";
-import GooglePin from "../components/Header/GooglePin";
+import {findAddressPin,lookupPin,olaSearch} from "../services/maps";
 import {useBrand} from "../branding/brand";
 import { openWhatsAppMessage } from "../utils/whatsapp.mjs";
 import { coverage } from "../utils/deliveryZones";
@@ -349,19 +347,7 @@ function Addresses() {
       try {
         const suggestions = await olaSearch(searchQuery,controller.signal);
         if (controller.signal.aborted) return;
-        if (suggestions.length) {
-          setSearchResults(suggestions);
-          return;
-        }
-        const response = await fetch(
-          `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&q=${encodeURIComponent(
-            searchQuery
-          )}`,{signal:controller.signal}
-        );
-
-        const data = await response.json();
-
-        if (!controller.signal.aborted) setSearchResults(Array.isArray(data) ? data : []);
+        setSearchResults(suggestions);
       } catch {
         if(!controller.signal.aborted) setSearchResults([]);
       } finally {
@@ -749,7 +735,6 @@ function Addresses() {
 
           <div className="organigo-address-search-wrapper">
 
-            <PlaceSearch onSelect={handleSelectSearchResult}>
             <input
               aria-label="Search area or street" type="search"
               value={searchQuery}
@@ -760,7 +745,6 @@ function Addresses() {
               autoComplete="off"
             />
 
-            </PlaceSearch>
             {searchLoading && (
               <span>Searching...</span>
             )}
@@ -794,7 +778,7 @@ function Addresses() {
             {largeMap ? "Show address form" : "Expand map"}
           </button>
           <span className="pin-help">Move the map or tap your entrance</span>
-          {mapsEnabled ? <GooglePin {...pinProps} fallback={<MapPicker {...pinProps}/>}/> : <MapPicker {...pinProps}/>}
+          <MapPicker {...pinProps}/>
 
           <button
             type="button"

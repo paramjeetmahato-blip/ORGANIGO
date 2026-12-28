@@ -29,10 +29,10 @@ function address(result) {
   }};
 }
 
-function provider(path, params, key) {
+function provider(path, params, key, method="GET") {
   const url = new URL(path, "https://api.olamaps.io");
   url.search = new URLSearchParams({...params, api_key:key});
-  return fetch(url, {headers:{"X-Request-Id":randomUUID()}, redirect:"error", signal:AbortSignal.timeout(4800)});
+  return fetch(url, {method, headers:{"X-Request-Id":randomUUID()}, redirect:"error", signal:AbortSignal.timeout(4800)});
 }
 
 router.use((req,res,next)=>{
@@ -75,4 +75,43 @@ router.get("/tiles/:z/:x/:y", rateLimit({windowMs:60000,limit:180}), async(req,r
   } catch { res.sendStatus(502); }
 });
 
+
+// Only Ola vector resources. Never forward a client URL, headers or query string.
+router.get("/vector",rateLimit({windowMs:60000,limit:240}),async(req,res)=>{
+  const path=req.query.path;
+  if(typeof path!=="string" || path.length>600 || path.includes("..") ||
+    !/^\/tiles\/vector\/[a-zA-Z0-9_., /@+-]+\.(json|png|pbf|mvt|webp)$/.test(path)) return res.sendStatus(400);
+  const key=process.env.OLA_MAPS_API_KEY.trim();
+  try {
+    const upstream=await provider(path,{},key);
+    if(!upstream.ok) return res.sendStatus(502);
+    if(upstream.status===204) return res.status(204).end();
+    const type=path.endsWith(".json")?"application/json":path.endsWith(".png")?"image/png":
+      path.endsWith(".webp")?"image/webp":"application/x-protobuf";
+    let body=Buffer.from(await upstream.arrayBuffer());
+    if(type==="application/json"){
+      const clean=body.toString().replaceAll(key,"").replaceAll(encodeURIComponent(key),"");
+      body=Buffer.from(JSON.stringify(JSON.parse(clean)));
+    } else if(body.includes(Buffer.from(key))) return res.sendStatus(502);
+    res.set("Cache-Control","private, max-age=900").type(type).send(body);
+  } catch {res.sendStatus(502)}
+});
+
+router.post("/directions",rateLimit({windowMs:60000,limit:10}),async(req,res)=>{
+  const {from,to}=req.body||{};
+  if(!point(from?.latitude,from?.longitude)||!point(to?.latitude,to?.longitude)) return res.sendStatus(400);
+  const pair=p=>p.latitude+","+p.longitude;
+  try{
+    const upstream=await provider("/routing/v1/directions",{
+      origin:pair(from),destination:pair(to),overview:"full",steps:"true"
+    },process.env.OLA_MAPS_API_KEY.trim(),"POST");
+    if(!upstream.ok) return res.sendStatus(502);
+    const route=(await upstream.json()).routes?.[0];
+    const leg=route?.legs?.[0];
+    if(!leg || !text(route.overview_polyline) || !Number.isFinite(leg.distance) ||
+      !Number.isFinite(leg.duration)) return res.sendStatus(502);
+    res.json({line:route.overview_polyline,meters:leg.distance,seconds:leg.duration,
+      steps:(leg.steps||[]).slice(0,250).map(step=>text(step.instructions||step.instruction)).filter(Boolean)});
+  }catch{res.sendStatus(502)}
+});
 module.exports = router;

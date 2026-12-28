@@ -8,6 +8,5 @@ export function mapUrl(point,directions=false){
   const lat=coordinate(point?.latitude,90);
   const lng=coordinate(point?.longitude,180);
   if(lat===null || lng===null)return null;
-  const action=directions?"dir/?api=1&destination=":"search/?api=1&query=";
-  return "https://www.google.com/maps/"+action+encodeURIComponent(lat+","+lng);
+  return "/map#"+lat+","+lng+(directions?",route":"");
 }

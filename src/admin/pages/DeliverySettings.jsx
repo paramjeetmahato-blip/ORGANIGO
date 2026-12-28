@@ -167,7 +167,7 @@ function DeliverySettings({
             </p>
           </div>
 
-          <MapAccess point={deliverySettings}>View on Google Maps</MapAccess>
+          <MapAccess point={deliverySettings}>View on Ola Maps</MapAccess>
         </div>
 
         {/* SUCCESS MESSAGE */}
