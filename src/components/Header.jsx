@@ -2,8 +2,6 @@ import {cityMatches} from "../utils/cityMatches.mjs";
 import {lookupPin,olaSearch} from "../services/maps";
 import { shelfFor } from "../utils/storeCatalog";
 import { department, isShop } from "../utils/entry.mjs";
-import {useBrand} from "../branding/brand";
-import { openWhatsAppMessage } from "../utils/whatsapp.mjs";
 import {readLocation as getSavedLocation,writeLocation} from "../utils/customerLocation";
 import { coverage } from "../utils/deliveryZones";
 import { fetchPublicProducts } from "../services/productApi";
@@ -114,7 +112,6 @@ function watchScreen(update) {
 }
 
 function Header() {
-  const brand = useBrand();
   const navigate = useNavigate();
   const location = useLocation();
   const isAccountPage = location.pathname.startsWith("/account") ||
@@ -911,7 +908,7 @@ useEffect(() => {
 };
 
   // =====================================
-  // REQUEST ADDRESS ON WHATSAPP
+  // AUTOMATIC LOCATION
   // =====================================
 
   const autoLocationRef = useRef(null);
@@ -942,8 +939,21 @@ useEffect(() => {
     };
   }, []);
 
-  const requestAddressOnWhatsApp = () => {
-    openWhatsAppMessage("Hi! I want to place an order on "+brand.name+". Please share your delivery address or live location with me so I can use it for delivery.");
+  const deleteSavedAddress = async address => {
+    const token=getToken();
+    if(!token || selectingAddressId || !window.confirm("Delete "+address.label+" at "+address.area+"?"))return;
+    setSelectingAddressId(address._id);
+    setLocationMessage("");
+    try{
+      const response=await fetch(API_URL+"/"+encodeURIComponent(address._id),{
+        method:"DELETE",headers:{Authorization:"Bearer "+token},signal:AbortSignal.timeout(15000)
+      });
+      if(token!==getToken())return;
+      if(!response.ok)throw Error();
+      window.dispatchEvent(new Event("organigoSavedAddressChanged"));
+    }catch{
+      if(token===getToken())setLocationMessage("Could not delete address. Please refresh and retry.");
+    }finally{setSelectingAddressId(null)}
   };
 
   // =====================================
@@ -990,7 +1000,7 @@ useEffect(() => {
   // =====================================
 
   const locationDialog = (
-        <LocationModal
+        <LocationModal key={String(locationOpen)}
           locationOpen={locationOpen}
           onClose={() => setLocationOpen(false)}
           locationQuery={locationQuery}
@@ -1013,7 +1023,7 @@ useEffect(() => {
           selectedAddressId={selectedAddressId}
           onSelectSavedAddress={selectSavedAddress}
           selectingAddressId={selectingAddressId}
-          onRequestAddress={requestAddressOnWhatsApp}
+          onDeleteAddress={deleteSavedAddress}
         />
   );
   if (compactAccount) {

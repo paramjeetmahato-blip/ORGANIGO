@@ -3,7 +3,7 @@ import {readLocation} from "../utils/customerLocation";
 import {mapUrl} from "../utils/mapUrl.mjs";
 import {findAddressPin,lookupPin,olaSearch} from "../services/maps";
 import {useBrand} from "../branding/brand";
-import { openWhatsAppMessage } from "../utils/whatsapp.mjs";
+import AddressRequest from "../components/AddressRequest";
 import { coverage } from "../utils/deliveryZones";
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
@@ -40,15 +40,16 @@ const EMPTY_FORM = {
   isDefault: false,
 };
 
-function Addresses() {
+function Addresses({guest=false}) {
+  const [sent,setSent]=useState(false);
   const brand = useBrand();
   const navigate = useNavigate();
   const location = useLocation();
   const requestId = useRef(0);
 
-  const returnToCart =
+  const returnToCart = !guest && (
     location.state?.returnToCart === true ||
-    (location.pathname === "/addresses" && sessionStorage.getItem("organigoCheckoutReturnStep") === "address");
+    (location.pathname === "/addresses" && sessionStorage.getItem("organigoCheckoutReturnStep") === "address"));
 
   const [addresses, setAddresses] = useState([]);
   const [selectedAddressId, setSelectedAddressId] = useState(null);
@@ -59,12 +60,12 @@ function Addresses() {
 
   const [draft, setDraft] = useState(null);
   const fromLocation = location.state?.newDeliveryAddress === true;
-  const showForm = fromLocation || location.state?.returnToCart === true ||
+  const showForm = guest || fromLocation || location.state?.returnToCart === true ||
     (draft !== null && location.state?.addressDraft === draft);
-  const openForm = () => {
+  const openForm = (replace=false) => {
     const id = location.key;
     setDraft(id);
-    navigate(location.pathname, { replace: false, state: { addressDraft: id } });
+    navigate(location.pathname, { replace, state: { addressDraft: id } });
   };
   const activeEntry = useRef(null);
   useEffect(() => {
@@ -87,6 +88,7 @@ function Addresses() {
   const [findingPin,setFindingPin] = useState(false);
   const manualFields = useRef(new Set());
   const [initialPin] = useState(()=>{
+    if(guest)return null;
     const point=location.state?.entrance || readLocation();
     if (!mapUrl(point) || point.source==="saved-address") return null;
     return {latitude:Number(point.latitude),longitude:Number(point.longitude)};
@@ -145,7 +147,7 @@ function Addresses() {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.message || "Request failed.");
+      throw Object.assign(new Error(data.message || "Request failed."),{status:response.status});
     }
 
     return data;
@@ -180,9 +182,10 @@ function Addresses() {
   }, [request]);
 
   useEffect(() => {
+    if(guest)return;
     const timer=setTimeout(loadAddresses,0);
     return ()=>clearTimeout(timer);
-  }, [loadAddresses]);
+  }, [loadAddresses,guest]);
 
   // =====================================
   // REVERSE GEOCODING
@@ -421,7 +424,7 @@ function Addresses() {
   }
 
   useEffect(() => {
-    if (!showForm || editingId) return;
+    if (guest || !showForm || editingId) return;
     let active = true;
 
     request(`${API_BASE_URL}/api/customer/profile`).then(({ user }) => {
@@ -432,13 +435,13 @@ function Addresses() {
       }));
     }).catch(() => { /* Manual entry remains available. */ });
     return () => { active = false; };
-  }, [showForm, editingId, request]);
+  }, [showForm, editingId, request,guest]);
 
   // =====================================
   // EDIT ADDRESS
   // =====================================
 
-  const handleEdit = (address) => {
+  const handleEdit = (address,replace=false) => {
     requestId.current++;
     setCheckingPin(false);
     manualFields.current.clear();
@@ -468,7 +471,7 @@ function Addresses() {
     setMapLocation(location);
     setEditingId(address._id);
     setRecipientType("Myself");
-    openForm();
+    openForm(replace);
     setMessage("");
 
     setLocationAddress(
@@ -485,6 +488,15 @@ function Addresses() {
   };
 
   // =====================================
+  const editFromSheet=useEffectEvent(address=>handleEdit(address,true));
+  useEffect(()=>{
+    if(loading || !location.state?.editAddressId)return;
+    const address=addresses.find(item=>item._id===location.state.editAddressId);
+    if(!address)return;
+    const timer=setTimeout(()=>editFromSheet(address),0);
+    return ()=>clearTimeout(timer);
+  },[addresses,loading,location.state]);
+
   // INPUT CHANGE
   // =====================================
 
@@ -535,6 +547,17 @@ function Addresses() {
     const wasEditing = Boolean(editingId);
 
     try {
+      if(guest){
+        const {houseNo,floor,landmark,area,city,state,pincode,latitude,longitude}=form;
+        if(!window.confirm("Share this address and exact map pin with the person who sent this link?"))return;
+        const response=await fetch(API_URL+"/requests/respond",{
+          method:"POST",headers:{"Content-Type":"application/json"},credentials:"omit",
+          body:JSON.stringify({token:location.hash.slice(1),houseNo,floor,landmark,area,city,state,pincode,latitude,longitude})
+        });
+        if(!response.ok)throw Error((await response.json()).message||"Could not share address.");
+        setSent(true);
+        return;
+      }
       const check=await fetch(API_BASE_URL+"/api/delivery-settings");
       if(!check.ok) throw new Error("Unable to check delivery. Please retry.");
       const {settings}=await check.json();
@@ -710,9 +733,21 @@ function Addresses() {
   // REQUEST ADDRESS
   // =====================================
 
-  const requestAddressOnWhatsApp = () => {
-    openWhatsAppMessage("Hi! Please share your delivery address or live location for "+brand.name+" delivery.");
+  const applySharedAddress=answer=>{
+    requestId.current++;
+    setCheckingPin(false);
+    setFindingPin(false);
+    setGpsLoading(false);
+    manualFields.current.clear();
+    setForm(prev=>({...prev,...answer,label:"Other",fullName:"",phone:""}));
+    setRecipientType("Someone else");
+    setMapLocation({latitude:answer.latitude,longitude:answer.longitude});
+    setLocationAddress([answer.area,answer.city,answer.pincode].join(", "));
+    setMessage("Review this pin and enter the recipient’s contact details before saving.");
   };
+  if(guest && (sent || !/^#[a-f0-9]{64}$/.test(location.hash)))
+    return <main className="address-received"><h1>{sent?"Address shared":"Invalid link"}</h1>
+      <p>{sent?"You can close this page. Your live location is not shared.":"Ask the sender for a new address request."}</p></main>;
 
   // =====================================
   // ADD / EDIT ADDRESS PAGE
@@ -728,7 +763,7 @@ function Addresses() {
           <button
             type="button"
             aria-label="Close address form" className="organigo-add-address-back"
-            onClick={closeForm}
+            onClick={guest?()=>navigate("/shop",{replace:true}):closeForm}
           >
             &larr;
           </button>
@@ -799,7 +834,10 @@ function Addresses() {
           onSubmit={handleSave}
         >
 
-          <section className="organigo-address-section">
+          {guest?<section className="address-request"><strong>Share your delivery address</strong>
+            <p>Only continue if you know the sender. They will receive your address and exact pin once you confirm.</p>
+          </section>:!editingId && <AddressRequest request={request} onUse={applySharedAddress}/>}
+          {!guest && <section className="organigo-address-section">
 
             <h3>Save address as <span>*</span></h3>
 
@@ -859,7 +897,7 @@ function Addresses() {
 
             </div>
 
-          </section>
+          </section>}
 
           <section className="organigo-delivery-details">
 
@@ -985,7 +1023,7 @@ function Addresses() {
 
           </section>
 
-          <section className="organigo-address-section">
+          {!guest && <><section className="organigo-address-section">
 
             <h3>
               Delivery contact
@@ -1085,7 +1123,7 @@ function Addresses() {
 
             </div>
 
-          </section>
+          </section></>}
 
         </form>
 
@@ -1098,7 +1136,7 @@ function Addresses() {
             form="organigo-address-form"
             disabled={saving || findingPin || gpsLoading || checkingPin}
           >
-            {largeMap ? "Continue to address details" : saving
+            {largeMap ? "Continue to address details" : guest ? (saving?"Sharing…":"Confirm & share address") : saving
               ? "Saving address..."
               : editingId
               ? "Update & use address"
@@ -1141,10 +1179,7 @@ function Addresses() {
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
             Add new address
           </button>
-          <button type="button" onClick={requestAddressOnWhatsApp}>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 0 1-11.5 7.2L4 20l1.4-4.5A8 8 0 1 1 20 11Z"/><path d="M9 11h6m-3-3v6"/></svg>
-            Request via WhatsApp
-          </button>
+
         </div>
         {addresses.length > 0 && <h2 className="book-count">Saved addresses ({addresses.length})</h2>}
 

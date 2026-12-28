@@ -8,6 +8,7 @@
   ],
   "rewrites": [
     {"source":"/api/auth/customer-session/:action","destination":"https://organigo-backend-testing.onrender.com/api/auth/customer-session/:action"},
+    {"source":"/share-address","destination":"/index.html"},
     {"source":"/map","destination":"/index.html"},
     {"source":"/shop","destination":"/index.html"},
     {"source":"/fresh","destination":"/index.html"},

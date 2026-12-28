@@ -180,6 +180,7 @@ function ApplicationRoutes() {
 
   return <>
             <Routes location={background || location}>
+              <Route path="/share-address" element={<Addresses guest/>}/>
               <Route path="/map" element={<OlaView/>}/>
               {["super-admin","store-admin","franchise","partner"].map(role=><Route key={role} path={"/"+role+"/login"} element={<AdminLogin/>}/>)}
               <Route path="/home" element={<HomeRedirect />} />

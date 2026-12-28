@@ -38,7 +38,7 @@ function HeaderLocation({
     return (
       <button type="button" className="organigo-location-bar shop-location"
         onClick={onOpen} aria-expanded={expanded}
-        title={address || "Choose delivery location"}>
+        title={[address,displayDistance].filter(Boolean).join(" · ")}>
         <span className="shop-pin"><LocationIcon /></span>
         <span className="shop-address">
           <strong data-available={selectedLocation?.available}>
@@ -58,6 +58,7 @@ function HeaderLocation({
     <button
       type="button"
       className="organigo-location-bar"
+      aria-expanded={expanded}
       onClick={onOpen}
     >
       <div className="organigo-location-details">

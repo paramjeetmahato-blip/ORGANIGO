@@ -1,7 +1,5 @@
-import { useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import "../../styles/header/DeliverySheet.css";
-import DeliveryPin from "./DeliveryPin";
-import MapAccess from "../../components/MapAccess";
 import { Link } from "react-router-dom";
 
 function LocationIcon({ className = "" }) {
@@ -40,8 +38,9 @@ function LocationModal({
   selectedAddressId,
   onSelectSavedAddress,
   selectingAddressId,
-  onRequestAddress,
+  onDeleteAddress,
 }) {
+  const [menu,setMenu]=useState(null);
   const panel = useRef(null);
   const drag = useRef(null);
   useLayoutEffect(() => {
@@ -117,8 +116,7 @@ function LocationModal({
               if (dismiss) onClose();
             }}
           />
-          <span className="delivery-emblem"><LocationIcon /></span>
-          <h2 id="location-modal-title">Select delivery location</h2>
+          <h2 id="location-modal-title">Select your location</h2>
           <button type="button" className="sheet-close" aria-label="Close location dialog" onClick={onClose}>
             <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
               <path d="M4 4l12 12M16 4 4 16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round"/>
@@ -130,19 +128,19 @@ function LocationModal({
 
         <div className="sheet-content">
         <div className="location-search-box">
-          <LocationIcon />
-
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
           <input
             type="text"
             aria-label="Search area, landmark or PIN code" id="organigo-location-search"
             name="deliveryLocation"
-            placeholder="Search area, landmark or PIN code"
+            placeholder="Search delivery location"
             disabled={locationLoading}
             value={locationQuery}
             autoComplete="off"
-            onChange={(event) =>
-              setLocationQuery(event.target.value)
-            }
+            onChange={(event) => {
+              setMenu(null);
+              setLocationQuery(event.target.value);
+            }}
           />
 
           {locationQuery && (
@@ -168,14 +166,12 @@ function LocationModal({
           aria-busy={locationLoading}
           aria-live="polite"
         >
-          <LocationIcon />
+          <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.8" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/><path d="M12 0v4m0 16v4M0 12h4m16 0h4"/></svg>
 
           {locationLoading
             ? "Locating..."
             : "Use current location"}
         </button>
-
-        {!locationLoading && <DeliveryPin canSave={Boolean(user)} onClose={onClose} selected={selectedLocation} onSelect={onSelectAddress}/>}
 
         </div>
 
@@ -214,41 +210,16 @@ function LocationModal({
           </div>
         )}
 
-        {/* SELECTED LOCATION */}
-
-        {selectedLocation && (
-          <div className="current-selected-location" data-available={selectedLocation.available}>
-            <strong>Selected location</strong>
-
-            <p>{selectedLocation.name}</p>
-            <MapAccess point={selectedLocation}/>
-
-            <small>
-              {selectedLocation.available === true
-                ? `✓ Delivery available · ${selectedLocation.distance} km from hub`
-                : selectedLocation.available === false
-                  ? `✕ Outside delivery area · ${selectedLocation.distance} km from hub`
-                  : "Location coordinates need verification."}
-            </small>
-          </div>
-        )}
-
-        {/* SAVED ADDRESSES */}
+        {selectedLocation?.available === false && <p className="delivery-warning">Outside delivery area · You can still browse</p>}
+        {locationQuery.trim().length < 3 && (
 
         <section className="saved-addresses-section">
           <div className="saved-addresses-heading">
             <strong className="address-section-heading">
-              Saved addresses
+              Your saved addresses
             </strong>
 
-            {user && (
-              <Link
-                to="/addresses" state={{newDeliveryAddress:true}}
-                onClick={onClose}
-              >
-                + Add new address
-              </Link>
-            )}
+
           </div>
 
           {!user ? (
@@ -266,9 +237,9 @@ function LocationModal({
           ) : savedAddresses.length > 0 ? (
             <div className="saved-addresses-list">
               {savedAddresses.map((address) => (
+                <div key={address._id} className="saved-location-row">
                 <button
                   type="button"
-                  key={address._id}
                   className={`saved-address-item ${
                     selectedAddressId === address._id
                       ? "selected"
@@ -314,6 +285,14 @@ function LocationModal({
                     </span>
                   )}
                 </button>
+                <button type="button" className="address-options" aria-label={"Options for "+(address.label||"address")}
+                  aria-expanded={menu===address._id} disabled={selectingAddressId!==null}
+                  onClick={()=>setMenu(menu===address._id?null:address._id)}>•••</button>
+                {menu===address._id && <div className="address-row-actions">
+                  <Link to="/addresses" state={{editAddressId:address._id}} onClick={onClose}>Edit</Link>
+                  <button type="button" onClick={()=>{setMenu(null);onDeleteAddress(address)}}>Delete</button>
+                </div>}
+                </div>
               ))}
             </div>
           ) : (
@@ -322,29 +301,7 @@ function LocationModal({
             </p>
           )}
         </section>
-
-        {/* REQUEST ADDRESS */}
-
-        <button
-          type="button"
-          className="request-address-btn"
-          onClick={onRequestAddress}
-        >
-          <span className="request-address-icon" aria-hidden="true">↗</span>
-
-          <span>Request address from someone else</span>
-
-          <span className="request-address-arrow">›</span>
-        </button>
-
-
-        <button
-          type="button"
-          className="location-browse-only"
-          onClick={onClose}
-        >
-          Continue browsing
-        </button>
+        )}
 
         </div>
       </div>

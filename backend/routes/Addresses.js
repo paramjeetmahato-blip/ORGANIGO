@@ -85,6 +85,45 @@ router.use((req,res,next)=>{
 });
 
 // =====================================
+// One-time guest submissions. Only the signed-in requester can read a response.
+const AddressRequest=require("../models/AddressRequest");
+const {randomBytes,createHash}=require("node:crypto");
+const {rateLimit}=require("express-rate-limit");
+const digest=token=>createHash("sha256").update(token).digest("hex");
+const unavailable=res=>res.status(410).json({message:"This link has expired, was cancelled or has already been used."});
+const active=req=>({_id:req.params.id,owner:req.user._id,expiresAt:{$gt:new Date()}});
+
+router.post("/requests",authenticateCustomer,rateLimit({windowMs:60000,limit:6}),async(req,res)=>{
+  const token=randomBytes(32).toString("hex");
+  const expiresAt=new Date(Date.now()+1800000);
+  const row=await AddressRequest.create({owner:req.user._id,digest:digest(token),expiresAt});
+  return res.status(201).json({id:row._id,token,expiresAt});
+});
+router.get("/requests/:id",authenticateCustomer,async(req,res)=>{
+  if(!/^[a-f0-9]{24}$/.test(req.params.id))return unavailable(res);
+  const row=await AddressRequest.findOne(active(req)).select("answer expiresAt").lean();
+  if(!row)return unavailable(res);
+  return res.json({answer:row.answer||null,expiresAt:row.expiresAt});
+});
+router.delete("/requests/:id",authenticateCustomer,async(req,res)=>{
+  if(!/^[a-f0-9]{24}$/.test(req.params.id))return unavailable(res);
+  await AddressRequest.deleteOne(active(req));
+  return res.json({success:true});
+});
+router.post("/requests/respond",rateLimit({windowMs:60000,limit:20}),validateAddressInput,async(req,res)=>{
+  const {token,latitude,longitude}=req.body;
+  if(typeof token!=="string" || !/^[a-f0-9]{64}$/.test(token))return unavailable(res);
+  const answer={latitude,longitude};
+  for(const field of ["houseNo","floor","landmark","area","city","state","pincode"])
+    answer[field]=req.body[field]?.trim()||"";
+  if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||latitude<6||latitude>38||longitude<68||longitude>98||
+     !answer.houseNo||!answer.area||!answer.city||!answer.state||!/^\d{6}$/.test(answer.pincode))
+    return res.status(400).json({message:"Check your address, PIN and map location."});
+  const result=await AddressRequest.updateOne({digest:digest(token),expiresAt:{$gt:new Date()},answer:{$exists:false}},{$set:{answer}});
+  if(!result.modifiedCount)return unavailable(res);
+  return res.json({success:true});
+});
+
 // GET ALL SAVED ADDRESSES
 // =====================================
 
