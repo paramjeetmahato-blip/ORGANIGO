@@ -9,7 +9,7 @@ const portals = {
     "M4 11v10h16V11M2 8l2-5h16l2 5v1a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0V8Zm5 13v-6h4v6m3-6h3"],
   "/franchise/login": ["Franchise", "Outlet operations", "Review sales and coordinate daily work at your franchise outlet.", "#604098", "#f1ebfd",
     "M12 3a5 5 0 0 1 5 5c0 4-5 9-5 9S7 12 7 8a5 5 0 0 1 5-5Zm0 4a1 1 0 1 0 0 2 1 1 0 1 0 0-2ZM6 14H4l-2 7h20l-2-7h-2"],
-  "/store-admin/login": ["Store Admin", "Store operations", "Check inventory, prepare orders and assign riders for your store.", "#20612e", "#e7f4df",
+  "/store-admin/login": ["ORGANIGO Operations", "Business & Daily Operations Management", "Check inventory, prepare orders and assign riders for your store.", "#20612e", "#e7f4df",
     "M3 7l9-5 9 5v10l-9 5-9-5V7Zm0 0 9 5 9-5m-9 5v10M8 4l9 5v5"],
   "/super-admin/login": ["Super Admin", "Platform controls", "Manage store access, administrators and platform settings.", "#243653", "#e6edf8",
     "M12 2 3 6v5c0 5 4 9 9 11 5-2 9-6 9-11V6l-9-4Zm-4 9 3 3 5-5"],

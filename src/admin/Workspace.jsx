@@ -23,6 +23,8 @@ export default function Workspace({panel:Panel}) {
   if (!Object.is(sessionScope[0], token) || !Object.is(sessionScope[1], role)) {
     setSessionScope([token, role]);
     setSuperAdminSession(null);
+    setAccess(null);
+    setSelection({});
   }
 
   useEffect(()=>{
@@ -79,7 +81,7 @@ export default function Workspace({panel:Panel}) {
         const {stores}=await r.json();
         return {stores};
       }).catch(()=>({error:true})).then(data=>{
-        if(!controller.signal.aborted)setAccess(data);
+        if(!controller.signal.aborted && getToken()===token)setAccess(data);
       });
     return ()=>controller.abort();
   },[token,role]);
@@ -140,10 +142,18 @@ export default function Workspace({panel:Panel}) {
   }
 
   const select=id=>setSelection(previous=>({...previous,[path]:id}));
+  const cities=[...new Set(stores.map(s=>s.city || ""))];
+  const local=type==="OWN" ? stores.filter(s=>(s.city||"")===(selected.city||"")):stores;
   const switcher=<div className="ops-switch">
+    {type==="OWN" && <>
+      <div className="ops-scope-title"><strong>ORGANIGO Operations</strong><small>Business &amp; Daily Operations Management</small></div>
+      <label>City<select value={selected.city||""} disabled={cities.length<2} onChange={e=>select(stores.find(s=>(s.city||"")===e.target.value)._id)}>
+        {cities.map(city=><option key={city} value={city}>{city||"City not listed"}</option>)}
+      </select></label>
+    </>}
     <label>Working store
       <select value={selected._id} onChange={event=>select(event.target.value)}>
-        {stores.map(s=><option key={s._id} value={s._id}>{s.branchName} / {s.branchCode}</option>)}
+        {local.map(s=><option key={s._id} value={s._id}>{s.branchName} / {s.branchCode}</option>)}
       </select>
     </label>
     <span className="ops-management-mode">

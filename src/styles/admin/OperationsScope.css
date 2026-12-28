@@ -1,0 +1,7 @@
+.studio .ops-switch:has(.ops-scope-title){display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:linear-gradient(115deg,#f0faf4,#fff);border:1px solid #dcebe0;padding:14px;border-radius:16px;margin-bottom:16px}
+.ops-switch .ops-scope-title{display:grid;gap:3px;margin-right:auto;color:#115139}
+.ops-switch .ops-scope-title strong{font-size:18px;letter-spacing:-.5px}
+.ops-switch .ops-scope-title small{color:#4c655c;font-size:12px}
+.studio .ops-switch:has(.ops-scope-title) label{min-width:0;display:grid;gap:5px;color:#264a3e;font-size:12px}
+.studio .ops-switch:has(.ops-scope-title) select{max-width:100%;min-height:38px;border-radius:9px;background:white;color:#16472f;border:1px solid #c9ded1}
+@media(max-width:680px){.studio .ops-switch:has(.ops-scope-title) label{flex:1 1 120px}.ops-switch .ops-scope-title{width:100%}}

@@ -195,3 +195,15 @@ Next: store-scoped slab prices and piece/dozen options, GST and HSN inclusive/ex
 - [ ] Verify real catalog, vendor and kitchen availability, pack pricing, address changes and COD on connected test environment. Run database-backed tests.
 - [ ] Publish menus by date with cutoff, capacity, advance orders and slots. Enable enrollment when supported. Add verified ratings, cuisine, operating hours, cover photos, popularity, ETA and seller comparisons once public API returns reliable data and standardized variant identities.
 - [ ] Verify cross-city kitchen operations and financial separation independently. Customer UI changes do not implement operational delegation or accounting.
+
+## 28 Dec 2026 - Static photography and Operations conversion
+
+- [x] Replace department slideshow with three local WebP compositions. Keep promotional hero and source assets. Add service descriptions, address prompt and Daily preview with enrolment explicitly unavailable.
+- [x] Audit. Workspace gates platform access through admin-session and AdminSessionGuard. Auth middleware matches the signed role to the active user. Employee access uses OrganizationMember, active approved organizations and branch scope. Branch permissions come from getAuthorizedStores. Switching identity clears cached workspace selection.
+- [x] Convert own-store navigation at /store-admin to ORGANIGO Operations. Retain existing permissions, branch codes, partner and franchise portals. Employee access now projects city for already authorized stores. No account or schema migration.
+- [x] Reuse operations, catalog, kitchen, orders, packing, dispatch, reports and support. Combine Harvest and Mart in the existing shared stock tool. Vendor desk stays permission gated.
+- [ ] Operational subscription management, separate restaurant and grocery tools, department reports and verified kitchen capacity require scoped APIs. Maintain separate ledgers for owned, partner and franchise sales.
+- [ ] Account audit in authorized environment. Record legacy user ID, masked phone, active memberships and branch IDs, permissions, sessions and references in orders, accounts and audit logs. Never copy credentials into the tracker.
+- [ ] Owner dual-context work. Existing single-role tokens cannot represent both contexts. Require explicit scoped grants, separately issued and revocable Operations sessions, fresh Super Admin login with existing MFA, membership revalidation and audit events. Deny governance access from Operations even when the owner has both grants.
+- [ ] Verify isolated replacement login, cross-city and partner denials, COD rollback, stock updates and dispatch before revoking obsolete grants or deactivating legacy staff. Preserve history. Permanent deletion requires separate approval.
+- [ ] Rollback by reverting the UI and additive employee city projection. No accounts or historical data were changed. Keep previous staff access until verified replacement works.

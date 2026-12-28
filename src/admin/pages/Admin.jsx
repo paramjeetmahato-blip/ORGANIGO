@@ -132,6 +132,7 @@ function Panel({
   const currentUser = {
     ...getUser(),
     panelLabel,
+    operations:!partner && !franchise && Boolean(stores),
     employeeRole: roleLabel(employeeRole)
   };
 
@@ -667,7 +668,7 @@ function Panel({
     {id:"security",label:"Security Centre",group:"Security & system"},
     {id:"monitoring",label:"System health"}
   ] : [
-    { id: "dashboard", label: isSuperAdmin ? "Business overview" : partner ? "Partner overview" : franchise ? "Franchise overview" : "Store overview", group: "Workspace" },
+    { id: "dashboard", label: isSuperAdmin ? "Business overview" : partner ? "Partner overview" : franchise ? "Franchise overview" : "Operations dashboard", group: "Workspace" },
     ...(!isSuperAdmin && canViewOperations ? [
       {id:"dispatch",label:"Dispatch desk"},
       {id:"tracking",label:"Live deliveries"}

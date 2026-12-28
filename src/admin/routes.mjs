@@ -14,7 +14,7 @@ export const riderPages=["orders","earnings","help","profile","orders/history","
 
 export function assignedPortals(stores) {
   return [
-    ["/store-admin","Store Admin","OWN"],
+    ["/store-admin","ORGANIGO Operations","OWN"],
     ["/franchise","Franchise Admin","FRANCHISE"],
     ["/partner","Partner Admin","PARTNER"]
   ].map(([path,label,type])=>({

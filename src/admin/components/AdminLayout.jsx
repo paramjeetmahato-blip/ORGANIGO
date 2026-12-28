@@ -1,3 +1,5 @@
+import {operationsGroups} from "../utils/operationsMenu.mjs";
+import "../../styles/admin/OperationsScope.css";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Icon from "./Icon";
@@ -8,7 +10,8 @@ export default function AdminLayout({ canAddProducts = false, menuItems, activeT
   const [query, setQuery] = useState("");
   const [folds,setFolds] = useState({});
   const owner = currentUser.role === "superadmin";
-  const groups = [];
+  const ops=currentUser.operations===true && currentUser.role==="admin";
+  const groups = ops?operationsGroups(menuItems):[];
   if (owner) for (const item of menuItems) {
     if (item.group) groups.push({title:item.group,items:[]});
     groups.at(-1).items.push(item);
@@ -73,10 +76,10 @@ export default function AdminLayout({ canAddProducts = false, menuItems, activeT
     </div>
 
     <nav aria-label="Administration navigation">
-      {!(owner?matches:visibleItems).length && <p className="st-search-empty">No matching pages</p>}
-      {owner ? matches.map(({title,items},index)=>{
-        const current=items.some(item=>item.id===activeTab);
-        const expanded=!!search || (folds[title] ?? (current || title==="Workspace"));
+      {!((owner||ops)?matches:visibleItems).length && <p className="st-search-empty">No matching pages</p>}
+      {owner || ops ? matches.map(({title,items},index)=>{
+        const current=items.some(item=>item.id===activeTab || (activeTab==="add" && item.id==="inventory"));
+        const expanded=!!search || (folds[title] ?? (current || title==="Workspace" || title==="Overview"));
         return <div className="owner-group" key={title}>
           <button className="owner-fold" type="button" aria-expanded={expanded} aria-controls={"owner-group-"+index}
             disabled={!!search} onClick={()=>setFolds(prev=>({...prev,[title]:!expanded}))}>

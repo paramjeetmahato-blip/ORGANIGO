@@ -480,84 +480,18 @@ function ProductShelf({ name, children, seeAll }) {
   </section>;
 }
 
-const windowPhotos = {
-  Fresh: ["harvest-combo.jpg", "card-mango.jpg", "harvest-cups.jpg", "harvest-banner.jpg"],
-  Kitchen: ["card-feast.jpg", "card-tiffin.jpg", "card-fastfood.jpg"],
-  Mart: ["card-pantry.jpg", "card-care.jpg"]
-};
-
-function DepartmentWindow({m, paused, delay}) {
-  const slides = windowPhotos[m.name];
-  const [index, setIndex] = useState(0);
-  const [hold, setHold] = useState(false);
-  const touch = useRef(null);
-  const swiped = useRef(false);
-  const action = {Fresh:"Shop Harvest", Kitchen:"Order Food", Mart:"Shop Groceries"}[m.name];
-  useEffect(() => {
-    if (paused || hold) return;
-    const timer = setInterval(() => setIndex(i => (i+1)%slides.length), 4200+delay);
-    return () => clearInterval(timer);
-  }, [paused, hold, delay, slides]);
-  return <Link to={m.to} data-dept={m.name}
-    onPointerEnter={e=>{if(e.pointerType==="mouse")setHold(true)}} onPointerLeave={()=>setHold(false)}
-    onFocus={e=>setHold(e.currentTarget.matches(":focus-visible"))} onBlur={()=>setHold(false)}
-    onPointerDown={e=>{
-      swiped.current=false;
-      touch.current=e.pointerType==="touch" ? [e.clientX,e.clientY] : null;
-    }}
-    onPointerCancel={()=>{touch.current=null}}
-    onPointerUp={e=>{
-      if(!touch.current)return;
-      const [x,y]=touch.current;
-      touch.current=null;
-      const dx=e.clientX-x;
-      if(Math.abs(dx)>26 && Math.abs(dx)>Math.abs(e.clientY-y)){
-        swiped.current=true;
-        setIndex(i=>(i+slides.length+(dx<0?1:-1))%slides.length);
-      }
-    }}
-    onClick={e=>{if(swiped.current && e.detail!==0)e.preventDefault();swiped.current=false}}
-    onKeyDown={e=>{
-      if(["ArrowRight","ArrowLeft"].includes(e.key)){
-        e.preventDefault();
-        setIndex(i=>(i+slides.length+(e.key==="ArrowRight"?1:-1))%slides.length);
-      }
-    }}>
-    <span className="window-photos" aria-hidden="true">
-      {slides.map((file,i)=><span key={file} data-visible={index===i} className="window-slide">
-        <img src={"/categories/"+file} width="1080" height="360"
-          alt="" decoding="async" fetchPriority={i===0?"auto":"low"}/>
-      </span>)}
-    </span>
-    <span className="window-caption">
-      <strong>{m.label}</strong>
-      <b>{action}
-        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"
-          stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M2 8h12m-5-5 5 5-5 5" />
-        </svg>
-      </b>
-    </span>
-  </Link>;
-}
-
+const covers={Fresh:"harvest",Kitchen:"feast",Mart:"mart"};
 function DepartmentWindows(){
-  const [paused,setPaused]=useState(false);
-  const [reduce,setReduce]=useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  useEffect(()=>{
-    const media=window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update=()=>setReduce(media.matches);
-    media.addEventListener("change",update);
-    return ()=>media.removeEventListener("change",update);
-  },[]);
   return <nav className="shop-windows" aria-label="Marketplace departments">
-    {modes.map((m,i)=><DepartmentWindow key={m.name} m={m} delay={i*650} paused={paused||reduce}/>)}
-    {!reduce && <button type="button" className="window-pause" aria-label={paused?"Play department photos":"Pause department photos"}
-      onClick={()=>setPaused(value=>!value)}>
-      <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-        <path d={paused?"M4 2v12l10-6z":"M3 2h4v12H3zM9 2h4v12H9z"}/>
-      </svg>
-    </button>}
+    {modes.map(m=><Link key={m.name} to={m.to} data-dept={m.name}>
+      <img className="department-cover" src={"/categories/"+covers[m.name]+"-market.webp"} width="1260" height="420" alt="" decoding="async"/>
+      <span className="window-caption">
+        <strong>{m.label}</strong>
+        <b>{{Fresh:"Shop Harvest",Kitchen:"Order Food",Mart:"Shop Groceries"}[m.name]}
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M2 8h12l-5-5m5 5-5 5"/></svg>
+        </b>
+      </span>
+    </Link>)}
   </nav>;
 }
 
