@@ -477,9 +477,9 @@ function ProductShelf({ name, children, seeAll }) {
 }
 
 const windowPhotos = {
-  Fresh: [["harvest-combo.jpg"], ["harvest-cups.jpg"], ["harvest-banner.jpg"], ["window-fresh.webp"]],
-  Kitchen: [["window-kitchen.webp"], ["school-tiffin.webp","meals.jpg","snacks.webp"], ["snacks.webp","drinks.jpg","school-tiffin.webp"]],
-  Mart: [["window-mart.webp"], ["staples.webp","dairy.webp","bakery.webp"], ["spices.webp","beverages.webp","household.webp"]]
+  Fresh: ["harvest-combo.jpg", "card-mango.jpg", "harvest-cups.jpg", "harvest-banner.jpg"],
+  Kitchen: ["card-feast.jpg", "card-tiffin.jpg", "card-fastfood.jpg"],
+  Mart: ["card-pantry.jpg", "card-care.jpg"]
 };
 
 function DepartmentWindow({m, paused, delay}) {
@@ -520,9 +520,9 @@ function DepartmentWindow({m, paused, delay}) {
       }
     }}>
     <span className="window-photos" aria-hidden="true">
-      {slides.map((files,i)=><span key={i} data-visible={index===i} className="window-slide">
-        {files.map(file=><img key={file} src={"/categories/"+file} width="1080" height="360"
-          alt="" decoding="async" fetchPriority={i===0?"auto":"low"}/>)}
+      {slides.map((file,i)=><span key={file} data-visible={index===i} className="window-slide">
+        <img src={"/categories/"+file} width="1080" height="360"
+          alt="" decoding="async" fetchPriority={i===0?"auto":"low"}/>
       </span>)}
     </span>
     <span className="window-caption">

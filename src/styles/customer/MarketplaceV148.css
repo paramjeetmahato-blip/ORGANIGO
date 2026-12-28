@@ -1724,18 +1724,21 @@ button[data-dept="Mart"] .um-card-copy {
 @media(max-width:760px) {
   .shop-windows {margin:4px 0 9px}
   .shop-windows a {border-radius:12px;height:clamp(98px,28vw,126px)}
-  .shop-windows [data-dept=Fresh] .window-slide:first-child img {height:61%;object-position:71% center}
-  .shop-windows [data-dept=Fresh] .window-slide:nth-child(2) img {object-position:74% center}
-  .shop-windows [data-dept=Fresh] .window-slide:nth-child(3) img {object-position:68% center}
-  .shop-windows [data-dept=Kitchen] .window-slide:first-child img {object-position:34% center}
-  .shop-windows [data-dept=Mart] .window-slide:first-child img {object-position:32% center}
+  .shop-windows .window-slide img {height:64%;object-position:66% center}
+  .shop-windows [data-dept=Fresh] .window-slide:first-child img {object-position:71% center}
+  .shop-windows [data-dept=Fresh] .window-slide:nth-child(3) img {object-position:74% center}
+  .shop-windows [data-dept=Kitchen] .window-slide:first-child img {object-position:64% center}
+  .shop-windows [data-dept=Mart] .window-slide:first-child img {object-position:90% center}
+  @media(max-width:480px) {
+    .shop-windows :is([data-dept=Mart],[data-dept=Kitchen]) .window-slide:first-child img {position:absolute;right:0;width:125%;max-width:none;object-fit:fill}
+  }
   .window-caption {
     justify-content:flex-end;
     align-items:center;
     gap:3px;
     padding:0 0 9px;
     box-sizing:border-box;
-    background:linear-gradient(transparent 30%,rgb(var(--tone) / .84) 67%,rgb(var(--tone) / .99));
+    background:linear-gradient(transparent 42%,rgb(var(--tone) / .98) 64%,rgb(var(--tone)));
   }
   .window-caption strong {font-size:clamp(17px,5vw,24px)}
   .window-caption b {font-size:clamp(9px,2.6vw,13px);letter-spacing:-.02em;padding:2px 0;gap:3px;background:none;color:white}
