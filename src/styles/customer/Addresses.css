@@ -1432,3 +1432,18 @@
 @media(max-width:767px) and (max-height:560px){
  .organigo-add-address-page[data-expanded="false"]:has(form input:focus){grid-template-rows:56px 0 minmax(0,1fr) auto}
 }
+
+.organigo-add-address-page .entrance-summary{display:flex;align-items:flex-start;gap:9px;margin:0 0 12px;font:600 14px/1.45 system-ui;color:#20392e;overflow-wrap:anywhere}
+.entrance-summary svg{flex:none;color:#087444}
+.organigo-add-address-page .organigo-address-map-area .organigo-address-gps-button{display:grid;place-items:center;width:44px;height:44px;padding:0;border-radius:50%;background:white;color:#087444;bottom:30px;box-shadow:0 2px 9px #15372a30}
+.organigo-address-gps-button[aria-busy=true]{opacity:.65}
+.organigo-add-address-page .organigo-address-section{margin:0 0 14px;padding:0 0 12px}
+.organigo-add-address-page .organigo-add-address-content h3{font-size:15px;margin:0 0 9px}
+.organigo-add-address-page .organigo-address-choice .organigo-address-label-option{flex-direction:row;padding:6px 2px;min-height:44px;gap:5px;font-size:13px}
+.organigo-add-address-page .organigo-address-choice .organigo-address-label-icon{width:18px;height:18px;background:none}
+.organigo-add-address-page .organigo-address-field{margin-bottom:10px}
+.organigo-add-address-page .organigo-address-field input{height:44px;padding-inline:11px}
+.organigo-add-address-page .address-field-clear input{padding-right:42px}
+.organigo-add-address-content .find-address-pin{grid-column:1/-1;min-height:44px;color:#09653b;background:#fff;border:1px solid #cfdfd5;border-radius:10px;font-weight:600;cursor:pointer}
+.organigo-add-address-page .organigo-address-next{border-top:1px solid #ebefed}
+.organigo-add-address-page .organigo-address-next button{width:100%;max-width:none;min-height:48px}

@@ -4,3 +4,8 @@
 .address-request input{width:100%}
 .address-request span{display:block}
 .address-received{margin:12vh auto;padding:24px;max-width:420px;font:16px/1.6 system-ui;color:#133f2d}
+
+.address-request[data-pending=false]{padding:0;background:none;margin:0 0 12px}
+.address-request[data-pending=false] button{display:flex;align-items:center;gap:8px;border:0;background:#f1f8f4;padding:10px 12px;text-align:left;font-size:13px}
+.address-request[data-pending=false] button span{margin-left:auto;font-size:20px;line-height:1}
+.address-request[data-pending=false] button:hover{background:#e8f5ec}

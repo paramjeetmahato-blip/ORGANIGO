@@ -73,7 +73,10 @@ export default function MapPicker({latitude,longitude,onLocationChange,route}) {
   return <section className="organigo-map-section ola-surface" aria-label="Ola Maps">
     <div className="organigo-map-picker">
       <div ref={host} className="organigo-map-canvas"/>
-      {editing && <span className="ola-pin">Set pin</span>}
+      {editing && <svg className="ola-pin" viewBox="0 0 40 50" aria-hidden="true">
+        <path d="M20 48C17 42 2 31 2 20a18 18 0 1 1 36 0C38 31 23 42 20 48Z" fill="#087444" stroke="white" strokeWidth="2"/>
+        <circle cx="20" cy="20" r="8" fill="white"/><circle cx="20" cy="20" r="4" fill="#087444"/>
+      </svg>}
       {message && <span className="ola-notice" role="status">{message}</span>}
     </div>
   </section>;

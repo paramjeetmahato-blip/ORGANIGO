@@ -57,8 +57,12 @@ export default function AddressRequest({request,onUse}){
     try{await navigator.clipboard.writeText(link);setNotice("Link copied.")}
     catch{setNotice("Copy the link below.");}
   }
-  return <section className="address-request">
-    {!id?<button type="button" disabled={busy} onClick={create}>Request address from someone else</button>:
+  return <section className="address-request" data-pending={Boolean(id)}>
+    {!id?<button type="button" disabled={busy} onClick={create}>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+        <path d="M4 17a10 10 0 1 1 4 4l-6 1Z"/><path d="M8 7h2l1 3-1 1q1 2 3 3l1-1 3 1v2q-1 3-6-1T8 7Z" fill="currentColor" strokeWidth=".7"/>
+      </svg>{busy?"Creating link…":"Request someone’s address"}<span aria-hidden="true">›</span>
+    </button>:
       answer?<><strong>Address received</strong>
         <p>{[answer.houseNo,answer.floor,answer.area,answer.landmark,answer.city,answer.state,answer.pincode].filter(Boolean).join(", ")}</p>
         <button type="button" disabled={busy} onClick={()=>finish(true)}>Use in form</button>

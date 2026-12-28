@@ -112,7 +112,7 @@ function Addresses({guest=false}) {
       setLocationAddress(label);
       setMessage("Area found. Tap your exact entrance on the map to confirm the pin.");
       setMessageType("info");
-      setLargeMap(true);
+      setLargeMap(window.matchMedia("(max-width:767px)").matches);
     } catch(error) {
       if (id === requestId.current) {
         setMessage(error.message?.startsWith("Enter your") ? error.message : "Could not find that area. Please tap your entrance on the map.");
@@ -812,7 +812,7 @@ function Addresses({guest=false}) {
             onClick={() => setLargeMap(value => !value)}>
             {largeMap ? "Show address form" : "Expand map"}
           </button>
-          <span className="pin-help">Move the map or tap your entrance</span>
+          <span className="pin-help">Move map to set entrance</span>
           <MapPicker {...pinProps}/>
 
           <button
@@ -820,10 +820,13 @@ function Addresses({guest=false}) {
             className="organigo-address-gps-button"
             onClick={handleUseCurrentLocation}
             disabled={gpsLoading}
+            aria-busy={gpsLoading} aria-label={gpsLoading?"Finding location":"Use current location"}
+            title="Use current location"
           >
-            {gpsLoading
-              ? "Detecting location..."
-              : "Use current location"}
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor"/>
+              <path d="M12 0v4m0 16v4M0 12h4m16 0h4"/>
+            </svg>
           </button>
 
         </div>
@@ -834,12 +837,18 @@ function Addresses({guest=false}) {
           onSubmit={handleSave}
         >
 
+          <div className="entrance-summary" role="status">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>
+            </svg>
+            <span>{gpsLoading?"Finding current location…":locationAddress || "Tap the map to set your delivery pin"}</span>
+          </div>
           {guest?<section className="address-request"><strong>Share your delivery address</strong>
             <p>Only continue if you know the sender. They will receive your address and exact pin once you confirm.</p>
           </section>:!editingId && <AddressRequest request={request} onUse={applySharedAddress}/>}
           {!guest && <section className="organigo-address-section">
 
-            <h3>Save address as <span>*</span></h3>
+            <h3>Save as</h3>
 
             <div className="organigo-address-choice">
 
@@ -899,31 +908,8 @@ function Addresses({guest=false}) {
 
           </section>}
 
-          <section className="organigo-delivery-details">
-
-            <h3>Delivery details</h3>
-
-            <div className="organigo-selected-location">
-
-              <strong>
-                {locationAddress ||
-                  "Select your delivery location on the map"}
-              </strong>
-
-              {form.latitude != null && form.longitude != null && <small>Check that the pin is at your entrance.</small>}
-              <MapAccess point={form}/>
-            </div>
-
-          </section>
-
           <section className="organigo-address-section">
-
             <h3>Address details</h3>
-
-            <p className="organigo-address-form-hint">
-              Check the area and PIN code before saving.
-            </p>
-
             <div className="organigo-address-field">
 
               <label htmlFor="delivery-houseNo">Flat, house or building</label>
@@ -1018,8 +1004,8 @@ function Addresses({guest=false}) {
               </div>
             </div>
             <button type="button" className="find-address-pin" disabled={findingPin || gpsLoading || saving}
-              onClick={findPin}>{findingPin ? "Finding address…" : "Find this address on the map"}</button>
-            <p className="organigo-address-form-hint">Tap your entrance to confirm the delivery pin. Your typed details stay editable.</p>
+              onClick={findPin}>{findingPin ? "Finding address…" : "Find on map"}</button>
+
 
           </section>
 

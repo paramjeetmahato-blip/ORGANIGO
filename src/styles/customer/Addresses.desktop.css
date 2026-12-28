@@ -1,4 +1,6 @@
-@media(min-width:769px){
+@media(min-width:768px){
  .organigo-address-map-area .pin-help {top:18px}
- .organigo-add-address-content {scroll-padding:22px}
+ .organigo-add-address-page .organigo-add-address-content{padding:20px 24px;scroll-padding:20px}
+ .organigo-add-address-page .organigo-address-next{padding:12px 24px}
+ .organigo-add-address-page .organigo-address-field input{font-size:14px}
 }
