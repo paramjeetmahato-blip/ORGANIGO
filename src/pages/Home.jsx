@@ -93,7 +93,8 @@ const CATEGORY_IMAGES = {
   "Pooja Essentials": "/categories/pooja.webp",
   "Baby Care": "/categories/baby-care.webp",
   "Stationery": "/categories/stationery.webp",
-  "Fresh Cut": "/categories/fresh-cut.webp",
+  "Fresh Cut": "/categories/harvest-box.jpg",
+  "Cut Fruits": "/categories/harvest-box.jpg",
   "Salads & Juices": "/categories/salads-juices.webp",
   "School Tiffin": "/categories/school-tiffin.webp"
 };
@@ -303,6 +304,7 @@ const drinkPhotos = [
 ];
 
 function CategoryPhoto({ item, products, allImage, produce, service }) {
+  if (/^cut fruits?$/i.test(item.name) && (!item.image || item.image.startsWith("/categories/"))) return <SafeImage src={CATEGORY_IMAGES["Cut Fruits"]} alt="" preset="thumbnail" />;
   const drinks = service === "Juices & Beverages";
   const index = (drinks ? drinkPhotos : mealPhotos).indexOf(item.name);
   if (service && service !== "Grocery" && index >= 0 && (!item.image || item.image.includes("/categories/"))) {
@@ -474,8 +476,85 @@ function ProductShelf({ name, children, seeAll }) {
   </section>;
 }
 
-function clearDepartmentPress(event) {
-  delete event.currentTarget.dataset.pressed;
+const windowPhotos = {
+  Fresh: [["harvest-combo.jpg"], ["harvest-cups.jpg"], ["harvest-banner.jpg"], ["window-fresh.webp"]],
+  Kitchen: [["window-kitchen.webp"], ["school-tiffin.webp","meals.jpg","snacks.webp"], ["snacks.webp","drinks.jpg","school-tiffin.webp"]],
+  Mart: [["window-mart.webp"], ["staples.webp","dairy.webp","bakery.webp"], ["spices.webp","beverages.webp","household.webp"]]
+};
+
+function DepartmentWindow({m, paused, delay}) {
+  const slides = windowPhotos[m.name];
+  const [index, setIndex] = useState(0);
+  const [hold, setHold] = useState(false);
+  const touch = useRef(null);
+  const swiped = useRef(false);
+  const action = {Fresh:"Shop Harvest", Kitchen:"Order Food", Mart:"Shop Groceries"}[m.name];
+  useEffect(() => {
+    if (paused || hold) return;
+    const timer = setInterval(() => setIndex(i => (i+1)%slides.length), 4200+delay);
+    return () => clearInterval(timer);
+  }, [paused, hold, delay, slides]);
+  return <Link to={m.to} data-dept={m.name}
+    onPointerEnter={e=>{if(e.pointerType==="mouse")setHold(true)}} onPointerLeave={()=>setHold(false)}
+    onFocus={e=>setHold(e.currentTarget.matches(":focus-visible"))} onBlur={()=>setHold(false)}
+    onPointerDown={e=>{
+      swiped.current=false;
+      touch.current=e.pointerType==="touch" ? [e.clientX,e.clientY] : null;
+    }}
+    onPointerCancel={()=>{touch.current=null}}
+    onPointerUp={e=>{
+      if(!touch.current)return;
+      const [x,y]=touch.current;
+      touch.current=null;
+      const dx=e.clientX-x;
+      if(Math.abs(dx)>26 && Math.abs(dx)>Math.abs(e.clientY-y)){
+        swiped.current=true;
+        setIndex(i=>(i+slides.length+(dx<0?1:-1))%slides.length);
+      }
+    }}
+    onClick={e=>{if(swiped.current && e.detail!==0)e.preventDefault();swiped.current=false}}
+    onKeyDown={e=>{
+      if(["ArrowRight","ArrowLeft"].includes(e.key)){
+        e.preventDefault();
+        setIndex(i=>(i+slides.length+(e.key==="ArrowRight"?1:-1))%slides.length);
+      }
+    }}>
+    <span className="window-photos" aria-hidden="true">
+      {slides.map((files,i)=><span key={i} data-visible={index===i} className="window-slide">
+        {files.map(file=><img key={file} src={"/categories/"+file} width="1080" height="360"
+          alt="" decoding="async" fetchPriority={i===0?"auto":"low"}/>)}
+      </span>)}
+    </span>
+    <span className="window-caption">
+      <strong>{m.label}</strong>
+      <b>{action}
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"
+          stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M2 8h12m-5-5 5 5-5 5" />
+        </svg>
+      </b>
+    </span>
+  </Link>;
+}
+
+function DepartmentWindows(){
+  const [paused,setPaused]=useState(false);
+  const [reduce,setReduce]=useState(()=>window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  useEffect(()=>{
+    const media=window.matchMedia("(prefers-reduced-motion: reduce)");
+    const update=()=>setReduce(media.matches);
+    media.addEventListener("change",update);
+    return ()=>media.removeEventListener("change",update);
+  },[]);
+  return <nav className="shop-windows" aria-label="Marketplace departments">
+    {modes.map((m,i)=><DepartmentWindow key={m.name} m={m} delay={i*650} paused={paused||reduce}/>)}
+    {!reduce && <button type="button" className="window-pause" aria-label={paused?"Play department photos":"Pause department photos"}
+      onClick={()=>setPaused(value=>!value)}>
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+        <path d={paused?"M4 2v12l10-6z":"M3 2h4v12H3zM9 2h4v12H9z"}/>
+      </svg>
+    </button>}
+  </nav>;
 }
 
 function Home() {
@@ -1361,31 +1440,7 @@ function Home() {
             </div>
             <SafeImage src={marketplaceImages.Hero} alt="" lazy={false} />
           </section>
-          <nav className="shop-windows" aria-label="Marketplace departments">
-            {modes.map(m => {
-              const action = {Fresh: "Shop Harvest", Kitchen: "Order Food", Mart: "Shop Groceries"}[m.name];
-              return <Link key={m.name} to={m.to} data-dept={m.name}
-                onPointerDown={e => {
-                  if (e.pointerType === "touch") e.currentTarget.dataset.pressed = "true";
-                }}
-                onPointerUp={clearDepartmentPress}
-                onPointerCancel={clearDepartmentPress}
-                onPointerLeave={clearDepartmentPress}
-                onLostPointerCapture={clearDepartmentPress}>
-                <img src={"/categories/window-" + m.name.toLowerCase() + ".webp"}
-                  alt="" width="960" height="320" decoding="async" />
-                <span className="window-caption">
-                  <strong>{m.label}</strong>
-                  <b>{action}
-                    <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"
-                      stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M2 8h12m-5-5 5 5-5 5" />
-                    </svg>
-                  </b>
-                </span>
-              </Link>;
-            })}
-          </nav>
+          <DepartmentWindows />
           <nav className="market-shortcuts" aria-label="More ways to shop">
             <button type="button" aria-controls="nearby-stores" aria-expanded={panel === "stores"} onClick={() => togglePanel("stores")}>
               <img className="shortcut-art" src="/services/grocery.jpg" alt="" />
@@ -1495,7 +1550,7 @@ function Home() {
                 const q = new URLSearchParams({category:p.category});
                 const svc = serviceFor(p.category); if(svc!=='Grocery')q.set('service',svc);
                 if(name!==p.category)q.set('subcategory','group-'+name);
-                return <Link key={name} to={m.to+'?'+q.toString()}><SafeImage src={categoryInfo.find(c => c.name === name && c.image)?.image || CATEGORY_IMAGES[name] || p.image || p.shelfPhoto} extras={[p.image,p.shelfPhoto,...(p.images || [])]} alt="" preset="thumbnail"/><strong>{name}</strong></Link>;
+                return <Link key={name} to={m.to+'?'+q.toString()}><SafeImage src={categoryInfo.find(c => c.name === name && c.image && (name !== "Fresh Cut" || !c.image.startsWith("/categories/")))?.image || CATEGORY_IMAGES[name] || categoryInfo.find(c => c.name === name)?.image || p.image || p.shelfPhoto} extras={[p.image,p.shelfPhoto,...(p.images || [])]} alt="" preset="thumbnail"/><strong>{name}</strong></Link>;
               })}</div>}
               {rows.length ? <div className="um-products organigo-product-grid">{featuredRows.slice(0,6).map(renderProductCard)}</div> : <p className="um-empty">Products are not available here yet.</p>}
             </section>;

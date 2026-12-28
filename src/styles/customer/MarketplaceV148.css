@@ -1657,6 +1657,7 @@ button[data-dept="Mart"] .um-card-copy {
 
 
 .shop-windows {
+  position:relative;
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
   gap:clamp(6px,1vw,14px);
@@ -1678,14 +1679,23 @@ button[data-dept="Mart"] .um-card-copy {
 .shop-windows [data-dept=Kitchen] {--tone:157 53 0;--delay:65ms}
 .shop-windows [data-dept=Mart] {--tone:9 65 155;--delay:130ms}
 .shop-windows a:focus-visible {outline:3px solid rgb(var(--tone));outline-offset:2px}
-.shop-windows a > img {
+.shop-windows .window-photos {
   position:absolute;
   inset:0;
   width:100%;
   height:100%;
-  object-fit:cover;
   z-index:-1;
 }
+.shop-windows a {touch-action:pan-y pinch-zoom}
+.window-slide {position:absolute;inset:0;display:flex;opacity:0;transform:translateX(12%)}
+.window-slide[data-visible=true] {opacity:1;transform:none}
+.window-slide img {display:block;min-width:0;flex:1 1 0;width:100%;height:100%;object-fit:cover}
+.window-pause {
+  position:absolute;right:5px;top:5px;z-index:1;border:1px solid #ffffff70;
+  background:#102b28aa;color:white;width:28px;height:28px;padding:0;border-radius:50%;
+  display:grid;place-items:center;cursor:pointer
+}
+.window-pause:focus-visible {outline:3px solid white;outline-offset:-3px}
 .window-caption {
   display:flex;
   flex-direction:column;
@@ -1714,8 +1724,11 @@ button[data-dept="Mart"] .um-card-copy {
 @media(max-width:760px) {
   .shop-windows {margin:4px 0 9px}
   .shop-windows a {border-radius:12px;height:clamp(98px,28vw,126px)}
-  .shop-windows [data-dept=Kitchen] > img {object-position:34% center}
-  .shop-windows [data-dept=Mart] > img {object-position:32% center}
+  .shop-windows [data-dept=Fresh] .window-slide:first-child img {height:61%;object-position:71% center}
+  .shop-windows [data-dept=Fresh] .window-slide:nth-child(2) img {object-position:74% center}
+  .shop-windows [data-dept=Fresh] .window-slide:nth-child(3) img {object-position:68% center}
+  .shop-windows [data-dept=Kitchen] .window-slide:first-child img {object-position:34% center}
+  .shop-windows [data-dept=Mart] .window-slide:first-child img {object-position:32% center}
   .window-caption {
     justify-content:flex-end;
     align-items:center;
@@ -1729,6 +1742,7 @@ button[data-dept="Mart"] .um-card-copy {
   .window-caption svg {width:1em;height:1em}
 }
 @media(prefers-reduced-motion:no-preference) {
+  .window-slide {transition:opacity .65s ease,transform .75s ease}
   @keyframes window-enter {
     from {opacity:0;transform:translateY(6px) scale(.98)}
   }
@@ -1736,12 +1750,12 @@ button[data-dept="Mart"] .um-card-copy {
     animation:window-enter .36s ease-out var(--delay) backwards;
     transition:transform .16s ease;
   }
-  .shop-windows a > img {transition:transform .52s cubic-bezier(.2,.7,.25,1)}
+  .shop-windows .window-photos {transition:transform .52s cubic-bezier(.2,.7,.25,1)}
   .window-caption svg {transition:transform .2s ease}
   .shop-windows a:is(:focus-visible,:active,[data-pressed]) svg {transform:translateX(2px)}
   .shop-windows a:is(:active,[data-pressed]) {transform:scale(.97)}
   @media(hover:hover) and (pointer:fine) {
-    .shop-windows a:hover > img {transform:scale(1.055)}
+    .shop-windows a:hover .window-photos {transform:scale(1.055)}
     .shop-windows a:hover svg {transform:translateX(3px)}
   }
 }
