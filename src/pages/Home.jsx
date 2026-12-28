@@ -1,4 +1,7 @@
-import MarketplaceSections from "../components/MarketplaceSections";
+import ShopFilters from "../components/ShopFilters";
+import {keys, matchesShop} from "../utils/shopFilters.mjs";
+import "../styles/customer/ShopPolish.css";
+import MarketplaceSections, {Discovery} from "../components/MarketplaceSections";
 import FoodMark from "../components/FoodMark";
 import { bindSelectedSeller } from "../utils/selectedSeller.mjs";
 import { photoChoices } from "../utils/prepPhotos.mjs";
@@ -489,7 +492,7 @@ function DepartmentWindow({m, paused, delay}) {
   const [hold, setHold] = useState(false);
   const touch = useRef(null);
   const swiped = useRef(false);
-  const action = {Fresh:"Shop fresh", Kitchen:"Order food", Mart:"Shop essentials"}[m.name];
+  const action = {Fresh:"Shop Harvest", Kitchen:"Order Food", Mart:"Shop Groceries"}[m.name];
   useEffect(() => {
     if (paused || hold) return;
     const timer = setInterval(() => setIndex(i => (i+1)%slides.length), 4200+delay);
@@ -577,7 +580,22 @@ function Home() {
 
   } = useCart();
 
-  const [sort, setSort] = useState("");
+  const [localSort,setSort]=useState("");
+  const sort=storefront?params.get("sort")||"":localSort;
+  const updateShop=values=>{
+    const next=new URLSearchParams(location.search);
+    next.delete("limit");
+    for(const [key,value] of Object.entries(values)) value?next.set(key,value):next.delete(key);
+    navigate({pathname:location.pathname,search:next.toString()},{replace:true,preventScrollReset:true});
+  };
+  const limit=Math.max(24,Math.floor(Number(params.get("limit"))||24));
+  const filterState=useMemo(()=>{
+    const query=new URLSearchParams(location.search);
+    return storefront?Object.fromEntries(keys.map(k=>[k,query.get(k)])):{};
+  },[location.search,storefront]);
+  const scoped=department(location.pathname,params.get("mode"));
+  const view=!requestedStore && scoped?params.get("view"):"";
+  const directoryView=(scoped?.name==="Kitchen" && ["own","restaurants"].includes(view)) || (scoped?.name==="Mart" && view==="stores");
   const [previewBrowse, setPreviewBrowse] = useState({
     service: "Grocery",
     category: "All",
@@ -599,7 +617,8 @@ function Home() {
   const selectedSubcategory = storefront
     ? params.get("subcategory") || ""
     : previewBrowse.subcategory;
-  const [searchQuery, setSearchQuery] = useState(location.state?.accountQuery || "");
+  const [globalQuery,setSearchQuery]=useState(location.state?.accountQuery || "");
+  const searchQuery=(storefront && params.get("q"))||globalQuery;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [paused, setPaused] = useState(false);
@@ -732,7 +751,7 @@ function Home() {
     if (!current) next.delete("seller");
     const configured=categoryInfo.find(row=>!row.parentCategory && normalizeCategory(row.name)===category)?.department;
     const target=department("/",shelfFor(category,configured,nextService));
-    const pathname = category === "All"
+    const pathname = current && next.has("seller") ? current.to : category === "All"
       ? current?.to || (nextService === "Grocery" ? "/shop" : target.to)
       : target.to;
     // SELLER_DEPARTMENT_RESET_V1
@@ -740,7 +759,7 @@ function Home() {
       next.delete("seller");
     }
 
-    next.delete("mode");
+    next.delete("q"); next.delete("limit"); next.delete("view"); next.delete("mode");
     next.delete("shop");
     const values = [
       ["service", nextService === "Grocery" ? "" : nextService],
@@ -917,18 +936,19 @@ function Home() {
         p.shelf === mode
       );
     }
+    if (scoped && (searchQuery.trim() || selectedCategory==="Special Offers")) return published.filter(p=>p.shelf===mode);
     if (!storefront || searchQuery.trim() || selectedCategory === "Special Offers") return published;
     if (overview) return published.filter(p => p.shelf===mode &&
-      (seller || p.homepage==="Both" || p.homepage===(mobile?"Mobile":"Desktop")))
+      (p.homepage==="Both" || p.homepage===(mobile?"Mobile":"Desktop")))
       .sort((a,b)=>a.displayOrder-b.displayOrder);
     return published.filter(product => product.shelf === mode && (selectedCategory !== "All" || serviceFor(product.category) === service));
-  }, [published, service, storefront, searchQuery, overview, mode, mobile, seller, selectedCategory]);
+  }, [published, scoped, service, storefront, searchQuery, overview, mode, mobile, seller, selectedCategory]);
 
   const availableProducts = useMemo(() => {
     return catalog.filter(
-      (product) => Number(product.stock) > 0
+      (product) => filterState.stock==="out" ? Number(product.stock)===0 : Number(product.stock)>0
     );
-  }, [catalog]);
+  }, [catalog,filterState]);
 
   /* =========================================
      DYNAMIC CATEGORIES
@@ -1030,7 +1050,7 @@ function Home() {
       const matchesSubcategory = effectiveSubcategory.startsWith("group-")
         ? product.aisle === effectiveSubcategory.slice(6)
         : !effectiveSubcategory || String(product.subCategoryId?._id || product.subCategoryId) === effectiveSubcategory;
-      return (!seller || (product.isPartner && product.storeId === seller)) && matchesSearch && matchesCategory && matchesSubcategory;
+      return matchesShop(product,filterState) && (!seller || (product.isPartner && product.storeId === seller)) && matchesSearch && matchesCategory && matchesSubcategory;
     });
 
     if (sort === "new") return matches.sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
@@ -1038,7 +1058,7 @@ function Home() {
     if (sort === "high") return matches.sort((a, b) => b.price - a.price);
     if (sort === "discount") return matches.sort((a, b) => getDiscount(b) - getDiscount(a));
     return matches;
-  }, [availableProducts, selectedCategory, effectiveSubcategory, searchQuery, sort, seller]);
+  }, [availableProducts, selectedCategory, effectiveSubcategory, searchQuery, sort, seller,filterState]);
 
   /* =========================================
      SPECIAL OFFERS
@@ -1158,9 +1178,10 @@ function Home() {
   };
 
   const renderProductCard = (listing) => {
-    const options = photoChoices(listing);
-    const selected = options.find(option => option.id === photoIds[listing.id]) || options[0];
-    const product = selected ? {...listing, image:selected.image, quantity:selected.unit, price:selected.price, oldPrice:0} : listing;
+    const options = photoChoices(listing).filter(pack=>matchesShop({...listing,packs:[pack]},filterState));
+    const matchingPack = (filterState.pack || filterState.prep || filterState.offer || filterState.max) && listing.packs?.find(pack=>matchesShop({...listing,packs:[pack]},filterState));
+    const selected = options.find(option => option.id === photoIds[listing.id]) || matchingPack || options[0];
+    const product = selected ? {...listing, image:selected.image, quantity:selected.unit, price:selected.price, oldPrice:selected.originalPrice || selected.oldPrice || 0} : listing;
     const select = id => setPhotoIds(prev => ({...prev,[listing.id]:id}));
     const detailState = {product:listing, packId:selected?.id};
     const lineIdentity = cartIdentity(product);
@@ -1228,7 +1249,7 @@ function Home() {
           </h3>
 
           {/* MARKETPLACE_PRODUCT_V8 */}
-          {storefront && <span className="shop-stock" data-low={stock<=3}>{stock <= 3 ? `Only ${stock} left` : "In stock"}</span>}
+          {storefront && <span className="shop-stock" data-low={stock<=3}>{stock===0?"Sold out":stock <= 3 ? `Only ${stock} left` : "In stock"}</span>}
           <p className="product-unit" style={product.quantity?.includes?.(" | ") ? {whiteSpace:"normal",height:"auto",display:"block",lineHeight:1.45} : undefined}>
             {packLabel(product.quantity)}
             {selected?.cuttingPaise > 0 && <small className="cut-note">
@@ -1251,7 +1272,7 @@ function Home() {
               )}
             </div>
 
-            {product.packs?.length ? (
+            {stock===0?<button disabled className="product-add-button">Sold out</button>:product.packs?.length ? (
               <Link className="product-add-button pack-link" to={`/product/${product.id}${requestedStore ? "?seller="+encodeURIComponent(requestedStore) : ""}`} state={detailState}>
                 {product.packs.length} options
               </Link>
@@ -1338,7 +1359,7 @@ function Home() {
 
   const sortControl = (
     <select className="shop-sort" aria-label="Sort products" value={sort}
-      onChange={event => setSort(event.target.value)}>
+      onChange={event => storefront?updateShop({sort:event.target.value}):setSort(event.target.value)}>
       <option value="">Sort by</option>
       <option value="new">Newest first</option>
       <option value="low">Price: low to high</option>
@@ -1391,6 +1412,7 @@ function Home() {
   };
   const partners = partnerStores(availableProducts);
   const modeLink = department("/", mode).to;
+  const directoryLink=modeLink+(mode==="Kitchen"?"?view=restaurants":mode==="Mart"?"?view=stores":"");
   const selectedStore = partnerDirectory.find(
     store => String(store.storeId) === String(seller)
   );
@@ -1506,7 +1528,7 @@ function Home() {
                 if(name!==p.category)q.set('subcategory','group-'+name);
                 return <Link key={name} to={m.to+'?'+q.toString()}><SafeImage src={categoryInfo.find(c => c.name === name && c.image && (name !== "Fresh Cut" || !c.image.startsWith("/categories/")))?.image || CATEGORY_IMAGES[name] || categoryInfo.find(c => c.name === name)?.image || p.image || p.shelfPhoto} extras={[p.image,p.shelfPhoto,...(p.images || [])]} alt="" preset="thumbnail"/><strong>{name}</strong></Link>;
               })}</div>}
-              {rows.length ? <div className="um-products organigo-product-grid">{featuredRows.slice(0,6).map(renderProductCard)}</div> : <p className="um-empty">Products are not available here yet.</p>}
+              {rows.length ? <div className="um-products organigo-product-grid">{featuredRows.slice(0,mobile?4:6).map(renderProductCard)}</div> : <p className="um-empty">Products are not available here yet.</p>}
             </section>;
           })}
         </div> : <>
@@ -1519,22 +1541,42 @@ function Home() {
             {item.label}
           </Link>)}
         </nav>}
+        {scoped && !seller && <div className="shop-switch">
+          <h1>{scoped.label}</h1>
+          {mode!=="Fresh" && <nav aria-label="Browse department">
+            {(mode==="Kitchen"?[["","All food"],["own","Our Kitchen"],["restaurants","Restaurants"]]:[["","Shop by product"],["stores","Shop by store"]]).map(([id,title])=>
+              <Link key={id} to={modeLink+(id?"?view="+id:"")} aria-current={(view||"")===id?"page":undefined}>{title}</Link>)}
+          </nav>}
+          <input type="search" aria-label={"Search "+scoped.label} placeholder={"Search "+scoped.label} value={searchQuery}
+            onChange={e=>{setSearchQuery("");updateShop({q:e.target.value})}}/>
+        </div>}
+        {directoryView ? <div className="og-market">
+          {loading || !discovery ? <p role="status">Loading nearby options...</p> : error || discovery.error ?
+            <p role="alert">Unable to load this area. <button onClick={loadProducts}>Retry</button></p> :
+            view==="own"?<><ShopFilters rows={catalog} params={params} update={updateShop} mode={mode}/><MarketplaceSections kitchenOnly directory={discovery} products={filteredProducts}
+              renderProduct={renderProductCard} Photo={SafeImage} brand={brand.name}/></> :
+            <Discovery directory={discovery} products={marketplaceProducts} food={mode==="Kitchen"} shelf={mode} query={searchQuery} Photo={SafeImage}/>}
+        </div> : <>
+        {!scoped && storefront && searchQuery.trim() && discovery && !discovery.error && <div className="og-market">{[true,false].map(food=>
+          <Discovery key={String(food)} food={food} directory={discovery} products={marketplaceProducts} query={searchQuery} Photo={SafeImage}/>)}</div>}
         {seller && storefront && <section className="partner-storefront-v12">
-          <Link to={modeLink}>← All stores</Link>
+          <Link to={directoryLink}>← All stores</Link>
           <div className="partner-storefront-title">
             <h1>{selectedStore?.name || "Partner store"}</h1>
-            <p>{selectedStore?.city || mode}</p>
+            <p>{[selectedStore?.businessType?.replaceAll("_"," "),selectedStore?.city].filter(Boolean).join(" / ") || mode}</p>
+            {catalog[0]?.image && <SafeImage className="store-sample" src={catalog[0].image} alt="" preset="thumbnail"/>}
           </div>
           <input
             type="search"
             aria-label="Search this store"
             placeholder="Search products in this store"
             value={searchQuery}
-            onChange={event => setSearchQuery(event.target.value)}
+            onChange={event => {setSearchQuery("");updateShop({q:event.target.value})}}
           />
         </section>}
+        {(scoped||seller) && !loading && !error && <ShopFilters rows={catalog} params={params} update={updateShop} mode={mode}/>}
         {overview && <>
-          {!seller && <section className="department-feature">
+          {!seller && filterState.stock!=="out" && <section className="department-feature">
             <SafeImage className="department-scene" src={featured?.image || photo} extras={[...(featured?.images || []), photo]} alt="" lazy={false} />
             <div className="department-copy">
               <span>{brand.name} &nbsp; / &nbsp; {department("/",mode)?.label}</span>
@@ -1552,10 +1594,10 @@ function Home() {
               </>}
             </div>
           </section>}
-          {!loading && !error && !seller && partners.size > 0 && renderPartnerCards(mode, availableProducts)}
-          {!loading && !error && seller && partners.size > 0 && <nav className="shop-partners" aria-label="Partner stores">
+          {!loading && !error && !seller && mode==="Fresh" && partners.size > 0 && renderPartnerCards(mode, availableProducts)}
+          {!loading && !error && seller && partners.size > 1 && <nav className="shop-partners" aria-label="Partner stores">
             <strong>Partner stores</strong>
-            <Link to={modeLink} aria-current={!seller}>All stores</Link>
+            <Link to={directoryLink} aria-current={!seller}>All stores</Link>
             {[...partners].map(([id,name])=><Link key={id} aria-current={seller===id} to={modeLink+"?seller="+encodeURIComponent(id)}>{name}</Link>)}
           </nav>}
           {!loading && !error && groups.size > 0 && (
@@ -1573,7 +1615,7 @@ function Home() {
 
 
         {/* MARKETPLACE_COMPACT_V3 */}
-        {overview && !loading && !error && deal && (seller || filteredProducts.some(item => item !== deal && item.isOnOffer && !item.packs?.length && getDiscount(item) > 0)) && (
+        {overview && !loading && !error && filterState.stock!=="out" && deal && (seller || filteredProducts.some(item => item !== deal && item.isOnOffer && !item.packs?.length && getDiscount(item) > 0)) && (
           <section className="marketplace-deals compact-deals" aria-label="Best deals">
             <div className="marketplace-deals-heading">
               <div><span className="marketplace-deal-label">SPECIAL OFFERS</span>
@@ -1806,7 +1848,7 @@ function Home() {
           {overview && !loading && !error && filteredProducts.length>0 &&
             <div className="shop-list-controls">
               <div><h2>{mode === "Kitchen" ? "Feast menu" : mode === "Fresh" ? "Harvest picks" : "Mart picks"}</h2>
-                <small aria-live="polite">{filteredProducts.length} in stock</small></div>
+                <small aria-live="polite">{filteredProducts.length} {filterState.stock==="out"?"sold out":"in stock"}</small></div>
               <div className="shelf-tools">
                 <button type="button" onClick={() => {
                   jumpToShelf("catalog-prices");
@@ -1903,7 +1945,7 @@ function Home() {
                 {storefront && searchQuery.trim() && filteredProducts.length > 0 && sortControl}
               </div>}
 
-              {overview && !mobile && !sort && shelves.size>0 ? [...shelves].map(([name,items])=>{
+              {overview && !mobile && !sort && filteredProducts.length<=24 && shelves.size>0 && filteredProducts.length>=shelves.size*3 ? [...shelves].map(([name,items])=>{
                 const sample=items[0];
                 return <ProductShelf key={name}
                   name={["Fruits","Vegetables"].includes(name) ? "Fresh "+name.toLowerCase() : name}
@@ -1915,17 +1957,17 @@ function Home() {
                 </ProductShelf>;
               }) : filteredProducts.length > 0 ? (
                 <div className={storefront ? "organigo-product-grid um-products listing-grid" : "organigo-product-grid"} data-size={filteredProducts.length}>
-                  {filteredProducts.map(
-                    renderProductCard
-                  )}
+                  {filteredProducts.slice(0,limit).map(renderProductCard)}
+                  {filteredProducts.length>limit && <button className="shop-more" onClick={()=>updateShop({limit:String(limit+24)})}>Show more ({filteredProducts.length-limit} remaining)</button>}
                 </div>
               ) : (
+                keys.some(k=>filterState[k]) ? <div className="organigo-empty-state"><h3>No items match these filters</h3><button onClick={()=>updateShop(Object.fromEntries(keys.map(k=>[k,""])))}>Clear filters</button></div> :
                 overview ? <><section className="shop-availability" aria-live="polite">
                   <div>
                     <h2>{seller ? "No items from this store" : hasArea ? "No items in "+mode+" here yet" : "Where should we deliver?"}</h2>
                     <p>{seller ? "See other stores in your area." : hasArea ? "Try another delivery address or check back later." : "Select your area to see local stock and prices."}</p>
                   </div>
-                  {seller ? <Link to={modeLink}>All stores &rarr;</Link> :
+                  {seller ? <Link to={directoryLink}>All stores &rarr;</Link> :
                     <button type="button" onClick={chooseLocation}>{hasArea ? "Change location" : "Choose location"} &rarr;</button>}
                   {hasArea && <button type="button" onClick={()=>{setLoading(true);loadProducts()}}>Refresh stock</button>}
                   {alternatives.map(item=><Link key={item.name} to={item.to} data-dept={item.name}>Shop {item.label} &rarr;</Link>)}
@@ -1971,6 +2013,7 @@ function Home() {
             options={overview ? [] : subcategories}
           />
         )}
+        </>}
         {/* ORGANIGO BENEFITS */}
 
         {!storefront && <section className="organigo-benefits">

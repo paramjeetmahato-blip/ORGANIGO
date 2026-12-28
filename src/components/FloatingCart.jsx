@@ -18,7 +18,7 @@ export default function FloatingCart() {
     <Link
       to="/cart"
       className="organigo-floating-cart v14-floating-cart"
-      aria-label={`View cart, ${cartCount} items, ₹${amount}`}
+      aria-label={`View cart, ${cartCount} ${cartCount===1?"item":"items"}, ₹${amount}`}
     >
       <span className="floating-cart-info">
         <span className="floating-cart-icon" aria-hidden="true">

@@ -186,3 +186,12 @@ Next: store-scoped slab prices and piece/dozen options, GST and HSN inclusive/ex
 - [ ] Phase 3. Publish eligible Daily plans, enrollment, scheduling, pauses, renewals and subscription order generation.
 - [ ] Phase 4. Separate partner and franchise ownership, approvals, catalog, preparation, commissions and settlement from own kitchen reporting. Test vendor isolation and reconcile separate ledgers.
 - [ ] Phase 5. Verify multi-seller fulfillment, dispatch, rider assignments, cancellations, refunds and reporting. Run regression tests before rollout. Deployment requires approval.
+
+## 28 Dec 2026 - Customer shopping UI, phase 2
+
+- [x] Scoped shop styles, department CTAs and limited homepage previews. Reuse catalog, price guide, seller selection, cart validation and checkout lock.
+- [x] URL-based filters, scoped searches and sorting, incremental product grids. Feast kitchen and partner views. Mart product and store views. Keep orders and permissions unchanged.
+- [x] Isolated browser fixtures at 320, 360, 390, 430, 768, 1024, 1366 and 1920 px. Verified cart quantities and seller selection with sample responses. Removed fixtures after testing.
+- [ ] Verify real catalog, vendor and kitchen availability, pack pricing, address changes and COD on connected test environment. Run database-backed tests.
+- [ ] Publish menus by date with cutoff, capacity, advance orders and slots. Enable enrollment when supported. Add verified ratings, cuisine, operating hours, cover photos, popularity, ETA and seller comparisons once public API returns reliable data and standardized variant identities.
+- [ ] Verify cross-city kitchen operations and financial separation independently. Customer UI changes do not implement operational delegation or accounting.
