@@ -1,7 +1,7 @@
 import MapAccess from "../components/MapAccess";
 import {readLocation} from "../utils/customerLocation";
 import {mapUrl} from "../utils/mapUrl.mjs";
-import {findAddressPin,lookupPin,mapsEnabled} from "../services/maps";
+import {findAddressPin,lookupPin,mapsEnabled,olaSearch} from "../services/maps";
 import PlaceSearch from "../components/Header/PlaceSearch";
 import GooglePin from "../components/Header/GooglePin";
 import {useBrand} from "../branding/brand";
@@ -335,6 +335,12 @@ function Addresses() {
       setSearchLoading(true);
 
       try {
+        const suggestions = await olaSearch(searchQuery,controller.signal);
+        if (controller.signal.aborted) return;
+        if (suggestions.length) {
+          setSearchResults(suggestions);
+          return;
+        }
         const response = await fetch(
           `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=6&q=${encodeURIComponent(
             searchQuery

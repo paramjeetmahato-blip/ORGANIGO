@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import API from "../../services/api";
+import {olaEnabled} from "../../services/maps";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -124,10 +126,26 @@ satelliteMap.on("tileerror", () => {
   setMapStatus("Satellite map unavailable");
 });
 
-esriStreetMap.addTo(map);
+const ola = olaEnabled && import.meta.env.VITE_OLA_RASTER_ENABLED === "true"
+  ? L.tileLayer(API + "/api/ola-maps/tiles/{z}/{x}/{y}", {
+      maxZoom:20, attribution:'&copy; <a href="https://maps.olakrutrim.com/">Ola Maps</a>'
+    }) : null;
+if (ola) {
+  let errors=0;
+  ola.on("tileload",()=>{errors=0;setMapStatus("Map ready")});
+  ola.on("tileerror",()=>{
+    if (++errors>=3 && map.hasLayer(ola)) {
+      map.removeLayer(ola);
+      esriStreetMap.addTo(map);
+      setMapStatus("Using backup street map");
+    }
+  });
+}
+(ola || esriStreetMap).addTo(map);
 
 L.control.layers(
   {
+    ...(ola && {"Ola Maps":ola}),
     "Road Map": esriStreetMap,
     "OpenStreetMap": openStreetMap,
     "Satellite": satelliteMap,

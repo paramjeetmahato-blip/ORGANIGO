@@ -1,5 +1,5 @@
 import {cityMatches} from "../utils/cityMatches.mjs";
-import {lookupPin} from "../services/maps";
+import {lookupPin,olaSearch} from "../services/maps";
 import { shelfFor } from "../utils/storeCatalog";
 import { department, isShop } from "../utils/entry.mjs";
 import {useBrand} from "../branding/brand";
@@ -774,6 +774,13 @@ useEffect(() => {
           ? Number(selectedLocation.longitude)
           : defaultHub.longitude;
 
+        const suggestions = await olaSearch(query,controller.signal,referenceLatitude,referenceLongitude);
+        if (controller.signal.aborted) return;
+        if (suggestions.length) {
+          setLocationResults([...local,...suggestions].slice(0,6));
+          return;
+        }
+
         const params = new URLSearchParams({
           q: query,
           limit: "20",
@@ -985,7 +992,7 @@ useEffect(() => {
       latitude: Number(latitude),
       longitude: Number(longitude),
       accuracy,
-      source: "gps",
+      source: automatic ? "auto-gps" : "gps",
     };
 
     if (version !== gpsVersion.current || token !== getToken()) return;
