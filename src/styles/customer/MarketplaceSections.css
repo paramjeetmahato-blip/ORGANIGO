@@ -1,0 +1,38 @@
+.og-market{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:12px 0;color:#173c30;--accent:#994108}
+.og-market :is(h2,h3,p){margin:0;line-height:1.3}
+.og-market h2{font-size:clamp(17px,2vw,23px);letter-spacing:-.035em}
+.og-market p{margin-top:5px;font-size:13px;color:#495a53}
+.og-market small{font-size:11px;font-weight:700;color:var(--accent)}
+.og-market button{background:none;border:none;font:inherit;font-size:13px;font-weight:700;padding:0;min-height:40px;color:var(--accent);cursor:pointer}
+.og-market :is(button,a):focus-visible{outline:3px solid #118355;outline-offset:2px}
+.og-line{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.og-line button{max-width:42%;text-align:right}
+.og-canteen,.og-daily{padding:16px;border-radius:16px;border:1px solid #f6ddb9;background:linear-gradient(105deg,#fff8ef,#ffecd4)}
+.og-meals,.og-outlets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.og-meals button{display:flex;align-items:center;background:white;border-radius:12px;gap:12px;overflow:hidden;color:#613012;text-align:left}
+.og-meals img{width:45%;height:86px;object-fit:cover;object-position:65% center}
+.og-meals strong{font-size:15px}
+.og-meals button[aria-expanded=true]{box-shadow:0 0 0 2px #e47923}
+.og-daily{--accent:#12613a;border-color:#c9e8d4;background:linear-gradient(110deg,#effbf2,#dcf5ec)}
+.og-preview{margin-top:12px;border-top:1px solid #bbdfca;padding-top:10px;font-size:13px}
+.og-discovery{padding:12px 0;--accent:#214da0;border-bottom:1px solid #e8ece9}
+.og-discovery[data-food=true]{--accent:#994108}
+.og-filters{display:flex;gap:6px;overflow-x:auto;padding:5px}
+.og-filters button{border-radius:20px;padding:0 12px;background:#fff3e4;white-space:nowrap}
+.og-filters button[aria-pressed=true]{background:var(--accent);color:white}
+.og-outlets a{display:flex;align-items:center;border:1px solid #e6eee9;border-radius:12px;text-decoration:none;color:inherit;padding:9px;gap:10px;overflow-wrap:anywhere}
+.og-outlets img{width:32%;aspect-ratio:1;object-fit:cover;border-radius:9px}
+.og-outlets span{display:grid;gap:4px}
+.og-outlets b{font-size:12px;color:var(--accent)}
+@media(max-width:760px){
+.og-market{gap:8px}
+.og-canteen,.og-daily{padding:11px}
+.og-line button{font-size:11px}
+.og-market p{font-size:12px}
+.og-meals{gap:6px}
+.og-meals button{display:block;text-align:center}
+.og-meals img{display:block;width:100%;height:clamp(54px,16vw,86px)}
+.og-meals strong{display:block;font-size:clamp(10px,2.9vw,14px);padding:8px 0}
+.og-outlets{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:4px}
+.og-outlets a{flex:0 0 80%;scroll-snap-align:start}
+}

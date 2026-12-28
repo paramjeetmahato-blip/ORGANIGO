@@ -531,6 +531,20 @@ const {
   partnerBrowseLimiter
 }=require("../middleware/apiRateLimits");
 
+function catalogMetadata(){return categoryMetadataCache.get(
+  "catalog-category-metadata",
+  async()=>{
+    const [disabled,departments]=await Promise.all([
+      Category.find({isActive:false})
+        .select("_id").lean(),
+      Category.find({
+        isActive:true,parentCategory:null
+      }).select("_id department").lean()
+    ]);
+
+    return {disabled,departments};
+  }
+);}
 router.get("/partners", partnerBrowseLimiter, async (req,res)=>{
   res.set("Cache-Control","private, no-store");
   try {
@@ -545,7 +559,8 @@ router.get("/partners", partnerBrowseLimiter, async (req,res)=>{
     const preview=!point && req.query.browse==="chaibasa";
     if(preview) point={latitude:settings.hubLatitude,longitude:settings.hubLongitude};
     if(!point || !settings.isDeliveryActive) return res.json({success:true,count:0,stores:[],preview});
-    const branches=(await market.published()).filter(b=>b.branchType==="PARTNER" && String(b._id)!==String(shop.branch?._id));
+    const published=await market.published();
+    const branches=published.filter(b=>b.branchType==="PARTNER" && String(b._id)!==String(shop.branch?._id));
     const nearby=market.nearbyStores(branches,point);
     const orgs=await require("../models/Organization").find({_id:{$in:nearby.map(b=>b.organizationId)},approvalStatus:"APPROVED",isActive:true,onlineStoreEnabled:true}).select("businessType").lean();
     const types=new Map(
@@ -554,6 +569,30 @@ router.get("/partners", partnerBrowseLimiter, async (req,res)=>{
     const stores=nearby.filter(b=>types.has(String(b.organizationId))).map(b=>({
       storeId:businessId("store",b._id),name:b.branchName,businessType:b.vendorCategory||types.get(String(b.organizationId)),city:b.address?.city||"",isPartner:true
     }));
+    if(req.query.discovery==="1" && !preview){
+      const own=market.nearbyStores(published.filter(b=>b.branchType==="OWN" && String(b._id)!==String(shop.branch?._id)),point);
+      if(shop.branch?.branchType==="OWN" && market.nearbyStores([shop.branch],point).length) own.push(shop.branch);
+      const profiles=own.length ? await require("../models/KitchenProfile").find({
+        $or:own.map(b=>({branchId:b._id,organizationId:b.organizationId})),
+        isActive:true,acceptingOrders:true,acceptsOneTimeOrders:true
+      }).select("branchId services").lean() : [];
+      const kitchens=profiles.map(k=>({storeId:businessId("store",k.branchId),services:k.services}));
+      if(stores.length){
+        const metadata=await catalogMetadata();
+        const blocked=metadata.disabled.map(c=>c._id);
+        const products=await Product.find({isActive:true,categoryId:{$nin:blocked},subCategoryId:{$nin:blocked}})
+          .select("category categoryId catalogBranch image rawProductId optionId").lean();
+        const listings=await market.discoverPartners(products,shop,point);
+        const departments=new Map(metadata.departments.map(c=>[String(c._id),c.department]));
+        const index=new Map(stores.map(store=>[store.storeId,store]));
+        for(const store of stores) store.listings=[];
+        for(const item of listings){
+          index.get(item.storeId)?.listings.push({category:item.category,department:departments.get(String(item.categoryId)),
+            image:item.image?.startsWith("https://") ? item.image : ""});
+        }
+      }
+      return res.json({success:true,stores,count:stores.length,kitchens,preview});
+    }
     return res.json({success:true,count:stores.length,stores,preview});
   } catch(error) { return sendError(res,error,"Unable to fetch partner stores."); }
 });
@@ -568,21 +607,7 @@ isActive: true,
 .sort({ createdAt: -1 }).lean(); // V1483_LEAN_CATALOG
 const market=require("../config/marketplace");
 res.set("Cache-Control","private, no-store");
-const metadataQuery=categoryMetadataCache.get(
-  "catalog-category-metadata",
-  async()=>{
-    const [disabled,departments]=await Promise.all([
-      Category.find({isActive:false})
-        .select("_id").lean(),
-      Category.find({
-        isActive:true,parentCategory:null
-      }).select("_id department").lean()
-    ]);
-
-    return {disabled,departments};
-  }
-);
-
+const metadataQuery=catalogMetadata();
 // V1483_PARALLEL_CATALOG
 const [master,metadata,shop]=await Promise.all([
   masterQuery,

@@ -176,3 +176,13 @@ Next: store-scoped slab prices and piece/dozen options, GST and HSN inclusive/ex
 - 123 tests passed, 2 MongoDB integration tests skipped. Production build passed. No data migration executed.
 - Before migration, capture and restore-test an Atlas backup, compare legacy counts and image links, manually verify proposed categories and reconcile enabled status and branch stock. Do not automatically approve legacy items. Roll back this code with a revert, retaining additive metadata.
 - Pending live device checks, media moderation, dish customization and subscription checkout verification.
+
+## 28 Dec 2026 — Marketplace and own canteen
+
+- [x] Phase 1 local homepage. Reuse Home, seller storefronts, product cards and cart. Place own kitchen, Daily preview and partner discovery below department cards. Keep mobile hero hidden.
+- [x] Optional GET /api/products/partners?discovery=1 includes listing metadata and services for accepting own kitchens by organization and branch. No migration. Preview has no kitchen services. Category matching is provisional.
+- [ ] Phase 1 verification. Test populated listings, location switches, unavailable stock, approvals, seller storefronts, checkout and rider flow with a reachable test backend. Offline checks passed (126), two MongoDB tests skipped. Build passed. Browser showed API errors.
+- [ ] Phase 2. Bind menus explicitly to owned kitchen, service, date and fulfillment branch. Scope permissions by organization, region, city, branch and kitchen. Super Admin governs policies. Delegate daily work to city and branch teams, kitchen managers, staff and dispatch. Allow combined roles within assigned scopes. Verify cross-city denials.
+- [ ] Phase 3. Publish eligible Daily plans, enrollment, scheduling, pauses, renewals and subscription order generation.
+- [ ] Phase 4. Separate partner and franchise ownership, approvals, catalog, preparation, commissions and settlement from own kitchen reporting. Test vendor isolation and reconcile separate ledgers.
+- [ ] Phase 5. Verify multi-seller fulfillment, dispatch, rider assignments, cancellations, refunds and reporting. Run regression tests before rollout. Deployment requires approval.

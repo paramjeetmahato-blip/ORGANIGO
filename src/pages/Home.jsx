@@ -1,3 +1,4 @@
+import MarketplaceSections from "../components/MarketplaceSections";
 import FoodMark from "../components/FoodMark";
 import { bindSelectedSeller } from "../utils/selectedSeller.mjs";
 import { photoChoices } from "../utils/prepPhotos.mjs";
@@ -488,7 +489,7 @@ function DepartmentWindow({m, paused, delay}) {
   const [hold, setHold] = useState(false);
   const touch = useRef(null);
   const swiped = useRef(false);
-  const action = {Fresh:"Shop Harvest", Kitchen:"Order Food", Mart:"Shop Groceries"}[m.name];
+  const action = {Fresh:"Shop fresh", Kitchen:"Order food", Mart:"Shop essentials"}[m.name];
   useEffect(() => {
     if (paused || hold) return;
     const timer = setInterval(() => setIndex(i => (i+1)%slides.length), 4200+delay);
@@ -558,8 +559,7 @@ function DepartmentWindows(){
 }
 
 function Home() {
-  const [panel,setPanel] = useState("");
-  const togglePanel = name => setPanel(open => open === name ? "" : name);
+  const [discovery,setDiscovery]=useState(null);
   const [photoIds, setPhotoIds] = useState({});
   const brand = useBrand();
   const navigate = useNavigate();
@@ -628,6 +628,7 @@ function Home() {
     setCatalogScope([deliveryScope, storefront, requestedStore]);
     setProducts([]);
     setPartnerDirectory([]);
+    setDiscovery(null);
     setPhotoIds({});
     setError("");
     setLoading(true);
@@ -650,12 +651,16 @@ function Home() {
       const point = readLocation();
       const lat = point?.latitude, lng = point?.longitude;
       const actual = !browseOnly() && Number.isFinite(lat) && Number.isFinite(lng);
-      fetchPublicMetadata("/products/partners" + (actual ? "" : "?browse=chaibasa"),
+      fetchPublicMetadata("/products/partners?discovery=1" + (actual ? "" : "&browse=chaibasa"),
         actual ? {"X-Delivery-Lat": String(lat), "X-Delivery-Lng": String(lng)} : {},
         60000
       ).then(data => {
-        if (!controller.signal.aborted && data?.success && Array.isArray(data.stores)) setPartnerDirectory(data.stores);
-      }).catch(() => {});
+        if (!data?.success || !Array.isArray(data.stores)) throw Error("Directory unavailable");
+        if (!controller.signal.aborted) {
+          setPartnerDirectory(data.stores);
+          setDiscovery({...data,preview:!actual || data.preview});
+        }
+      }).catch(() => {if(!controller.signal.aborted)setDiscovery({error:true})});
     }
     async function fetchProducts() {
       const productList = await fetchPublicProducts(requestedStore);
@@ -1441,60 +1446,9 @@ function Home() {
             <SafeImage src={marketplaceImages.Hero} alt="" lazy={false} />
           </section>
           <DepartmentWindows />
-          <nav className="market-shortcuts" aria-label="More ways to shop">
-            <button type="button" aria-controls="nearby-stores" aria-expanded={panel === "stores"} onClick={() => togglePanel("stores")}>
-              <img className="shortcut-art" src="/services/grocery.jpg" alt="" />
-              <svg className="service-symbol" viewBox="0 0 28 28" aria-hidden="true">
-                <path d="M23 12c0 6-9 13-9 13S5 18 5 12a9 9 0 1 1 18 0Z"/>
-                <circle cx="14" cy="12" r="3.5"/>
-              </svg>
-              <span>Nearby stores<small>Shops &amp; kitchens</small></span>
-            </button>
-            <button type="button" aria-controls="daily-plans" aria-expanded={panel === "plans"} onClick={() => togglePanel("plans")}>
-              <img className="shortcut-art" src="/services/school-tiffin.jpg" alt="" />
-              <svg className="service-symbol" viewBox="0 0 28 28" aria-hidden="true">
-                <rect x="4" y="6" width="20" height="18" rx="4"/>
-                <path d="M9 3v6m10-6v6M4 12h20m-14 6 3 3 6-6"/>
-              </svg>
-              <span>Daily plans<small>Plan preview</small></span>
-            </button>
-          </nav>
-          <section hidden={panel !== "stores"} id="nearby-stores" className="market-nearby">
-            <small className="market-kicker">LOCAL PARTNERS</small>
-            <h2>Nearby stores</h2>
-            {loading ? <p>Finding stores...</p> : error ? <p>Store listings unavailable. Retry above.</p> :
-              modes.map(m => {
-                const items = marketplaceProducts.filter(p => p.shelf === m.name && p.isPartner);
-                const ids = partnerStores(items);
-                if (partnerDirectory.some(store => ids.has(store.storeId))) {
-                  return <div key={m.name}>{renderPartnerCards(m.name, items)}</div>;
-                }
-                return <div key={m.name} className="market-unavailable">
-                  <SafeImage src={marketplaceImages[m.name]} alt="" preset="thumbnail"/>
-                  <strong>{{Fresh:"Produce shops",Kitchen:"Restaurants & hotels",Mart:"Grocery shops & marts"}[m.name]}</strong>
-                  <small>No stores listed</small>
-                </div>;
-              })}
-          </section>
-          <section hidden={panel !== "plans"} id="daily-plans" className="market-plans">
-            <small className="market-kicker">COMING SOON</small>
-            <h2>Daily subscriptions</h2>
-            <p>From morning milk to school lunches and monthly pantry refills.</p>
-            <div className="plan-grid">
-              {[
-                ["Milk & dairy", "Daily essentials", "dairy.webp"],
-                ["Fresh produce", "Fruit & vegetables", "vegetables.webp"],
-                ["School tiffin", "Meal plans", "school-tiffin.webp"],
-                ["Monthly grocery", "Pantry refills", "staples.webp"]
-              ].map(([title, description, photo]) => (
-                <article key={title}>
-                  <SafeImage src={"/categories/" + photo} alt="" />
-                  <strong>{title}</strong>
-                  <small>{description}</small>
-                </article>
-              ))}
-            </div>
-          </section>
+          <MarketplaceSections directory={discovery} products={marketplaceProducts}
+            loading={loading} error={error} retry={loadProducts} renderProduct={renderProductCard}
+            brand={brand.name} Photo={SafeImage} />
           {/* V1483_INSTANT_MARKETPLACE */}
           {loading ? modes.map(m=>(
             <section
