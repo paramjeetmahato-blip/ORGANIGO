@@ -162,3 +162,9 @@ First guest root visit now shows the landing page on mobile and desktop. Repeat 
 ## Department rollout - 2026-12-21
 
 Next: store-scoped slab prices and piece/dozen options, GST and HSN inclusive/exclusive rules with invoice tests, packaging, delivery slabs, coupons, redemption limits and margins. Then department reporting and partner/offer filters. Plan Search Console verification, canonical product schema and feed, Merchant Center auto-tagging, consent-aware GTM/GA4 and channel attribution. Never generate srsltid locally. Later: footer/page CMS, media, policy history, order support tickets and operations videos.
+
+### 28 Dec 2026 - Local catalog visibility checkpoint
+- Automatic storefront mapping groups salads, juices and peeled produce with Fresh. Explicit department assignments take priority.
+- Kitchen includes eligible partner and own listings together. Category links work without a service parameter.
+- Local checks passed with 119 tests, 2 database skips, production build and targeted lint.
+- Pending live data verification, mixed-seller browser checks and out-of-zone browsing with missing delivery settings. No database migration or deployment.

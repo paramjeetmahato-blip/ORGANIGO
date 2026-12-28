@@ -4,7 +4,7 @@ import { photoChoices } from "../utils/prepPhotos.mjs";
 import { packLabel } from "../utils/packLabel.mjs";
 import { browseOnly, catalogHeaders } from "../utils/deliveryZones";
 import { readLocation } from "../utils/customerLocation";
-import { department, isShop, modes, modeFor, partnerStores } from "../utils/entry.mjs";
+import { department, isShop, modes, partnerStores } from "../utils/entry.mjs";
 import {useBrand} from "../branding/brand";
 import CatalogGuide from "../components/CatalogGuide";
 import { imageCandidates, responsiveImageSet } from "../utils/optimizedImage.mjs";
@@ -18,7 +18,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import API_BASE_URL from "../services/api";
 import { useCart } from "../context/CartContext";
 import { cartIdentity } from "../utils/cartIdentity.mjs";
-import { serviceFor, shelfFor, catalogEvent, catalogKey } from "../utils/storeCatalog";
+import { serviceFor, shelfFor, visibleListings, catalogEvent, catalogKey } from "../utils/storeCatalog";
 import Footer from "../components/Footer";
 
 import "../styles/customer/Home.css";
@@ -647,7 +647,7 @@ function Home() {
     const current = department(location.pathname, next.get("mode"));
     if (!current) next.delete("seller");
     const configured=categoryInfo.find(row=>!row.parentCategory && normalizeCategory(row.name)===category)?.department;
-    const target=department("/",configured) || department("/",modeFor(category,nextService));
+    const target=department("/",shelfFor(category,configured,nextService));
     const pathname = category === "All"
       ? current?.to || (nextService === "Grocery" ? "/shop" : target.to)
       : target.to;
@@ -814,18 +814,17 @@ function Home() {
         ? group.replace(/^Fresh /,"") : shopCategory(sourceCategory);
       return { ...product, aisle, category: shopCategory(sourceCategory),
         displayOrder:category?.sortOrder ?? 0, homepage:category?.homepage || "Both",
-        shelfPhoto:category?.image, shelf:department("/",category?.department)?.name ||
-          modeFor(sourceCategory,serviceFor(sourceCategory)) };
+        shelfPhoto:category?.image, shelf:shelfFor(sourceCategory, category?.department || product.department) };
     });
   }, [products, categoryInfo]);
 
   const overview = storefront && selectedCategory === "All" && service === "Grocery" && !searchQuery.trim();
   const mode = (!overview && location.pathname === "/shop" ? null :
     department(location.pathname, params.get("mode")))?.name ||
-    (overview ? "Fresh" : modeFor(selectedCategory, service));
+    (overview ? "Fresh" : shelfFor(selectedCategory, undefined, service));
   const seller = params.get("seller");
   const unified = overview && !seller && !department(location.pathname, params.get("mode"));
-  const marketplaceProducts = published.filter(p => Number(p.stock)>0 && (p.homepage === "Both" || p.homepage === (mobile ? "Mobile" : "Desktop")));
+  const marketplaceProducts = visibleListings(published, mobile);
   const catalog = useMemo(() => {
     if (seller && storefront) {
       return published.filter(p =>
@@ -838,7 +837,7 @@ function Home() {
     if (overview) return published.filter(p => p.shelf===mode &&
       (seller || p.homepage==="Both" || p.homepage===(mobile?"Mobile":"Desktop")))
       .sort((a,b)=>a.displayOrder-b.displayOrder);
-    return published.filter(product => product.shelf === mode && serviceFor(product.category) === service);
+    return published.filter(product => product.shelf === mode && (selectedCategory !== "All" || serviceFor(product.category) === service));
   }, [published, service, storefront, searchQuery, overview, mode, mobile, seller, selectedCategory]);
 
   const availableProducts = useMemo(() => {
@@ -1327,7 +1326,7 @@ function Home() {
     || filteredProducts.find(item => !item.packs?.length);
   const photo = marketplaceImages[mode];
   const hasArea = overview && Boolean(readLocation());
-  const heading = {Fresh:"Fruit & vegetables", Kitchen:"Meals, salads & juices", Mart:"Groceries & home care"}[mode];
+  const heading = {Fresh:"Fruit & vegetables", Kitchen:"Meals & tiffins", Mart:"Groceries & home care"}[mode];
   const alternatives = overview && !loading && !error
     ? modes.filter(item => item.name !== mode && published.some(p =>
       p.stock > 0 && p.shelf === item.name && (p.homepage==="Both" || p.homepage===(mobile?"Mobile":"Desktop")))) : [];
@@ -1474,9 +1473,8 @@ function Home() {
               </div>
             </section>
           )) : error ? <div role="alert">{error} <button type="button" onClick={()=>{setLoading(true);loadProducts();}}>Retry</button></div> : modes.map(m=>{
-            const listings = marketplaceProducts.filter(p => p.shelf === m.name);
-            const own = listings.filter(p => !p.isPartner);
-            const rows = own.length && m.name === "Kitchen" ? own : listings;
+            const rows = marketplaceProducts.filter(p => p.shelf === m.name);
+            const ownKitchen = m.name === "Kitchen" && rows.length > 0 && rows.every(p => !p.isPartner);
             // V14.4I: prioritize genuine offers
             const offerScore = p =>
               p.isOnOffer && !p.packs?.length
@@ -1489,9 +1487,9 @@ function Home() {
 
             const cats = new Map();
             for(const p of rows) if(!cats.has(p.aisle || p.category)) cats.set(p.aisle || p.category,p);
-            const title = own.length ? shelfTitles[m.name] : m.name === "Kitchen" ? "Local meals" : shelfTitles[m.name];
+            const title = m.name === "Kitchen" && !ownKitchen ? "Local meals" : shelfTitles[m.name];
             return <section key={m.name} id={'um-'+m.name} className="um-section" data-dept={m.name}>
-              <div className="um-heading"><div><small className="market-kicker">{own.length && m.name === "Kitchen" ? brand.name + " " : ""}{m.name}</small><h2 ref={revealCard}>{title.split(" ").map((word,i) =>
+              <div className="um-heading"><div><small className="market-kicker">{ownKitchen ? brand.name + " " : ""}{m.name}</small><h2 ref={revealCard}>{title.split(" ").map((word,i) =>
                 <span className="shelf-word" key={i} style={{"--word":i}}>{word} </span>)}</h2><p>{rows.length} products available</p></div><Link to={m.to}>View all →</Link></div>
               {cats.size>0 && <div className="um-categories">{[...cats].map(([name,p])=>{
                 const q = new URLSearchParams({category:p.category});
@@ -1540,7 +1538,7 @@ function Home() {
                   {deal ? "View offer" : "View product"} &rarr;
                 </Link>
               </> : <>
-                <p>{{Fresh:"Whole fruit, seasonal vegetables and fresh cuts.",Kitchen:"Meals, tiffins and juices for your day.",Mart:"Everyday staples and household essentials."}[mode]}</p>
+                <p>{{Fresh:"Whole fruit, seasonal vegetables and fresh cuts.",Kitchen:"Meals and tiffins for your day.",Mart:"Everyday staples and household essentials."}[mode]}</p>
                 <a href="#shop-products">Explore {mode} &rarr;</a>
               </>}
             </div>

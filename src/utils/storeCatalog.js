@@ -1,7 +1,17 @@
-import {modeFor} from "./entry.mjs";
-export function shelfFor(name="",configured) {
-  if (["Fresh","Kitchen","Mart"].includes(configured)) return configured;
-  return modeFor(name,serviceFor(name));
+import {department, modeFor} from "./entry.mjs";
+export function shelfFor(name="", configured, service = serviceFor(name)) {
+  const assigned = department("/", configured);
+  if (assigned) return assigned.name;
+  const key = name.trim().replace(/[-_ ]+/g, " ");
+  if (/^(?:(?:fresh|fruit|vegetable) )?(?:salads?(?: (?:&|and) juices?)?|juices?|peeled (?:fruits?|vegetables?))$/i.test(key)
+      || (key === "All" && service === "Juices & Beverages")) return "Fresh";
+  return modeFor(key, service);
+}
+
+export function visibleListings(products, mobile) {
+  const device = mobile ? "Mobile" : "Desktop";
+  return products.filter(p => p.isActive !== false && Number(p.stock) > 0 &&
+    (!p.homepage || p.homepage === "Both" || p.homepage === device));
 }
 export function serviceFor(category) {
   const key = category.toLowerCase().replace(/[-_]+/g, " ");
