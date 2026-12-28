@@ -7,7 +7,10 @@ import { compressProductImage } from "../../utils/compressProductImage";
 import "../../styles/admin/ProductImageLibrary.css";
 import BulkProductImages from "./BulkProductImages";
 
+const departments=["Fresh","Kitchen","Mart","Unassigned"];
+const mediaTypes=["Product","Category","Banner","Restaurant cover"];
 const emptyForm = () => ({
+  department:"Unassigned",mediaType:"Product",
   name: "",
   aliases: "",
   allowQuantityMatch: false,
@@ -20,6 +23,15 @@ const parentId = category =>
   String(category.parentCategory?._id || category.parentCategory || "");
 
 export default function ProductImageLibrary() {
+  const [audit,setAudit]=useState(null);
+  async function checkCatalog(){
+    setAudit({loading:true});
+    try{
+      const {counts}=await imageLibraryRequest("/audit");
+      setAudit({counts});
+    }catch(error){setAudit({error:error.message})}
+  }
+  const [frame,setFrame]=useState("auto");
   const [showBulk, setShowBulk] = useState(false);
   const [listResult, setListResult] = useState(null);
   const [categories, setCategories] = useState([]);
@@ -33,12 +45,14 @@ export default function ProductImageLibrary() {
   const [statusFilter, setStatusFilter] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [search, setSearch] = useState("");
+  const [department,setDepartment]=useState("");
+  const [mediaType,setMediaType]=useState("");
   const [categoryFilter, setCategoryFilter] = useState("");
   const [revision, setRevision] = useState(0);
 
   const requestKey = useRequestIdentity([
     page, revision, debouncedSearch,
-    categoryFilter, statusFilter
+    categoryFilter, department, mediaType, statusFilter
   ]);
 
   const currentList =
@@ -86,7 +100,7 @@ export default function ProductImageLibrary() {
     const params = new URLSearchParams({
       page: String(page),
       search: debouncedSearch,
-      categoryId: categoryFilter,
+      categoryId: categoryFilter,department,mediaType,
       status: statusFilter
     });
 
@@ -119,7 +133,7 @@ export default function ProductImageLibrary() {
       });
 
     return () => controller.abort();
-  }, [page, debouncedSearch, categoryFilter, statusFilter, requestKey]);
+  }, [page, debouncedSearch, categoryFilter, department, mediaType, statusFilter, requestKey]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -139,7 +153,7 @@ export default function ProductImageLibrary() {
   }
 
   function openNew() {
-    setForm(emptyForm());
+    setForm({...emptyForm(),department:department||"Unassigned",mediaType:mediaType||"Product"});
     setEditing(null);
     setError("");
     setSuccess("");
@@ -156,6 +170,7 @@ export default function ProductImageLibrary() {
       const product = data.product;
 
       setForm({
+        department:product.department||"Unassigned",mediaType:product.mediaType||"Product",
         name: product.name || "",
         aliases: (product.aliases || []).join(", "),
         allowQuantityMatch: product.allowQuantityMatch === true,
@@ -173,13 +188,13 @@ export default function ProductImageLibrary() {
     }
   }
 
-  async function upload(event) {
+  async function upload(event,replace=null) {
     const files = Array.from(event.target.files || []);
     event.target.value = "";
 
     if (!files.length || busy) return;
 
-    if (files.length + form.images.length > 4) {
+    if (replace===null && files.length + form.images.length > 4) {
       setError("Maximum four images allowed.");
       return;
     }
@@ -191,14 +206,15 @@ export default function ProductImageLibrary() {
       const images = [];
 
       for (const file of files) {
-        images.push(await compressProductImage(file));
+        const mode=frame==="auto"? (["Banner","Restaurant cover"].includes(form.mediaType)?"original":"fit"):frame;
+        images.push(await compressProductImage(file,mode));
       }
 
-      setForm(previous => ({
-        ...previous,
-        images: [...new Set([...previous.images, ...images])]
-          .slice(0, 4)
-      }));
+      const next=[...form.images];
+      if(replace===null)next.push(...images);
+      else next[replace]=images[0];
+      if(new Set(next).size!==next.length)throw Error("Duplicate photo. Choose a different image.");
+      update("images",next);
     } catch (error) {
       setError(error.message);
     } finally {
@@ -278,24 +294,34 @@ export default function ProductImageLibrary() {
     <div className="pil-page">
       <header className="pil-heading">
         <div>
-          <h1>Product Image Library</h1>
-          <p>Manage shared product photos for all stores.</p>
+          <h1>Media & Image Library</h1>
+          <p>Organise photos by department and use. Only product photos match catalogue items.</p>
         </div>
 
         <button className="pil-primary" disabled={busy || showBulk}
           onClick={openNew}>
-          + Add product images
+          + Add images
         </button>
       </header>
 
       <div className="pil-bulk-toolbar">
+        <button className="pil-primary" disabled={audit?.loading} onClick={checkCatalog}>
+          {audit?.loading?"Checking catalogue…":"Check migration readiness"}
+        </button>
         <button className="pil-primary"
           disabled={busy || showForm}
           onClick={() => setShowBulk(value => !value)}>
-          {showBulk ? "Close bulk import" : "Bulk import photos"}
+          {showBulk ? "Close bulk import" : "Bulk import product photos"}
         </button>
       </div>
 
+      {audit?.error && <p role="alert">{audit.error}</p>}
+      {audit?.counts && <section className="pil-panel" aria-live="polite">
+        <h2>Catalogue review</h2>
+        <p>All stores, including inactive listings. Counts can overlap. No records changed.</p>
+        <dl className="pil-audit">{Object.entries({legacy:"Unreviewed global products",variants:"Products with variants",missing:"Missing photo and link",broken:"Invalid or inactive links",unassigned:"Unassigned image sets"}).map(([key,label])=>
+          <div key={key}><dt>{label}</dt><dd>{audit.counts[key]}</dd></div>)}</dl>
+      </section>}
       {showBulk && (
         <BulkProductImages
           categories={categories}
@@ -317,12 +343,23 @@ export default function ProductImageLibrary() {
 
       {showForm && (
         <form className="pil-panel" onSubmit={save}>
-          <h2>{editing ? "Edit product images" : "Add product images"}</h2>
+          <h2>{editing ? "Edit images" : "Add images"}</h2>
 
           <fieldset disabled={busy}>
             <div className="pil-fields">
               <label>
-                Product name
+                Department
+                <select value={form.department} onChange={e=>update("department",e.target.value)}>
+                  {departments.map(d=><option key={d}>{d}</option>)}
+                </select>
+              </label>
+              <label>Image use
+                <select disabled={Boolean(editing)} value={form.mediaType} onChange={e=>update("mediaType",e.target.value)}>
+                  {mediaTypes.map(t=><option key={t}>{t}</option>)}
+                </select>
+              </label>
+              <label>
+                Image set name
                 <input required maxLength={150}
                   value={form.name}
                   placeholder="Fresh Apple"
@@ -376,7 +413,14 @@ export default function ProductImageLibrary() {
             </label>
 
             <div className="pil-gallery-title">
-              <h3>Product photos</h3>
+              <label>New uploads
+                <select value={frame} onChange={e=>setFrame(e.target.value)}>
+                  <option value="auto">Auto framing</option>
+                  <option value="fit">Fit square</option>
+                  <option value="crop">Centre crop</option>
+                  <option value="original">Original ratio</option>
+                </select>
+              </label>
               <span>{form.images.length}/4</span>
             </div>
 
@@ -387,6 +431,9 @@ export default function ProductImageLibrary() {
                     referrerPolicy="no-referrer" />
                   <strong>{index === 0 ? "Primary" : "Photo " + (index + 1)}</strong>
 
+                  <label className="pil-replace">Replace
+                    <input type="file" aria-label={"Replace photo "+(index+1)} accept="image/jpeg,image/webp,image/png" onChange={e=>upload(e,index)}/>
+                  </label>
                   {index !== 0 && (
                     <button type="button"
                       onClick={() => makePrimary(index)}>
@@ -428,11 +475,18 @@ export default function ProductImageLibrary() {
       )}
 
       <section className="pil-panel">
-        <h2>Image catalogue</h2>
+        <div className="pil-segments" role="group" aria-label="Filter by department">
+          {["",...departments].map(d=><button key={d} type="button" aria-pressed={department===d}
+            onClick={()=>{setPage(1);setDepartment(d)}}>{d||"All images"}</button>)}
+          <select aria-label="Filter by image use" value={mediaType} onChange={e=>{setPage(1);setMediaType(e.target.value)}}>
+            <option value="">All uses</option>
+            {mediaTypes.map(t=><option key={t}>{t}</option>)}
+          </select>
+        </div>
 
         <div className="pil-filters">
           <input value={search}
-            placeholder="Search all library products"
+            placeholder="Search names and aliases"
             onChange={e => setSearch(e.target.value)} />
 
           <select value={categoryFilter}
@@ -475,7 +529,7 @@ export default function ProductImageLibrary() {
             <table>
               <thead>
                 <tr>
-                  <th>Product</th>
+                  <th>Image set</th>
                   <th>Alternate names</th>
                   <th>Category</th>
                   <th>Status</th>
@@ -485,7 +539,9 @@ export default function ProductImageLibrary() {
               <tbody>
                 {visible.map(product => (
                   <tr key={product._id}>
-                    <td><strong>{product.name}</strong><br/><small>{product.linkedProducts ?? 0} linked products</small></td>
+                    <td><div className="pil-preview">{product.preview&&<img src={product.preview} alt="" loading="lazy" width="58" height="58"/>}
+                      <div><strong>{product.name}</strong><br/><small>{product.department||"Unassigned"} · {product.mediaType||"Product"}</small>
+                      {(!product.mediaType||product.mediaType==="Product")&&<small>{product.linkedProducts ?? 0} linked products</small>}</div></div></td>
                     <td>{(product.aliases || []).join(", ") || "—"}</td>
                     <td>{categories.find(c =>
                       c._id === product.categoryId)?.name || "—"}</td>

@@ -13,6 +13,7 @@ async function matchProductImages(name) {
   const fields = "name images categoryId subCategoryId";
 
   const exact = await Library.findOne({
+    mediaType:{$in:["Product",null]},
     searchKeys: key,
     isActive: true
   }).select(fields).lean();
@@ -32,7 +33,8 @@ async function matchProductImages(name) {
 
   for (const candidate of keys) {
     const match = await Library.findOne({
-      searchKeys: candidate,
+      mediaType:{$in:["Product",null]},
+    searchKeys: candidate,
       allowQuantityMatch: true,
       isActive: true
     }).select(fields).lean();

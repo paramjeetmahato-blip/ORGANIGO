@@ -50,6 +50,7 @@ import AdminLayout from "../components/AdminLayout";
 // =============================================
 
 import Dashboard, {AnalyticsPage} from "./Dashboard";
+import CatalogReport from "./CatalogReport";
 import ProductInventory from "./ProductInventory";
 import CustomerOrders from "./CustomerOrders";
 import StoreCommerce, {MasterRates} from "./StoreCommerce";
@@ -633,10 +634,10 @@ function Panel({
     {id:"organization",label:"Organizations",group:"Business management"},
     {id:"store-admins",label:"Stores & branches"},
     {id:"kitchen",label:"Kitchen management"},
-    {id:"vendorOverview",label:"Vendor overview",group:"Vendor & Partners"},
+    {id:"vendorOverview",label:"Vendor overview",group:"Vendors & Partners"},
     {id:"vendors",label:"All vendors"},
     {id:"vendorAdd",label:"Add vendor"},
-    {id:"vendorPending",label:"Pending approvals"},
+    {id:"vendorPending",label:"Vendor approvals"},
     {id:"vendorDocuments",label:"Document verification"},
     {id:"vendorDetails",label:"Vendor details"},
     {id:"vendorRates",label:"Commission settings"},
@@ -648,11 +649,16 @@ function Panel({
     {id:"orders",label:"Orders",group:"Operations"},
     {id:"riders",label:"Rider management"},
     {id:"delivery",label:"Delivery settings"},
-    {id:"master",label:"Master catalogue",group:"Catalogue"},
-    {id:"categories",label:"Website categories"},
-    {id:"product-images",label:"Product image library"},
+    {id:"master",label:"Master Products",group:"Catalog Management"},
+    {id:"categories",label:"Categories & Subcategories"},
+    {id:"product-images",label:"Media & Image Library"},
+    {id:"menus",label:"Restaurant Menus"},
+    {id:"variants",label:"Variants & Preparation"},
+    {id:"migration",label:"Migration Review"},
+    {id:"approvals",label:"Product Approvals",group:"Marketplace Management"},
+    {id:"stockReport",label:"Store Inventory"},
+    {id:"subscriptions",label:"Subscription Plans"},
     {id:"offers",label:"Offers, coupons & fees",group:"Promotions & plans"},
-    {id:"subscriptions",label:"Daily subscriptions"},
     {id:"payments",label:"Payments & collections",group:"Finance"},
     {id:"incentives",label:"Rider incentives"},
     {id:"branding",label:"Brand management",group:"Website"},
@@ -895,7 +901,10 @@ function Panel({
           <WebsiteManagement />
         )}
       {activeTab === "security" && isSuperAdmin && <SecurityCentre onLogout={logoutAdmin} />}
-      {activeTab === "master" && isSuperAdmin && <ProductInventory master canManageProducts/>}
+      {isSuperAdmin && ["master","approvals"].includes(activeTab) &&
+        <ProductInventory key={activeTab} master initialFilter={activeTab==="approvals"?"PENDING":""} canManageProducts/>}
+      {isSuperAdmin && ["menus","variants","migration","stockReport"].includes(activeTab) &&
+        <CatalogReport key={activeTab} view={activeTab}/>}
       {activeTab === "product-images" && isSuperAdmin && (
         <ProductImageLibrary />
       )}

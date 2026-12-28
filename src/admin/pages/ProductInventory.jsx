@@ -98,14 +98,14 @@ function ProductInventory({stores, selected, select, ...props}) {
 }
 
 function BranchProducts({
-    branchId,startAdd,service,onChangeTab,master=false,demoStore=false,
+    branchId,startAdd,service,onChangeTab,master=false,demoStore=false,initialFilter="",
     canManageProducts = false
   }) {
   const [showForm,setShowForm] = useState(startAdd && canManageProducts);
   const [advanced,setAdvanced] = useState(false);
   const [group,setGroup] = useState(service);
   const [department,setDepartment]=useState("All");
-  const [stockFilter,setStockFilter] = useState("");
+  const [stockFilter,setStockFilter] = useState(initialFilter);
   const [imageBusy,setImageBusy] = useState(false);
   const token = getToken();
   const endpoint=API_URL+"/products"+(master?"/master":"");

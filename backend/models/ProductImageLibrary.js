@@ -3,6 +3,8 @@ const normalizeProductName = require("../utils/normalizeProductName");
 const { validateImage } = require("../utils/productImages");
 
 const schema = new mongoose.Schema({
+  department: {type:String,enum:["Fresh","Kitchen","Mart","Unassigned"],default:"Unassigned"},
+  mediaType: {type:String,enum:["Product","Category","Banner","Restaurant cover"],default:"Product",immutable:true},
   name: {
     type: String,
     required: true,
@@ -87,6 +89,7 @@ schema.pre("validate", function () {
     [this.name, ...this.aliases]
       .map(normalizeProductName)
       .filter(Boolean)
+      .map(key=>this.mediaType==="Product"?key:this.mediaType+":"+key)
   )];
 
   if (!this.searchKeys.length) {

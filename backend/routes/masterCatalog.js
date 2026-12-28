@@ -36,6 +36,58 @@ function register(router,{Product,protect,authorize,buildProductData,upload,send
     res.set("Cache-Control","private, no-store");
     try {await handler(req,res)}catch(error){sendError(res,error,"Unable to update the master catalogue.")}
   };
+  router.get("/master/report",...owner,run(async(req,res)=>{
+    const {view,q="",page="1"}=req.query;
+    if(!["menus","variants","migration","stockReport"].includes(view) ||
+       typeof q!=="string" || q.length>80 || typeof page!=="string" || !/^[1-9]\d{0,4}$/.test(page))
+      return res.status(400).json({message:"Check report and search filters."});
+    const stock=view==="stockReport" || view==="menus";
+    const Model=stock?require("../models/Inventory"):Product;
+    const filter={};
+    if(view==="migration") Object.assign(filter,{catalogBranch:null,reviewState:null});
+    if(view==="variants") filter.$or=["variants","packTemplates","advanced.preparationOptions"]
+      .map(path=>({[path+".0"]:{$exists:true}}));
+    if(view==="menus"){
+      const Category=require("../models/Category");
+      const ids=await Category.distinct("_id",{$or:[
+        {department:"Kitchen"},
+        {department:{$in:[null,"Auto"]},name:/\b(tiffins?|meals?|kitchen|restaurants?|breakfast|lunch|dinner)\b/i}
+      ]});
+      const dishes=await Product.distinct("_id",{$or:[{categoryId:{$in:ids}},
+        {categoryId:null,category:/\b(tiffins?|meals?|kitchen|restaurants?|breakfast|lunch|dinner)\b/i}]});
+      filter.productId={$in:dishes};
+    }
+    if(q.trim()){
+      const name=new RegExp(q.trim().replace(/[^a-zA-Z0-9 ]/g,letter=>"\\"+letter),"i");
+      if(stock){
+        const Branch=require("../models/Branch");
+        filter.$or=[{productId:{$in:await Product.distinct("_id",{name})}},
+          {branchId:{$in:await Branch.distinct("_id",{branchName:name})}}];
+      }else filter.name=name;
+    }
+    const query=Model.find(filter).sort({_id:1}).skip((Number(page)-1)*25).limit(26);
+    if(stock) query.select("organizationId productId branchId variantId quantityOnHand stockUnit isActive")
+      .populate("productId","name foodType isActive variants.name").populate("branchId","branchName");
+    else query.select("name category categoryId catalogBranch isActive foodType variants.name packTemplates advanced.preparationOptions.name advanced.preparationOptions.preparationTimeMinutes")
+      .populate("catalogBranch","branchName").populate("categoryId","name department isActive");
+    const results=await query.lean();
+    const rows=results.slice(0,25);
+    if(stock){
+      const scopes=rows.filter(r=>r.organizationId && r.productId && r.branchId).map(r=>({
+        organizationId:r.organizationId,productId:r.productId._id,branchId:r.branchId._id,variantId:r.variantId??null
+      }));
+      const rates=scopes.length ? await require("../models/StorePrice").find({$or:scopes})
+        .select("organizationId branchId productId variantId sellingPaise isActive").lean() : [];
+      const key=r=>[r.organizationId,r.branchId?._id??r.branchId,r.productId?._id??r.productId,r.variantId??""].join("/");
+      const byScope=new Map(rates.map(rate=>[key(rate),rate]));
+      for(const row of rows){
+        const rate=byScope.get(key(row));
+        row.sellingPaise=rate?.isActive ? rate.sellingPaise : null;
+        delete row.organizationId;
+      }
+    }
+    res.json({success:true,more:results.length>25,rows});
+  }));
   router.get("/master/all",...owner,run(async(req,res)=>{
     const products=await Product.find(masterScope).populate("requestedBranch","branchName").sort({updatedAt:-1}).lean();
     res.json({success:true,products});

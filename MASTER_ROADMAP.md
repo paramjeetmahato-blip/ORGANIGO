@@ -168,3 +168,11 @@ Next: store-scoped slab prices and piece/dozen options, GST and HSN inclusive/ex
 - Kitchen includes eligible partner and own listings together. Category links work without a service parameter.
 - Local checks passed with 119 tests, 2 database skips, production build and targeted lint.
 - Pending live data verification, mixed-seller browser checks and out-of-zone browsing with missing delivery settings. No database migration or deployment.
+
+### 28 Dec 2026 - Media and marketplace review
+- Customer landing and department navigation use Harvest, Feast and Mart. Existing routes and stored department identifiers are preserved.
+- Media library supports department and asset type, primary photo, framing, replacement and preview. GET /api/product-images/audit returns aggregate review counts for Super Admin.
+- GET /api/products/master/report is Super Admin only. Store inventory and kitchen views join outlet rates by organization, branch, product and variant. Variants and legacy review are read-only. Product Approvals opens the existing pending review filter.
+- 123 tests passed, 2 MongoDB integration tests skipped. Production build passed. No data migration executed.
+- Before migration, capture and restore-test an Atlas backup, compare legacy counts and image links, manually verify proposed categories and reconcile enabled status and branch stock. Do not automatically approve legacy items. Roll back this code with a revert, retaining additive metadata.
+- Pending live device checks, media moderation, dish customization and subscription checkout verification.

@@ -20,3 +20,16 @@ test("both sellers remain eligible, with stock and device rules intact", () => {
   for (const mobile of [true,false])
     assert.deepEqual(visibleListings(rows,mobile), [rows[0],rows[1],rows[mobile?4:5]]);
 });
+
+import {adminPath,adminTab} from "../src/admin/routes.mjs";
+import {department} from "../src/utils/entry.mjs";
+test("marketplace reports have owner-only paths and stable department links",()=>{
+  for(const view of ["stockReport","variants","menus","migration","approvals"]){
+    const path=adminPath("/super-admin",view);
+    assert.equal(adminTab("/super-admin",path),view);
+    assert.notEqual(adminTab("/admin",path.replace("/super-admin","/admin")),view);
+  }
+  assert.equal(department("/fresh").label,"Harvest");
+  assert.equal(department("/food").label,"Feast");
+  assert.equal(department("/market").label,"Mart");
+});

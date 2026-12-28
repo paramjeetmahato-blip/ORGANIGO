@@ -4,16 +4,16 @@ export function showLanding(location, seen, authenticated) {
 }
 
 export const modes = [
-  {name:"Fresh",to:"/fresh",description:"Fruits & Vegetables"},
-  {name:"Kitchen",to:"/kitchen",description:"Freshly Prepared Food"},
-  {name:"Mart",to:"/mart",description:"Everyday Essentials"}
+  {name:"Fresh",label:"Harvest",subtitle:"Fresh & Healthy",color:"#16823B",to:"/fresh",description:"Fruits & Vegetables"},
+  {name:"Kitchen",label:"Feast",subtitle:"Food & Meals",color:"#F07818",to:"/kitchen",description:"Freshly Prepared Food"},
+  {name:"Mart",label:"Mart",subtitle:"Daily Essentials",color:"#3564D8",to:"/mart",description:"Everyday Essentials"}
 ];
 
 export function department(path, legacy) {
   const route = path.toLowerCase().replace(/\/$/, "");
   const canonical = route === "/food" ? "/kitchen" : route === "/market" ? "/mart" : route;
   const label = legacy === "Food" ? "Kitchen" : legacy === "Market" ? "Mart" : legacy;
-  return modes.find(m => m.to === canonical) || modes.find(m => m.name === label);
+  return modes.find(m => m.to === canonical) || modes.find(m => m.name === label || m.label === label);
 }
 
 export function isShop(path) {

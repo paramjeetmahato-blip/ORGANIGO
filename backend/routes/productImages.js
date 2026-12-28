@@ -16,6 +16,17 @@ const matchProductImages = require("../utils/matchProductImages");
 
 const router = express.Router();
 
+function mediaFields(input,filter=false){
+  const fields={};
+  for(const [key,fallback] of [["department","Unassigned"],["mediaType","Product"]]){
+    const value=input[key];
+    if(value===undefined || (filter && value===""))continue;
+    if(!Library.schema.path(key).enumValues.includes(value))invalid("Invalid "+key);
+    fields[key]=filter && value===fallback?{$in:[value,null]}:value;
+  }
+  return fields;
+}
+
 function invalid(message) {
   const error = new Error(message);
   error.statusCode = 400;
@@ -87,6 +98,10 @@ async function validateCategories(categoryId, subCategoryId) {
 }
 
 async function applyData(item, body, userId) {
+  const metadata=mediaFields(body);
+  if(!item.isNew && metadata.mediaType && metadata.mediaType!==item.mediaType)
+    invalid("Media type cannot change after creation.");
+  Object.assign(item,metadata);
   if (body.name !== undefined) {
     if (
       typeof body.name !== "string" ||
@@ -159,6 +174,26 @@ async function applyData(item, body, userId) {
   return item;
 }
 
+// Explicitly requested by an owner. No writes, asset downloads or address data.
+router.get("/audit",protect,authorize("superadmin"),async(req,res)=>{
+  try{
+    const Product=require("../models/Product");
+    const [legacy,variants,missing,broken,unassigned]=await Promise.all([
+      Product.countDocuments({catalogBranch:null,reviewState:null}),
+      Product.countDocuments({"variants.0":{$exists:true}}),
+      Product.countDocuments({image:{$in:["",null]},"images.0":{$exists:false},imageLibraryId:null}),
+      Product.aggregate([
+        {$match:{imageLibraryId:{$ne:null}}},
+        {$lookup:{from:Library.collection.name,localField:"imageLibraryId",foreignField:"_id",as:"asset"}},
+        {$match:{$or:[{"asset.0":{$exists:false}},{"asset.isActive":false},{"asset.mediaType":{$nin:["Product",null]}}]}},
+        {$count:"total"}
+      ]),
+      Library.countDocuments({department:{$in:[null,"Unassigned"]}})
+    ]);
+    res.json({success:true,counts:{legacy,variants,missing,broken:broken[0]?.total||0,unassigned}});
+  }catch(error){fail(res,error)}
+});
+
 // AUTOMATIC IMAGE MATCH
 
 router.get(
@@ -224,7 +259,7 @@ router.get(
       );
 
       const limit = 20;
-      const filter = {};
+      const filter = mediaFields(req.query,true);
 
       const query = typeof req.query.search === "string"
         ? req.query.search.trim().slice(0, 150)
@@ -260,7 +295,7 @@ router.get(
       const [products, total, libraryTotal, activeTotal] =
         await Promise.all([
         Library.find(filter)
-          .select("-images -searchKeys")
+          .select("-searchKeys").slice("images",1)
           .sort({ name: 1, _id: 1 })
           .skip((page - 1) * limit)
           .limit(limit)
@@ -275,7 +310,12 @@ router.get(
         {$group:{_id:"$imageLibraryId",count:{$sum:1}}}
       ]);
       const totals=new Map(uses.map(item=>[String(item._id),item.count]));
-      for(const product of products)product.linkedProducts=totals.get(String(product._id))||0;
+      for(const product of products){
+        product.linkedProducts=totals.get(String(product._id))||0;
+        const first=product.images?.[0];
+        product.preview=typeof first==="string" && /^https:\/\//i.test(first)?first:null;
+        delete product.images;
+      }
 
       return res.json({
         success: true,

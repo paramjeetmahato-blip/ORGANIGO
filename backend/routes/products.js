@@ -309,7 +309,7 @@ data[field] = body[field];
 
 if (body.imageLibraryId) {
   if(typeof body.imageLibraryId!=="string" || !isValidId(body.imageLibraryId)) throwValidationError("Invalid photo reference.");
-  const library=await require("../models/ProductImageLibrary").findOne({_id:body.imageLibraryId,isActive:true}).select("images").lean();
+  const library=await require("../models/ProductImageLibrary").findOne({_id:body.imageLibraryId,isActive:true,mediaType:{$in:["Product",null]}}).select("images").lean();
   if(!library?.images?.length) throwValidationError("Select an active library photo.");
   data.imageLibraryId=library._id;
   data.images=library.images;

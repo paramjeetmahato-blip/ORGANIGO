@@ -1363,7 +1363,7 @@ function Home() {
           </section>
           <nav className="shop-windows" aria-label="Marketplace departments">
             {modes.map(m => {
-              const action = {Fresh: "Shop Fresh", Kitchen: "Order Food", Mart: "Shop Groceries"}[m.name];
+              const action = {Fresh: "Shop Harvest", Kitchen: "Order Food", Mart: "Shop Groceries"}[m.name];
               return <Link key={m.name} to={m.to} data-dept={m.name}
                 onPointerDown={e => {
                   if (e.pointerType === "touch") e.currentTarget.dataset.pressed = "true";
@@ -1375,7 +1375,7 @@ function Home() {
                 <img src={"/categories/window-" + m.name.toLowerCase() + ".webp"}
                   alt="" width="960" height="320" decoding="async" />
                 <span className="window-caption">
-                  <strong>{m.name}</strong>
+                  <strong>{m.label}</strong>
                   <b>{action}
                     <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"
                       stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -1451,7 +1451,7 @@ function Home() {
             >
               <div className="um-heading">
                 <div>
-                  <small>{m.name}</small>
+                  <small>{m.label}</small>
                   <h2>{shelfTitles[m.name]}</h2>
                   <p role="status">Loading products…</p>
                 </div>
@@ -1489,7 +1489,7 @@ function Home() {
             for(const p of rows) if(!cats.has(p.aisle || p.category)) cats.set(p.aisle || p.category,p);
             const title = m.name === "Kitchen" && !ownKitchen ? "Local meals" : shelfTitles[m.name];
             return <section key={m.name} id={'um-'+m.name} className="um-section" data-dept={m.name}>
-              <div className="um-heading"><div><small className="market-kicker">{ownKitchen ? brand.name + " " : ""}{m.name}</small><h2 ref={revealCard}>{title.split(" ").map((word,i) =>
+              <div className="um-heading"><div><small className="market-kicker">{ownKitchen ? brand.name + " " : ""}{m.label}</small><h2 ref={revealCard}>{title.split(" ").map((word,i) =>
                 <span className="shelf-word" key={i} style={{"--word":i}}>{word} </span>)}</h2><p>{rows.length} products available</p></div><Link to={m.to}>View all →</Link></div>
               {cats.size>0 && <div className="um-categories">{[...cats].map(([name,p])=>{
                 const q = new URLSearchParams({category:p.category});
@@ -1507,7 +1507,7 @@ function Home() {
             aria-current={!searchQuery.trim() && item.name === mode ? "page" : undefined}
             onClick={() => { setSort(""); setSearchQuery(""); window.dispatchEvent(new Event("organigoSearchReset")); }}>
             <SafeImage src={marketplaceImages[item.name]} alt="" preset="thumbnail" />
-            {item.name}
+            {item.label}
           </Link>)}
         </nav>}
         {seller && storefront && <section className="partner-storefront-v12">
@@ -1528,7 +1528,7 @@ function Home() {
           {!seller && <section className="department-feature">
             <SafeImage className="department-scene" src={featured?.image || photo} extras={[...(featured?.images || []), photo]} alt="" lazy={false} />
             <div className="department-copy">
-              <span>{brand.name} &nbsp; / &nbsp; {mode}</span>
+              <span>{brand.name} &nbsp; / &nbsp; {department("/",mode)?.label}</span>
               <h1>{deal ? getDiscount(deal) + "% off " + deal.name : heading}</h1>
               {featured ? <>
                 <p>{!deal && featured.name + " · "}{packLabel(featured.quantity)} &nbsp;
@@ -1539,7 +1539,7 @@ function Home() {
                 </Link>
               </> : <>
                 <p>{{Fresh:"Whole fruit, seasonal vegetables and fresh cuts.",Kitchen:"Meals and tiffins for your day.",Mart:"Everyday staples and household essentials."}[mode]}</p>
-                <a href="#shop-products">Explore {mode} &rarr;</a>
+                <a href="#shop-products">Explore {department("/",mode)?.label} &rarr;</a>
               </>}
             </div>
           </section>}
@@ -1796,7 +1796,7 @@ function Home() {
         >
           {overview && !loading && !error && filteredProducts.length>0 &&
             <div className="shop-list-controls">
-              <div><h2>{mode === "Kitchen" ? "Kitchen menu" : mode === "Fresh" ? "Fresh picks" : "Mart picks"}</h2>
+              <div><h2>{mode === "Kitchen" ? "Feast menu" : mode === "Fresh" ? "Harvest picks" : "Mart picks"}</h2>
                 <small aria-live="polite">{filteredProducts.length} in stock</small></div>
               <div className="shelf-tools">
                 <button type="button" onClick={() => {
@@ -1919,7 +1919,7 @@ function Home() {
                   {seller ? <Link to={modeLink}>All stores &rarr;</Link> :
                     <button type="button" onClick={chooseLocation}>{hasArea ? "Change location" : "Choose location"} &rarr;</button>}
                   {hasArea && <button type="button" onClick={()=>{setLoading(true);loadProducts()}}>Refresh stock</button>}
-                  {alternatives.map(item=><Link key={item.name} to={item.to} data-dept={item.name}>Shop {item.name} &rarr;</Link>)}
+                  {alternatives.map(item=><Link key={item.name} to={item.to} data-dept={item.name}>Shop {item.label} &rarr;</Link>)}
                 </section>
                 <nav className="shop-assist" aria-label="Shopping help">
                   <Link to="/about/delivery">Delivery information <span aria-hidden="true">&rarr;</span></Link>

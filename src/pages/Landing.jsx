@@ -69,12 +69,8 @@ export default function Landing(){
       </section>
       <h2 id="departments">Shop by department</h2>
       <nav className="welcome-choices" aria-label="Browse departments">
-        {modes.map((mode,i)=><Link key={mode.name} to={mode.to}>
-          <div><h3>{mode.name} &rarr;</h3><p>{[
-            "Fruit, vegetables, custom cuts and peeling",
-            "Lunch, tiffin, salads and juices",
-            "Groceries and daily essentials from our stores and partners"
-          ][i]}</p></div>
+        {modes.map(mode=><Link key={mode.name} to={mode.to}>
+          <div><h3>{mode.label} &rarr;</h3><p>{mode.subtitle}</p></div>
           <DepartmentPhoto collection="cards" name={mode.name} width={320} />
         </Link>)}
       </nav>

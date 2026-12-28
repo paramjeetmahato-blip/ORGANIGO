@@ -1,0 +1,10 @@
+.catalog-report {background:white;border:1px solid #dbe7df;border-radius:16px;padding:clamp(14px,2vw,28px);color:#18372d}
+.catalog-report :is(form,footer) {display:flex;align-items:center;gap:10px;margin:16px 0;flex-wrap:wrap}
+.catalog-report input {flex:1;min-width:120px;padding:11px;border:1px solid #ccdcd3;border-radius:9px}
+.catalog-report button {background:#16783e;color:white;font-weight:600;border:0;border-radius:9px;padding:11px 16px;cursor:pointer}
+.catalog-report button:disabled {opacity:.45;cursor:default}
+.catalog-report article {display:grid;grid-template-columns:1fr 1.3fr auto;gap:12px;align-items:center;padding:15px 0;border-bottom:1px solid #e2ebe6;font-size:14px;overflow-wrap:anywhere}
+.catalog-report small,.catalog-report p {display:block;color:#53685d;margin-top:5px;line-height:1.5}
+.catalog-report b {font-size:12px;color:#825823}
+.catalog-report b[data-active=true] {color:#13703d}
+@media(max-width:640px){.catalog-report article{grid-template-columns:1fr auto}.catalog-report article div:nth-child(2){grid-row:2;grid-column:1/-1}}

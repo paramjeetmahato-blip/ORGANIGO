@@ -298,3 +298,20 @@
   max-width: 240px;
   margin-bottom: 18px;
 }
+
+.pil-segments,.pil-preview{display:flex;align-items:center;gap:8px}
+.pil-segments{flex-wrap:wrap;margin-bottom:16px}
+.pil-segments button,.pil-segments select{border-radius:10px;min-height:42px;padding:8px 13px;background:white;border:1px solid #dae6de;color:#234737;cursor:pointer;font:600 14px system-ui}
+.pil-segments button[aria-pressed=true]{background:#146939;color:white;border-color:#146939}
+.pil-preview img{object-fit:contain;border-radius:10px;background:white;border:1px solid #e4ebe5}
+.pil-preview small{display:block;color:#52695f;line-height:1.6}
+
+.pil-replace{position:relative;display:grid;place-items:center;min-height:40px;color:#10643b;font-weight:600;overflow:hidden}
+.pil-replace input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.pil-replace:focus-within{outline:2px solid #146939}
+.pil-gallery-title label{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+
+.pil-audit{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.pil-audit div{padding:12px;border-radius:10px;background:#f3f8f5}
+.pil-audit dt{font-size:13px;color:#465d51}
+.pil-audit dd{font-size:22px;font-weight:700;color:#145e38;margin:6px 0 0}

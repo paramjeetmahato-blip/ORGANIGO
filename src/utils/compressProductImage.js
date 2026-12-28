@@ -51,7 +51,7 @@ async function withDecodedImage(file, callback) {
   }
 }
 
-function renderSquare(image, size) {
+function renderSquare(image, size, framing="fit") {
   const canvas = document.createElement("canvas");
 
   canvas.width = size;
@@ -63,6 +63,18 @@ function renderSquare(image, size) {
     throw new Error("Image processing unavailable.");
   }
 
+  if(framing==="original"){
+    const scale=size/Math.max(image.naturalWidth,image.naturalHeight);
+    canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+    canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+    ctx.drawImage(image,0,0,canvas.width,canvas.height);
+    return canvas;
+  }
+  if(framing==="crop"){
+    const edge=Math.min(image.naturalWidth,image.naturalHeight);
+    ctx.drawImage(image,(image.naturalWidth-edge)/2,(image.naturalHeight-edge)/2,edge,edge,0,0,size,size);
+    return canvas;
+  }
   ctx.fillStyle = "#ffffff";
   ctx.fillRect(0, 0, size, size);
 
@@ -116,7 +128,7 @@ function toDataURL(blob) {
 }
 
 async function optimize(image, preset) {
-  const canvas = renderSquare(image, preset.size);
+  const canvas = renderSquare(image, preset.size,preset.framing);
 
   let best = null;
 
@@ -134,8 +146,8 @@ async function optimize(image, preset) {
 
   return {
     blob: best,
-    width: preset.size,
-    height: preset.size,
+    width: canvas.width,
+    height: canvas.height,
     bytes: best.size,
     targetMet: best.size <= preset.targetBytes,
     type: "image/webp"
@@ -155,12 +167,13 @@ export async function createProductImageVariants(file) {
 }
 
 // Existing upload compatibility.
-export async function compressProductImage(file) {
+export async function compressProductImage(file,framing="fit") {
   return withDecodedImage(file, async image => {
     const longest = Math.max(image.naturalWidth, image.naturalHeight);
     for (const size of new Set([800, 640, 480].map(limit => Math.min(limit, longest)))) {
       const result = await optimize(image, {
         size,
+        framing,
         targetBytes: 120 * 1024
       });
 
