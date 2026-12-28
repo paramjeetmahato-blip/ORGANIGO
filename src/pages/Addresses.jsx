@@ -8,7 +8,7 @@ import {useBrand} from "../branding/brand";
 import { openWhatsAppMessage } from "../utils/whatsapp.mjs";
 import { coverage } from "../utils/deliveryZones";
 import { createPortal } from "react-dom";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import API_BASE_URL from "../services/api";
@@ -89,16 +89,18 @@ function Addresses() {
   const [findingPin,setFindingPin] = useState(false);
   const manualFields = useRef(new Set());
   const [initialPin] = useState(()=>{
-    const point=readLocation();
+    const point=location.state?.entrance || readLocation();
     if (!mapUrl(point) || point.source==="saved-address") return null;
     return {latitude:Number(point.latitude),longitude:Number(point.longitude)};
   });
   const [mapLocation, setMapLocation] = useState(initialPin || DEFAULT_LOCATION);
+  const [checkingPin,setCheckingPin] = useState(false);
   const [locationAddress, setLocationAddress] = useState("");
 
   const [form, setForm] = useState({ ...EMPTY_FORM });
   const findPin = async () => {
     const id = ++requestId.current;
+    setCheckingPin(false);
     setFindingPin(true);
     setMessage("");
     try {
@@ -190,6 +192,7 @@ function Addresses() {
 
   const reverseGeocode = async (latitude, longitude) => {
     const currentRequest = ++requestId.current;
+    setCheckingPin(true);
     setLocationAddress("Checking your pin...");
     const original = form;
     const preserve = key => manualFields.current.has(key);
@@ -223,9 +226,9 @@ function Addresses() {
 
       setForm((previous) => ({
         ...previous,
-        houseNo: previous.houseNo || address.house_number || "",
+        houseNo: preserve("houseNo") ? previous.houseNo : (previous.houseNo || address.house_number || ""),
         area: preserve("area") || previous.area !== original.area ? previous.area : (detectedArea || ""),
-        landmark: previous.landmark || address.amenity || address.building || "",
+        landmark: preserve("landmark") ? previous.landmark : (previous.landmark || address.amenity || address.building || ""),
         city: preserve("city") || previous.city !== original.city ? previous.city : (detectedCity || ""),
         state: preserve("state") || previous.state !== original.state ? previous.state : (address.state || ""),
         pincode: preserve("pincode") || previous.pincode !== original.pincode ? previous.pincode : (address.postcode || ""),
@@ -239,6 +242,8 @@ function Addresses() {
         "Location detected. Please enter your address details manually."
       );
       setMessageType("info");
+    } finally {
+      if (currentRequest === requestId.current) setCheckingPin(false);
     }
   };
 
@@ -246,8 +251,14 @@ function Addresses() {
   // MAP LOCATION CHANGE
   // =====================================
 
+  const resolveEntrance = useEffectEvent(point => reverseGeocode(point.latitude,point.longitude));
+  useEffect(() => {
+    if (!fromLocation || !initialPin || !location.state?.entrance) return;
+    const timer = setTimeout(() => resolveEntrance(initialPin), 0);
+    return () => clearTimeout(timer);
+  }, [fromLocation, initialPin, location.state]);
+
   const handleMapLocationChange = (location) => {
-    setLargeMap(false);
     setMapLocation(location);
 
     setForm((previous) => ({
@@ -273,6 +284,7 @@ function Addresses() {
       return;
     }
 
+    setCheckingPin(false);
     const gpsRequest = ++requestId.current;
     setGpsLoading(true);
     setMessage("");
@@ -393,6 +405,7 @@ function Addresses() {
 
   const handleAddNew = () => {
     requestId.current++;
+    setCheckingPin(false);
     manualFields.current.clear();
     setLargeMap(false);
     setForm({ ...EMPTY_FORM });
@@ -441,6 +454,7 @@ function Addresses() {
 
   const handleEdit = (address) => {
     requestId.current++;
+    setCheckingPin(false);
     manualFields.current.clear();
     const location = {
       latitude:
@@ -506,7 +520,7 @@ function Addresses() {
   const handleSave = async (event) => {
     event.preventDefault();
 
-    if (findingPin || gpsLoading || saving) return;
+    if (findingPin || gpsLoading || saving || checkingPin) return;
     if (form.phone && !/^[0-9]{10}$/.test(form.phone)) {
       setMessage("Enter a valid 10-digit mobile number.");
       setMessageType("error");
@@ -719,7 +733,7 @@ function Addresses() {
   // =====================================
 
   if (showForm) {
-    const pinProps={...mapLocation,onLocationChange:handleMapLocationChange};
+    const pinProps={fixedPin:true,...mapLocation,onLocationChange:handleMapLocationChange};
     return createPortal(
       <div className="organigo-add-address-page" data-expanded={largeMap}>
 
@@ -779,7 +793,7 @@ function Addresses() {
             onClick={() => setLargeMap(value => !value)}>
             {largeMap ? "Show address form" : "Expand map"}
           </button>
-          <span className="pin-help">Tap your entrance or drag the pin</span>
+          <span className="pin-help">Move the map or tap your entrance</span>
           {mapsEnabled ? <GooglePin {...pinProps} fallback={<MapPicker {...pinProps}/>}/> : <MapPicker {...pinProps}/>}
 
           <button
@@ -1098,13 +1112,13 @@ function Addresses() {
             type={largeMap ? "button" : "submit"}
             onClick={largeMap ? event => { event.preventDefault(); setLargeMap(false); } : undefined}
             form="organigo-address-form"
-            disabled={saving || findingPin || gpsLoading}
+            disabled={saving || findingPin || gpsLoading || checkingPin}
           >
             {largeMap ? "Continue to address details" : saving
               ? "Saving address..."
               : editingId
               ? "Update & use address"
-              : returnToCart ? "Save & return to cart" : "Save & use address"}
+              : returnToCart ? "Save & return to cart" : "Confirm & save address"}
           </button>
 
         </div>

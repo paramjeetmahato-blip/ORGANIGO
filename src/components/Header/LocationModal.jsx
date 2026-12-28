@@ -136,9 +136,9 @@ function LocationModal({
 
           <input
             type="text"
-            aria-label="Search area, city or PIN code" id="organigo-location-search"
+            aria-label="Search area, landmark or PIN code" id="organigo-location-search"
             name="deliveryLocation"
-            placeholder="Search area, city or PIN code"
+            placeholder="Search area, landmark or PIN code"
             disabled={locationLoading}
             value={locationQuery}
             autoComplete="off"
@@ -175,10 +175,10 @@ function LocationModal({
 
           {locationLoading
             ? "Locating..."
-            : "Use my location"}
+            : "Use current location"}
         </button>
 
-        {!locationLoading && <DeliveryPin selected={selectedLocation} onSelect={onSelectAddress}/>}
+        {!locationLoading && <DeliveryPin canSave={Boolean(user)} onClose={onClose} selected={selectedLocation} onSelect={onSelectAddress}/>}
 
         </div>
 
@@ -241,7 +241,7 @@ function LocationModal({
         <section className="saved-addresses-section">
           <div className="saved-addresses-heading">
             <strong className="address-section-heading">
-              Your saved addresses
+              Saved addresses
             </strong>
 
             {user && (
@@ -249,7 +249,7 @@ function LocationModal({
                 to="/addresses" state={{newDeliveryAddress:true}}
                 onClick={onClose}
               >
-                + Enter address manually
+                + Add new address
               </Link>
             )}
           </div>
@@ -280,8 +280,12 @@ function LocationModal({
                   onClick={() => onSelectSavedAddress(address)}
                   disabled={selectingAddressId !== null}
                 >
-                  <span className="saved-address-icon">
-                    {address.label === "Work" ? "▣" : "⌂"}
+                  <span className="saved-address-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round">
+                      <path d={address.label==="Work" ? "M3 7h18v13H3z M8 7V4h8v3 M3 12h18 M12 10v4" :
+                        address.label==="Home" ? "M2 11 12 3l10 8M5 9v12h14V9M10 21v-7h4v7" :
+                        "M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0ZM15 10a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z"}/>
+                    </svg>
                   </span>
 
                   <div className="saved-address-details">
@@ -329,7 +333,7 @@ function LocationModal({
           className="request-address-btn"
           onClick={onRequestAddress}
         >
-          <span className="request-address-icon">↗</span>
+          <span className="request-address-icon" aria-hidden="true">↗</span>
 
           <span>Request address from someone else</span>
 

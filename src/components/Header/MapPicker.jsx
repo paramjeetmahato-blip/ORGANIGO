@@ -17,7 +17,7 @@ const ORGANIGO_MARKER = L.divIcon({
   iconAnchor: [27, 61],
 });
 
-function MapPicker({ latitude, longitude, onLocationChange }) {
+function MapPicker({ latitude, longitude, onLocationChange, fixedPin = false }) {
 const initialCoords = useRef([latitude, longitude]);
 const mapElement = useRef(null);
 const mapInstance = useRef(null);
@@ -52,6 +52,7 @@ const map = L.map(mapElement.current, {
   minZoom: 3,
   maxZoom: 20,
   zoomControl: false,
+  ...(fixedPin && {inertia:false, touchZoom:"center", scrollWheelZoom:"center", doubleClickZoom:"center", boxZoom:false, zoomAnimation:false}),
   scrollWheelZoom: true,
 });
 
@@ -161,13 +162,13 @@ L.control.zoom({
   position: "bottomright",
 }).addTo(map);
 
-const marker = L.marker(initialPosition, {
+const marker = fixedPin ? null : L.marker(initialPosition, {
   icon: ORGANIGO_MARKER,
   draggable: true,
   autoPan: true,
 }).addTo(map);
 
-marker.getElement().setAttribute("aria-label", "Delivery entrance pin");
+marker?.getElement().setAttribute("aria-label", "Delivery entrance pin");
 markerInstance.current = marker;
 
 const updateLocation = (position) => {
@@ -176,7 +177,7 @@ const updateLocation = (position) => {
     longitude: Number(position.lng.toFixed(7)),
   };
 
-  positionChangedByUser.current = true;
+  positionChangedByUser.current = newLocation;
 
   if (onLocationChangeRef.current) {
     onLocationChangeRef.current(newLocation);
@@ -184,8 +185,9 @@ const updateLocation = (position) => {
 };
 
 const handleMapClick = (event) => {
-  marker.setLatLng(event.latlng);
-  updateLocation(event.latlng);
+  if (fixedPin) map.panTo(event.latlng, {animate:false});
+  else marker.setLatLng(event.latlng);
+  updateLocation(fixedPin ? map.getCenter() : event.latlng);
 };
 
 const handleMarkerDrag = () => {
@@ -193,7 +195,16 @@ const handleMarkerDrag = () => {
 };
 
 map.on("click", handleMapClick);
-marker.on("dragend", handleMarkerDrag);
+marker?.on("dragend", handleMarkerDrag);
+// Resize and programmatic recentering must never confirm the default hub.
+const commitCenter = () => updateLocation(map.getCenter());
+const keyboardPan = event => {
+  if (event.key.startsWith("Arrow")) map.once("moveend", commitCenter);
+};
+if (fixedPin) {
+  map.on("dragend", commitCenter);
+  mapElement.current.addEventListener("keydown", keyboardPan, true);
+}
 
 const observer = new ResizeObserver(() => map.invalidateSize({ animate: false }));
 observer.observe(mapElement.current);
@@ -201,7 +212,9 @@ observer.observe(mapElement.current);
 return () => {
   observer.disconnect();
   map.off("click", handleMapClick);
-  marker.off("dragend", handleMarkerDrag);
+  marker?.off("dragend", handleMarkerDrag);
+  map.off("dragend", commitCenter);
+  map.getContainer().removeEventListener("keydown", keyboardPan, true);
 
   map.remove();
 
@@ -209,14 +222,14 @@ return () => {
   markerInstance.current = null;
 };
 
-}, []);
+}, [fixedPin]);
 
 // Update marker when GPS or address search changes coordinates.
 useEffect(() => {
 const map = mapInstance.current;
 const marker = markerInstance.current;
 
-if (!map || !marker) return;
+if (!map) return;
 
 const lat = Number(latitude);
 const lng = Number(longitude);
@@ -232,27 +245,29 @@ if (
 
 const newPosition = [lat, lng];
 
-marker.setLatLng(newPosition);
+marker?.setLatLng(newPosition);
 
-if (positionChangedByUser.current) {
+if (positionChangedByUser.current?.latitude === lat && positionChangedByUser.current?.longitude === lng) {
   positionChangedByUser.current = false;
   return;
 }
 
 map.setView(newPosition, Math.max(map.getZoom(), 17), {
-  animate: true,
+  animate: !fixedPin,
 });
 
-}, [latitude, longitude]);
+}, [latitude, longitude, fixedPin]);
 
 return (
 <section className="organigo-map-section">
   <div className="organigo-map-picker">
     <div
       ref={mapElement}
+      aria-label={fixedPin ? "Delivery map. Use arrow keys to adjust your entrance." : "Location map"}
       className="organigo-map-canvas"
     />
 
+    {fixedPin && <span aria-hidden="true" className="entrance-pin">Deliver here</span>}
     <div
       className="organigo-map-status"
       aria-live="polite"
