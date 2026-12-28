@@ -1,5 +1,19 @@
 # ORGANIGO | 30-day MVP plan
 
+## 2026-12-28 | Isolated preview
+
+Local replica test run passed 94/94 including subscription and rollback checks. Two test products returned both inside and outside the area. Chaibasa quote accepted and outside quote rejected. Port 5000 still disconnected from MongoDB. No Atlas or Firebase changes.
+
+## 2026-12-28 | Location and web push · local main
+
+- [x] Phase 1. Explicit GPS or manual picker and browse option. Desktop and mobile layout checked. Existing delivery rules retained.
+- [x] Phase 2. Web SDK, Admin SDK, consent, device binding, manifest and worker implemented behind configuration.
+- [x] Phase 3. Committed order history reader and reminder hooks. Preparing and active plans depend on future workflow support.
+- [x] Phase 4. Scoped Notification Centre, local test, preview, reports and campaign checks.
+- [x] Phase 5. Scheduling, cancellation and customer topic preferences.
+- [ ] Phase 6. Selected tests 214 pass, 1 skipped without COMMERCE_TEST_URI. Build and targeted lint passed. Pending isolated Firebase, DB, real devices, delivery radius, authenticated admin and checkout verification. See WEB_PUSH.md.
+- [ ] Release requires explicit approval. No campaigns sent.
+
 ## 2026-12-19 | Storefront design
 
 Desktop welcome and responsive shopping redesign implemented locally. Next verify stocked product cards, search and cart with an eligible testing address.

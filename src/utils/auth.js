@@ -1,3 +1,4 @@
+import {disconnect,device} from "./pushDisconnect.js";
 // Admin and rider credentials stay tab-only. Customers can restore a short-lived
 // access token from a server-side, HttpOnly browser session. Local storage only
 // holds a non-secret session identifier so tabs can coordinate logout.
@@ -33,6 +34,7 @@ function payload(token) {
   } catch { return null; }
 }
 function clearTab() {
+  if(getUser()?.role==='customer')disconnect();
   generation++;
   sessionStorage.removeItem("organigoSelectedLocation");
   sessionStorage.removeItem("organigoCartExtras");
@@ -51,6 +53,7 @@ export const saveSession = (token, user) => {
     value?.role, value?._id || value?.id || value?.userId || value?.phone
   ]);
   if (identity(previous) !== identity(user)) {
+    if(previous?.role==="customer"||device()?.owner==="guest")disconnect();
     sessionStorage.removeItem("organigoSelectedLocation");
     sessionStorage.removeItem("organigoCartExtras");
   }

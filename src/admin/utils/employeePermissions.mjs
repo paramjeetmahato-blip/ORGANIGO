@@ -16,6 +16,7 @@ export function canAccessTab(tab, permissions, superAdmin = false) {
       return true;
 
     case "vendors": return has("MANAGE_VENDORS")||has("VENDOR_VIEW")||has("VENDOR_CREATE");
+    case "push": return has("SEND_PUSH");
     case "support": return has("MANAGE_SUPPORT");
     case "kitchen":
       return has("MANAGE_PRODUCTS") &&

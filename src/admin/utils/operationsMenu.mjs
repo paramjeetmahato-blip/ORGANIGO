@@ -7,7 +7,7 @@ const sections=[
   ["Orders & fulfillment",["orders","packing"]],
   ["Delivery & dispatch",["dispatch","tracking","riders"]],
   ["Finance & reports",["payments","sales","accounts"]],
-  ["Customer support",["support"]]
+  ["Customer support",["support","push"]]
 ];
 export function operationsGroups(menu){
   const byId=new Map(menu.map(item=>[item.id,item]));

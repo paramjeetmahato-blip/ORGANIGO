@@ -371,6 +371,7 @@ orderSchema.index(
   }
 );
 
+orderSchema.index({updatedAt:1},{name:"push_committed_updates"});
 orderSchema.set("optimisticConcurrency",true);
 const {expose}=require("../utils/businessId");
 expose(orderSchema,"order");

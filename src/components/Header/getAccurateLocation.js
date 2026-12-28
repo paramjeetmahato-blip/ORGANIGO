@@ -118,3 +118,7 @@ function getAccurateLocation() {
 }
 
 export default getAccurateLocation;
+
+let pending;
+export function startGps(){pending=getAccurateLocation();pending.catch(()=>{});const request=pending;setTimeout(()=>{if(pending===request)pending=null},30000)}
+export function takeGps(){const value=pending;pending=null;return value||getAccurateLocation()}

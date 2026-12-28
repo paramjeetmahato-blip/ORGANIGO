@@ -6,7 +6,7 @@ import { Outlet, useLocation } from "react-router-dom";
 import Landing from "../pages/Landing";
 import {getToken} from "../utils/auth";
 
-import {readLocation} from "../utils/customerLocation";
+import PermissionGate from "../components/notifications/PermissionGate";
 import {isShop, showLanding} from "../utils/entry.mjs";
 import Header from "../components/Header";
 import BottomNavigation from "../components/BottomNavigation";
@@ -17,27 +17,6 @@ import FloatingCart from "../components/FloatingCart";
 const navigationOverride = import.meta.env.VITE_SHOW_TEST_BOTTOM_NAV;
 const showTestNavigation = navigationOverride === "true";
 
-
-/* ORGANIGO V14.4D SMART LOCATION GATEWAY */
-
-let asked = false;
-
-function requestShopLocation() {
-  if (asked) return;
-
-  const point = readLocation();
-
-  if (
-    Number.isFinite(point?.latitude) &&
-    Number.isFinite(point?.longitude)
-  ) return;
-
-  asked = true;
-
-  window.dispatchEvent(
-    new Event("organigoAutoLocation")
-  );
-}
 
 function CustomerLayout({loginOpen}) {
   const [seen] = useState(() => {
@@ -59,20 +38,6 @@ function CustomerLayout({loginOpen}) {
     if (location.hash || location.pathname === "/cart") return;
     window.scrollTo({top:0,left:0,behavior:"instant"});
   }, [location.key,location.pathname,location.hash]);
-  useEffect(() => {
-
-    if (loginOpen || !isShop(location.pathname)) return;
-
-    if (showLanding(location, seen, Boolean(getToken()))) return;
-
-    const timer = window.setTimeout(
-      requestShopLocation,
-      500
-    );
-
-    return () => window.clearTimeout(timer);
-
-  }, [location, seen, loginOpen]);
   const isCartPage = location.pathname === "/cart";
 
 
@@ -129,7 +94,7 @@ function CustomerLayout({loginOpen}) {
     location.pathname.startsWith("/checkout") ||
     location.pathname.startsWith("/about");
 
-  if (location.pathname === "/welcome" || showLanding(location,seen,Boolean(getToken()))) return <Landing />;
+  if (location.pathname === "/welcome" || showLanding(location,seen,Boolean(getToken()))) return <><Landing />{!loginOpen && <PermissionGate landing/>}</>;
 
   return (
     <div className={hideBottomNavigation ? "customer-layout" : "customer-layout has-test-nav"}>
@@ -144,6 +109,7 @@ function CustomerLayout({loginOpen}) {
       )}
 
       <Outlet />
+      {!loginOpen && isShop(location.pathname) && <PermissionGate/>}
 
       {(isShop(location.pathname) ||
      location.pathname.startsWith("/product/")) &&

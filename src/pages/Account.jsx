@@ -1,3 +1,4 @@
+import PushSettings from "../components/notifications/PushSettings";
 import NotificationCentre from "../components/notifications/NotificationCentre";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
@@ -363,6 +364,7 @@ function Account() {
             )}
         </section>}
 
+        {!editing && <PushSettings/>}
         {!editing && <div className="account-history"><NotificationCentre audience="customer" historyLabel /></div>}
 
         {((editing && !loading && !loadFailed) || message) && <section className="account-edit-section">

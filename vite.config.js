@@ -6,8 +6,9 @@ import { defineConfig } from "vite";
 let storefrontApi;
 
 export default defineConfig(({command,mode}) => {
-  const demo = command === "serve" && mode === "customer-otp";
-  const target = demo ? "https://organigo-backend-testing.onrender.com" : "http://localhost:5000";
+  const previewLocal = command === "serve" && mode === "isolated";
+  const demo = previewLocal || (command === "serve" && mode === "customer-otp");
+  const target = previewLocal ? "http://127.0.0.1:5018" : demo ? "https://organigo-backend-testing.onrender.com" : "http://localhost:5000";
   return {
   define: demo ? {"import.meta.env.VITE_API_BASE_URL": JSON.stringify("")} : {},
   plugins: [

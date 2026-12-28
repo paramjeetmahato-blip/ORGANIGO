@@ -1,3 +1,4 @@
+import PushCentre from "./PushCentre";
 import VendorDesk from "./VendorDesk";
 import RiderRates from "./RiderRates";
 import KitchenManagement from "../features/kitchen/pages/KitchenManagement";
@@ -646,6 +647,7 @@ function Panel({
     {id:"vendorSuspended",label:"Suspended vendors"},
     {id:"vendorActivity",label:"Vendor activity history"},
     {id:"customers",label:"All customers",group:"Customer management"},
+    {id:"push",label:"Notification Centre"},
     {id:"support",label:"Customer support"},
     {id:"orders",label:"Orders",group:"Operations"},
     {id:"riders",label:"Rider management"},
@@ -682,6 +684,7 @@ function Panel({
     { id: "payments", label: "Payments" },
     ...(franchise||permissions.some(p=>["VENDOR_CREATE","VENDOR_VIEW"].includes(p))?[{id:"vendors",label:partner?"My business":"Local vendors"}]:[]),
     ...(partner?[{id:"settlements",label:"My settlements"}]:[]),
+    ...(!partner&&!franchise&&permissions.includes("SEND_PUSH")?[{id:"push",label:"Notification Centre"}]:[]),
     { id: "support", label: "Customer support" },
 
     ...(!isSuperAdmin ? [
@@ -883,6 +886,7 @@ function Panel({
           />
         )}
 
+      {activeTab==="push" && !partner && !franchise && canAccessTab("push",permissions,isSuperAdmin) && <PushCentre owner={isSuperAdmin} stores={stores}/>}
       {activeTab === "support" && canAccessTab("support",permissions,isSuperAdmin) && <SupportInbox owner={isSuperAdmin} branch={isSuperAdmin?"":stores[0]?._id}/>}
       {(activeTab?.startsWith("vendor") || activeTab==="settlements") && (isSuperAdmin || (activeTab==="vendors" && canAccessTab("vendors",permissions)) || (partner && activeTab==="settlements" && canAccessTab("settlements",permissions))) &&
         <VendorDesk key={activeTab+(stores?.[0]?._id||"")} section={activeTab} permissions={permissions} partner={partner} franchise={franchise} manage={activeTab.startsWith("vendor")} owner={isSuperAdmin} branchId={stores?.[0]?._id} navigateTab={changeTab}/>}

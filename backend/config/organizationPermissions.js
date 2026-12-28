@@ -166,6 +166,7 @@ const isValidOrganizationRole = (role) => {
 
 const VENDOR_PERMISSIONS = ["VENDOR_VIEW","VENDOR_CREATE","VENDOR_UPDATE","VENDOR_DOCUMENT_VERIFY","VENDOR_REJECT","VENDOR_SUSPEND","VENDOR_REACTIVATE","VENDOR_COMMISSION_MANAGE","VENDOR_SETTLEMENT_VIEW","VENDOR_SETTLEMENT_APPROVE"];
 const ALL_PERMISSIONS = Object.freeze([
+  "SEND_PUSH",
   ...VENDOR_PERMISSIONS,
   ...new Set(Object.values(ROLE_PERMISSIONS).flat()),
 ]);
@@ -180,7 +181,7 @@ const getEffectivePermissions = (member) => {
   }
 
   if (member.role === "OWNER") {
-    return ALL_PERMISSIONS.filter(p=>!p.startsWith("VENDOR_"));
+    return ALL_PERMISSIONS.filter(p=>p!=="SEND_PUSH"&&!p.startsWith("VENDOR_"));
   }
 
   const customPermissions = Array.isArray(member.permissions)

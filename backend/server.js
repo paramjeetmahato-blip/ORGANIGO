@@ -279,6 +279,7 @@ app.use("/api/subscription-offers", require("./routes/subscriptionOffers"));
 app.use("/api/employee-access", require("./routes/employeeAccess"));
 app.use("/api/department-reports", require("./routes/departmentReports"));
 app.use("/api/support", require("./routes/support"));
+app.use("/api/notifications/push",require("./routes/webPush"));
 app.use("/api/notifications", require("./routes/notifications"));
 
 // =================================
@@ -338,7 +339,8 @@ const startServer = async () => {
   try {
     await connectDB();
     
-    server = app.listen(PORT, () => {
+    server = app.listen(PORT, process.env.LOCAL_SANDBOX==="true"?"127.0.0.1":undefined, () => {
+      require("./utils/pushWorker").start();
       console.log(`ORGANIGO Server running on port ${PORT}`);
     });
 

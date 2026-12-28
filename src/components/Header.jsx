@@ -27,7 +27,7 @@ import HeaderAccount from "./Header/HeaderAccount";
 import NotificationCentre from "./notifications/NotificationCentre";
 import LocationModal from "./Header/LocationModal";
 
-import getAccurateLocation from "./Header/getAccurateLocation";
+import {takeGps as getAccurateLocation} from "./Header/getAccurateLocation";
 
 import "../styles/header/Header.css";
 
@@ -833,7 +833,7 @@ useEffect(() => {
   };
 
 
- const useCurrentLocation = async (automatic = false) => {
+ const useCurrentLocation = async () => {
   if (gpsLock.current) return;
    gpsLock.current = true;
    const version = ++gpsVersion.current;
@@ -852,6 +852,7 @@ useEffect(() => {
 
     if (version !== gpsVersion.current || token !== getToken()) return;
 
+    if(!Number.isFinite(accuracy) || accuracy>200) throw new Error("GPS is too imprecise. Search your area or set the entrance pin manually.");
     let locationName = "Current GPS Location";
     let fullAddress = "Address could not be identified";
 
@@ -883,7 +884,7 @@ useEffect(() => {
       latitude: Number(latitude),
       longitude: Number(longitude),
       accuracy,
-      source: automatic ? "auto-gps" : "gps",
+      source: "gps",
     };
 
     if (version !== gpsVersion.current || token !== getToken()) return;
@@ -898,9 +899,7 @@ useEffect(() => {
         "Unable to detect your current location. Please select your address manually."
     );
 
-    if (automatic) {
-      setLocationOpen(true);
-    }
+    setLocationOpen(true);
   } finally {
     gpsLock.current = false;
     setLocationLoading(false);
@@ -908,36 +907,26 @@ useEffect(() => {
 };
 
   // =====================================
-  // AUTOMATIC LOCATION
-  // =====================================
+  // Native GPS is initiated only by an explicit customer action.
+  const gpsAction=useRef(null);
+  useEffect(()=>{gpsAction.current=useCurrentLocation});
+  useEffect(()=>{
+    const version=gpsVersion;
+    const request=()=>{setLocationOpen(true);gpsAction.current?.()};
+    window.addEventListener("organigoRequestGPS",request);
+    return ()=>{version.current++;window.removeEventListener("organigoRequestGPS",request)};
+  },[]);
 
-  const autoLocationRef = useRef(null);
-
-  useEffect(() => {
-    autoLocationRef.current = useCurrentLocation;
-  });
-
-  useEffect(() => {
-    const request = () => {
-      if (hasValidCoordinates(getSavedLocation())) return;
-      if (getToken()) {
-        setLocationOpen(true);
-        return;
-      }
-      autoLocationRef.current?.(true);
-    };
-
-    window.addEventListener("organigoAutoLocation", request);
-
-    const invalidateGps = () => {
-      gpsVersion.current++;
-    };
-
-    return () => {
-      invalidateGps();
-      window.removeEventListener("organigoAutoLocation", request);
-    };
-  }, []);
+  useEffect(()=>{
+    const request=location.state?.requestLocation;
+    if(!request)return;
+    const timer=setTimeout(()=>{
+      window.dispatchEvent(new Event(request==="gps"?"organigoRequestGPS":"organigoChooseDelivery"));
+      const {requestLocation,...rest}=location.state;
+      if(requestLocation)navigate(location.pathname,{replace:true,state:rest});
+    },0);
+    return ()=>clearTimeout(timer);
+  },[location.state,location.pathname,navigate]);
 
   const deleteSavedAddress = async address => {
     const token=getToken();
