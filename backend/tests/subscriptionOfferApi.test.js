@@ -1097,6 +1097,43 @@ test("Subscription offer API security and atomic audit", {
     assert.equal(legacy, undefined);
   });
 
+  await t.test("DAILY+ draft policy and preview remain scoped and read-only", async () => {
+    const before = await current();
+    const policy = {category:"PRODUCE",entitlements:[7,15,30],maxPauseDays:30,
+      slots:[{code:"AM",label:"Morning",start:"06:00",end:"08:00",cutoffDaysBefore:1,cutoffTime:"21:00"}]};
+    const invalid = await request(manager,listingPath(),"PUT",{
+      ...config,expectedVersion:before.__v,schedulePolicy:{...policy,approved:true}
+    });
+    assert.equal(invalid.status,400);
+    const saved = await request(manager,listingPath(),"PUT",{
+      ...config,expectedVersion:before.__v,schedulePolicy:policy
+    });
+    assert.equal(saved.status,200,saved.data.message);
+    assert.deepEqual(saved.data.offer.schedulePolicy,policy);
+    assert.equal(saved.data.offer.publicationStatus,"DRAFT");
+    const startDate = new Date(Date.now()+(3*24*60+330)*60000).toISOString().slice(0,10);
+    const skipDate = new Date(Date.parse(startDate+"T00:00:00Z")+86400000).toISOString().slice(0,10);
+    const input = {startDate,frequency:"DAILY",slotCode:"AM",entitlement:7,skipDates:[skipDate]};
+    const previewPath = listingPath()+"/schedule-preview";
+    assert.equal((await request(null,previewPath,"POST",input)).status,401);
+    assert.equal((await request(customer,previewPath,"POST",input)).status,403);
+    assert.equal((await request(employee,previewPath,"POST",input)).status,403);
+    assert.equal((await request(manager,listingPath(foreignBranch,foreign.rate)+"/schedule-preview","POST",input)).status,403);
+    const version=(await current()).__v;
+    const audits=await auditCount();
+    const result=await request(manager,previewPath,"POST",input);
+    assert.equal(result.status,200,result.data.message);
+    assert.equal(result.data.preview.scheduled,7);
+    assert.equal(result.data.preview.skipped,1);
+    assert.equal((await current()).__v,version);
+    assert.equal(await auditCount(),audits);
+    assert.equal((await request(manager,previewPath,"POST",{...input,entitlement:8})).status,400);
+    // A legacy client omitting schedulePolicy must not erase it.
+    const legacy=await request(manager,listingPath(),"PUT",{...config,expectedVersion:version});
+    assert.equal(legacy.status,200,legacy.data.message);
+    assert.deepEqual(legacy.data.offer.schedulePolicy,policy);
+  });
+
   await t.test("Suspended manager blocked", async () => {
     await Member.updateOne(
       {_id: membership._id},

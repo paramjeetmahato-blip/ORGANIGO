@@ -26,6 +26,7 @@ const Inventory = require("../models/Inventory");
 const { calculateSubscriptionPrice } =
   require("../utils/subscriptionPricing");
 const SubscriptionOffer = require("../models/SubscriptionOffer");
+const { validateDraftPolicy, previewDraftSchedule } = require("../utils/subscriptionDraftPolicy");
 
 router.use(protect, authorize("admin", "superadmin"));
 
@@ -616,6 +617,7 @@ router.put(path, run(async req => {
   const {
     expectedVersion,
     pricingMode,
+    schedulePolicy,
     ...input
   } = req.body;
 
@@ -706,8 +708,16 @@ router.put(path, run(async req => {
       });
     }
 
+    let policy;
+    try {
+      policy = validateDraftPolicy(schedulePolicy === undefined ? offer.schedulePolicy : schedulePolicy, department);
+    } catch (error) {
+      check(false, error.message);
+    }
+
     offer.set({
       ...configuration,
+      schedulePolicy: policy,
       pricingMode,
       publicationStatus: "DRAFT",
       updatedBy: req.user.userId
@@ -737,6 +747,18 @@ router.put(path, run(async req => {
       auditRecorded: true
     };
   });
+}));
+
+// Authenticated, branch-scoped simulation. No orders or entitlements are written.
+router.post(path + "/schedule-preview", run(async req => {
+  const { filter, department } = await context(req);
+  const offer = await SubscriptionOffer.findOne(filter).lean();
+  check(offer && offer.department === department, "Subscription draft unavailable.", 404);
+  try {
+    return { success: true, preview: previewDraftSchedule({offer, input: req.body}) };
+  } catch (error) {
+    check(false, error.message);
+  }
 }));
 
 module.exports = router;

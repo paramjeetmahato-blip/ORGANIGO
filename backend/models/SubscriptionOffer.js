@@ -10,6 +10,8 @@ const {
   validatePricePolicy
 } = require("../utils/subscriptionPricePolicy");
 
+const { validateDraftPolicy } = require("../utils/subscriptionDraftPolicy");
+
 const ref = model => ({
   type: mongoose.Schema.Types.ObjectId,
   ref: model,
@@ -96,6 +98,9 @@ const schema = new mongoose.Schema({
     default: "PER_DELIVERY"
   },
 
+  // Optional, never interpreted as an approved or published policy.
+  schedulePolicy: { type: mongoose.Schema.Types.Mixed, default: null },
+
   publicationStatus: {
     type: String,
     enum: ["DRAFT"],
@@ -129,6 +134,8 @@ schema.pre("validate", function() {
       allowSkip: this.allowSkip,
       paymentMode: this.paymentMode
     });
+
+    validateDraftPolicy(this.schedulePolicy, this.department);
 
     validatePricePolicy({
       department: this.department,

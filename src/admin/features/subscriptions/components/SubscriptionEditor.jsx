@@ -11,7 +11,7 @@ const FREQUENCIES = [
   ["CUSTOM_DAYS", "Custom days"]
 ];
 
-async function request(path, body, signal) {
+async function request(path, body, signal, method = body ? "PUT" : "GET") {
   const token = getToken();
 
   if (!token) throw new Error("Login required.");
@@ -19,7 +19,7 @@ async function request(path, body, signal) {
   const response = await fetch(
     API + "/api/subscription-offers" + path,
     {
-      method: body ? "PUT" : "GET",
+      method,
       cache: "no-store",
       signal,
       headers: {
@@ -59,8 +59,108 @@ function configuration(offer) {
     maximumSubscribers: offer?.maximumSubscribers ?? 100,
     allowPause: offer?.allowPause ?? true,
     allowSkip: offer?.allowSkip ?? true,
+    schedulePolicy: offer?.schedulePolicy ?? null,
     paymentMode: "PER_DELIVERY"
   };
+}
+
+const draftSlot = code => ({code,label:"",start:"",end:"",cutoffDaysBefore:1,cutoffTime:""});
+const categoriesFor = department => department==="Fresh" ? [["PRODUCE","Fruits & Vegetables"]] :
+  department==="Kitchen" ? [["MEALS","Meals"],["PRODUCE","Fruits & Vegetables"]] :
+  [["DAIRY","Milk & Dairy"],["PRODUCE","Fruits & Vegetables"]];
+
+function DraftPolicy({department,value,onChange}) {
+  const categories=categoriesFor(department);
+  if(!value) return <div className="pi-variant-card"><h4>Delivery policy (draft)</h4>
+    <p>Configure delivery counts, available slots and cut-off. Nothing is published automatically.</p>
+    <button type="button" className="pi-secondary-btn" onClick={()=>onChange({
+      category:categories[0][0],entitlements:[7,15,30],maxPauseDays:30,slots:[draftSlot("SLOT_1")]
+    })}>Configure schedule</button></div>;
+  const patch=fields=>onChange({...value,...fields});
+  const slotPatch=(i,fields)=>patch({slots:value.slots.map((slot,j)=>j===i?{...slot,...fields}:slot)});
+  return <section className="pi-variant-card daily-draft-policy">
+    <h4>Delivery policy (draft)</h4>
+    <p>Asia/Kolkata · Counts mean scheduled deliveries, not calendar days.</p>
+    <div className="pi-form-grid">
+      <label className="pi-field">DAILY+ category<select value={value.category} onChange={e=>patch({category:e.target.value})}>{categories.map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
+      <label className="pi-field">Maximum pause (days)<input required type="number" min="1" max="90" value={value.maxPauseDays} onChange={e=>patch({maxPauseDays:Number(e.target.value)})}/></label>
+    </div>
+    <h4>Delivery counts</h4>
+    <div className="pi-checkbox-grid">{[7,15,30].map(n=><label key={n}><input type="checkbox" checked={value.entitlements.includes(n)} onChange={e=>patch({entitlements:e.target.checked?[...value.entitlements,n].sort((a,b)=>a-b):value.entitlements.filter(x=>x!==n)})}/> {n} deliveries</label>)}</div>
+    <h4>Delivery slots & cut-off</h4>
+    {value.slots.map((slot,i)=><div className="pi-variant-card" key={i}>
+      <div className="pi-form-grid">
+        <label className="pi-field">Slot code<input required maxLength={24} pattern="[A-Z][A-Z0-9_]*" value={slot.code} onChange={e=>slotPatch(i,{code:e.target.value.toUpperCase()})}/></label>
+        <label className="pi-field">Slot name<input required maxLength={60} value={slot.label} onChange={e=>slotPatch(i,{label:e.target.value})}/></label>
+        <label className="pi-field">Delivery starts<input required type="time" value={slot.start} onChange={e=>slotPatch(i,{start:e.target.value})}/></label>
+        <label className="pi-field">Delivery ends<input required type="time" value={slot.end} onChange={e=>slotPatch(i,{end:e.target.value})}/></label>
+        <label className="pi-field">Cut-off day<select value={slot.cutoffDaysBefore} onChange={e=>slotPatch(i,{cutoffDaysBefore:Number(e.target.value)})}><option value={1}>Previous day</option><option value={0}>Same day</option></select></label>
+        <label className="pi-field">Cut-off time<input required type="time" value={slot.cutoffTime} onChange={e=>slotPatch(i,{cutoffTime:e.target.value})}/></label>
+      </div>
+      <button type="button" className="pi-secondary-btn" disabled={value.slots.length===1} onClick={()=>patch({slots:value.slots.filter((_,j)=>j!==i)})}>Remove slot</button>
+    </div>)}
+    <button type="button" className="pi-secondary-btn" disabled={value.slots.length>=8} onClick={()=>{
+      const codes=new Set(value.slots.map(slot=>slot.code));let n=1;while(codes.has("SLOT_"+n))n++;
+      patch({slots:[...value.slots,draftSlot("SLOT_"+n)]});
+    }}>Add slot</button>
+    <button type="button" className="pi-secondary-btn" onClick={()=>onChange(null)}>Clear draft policy</button>
+    <p>Draft only. Cut-offs are not enforced on live orders until activation is approved.</p>
+  </section>;
+}
+
+function SchedulePreview({path,offer}) {
+  const policy=offer.schedulePolicy;
+  const [startDate,setStartDate]=useState(()=>new Date(Date.now()+(24*60+330)*60000).toISOString().slice(0,10));
+  const [frequency,setFrequency]=useState(offer.allowedFrequencies[0]);
+  const [days,setDays]=useState([1,2,3,4,5]);
+  const [entitlement,setEntitlement]=useState(policy.entitlements[0]);
+  const [slotCode,setSlotCode]=useState(policy.slots[0].code);
+  const [skip,setSkip]=useState("");
+  const [pauseStart,setPauseStart]=useState("");
+  const [pauseEnd,setPauseEnd]=useState("");
+  const [result,setResult]=useState(null);
+  const [message,setMessage]=useState("");
+  const [busy,setBusy]=useState(false);
+  const controller=useRef(null);
+  useEffect(()=>()=>controller.current?.abort(),[]);
+  async function simulate(e) {
+    e.preventDefault();
+    if(busy)return;
+    if(Boolean(pauseStart)!==Boolean(pauseEnd)){setMessage("Enter both pause dates.");return;}
+    controller.current?.abort();
+    const active=new AbortController();controller.current=active;
+    setBusy(true);setMessage("");setResult(null);
+    try{
+      const data=await request(path+"/schedule-preview",{
+        startDate,frequency,deliveryDays:frequency==="CUSTOM_DAYS"?days:[],
+        entitlement,slotCode,skipDates:skip?[skip]:[],
+        pauses:pauseStart&&pauseEnd?[{start:pauseStart,end:pauseEnd}]:[]
+      },active.signal,"POST");
+      if(!active.signal.aborted)setResult(data.preview);
+    }catch(error){if(!active.signal.aborted)setMessage(error.message);}
+    finally{if(!active.signal.aborted)setBusy(false);}
+  }
+  return <form className="pi-variant-card daily-schedule-preview" onSubmit={simulate} onChange={()=>{setResult(null);setMessage("");}}>
+    <h4>Test a delivery schedule</h4>
+    <p>Simulation only. No customer, payment, inventory reservation or order is created.</p>
+    <fieldset disabled={busy}>
+      <div className="pi-form-grid">
+        <label className="pi-field">Start date<input type="date" value={startDate} required onChange={e=>setStartDate(e.target.value)}/></label>
+        <label className="pi-field">Frequency<select value={frequency} onChange={e=>setFrequency(e.target.value)}>{FREQUENCIES.filter(([id])=>offer.allowedFrequencies.includes(id)).map(([id,label])=><option key={id} value={id}>{label}</option>)}</select></label>
+        <label className="pi-field">Number of deliveries<select value={entitlement} onChange={e=>setEntitlement(Number(e.target.value))}>{policy.entitlements.map(n=><option key={n}>{n}</option>)}</select></label>
+        <label className="pi-field">Delivery slot<select value={slotCode} onChange={e=>setSlotCode(e.target.value)}>{policy.slots.map(s=><option key={s.code} value={s.code}>{s.label} · {s.start}–{s.end}</option>)}</select></label>
+        {offer.allowSkip&&<label className="pi-field">Simulate skip (optional)<input type="date" value={skip} onChange={e=>setSkip(e.target.value)}/></label>}
+        {offer.allowPause&&<><label className="pi-field">Pause from<input type="date" value={pauseStart} onChange={e=>setPauseStart(e.target.value)}/></label><label className="pi-field">Pause through<input type="date" value={pauseEnd} onChange={e=>setPauseEnd(e.target.value)}/></label></>}
+      </div>
+      {frequency==="CUSTOM_DAYS"&&<div className="pi-checkbox-grid">{["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map((d,i)=><label key={d}><input type="checkbox" checked={days.includes(i)} onChange={e=>setDays(e.target.checked?[...days,i]:days.filter(x=>x!==i))}/> {d}</label>)}</div>}
+      <button className="pi-primary-btn" type="submit">{busy?"Calculating…":"Preview schedule"}</button>
+    </fieldset>
+    {message&&<p role="alert">{message}</p>}
+    {result&&<div role="status">
+      <p>{result.scheduled} scheduled · {result.skipped} skipped · {result.paused} paused · Finish: {result.completionDate}</p>
+      <details><summary>Delivery calendar & cut-offs</summary><ul>{result.rows.map(r=><li key={r.date}>{r.date} · {r.status} · Cut-off {new Date(r.cutoffAt).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",dateStyle:"medium",timeStyle:"short"})} IST</li>)}</ul></details>
+    </div>}
+  </form>;
 }
 
 function OfferForm({ path }) {
@@ -129,6 +229,7 @@ function OfferForm({ path }) {
         throw new Error("Save could not be verified.");
       }
 
+      setData(previous => ({...previous,offer:result.offer}));
       setForm(configuration(result.offer));
       setMessage("Subscription draft saved successfully.");
     } catch (error) {
@@ -297,7 +398,9 @@ function OfferForm({ path }) {
                   ))}
                 </div>
 
-                <p>Payment: COD per delivery</p>
+                <DraftPolicy department={data.department} value={form.schedulePolicy}
+                  onChange={schedulePolicy=>update({schedulePolicy})}/>
+                <p>Payment: COD per delivery (draft). Advance payment requires verified activation.</p>
               </>
             )}
 
@@ -308,6 +411,10 @@ function OfferForm({ path }) {
           </fieldset>
         </form>
       )}
+      {data?.offer?.enabled && data.offer.schedulePolicy && form &&
+        JSON.stringify(form) === JSON.stringify(configuration(data.offer)) &&
+        <SchedulePreview key={path+":"+data.offer.__v} path={path} offer={data.offer}/>}
+
 
       <p role="status">{message}</p>
 
@@ -380,7 +487,7 @@ export default function SubscriptionEditor({ branchId }) {
     : null;
 
   return (
-    <section className="pi-variant-section">
+    <section className="pi-variant-section subscription-editor">
       <h3>Subscription Management</h3>
       <p>Configure recurring deliveries for this store.</p>
 
