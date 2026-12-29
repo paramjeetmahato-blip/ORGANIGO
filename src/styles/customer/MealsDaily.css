@@ -1,388 +1,283 @@
-/* Scoped to the two existing marketplace modules; no shared card overrides. */
-.og-market .og-meal-discovery,.og-market .og-daily-pass {
-  --meal-ink:#18221d;--meal-muted:#55645b;--meal-action:#17643e;
-  color:var(--meal-ink);min-width:0;box-sizing:border-box;
-}
-.og-market .og-meal-discovery{padding:8px 2px 14px;border-bottom:1px solid #e8ebe8}
-.og-market .og-meal-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.og-market .og-meal-heading h2{font-size:clamp(17px,2vw,24px);line-height:1.2;letter-spacing:-.035em}
-.og-market .og-meal-menu{display:inline-flex;align-items:center;gap:5px;color:var(--meal-action);padding:0 8px;min-height:44px;white-space:nowrap}
-.og-market .og-meal-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:6px}
-.og-market .og-meal-links button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;min-width:0;padding:5px 2px 9px;color:var(--meal-ink);background:transparent;min-height:44px;border:0;border-radius:12px;text-align:center}
-.og-market .og-meal-round{display:block;overflow:hidden;aspect-ratio:1;width:min(100%,128px);border-radius:50%;background:#f5f6f4;outline:2px solid transparent;outline-offset:3px}
-.og-market .og-meal-round img{display:block;width:100%;height:100%;object-fit:cover}
-.og-market .og-meal-links strong{font-size:clamp(11px,2.9vw,15px);line-height:1.3;overflow-wrap:anywhere}
-.og-market .og-meal-links button[aria-expanded=true] .og-meal-round{outline-color:var(--meal-action)}
-.og-market .og-meal-links button[aria-expanded=true] strong{color:var(--meal-action)}
-.og-market .og-daily-pass{border:1px solid #e1e6e2;background:#fff;border-radius:18px;overflow:hidden;scroll-margin-top:110px}
-.og-market .og-pass-inner{padding:14px 16px 12px}
-.og-market .og-pass-brand{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.og-market .og-pass-brand strong{font-size:clamp(18px,2.3vw,25px);font-weight:850;letter-spacing:-.06em}
-.og-market .og-pass-brand strong span,.og-market .og-pass-hero h2 span{color:var(--meal-action)}
-.og-market .og-pass-brand small{color:var(--meal-muted);font-size:11px;text-align:right;font-weight:600}
-.og-market .og-pass-hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:center;gap:10px;margin-top:12px}
-.og-market .og-pass-hero h2{font-size:clamp(21px,3vw,36px);line-height:1.07;letter-spacing:-.045em;color:var(--meal-ink)}
-.og-market .og-pass-hero p{margin-top:6px;font-size:clamp(12px,1.4vw,15px);color:var(--meal-muted);line-height:1.4}
-.og-market .og-pass-hero img{display:block;width:100%;height:clamp(78px,18vw,155px);border-radius:11px;object-fit:cover;object-position:center}
-.og-market .og-pass-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:0;margin:16px 0 0;list-style:none}
-.og-market .og-pass-steps li{position:relative;display:grid;justify-items:center;gap:5px;font-weight:650;font-size:clamp(10px,2.7vw,13px);text-align:center;line-height:1.3}
-.og-market .og-pass-steps li:not(:last-child)::after{content:"";position:absolute;left:calc(50% + 23px);width:calc(100% - 40px);top:19px;border-top:1px dashed #9da9a0;pointer-events:none}
-.og-market .og-pass-steps li>span{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#f2f5f2;color:var(--meal-action)}
-.og-market .og-pass-steps svg{width:20px;height:20px}
-.og-market .og-pass-cta{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:46px;padding:10px 16px;background:var(--meal-action);color:white;font-size:14px;font-weight:700;text-align:left}
-.og-market .og-pass-cta:focus-visible{outline-offset:-4px;outline-color:white}
-.og-market .og-pass-preview{padding:12px 16px;font-size:13px;color:var(--meal-ink);background:#f7f8f6}
-.og-market .og-pass-preview[hidden]{display:none}
-.og-market .og-pass-preview p{font-size:12px;color:var(--meal-muted)}
-@media(min-width:761px){
- .og-market .og-meal-discovery{padding:12px 0 18px}
- .og-market .og-meal-round{width:min(100%,150px)}
- .og-market .og-pass-inner{padding:20px 24px 16px}
- .og-market .og-pass-cta{padding-inline:24px}
- .og-market .og-pass-hero{grid-template-columns:1fr 1fr}
- .og-market .og-pass-hero img{object-fit:contain}
-}
-@media(max-width:359px){
- .og-market .og-meal-links{gap:5px}
- .og-market .og-pass-inner{padding:12px}
- .og-market .og-pass-hero{gap:6px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
- .og-market .og-pass-brand small{font-size:10px}
-}
-@media(prefers-reduced-motion:no-preference){
- .og-market .og-meal-round img,.og-market .og-meal-menu svg,.og-market .og-pass-cta svg{transition:transform .2s ease}
- .og-market .og-meal-links button:active,.og-market .og-pass-cta:active{transform:scale(.985)}
- .og-market .og-meal-round,.og-market .og-pass-steps li>span{animation:og-meal-enter .3s ease-out both}
- .og-market .og-meal-links button:nth-child(2) .og-meal-round,.og-market .og-pass-steps li:nth-child(2)>span{animation-delay:.04s}
- .og-market .og-meal-links button:nth-child(3) .og-meal-round,.og-market .og-pass-steps li:nth-child(3)>span{animation-delay:.08s}
- @keyframes og-meal-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
-}
-@media(hover:hover) and (prefers-reduced-motion:no-preference){
- .og-market .og-meal-links button:hover:not(:disabled) img{transform:scale(1.05)}
- .og-market .og-meal-menu:hover svg,.og-market .og-pass-cta:hover svg{transform:translateX(3px)}
-}
-
-
-/* DAILY_PLUS_LAYOUT_FIX_V2 */
-.local-market .og-editorial #daily-plans.og-daily-pass {
-  display: block !important;
-  grid-template-columns: none !important;
-}
-
-.og-market .og-pass-cta {
-  min-height: 44px;
-  height: 44px;
+/* ORGANIGO Meals + DAILY+: isolated, compact product-first cards. */
+.og-market .og-meal-discovery,
+.og-market .og-daily-pass {
+  box-sizing: border-box;
   width: 100%;
-  padding: 0 18px;
-}
-
-@media (min-width: 761px) {
-  .og-market .og-meal-links {
-    gap: 16px;
-  }
-
-  .og-market .og-meal-links button {
-    flex-direction: row;
-    justify-content: center;
-    gap: 14px;
-  }
-
-  .og-market .og-meal-round {
-    width: 92px;
-    flex-shrink: 0;
-  }
-
-  .og-market .og-meal-links strong {
-    font-size: 15px;
-  }
-
-  .og-market .og-pass-inner {
-    display: grid;
-    grid-template-columns: 1.35fr 1fr;
-    align-items: center;
-    gap: 16px;
-    padding: 16px 20px;
-  }
-
-  .og-market .og-pass-brand {
-    grid-column: 1 / -1;
-  }
-
-  .og-market .og-pass-hero,
-  .og-market .og-pass-steps {
-    margin-top: 0;
-  }
-}
-
-
-/* PROFESSIONAL_MEAL_PHOTOS_V2 */
-
-.og-market .og-meal-round {
-  background-color: #f6f7f5;
-  background-repeat: no-repeat;
-  border-radius: 50%;
-  box-shadow: 0 3px 10px #0000000d;
-  flex-shrink: 0;
-}
-
-.og-market .og-meal-round[data-meal="SCHOOL_TIFFIN"] img {
-  object-fit: cover;
-  object-position: 45% 58%;
-}
-
-.og-market .og-meal-round[data-meal="OFFICE_LUNCH"] {
-  background-image: url('/categories/meals.jpg');
-  background-size: 500% 500%;
-  background-position: 75% 50%;
-}
-
-.og-market .og-meal-round[data-meal="MEALS"] {
-  background-image: url('/categories/meals.jpg');
-  background-size: 500% 500%;
-  background-position: 50% 75%;
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .og-market .og-meal-round {
-    transition: transform .25s ease;
-  }
-
-  .og-market .og-meal-links button:hover .og-meal-round {
-    transform: scale(1.05);
-  }
-}
-
-
-/* MEALS_CUSTOMER_EXPERIENCE_V3 */
-
-.og-market .og-meal-intro p {
-  font-size: 12px;
-  color: #68736b;
-  margin-top: 4px;
-}
-
-.og-market .og-meal-links {
-  gap: 10px;
-  margin-top: 12px;
-}
-
-.og-market .og-meal-links button {
-  background: var(--meal-surface);
-  border: 1px solid var(--meal-border);
-  border-radius: 15px;
-  padding: 12px 8px;
-}
-
-.og-market .og-meal-links button:nth-child(1) {
-  --meal-surface: #fff7e7;
-  --meal-border: #f4e4c5;
-  --meal-tone: #94601e;
-}
-
-.og-market .og-meal-links button:nth-child(2) {
-  --meal-surface: #f0f7ef;
-  --meal-border: #dcebd9;
-  --meal-tone: #326a40;
-}
-
-.og-market .og-meal-links button:nth-child(3) {
-  --meal-surface: #fff0e9;
-  --meal-border: #f3dccf;
-  --meal-tone: #a25230;
-}
-
-.og-market .og-meal-info {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
   min-width: 0;
 }
-
-.og-market .og-meal-info strong {
-  color: #17221b;
-  font-weight: 750;
-}
-
-.og-market .og-meal-info small {
-  color: var(--meal-tone);
-  font-weight: 500;
-  font-size: 11px;
-  line-height: 1.4;
-}
-
-.og-market .og-meal-explore {
+.og-market .og-meal-discovery { padding: 3px 0 2px; color: #19382b; }
+.og-market .og-meal-heading {
   display: flex;
-  justify-content: center;
   align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  color: var(--meal-tone);
-  margin-top: 3px;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
 }
-
-.og-market .og-meal-explore svg {
-  width: 12px;
+.og-market .og-meal-heading h2 {
+  font-size: clamp(17px, 1.7vw, 23px);
+  font-weight: 800;
+  line-height: 1.2;
 }
-
-@media (min-width: 761px) {
-  .og-market .og-meal-links button {
-    text-align: left;
-    justify-content: flex-start;
-    padding: 14px;
-  }
-
-  .og-market .og-meal-round {
-    width: 104px;
-  }
-
-  .og-market .og-meal-explore {
-    justify-content: flex-start;
-  }
+.og-market .og-meal-menu {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  padding: 0 12px;
+  min-height: 36px;
+  color: #17633d;
+  background: #edf7ee;
+  border-radius: 9px;
 }
-
-@media (max-width: 760px) {
-  .og-market .og-meal-links {
-    gap: 6px;
-  }
-
-  .og-market .og-meal-links button {
-    padding: 9px 4px;
-  }
-
-  .og-market .og-meal-round {
-    width: min(100%, 90px);
-  }
-
-  .og-market .og-meal-info small {
-    font-size: 10px;
-  }
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .og-market .og-meal-links button {
-    transition: transform .2s, box-shadow .2s;
-  }
-
-  .og-market .og-meal-links button:hover:not(:disabled) {
-    transform: translateY(-3px);
-    box-shadow: 0 6px 16px #0000000c;
-  }
-}
-
-
-/* DAILY_PLUS_MULTI_VENDOR_DESIGN_V4 */
-
-.og-market .og-pass-hero {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-
+.og-market .og-meal-links,
 .og-market .og-pass-categories {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 7px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
   min-width: 0;
+  gap: 10px;
 }
-
-.og-market .og-daily-category {
+.og-market .og-food-card {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  text-align: center;
+  text-align: left;
+  width: 100%;
   min-width: 0;
+  height: 166px;
+  padding: 10px 9px 9px;
+  gap: 6px;
+  overflow: hidden;
+  border: 1px solid var(--food-border);
+  border-radius: 15px;
+  color: var(--food-ink, #243f2b);
+  background: var(--food-bg);
+  box-shadow: 0 2px 5px #213b2a0b;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .18s ease, box-shadow .18s ease;
 }
-
-.og-market .og-daily-category img,
-.og-market .og-daily-meal-photo {
+.og-market .og-food-card[data-meal="SCHOOL_TIFFIN"] {
+  --food-bg: linear-gradient(135deg,#fff1de,#f9d4d8);
+  --food-border: #efc9c7;
+  --food-ink: #703b3c;
+}
+.og-market .og-food-card[data-meal="OFFICE_LUNCH"] {
+  --food-bg: linear-gradient(135deg,#f3f9d6,#cde8b8);
+  --food-border: #d3e6ad;
+  --food-ink: #365526;
+}
+.og-market .og-food-card[data-meal="MEALS"] {
+  --food-bg: linear-gradient(135deg,#fff0cc,#ffd5b7);
+  --food-border: #f1c6a6;
+  --food-ink: #713b21;
+}
+.og-market .og-food-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  flex: 0 0 auto;
+  min-height: 24px;
+  line-height: 1.15;
+}
+.og-market .og-food-title strong {
+  min-width: 0;
+  font-size: clamp(13px, 1.2vw, 17px);
+  font-weight: 780;
+  letter-spacing: -.02em;
+  overflow-wrap: normal;
+}
+.og-market .og-food-title svg {
+  box-sizing: content-box;
+  flex: 0 0 12px;
+  width: 12px;
+  height: 12px;
+  padding: 5px;
+  border-radius: 50%;
+  background: #ffffffb5;
+}
+/* One prominent photo plus two supporting dishes. Separate tiles avoid
+   overlaps, tilted clipping, and the previous partial-image appearance. */
+.og-market .og-food-collage {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 28%);
+  grid-template-rows: repeat(2,minmax(0,1fr));
+  gap: 4px;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  container-type: size;
+}
+.og-market .og-food-layer {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+  border-radius: 8px;
+  background: #fffdf5;
+}
+.og-market .og-food-layer img {
   display: block;
   width: 100%;
-  max-width: 90px;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+  transition: transform .25s ease;
+}
+.og-market .og-food-layer:first-child { grid-area: 1 / 1 / 3 / 2; }
+.og-market .og-food-layer:nth-child(2) { grid-area: 1 / 2 / 2 / 3; }
+.og-market .og-food-layer:nth-child(3) { grid-area: 2 / 2 / 3 / 3; }
+/* Sprite cells are square to keep the plated food in its original proportions. */
+.og-market .og-food-layer.og-food-sprite {
+  width: min(100%, 48cqh);
   height: auto;
   aspect-ratio: 1;
-  border-radius: 12px;
-  background-color: #f5f7f4;
-  object-fit: contain;
+  align-self: center;
+  justify-self: center;
+  border-radius: 50%;
+  outline: 1px solid #ffffffb0;
+  box-shadow: 0 1px 4px #263c2620;
 }
-
-.og-market .og-daily-meal-photo {
-  background-image: url('/categories/meals.jpg');
-  background-size: 500% 500%;
-  background-position: 75% 50%;
-  background-repeat: no-repeat;
+.og-market .og-food-sprite img {
+  width: 500%;
+  height: 500%;
+  max-width: none;
+  object-fit: fill;
+  transform: translate(var(--sprite-x),var(--sprite-y));
 }
-
-.og-market .og-daily-category strong {
-  font-size: 11px;
-  font-weight: 650;
-  color: #263b2f;
-  overflow-wrap: anywhere;
+.og-market .og-food-card[data-meal="SCHOOL_TIFFIN"] .og-food-layer:first-child img { object-position: 50% 57%; }
+.og-market .og-food-card[data-meal="OFFICE_LUNCH"] .og-food-layer:first-child img { object-position: 70% center; }
+.og-market .og-food-card[data-meal="MEALS"] .og-food-layer:first-child img,
+.og-market .og-food-card[data-daily="meals"] .og-food-layer:first-child img { object-position: 85% center; }
+.og-market .og-food-collage[data-count="1"] { grid-template-columns: minmax(0,1fr); }
+.og-market .og-food-collage[data-count="1"] .og-food-layer:first-child img { object-fit: cover; object-position: center 65%; }
+.og-market .og-food-collage[data-count="4"] { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.og-market .og-food-collage[data-count="4"] .og-food-layer:first-child { grid-area: 1 / 1 / 2 / 2; }
+.og-market .og-food-collage[data-count="4"] .og-food-layer:nth-child(2) { grid-area: 1 / 2 / 2 / 3; }
+.og-market .og-food-collage[data-count="4"] .og-food-layer:nth-child(3) { grid-area: 2 / 1 / 3 / 2; }
+.og-market .og-food-collage[data-count="4"] .og-food-layer:nth-child(4) { grid-area: 2 / 2 / 3 / 3; }
+.og-market .og-food-card[aria-expanded="true"] { box-shadow: 0 0 0 2px #197748; }
+.og-market .og-food-card:disabled { cursor: default; }
+.og-market .og-food-card:disabled .og-food-title svg { opacity: .5; }
+/* The obsolete two-column #daily-plans rule is scoped to its old markup
+   in LocalMarket.css. The new pass uses a full-width inner grid instead. */
+.og-market .og-daily-pass {
+  display: block;
+  padding: 13px;
+  border-radius: 17px;
+  border: 1px solid #225b43;
+  background: radial-gradient(ellipse at 100% 0%,#307747 0%,transparent 62%),linear-gradient(115deg,#092f27,#16563c 78%,#174d37);
+  color: #fff;
+  scroll-margin-top: 110px;
 }
-
-.og-market .og-pass-steps {
-  margin-top: 17px;
+.og-market .og-pass-inner {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(155px, 1fr) minmax(0, 3.5fr);
+  grid-template-areas: "brand cards" "cta cards";
+  grid-template-rows: 1fr auto;
+  gap: 8px 14px;
+  align-items: center;
 }
-
+.og-market .og-pass-brand { grid-area: brand; min-width: 0; align-self: end; }
+.og-market .og-pass-lockup { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.og-market .og-pass-lockup strong { font-size: 24px; line-height: 1; letter-spacing: -.045em; font-weight: 850; }
+.og-market .og-pass-lockup strong span { color: #d3f694; }
+.og-market .og-pass-lockup small { color: #d3e6d8; font-size: 10px; font-weight: 600; }
+.og-market .og-pass-brand h2 { margin: 8px 0 0; font-size: clamp(19px, 1.8vw, 26px); line-height: 1.12; color: #fff; letter-spacing: -.03em; }
+.og-market .og-pass-brand p { margin-top: 5px; color: #d3e6d8; font-size: 11px; }
+.og-market .og-pass-categories { grid-area: cards; align-self: stretch; }
+.og-market .og-pass-categories .og-food-card { height: 166px; }
+.og-market .og-food-card[data-daily="dairy"] {
+  --food-bg: linear-gradient(135deg,#f5fbff,#d2e9f5);
+  --food-border: #d4e7f1;
+  --food-ink: #244966;
+}
+.og-market .og-food-card[data-daily="produce"] {
+  --food-bg: linear-gradient(135deg,#f4fbd7,#d1e99b);
+  --food-border: #d7e8b7;
+  --food-ink: #355327;
+}
+.og-market .og-food-card[data-daily="meals"] {
+  --food-bg: linear-gradient(135deg,#fff1cd,#ffd2ab);
+  --food-border: #efc59b;
+  --food-ink: #713719;
+}
 .og-market .og-pass-cta {
+  grid-area: cta;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px;
+  width: 100%;
   min-height: 44px;
-  border-radius: 0;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 10px;
+  background: #d0f989;
+  color: #173c26;
+  font-size: 12px;
+  text-align: left;
+  line-height: 1.2;
+  -webkit-tap-highlight-color: transparent;
 }
-
-@media (min-width: 761px) {
-  .og-market .og-pass-inner {
-    display: grid;
-    grid-template-columns: 1.6fr 1fr;
-    gap: 18px;
-    align-items: center;
-  }
-
-  .og-market .og-pass-brand {
-    grid-column: 1 / -1;
-  }
-
-  .og-market .og-pass-hero {
-    grid-template-columns:
-      minmax(0, 1fr) minmax(0, 1.25fr);
-    align-items: center;
-  }
-
-  .og-market .og-pass-steps {
-    margin-top: 0;
-  }
-
-  .og-market .og-pass-cta {
-    width: auto;
-    min-width: 160px;
-    margin: 0 18px 14px auto;
-    border-radius: 10px;
-    gap: 18px;
-  }
+.og-market .og-pass-cta svg { flex-shrink: 0; }
+.og-market .og-pass-preview {
+  margin-top: 12px;
+  padding: 10px 4px 2px;
+  border-top: 1px solid #ffffff30;
+  font-size: 13px;
+  line-height: 1.4;
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  .og-market .og-daily-category {
-    animation: daily-category-enter .35s ease both;
-  }
-
-  .og-market .og-daily-category:nth-child(2) {
-    animation-delay: .05s;
-  }
-
-  .og-market .og-daily-category:nth-child(3) {
-    animation-delay: .10s;
-  }
-
-  .og-market .og-daily-category:nth-child(4) {
-    animation-delay: .15s;
-  }
-
-  @keyframes daily-category-enter {
-    from {
-      opacity: 0;
-      transform: translateY(5px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
+.og-market .og-pass-preview p { color: #e2eee2; }
+.og-market .og-pass-preview[hidden] { display: none; }
+.og-market .og-daily-pass button:focus-visible { outline-color: #fff; }
+.og-market .og-meal-menu { -webkit-tap-highlight-color: transparent; }
+@media (hover:hover) and (pointer:fine) {
+  .og-market .og-food-card:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 4px 12px #173c3022; }
+  .og-market .og-food-card:not(:disabled):hover .og-food-layer:not(.og-food-sprite) img { transform: scale(1.035); }
+}
+.og-market :is(.og-food-card,.og-pass-cta,.og-meal-menu):not(:disabled):active { transform: scale(.98); }
+@media (max-width: 767px) {
+  .og-market .og-meal-links,.og-market .og-pass-categories { gap: 7px; }
+  .og-market .og-meal-heading { margin-bottom: 4px; }
+  .og-market .og-meal-menu { min-height: 34px; padding: 0 8px; }
+  .og-market .og-food-card { height: 126px; padding: 6px 5px 5px; gap: 4px; border-radius: 11px; }
+  .og-market .og-food-title { min-height: 25px; gap: 2px; }
+  .og-market .og-food-title strong { font-size: clamp(10px, 2.95vw, 14px); }
+  .og-market .og-food-title svg { padding: 3px; width: 9px; height: 9px; flex-basis: 9px; }
+  .og-market .og-food-collage { grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: minmax(0,2fr) minmax(0,1fr); gap: 3px; }
+  .og-market .og-food-layer { border-radius: 5px; }
+  .og-market .og-food-layer:first-child { grid-area: 1 / 1 / 2 / 3; }
+  .og-market .og-food-layer:nth-child(2) { grid-area: 2 / 1 / 3 / 2; }
+  .og-market .og-food-layer:nth-child(3) { grid-area: 2 / 2 / 3 / 3; }
+  .og-market .og-food-layer.og-food-sprite { width: min(100%, 31cqh); }
+  .og-market .og-food-collage[data-count="1"] .og-food-layer:first-child { grid-area: 1 / 1 / 3 / 2; }
+  .og-market .og-food-collage[data-count="4"] { grid-template-rows: repeat(2,minmax(0,1fr)); }
+  .og-market .og-daily-pass { padding: 10px; border-radius: 14px; }
+  .og-market .og-pass-inner { grid-template-columns: minmax(0,1fr); grid-template-rows: auto; grid-template-areas: "brand" "cards" "cta"; gap: 9px; }
+  .og-market .og-pass-brand { align-self: auto; }
+  .og-market .og-pass-lockup strong { font-size: 21px; }
+  .og-market .og-pass-brand h2 { margin-top: 5px; font-size: 21px; }
+  .og-market .og-pass-brand p { margin-top: 2px; font-size: 11px; }
+  .og-market .og-pass-categories .og-food-card { height: 126px; }
+  .og-market .og-pass-categories .og-food-title { min-height: 29px; }
+}
+@media(max-width: 360px) {
+  .og-market .og-food-title strong { font-size: 10px; }
+  .og-market .og-food-title svg { padding: 2px; }
+  .og-market .og-daily-pass { padding: 8px; }
+  .og-market .og-meal-links,.og-market .og-pass-categories { gap: 6px; }
+}
+@media(prefers-reduced-motion: reduce) {
+  .og-market :is(.og-food-card,.og-food-layer img,.og-pass-cta,.og-meal-menu) { transition: none; }
+  .og-market :is(.og-food-card,.og-pass-cta,.og-meal-menu):is(:hover,:active) { transform: none; }
+  .og-market .og-food-card:not(:disabled):hover .og-food-layer:not(.og-food-sprite) img { transform: none; }
 }

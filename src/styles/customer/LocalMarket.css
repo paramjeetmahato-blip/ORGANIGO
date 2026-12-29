@@ -127,7 +127,7 @@
 
 .local-market .lm-feast a :is(strong,span){color:#fff!important;text-shadow:0 1px 4px #251306}
 .local-market .lm-feast a:after{background:linear-gradient(0deg,#210f04fa,#210f0488 46%,transparent 86%)}
-.local-market .og-editorial #daily-plans{display:grid!important;grid-template-columns:minmax(0,60%) minmax(0,40%)!important}
+.local-market .og-editorial #daily-plans.og-daily{display:grid!important;grid-template-columns:minmax(0,60%) minmax(0,40%)!important}
 #daily-plans .daily-art{position:relative!important;grid-column:2;grid-row:1;min-width:0;overflow:hidden}
 #daily-plans .daily-copy{position:relative;grid-column:1;grid-row:1;min-width:0;width:auto!important;z-index:1}
 #daily-plans .daily-actions{flex-wrap:wrap}
