@@ -1,0 +1,127 @@
+/* Marketplace browsing only. Meals and DAILY+ keep their approved styles. */
+.shop-front.local-market {--browse-accent:#147844;--browse-soft:#eef8ef}
+.shop-front.local-market[data-shelf=Kitchen],.og-browse-card[data-product-dept=Kitchen]{--browse-accent:#aa471b;--browse-soft:#fff3e7}
+.shop-front.local-market[data-shelf=Mart],.og-browse-card[data-product-dept=Mart]{--browse-accent:#245a9d;--browse-soft:#edf4fc}
+.og-browse-card[data-product-dept=Fresh]{--browse-accent:#147844;--browse-soft:#eef8ef}
+#root .shop-front.local-market[data-shelf],#root .shop-front.local-market[data-shelf] :is(.lm-results,.organigo-shopping-area,.organigo-products-section){min-height:0!important}
+#root .shop-front.local-market[data-shelf] .organigo-products-section{margin-block:8px 12px;padding-block:0}
+#root .shop-front.local-market[data-shelf] .organigo-empty-state{min-height:0;padding:24px 12px;margin:10px 0}
+#root .shop-front.local-market[data-shelf] .shop-modes{gap:5px;padding:4px;background:#f3f6f4;border:1px solid #e5ebe6;overflow:visible}
+#root .shop-front.local-market[data-shelf] .shop-modes a{min-width:0;min-height:42px;flex:1;white-space:normal;font-weight:700}
+#root .shop-front.local-market[data-shelf] .shop-modes a[aria-current=page]{color:white;background:var(--browse-accent);box-shadow:none}
+.og-dept-intro{position:relative;isolation:isolate;display:flex;align-items:center;min-height:108px;border-radius:16px;overflow:hidden;margin:10px 0 14px;background:#155a39;color:white}
+.og-dept-intro[data-dept=Mart]{background:#154477}
+.og-dept-intro img{position:absolute;inset:0 0 0 auto;width:75%;height:100%;object-fit:cover;object-position:right center;z-index:0}
+.og-dept-intro:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#155a39 18%,#155a39e8 32%,#155a3900 76%);z-index:1;pointer-events:none}
+.og-dept-intro[data-dept=Mart]:after{background:linear-gradient(90deg,#154477 18%,#154477e8 32%,#15447700 76%)}
+.og-dept-intro>div{position:relative;z-index:2;padding:15px 22px;width:56%}
+.og-dept-intro h1{font-size:clamp(19px,2.6vw,30px);line-height:1.1;margin:0;color:white;letter-spacing:-.035em}
+.og-dept-intro p{margin:5px 0 0;font-size:13px;color:#fff}
+#root .local-market .lm-feast{gap:9px;margin:8px 0 14px}
+#root .local-market .lm-feast a{min-height:126px;justify-content:center;padding:15px;border-radius:15px;background:#86421c}
+#root .local-market .lm-feast img{z-index:0;width:100%;height:100%;object-position:right center}
+#root .local-market .lm-feast a:after{z-index:1;background:linear-gradient(90deg,#3a170de8 0%,#3a170dab 32%,#3a170d00 78%);pointer-events:none}
+#root .local-market .lm-feast a :is(strong,span){position:relative;z-index:2;max-width:75%;text-shadow:0 1px 3px #28150b;font-size:clamp(14px,2vw,24px)}
+#root .local-market .lm-feast a span{font-size:12px}
+.og-mart-categories{margin:12px 0 16px}
+.og-mart-categories h2{font-size:19px;margin:0 0 8px}
+.og-mart-categories>div{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.og-mart-categories button{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid #dce7f4;border-radius:13px;padding:8px;background:linear-gradient(140deg,#e8f4ff,#fff);color:#244165;font:inherit;font-size:12px;font-weight:700;cursor:pointer;min-width:0}
+.og-mart-categories button:nth-child(3n+2){background:linear-gradient(140deg,#fff0cb,#fff)}
+.og-mart-categories button:nth-child(3n+3){background:linear-gradient(140deg,#e8f6df,#fff)}
+.og-mart-categories img,.og-mart-categories .product-placeholder{width:100%;height:68px;object-fit:contain;border-radius:9px}
+#root .shop-front.local-market .lm-browser{grid-template-columns:clamp(106px,16%,175px) minmax(0,1fr);gap:12px}
+#root .shop-front.local-market .lm-rail{scrollbar-width:none;gap:4px;background:#f9fbfa;border-radius:12px;padding:4px}
+#root .shop-front.local-market .lm-rail button{min-width:0;min-height:48px;background:transparent;font-size:12px;border-radius:9px}
+#root .shop-front.local-market .lm-rail button[aria-pressed=true]{background:var(--browse-soft);color:var(--browse-accent);box-shadow:inset 3px 0 var(--browse-accent)}
+#root .shop-front.local-market .lm-rail img{object-fit:contain;background:white}
+#root .shop-front.local-market[data-shelf=Kitchen] .lm-browser{display:block}
+#root .shop-front.local-market[data-shelf=Kitchen] .lm-rail{flex-direction:row;max-height:none;position:static;background:#fff9f3;margin-bottom:8px}
+#root .shop-front.local-market[data-shelf=Kitchen] .lm-rail button{flex:0 0 84px;flex-direction:column;text-align:center;gap:5px}
+#root .shop-front.local-market[data-shelf=Kitchen] .lm-rail img{border-radius:50%;width:50px;height:50px}
+#root .shop-front.local-market .lm-results .organigo-product-grid.listing-grid:not(.shelf-rail){grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))!important;gap:9px!important;align-items:stretch}
+#root .shop-front.local-market .um-section .market-row .shelf-rail{display:flex!important;gap:9px!important;scrollbar-width:none;scroll-snap-type:x proximity;overflow-x:auto;padding:2px 1px 5px}
+#root .shop-front.local-market .shelf-rail::-webkit-scrollbar,#root .shop-front.local-market .lm-rail::-webkit-scrollbar{display:none}
+#root .shop-front.local-market .market-row .shelf-rail>*{flex:0 0 calc((100% - 45px)/6)!important;min-width:136px!important;scroll-snap-align:start}
+#root .shop-front.local-market .um-section{padding:10px!important;margin:14px 0!important;background:linear-gradient(180deg,#edf7ee,#fff 70%)!important;border-radius:14px}
+#root .shop-front.local-market .um-section[data-dept=Kitchen]{background:linear-gradient(180deg,#fff0e1,#fff 70%)!important}
+#root .shop-front.local-market .um-section[data-dept=Mart]{background:linear-gradient(180deg,#eaf2ff,#fff 70%)!important}
+#root .shop-front.local-market .og-browse-card{box-sizing:border-box;min-width:0!important;padding:7px;border-radius:13px;background:#fff;border:1px solid #e1e9e3;box-shadow:0 2px 6px #122c1d08;animation:none}
+#root .shop-front.local-market .og-browse-card .product-image-box{width:100%;height:auto!important;aspect-ratio:1.16!important;min-height:0!important;padding:4px;background:var(--browse-soft);border-radius:9px}
+#root .shop-front.local-market .og-browse-card .product-image-box img{width:100%;height:100%;object-fit:contain;mix-blend-mode:normal}
+#root .shop-front.local-market .og-browse-card .product-details{padding:7px 1px 0;gap:4px;min-width:0}
+#root .shop-front.local-market .og-browse-card .product-category{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#61736a}
+#root .shop-front.local-market .og-browse-card .product-details h3{font-size:13px;line-height:1.3;min-height:2.6em!important;margin:0;overflow-wrap:anywhere}
+#root .shop-front.local-market .og-browse-card .product-unit{min-height:2.5em;line-height:1.3;font-size:11px;color:#526259}
+.og-card-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px;min-height:18px}
+#root .shop-front.local-market .og-browse-card .shop-stock,.og-options-count{font-size:10px;line-height:1.2;max-width:100%;font-weight:650;color:#486b55}
+#root .shop-front.local-market .og-browse-card .shop-stock[data-low=true]{color:#945012}
+.og-options-count{background:var(--browse-soft,#edf8ee);color:var(--browse-accent,#147844);padding:3px 5px;border-radius:5px}
+#root .customer-layout .shop-front.local-market .og-browse-card .product-details .product-bottom{display:flex;flex-wrap:wrap;gap:5px;padding-top:5px;align-items:center;justify-content:space-between}
+#root .customer-layout .shop-front.local-market .og-browse-card .product-bottom .product-price{min-width:0;flex:1 1 48px}
+#root .shop-front.local-market .og-browse-card .product-price strong{font-size:16px}
+#root .shop-front.local-market .og-browse-card .product-price del{font-size:10px;color:#768078;margin-left:4px}
+#root .customer-layout .shop-front.local-market .og-browse-card .product-bottom .product-add-button{width:auto;min-width:52px;min-height:36px;padding:5px 8px;background:var(--browse-soft);color:var(--browse-accent);border:1px solid var(--browse-accent);border-radius:8px;font-size:11px;font-weight:800;box-shadow:none}
+#root .customer-layout .shop-front.local-market .og-browse-card .product-bottom .product-add-button:disabled{background:#eee;color:#666;border-color:#ddd}
+#root .shop-front.local-market .og-browse-card .product-quantity-control{min-width:0;max-width:100%;flex:0 0 auto}
+#root .shop-front.local-market .og-browse-card .product-quantity-control button{width:27px;min-width:0;min-height:34px;padding:0}
+.og-pack-dialog{box-sizing:border-box;width:min(480px,94vw);max-height:88dvh;margin:auto;padding:16px;border:0;border-radius:20px;background:white;color:#17372a;overflow:auto;box-shadow:0 20px 64px #102b2550;overscroll-behavior:contain}
+.og-pack-dialog::backdrop{background:#10231db0}
+.og-pack-header{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.og-pack-header h2{font-size:20px;line-height:1.2;margin:0;overflow-wrap:anywhere}
+.og-pack-header p{font-size:12px;color:#68796e;margin:4px 0}
+.og-pack-photo{flex:0 0 72px;height:72px;border-radius:12px;overflow:hidden;background:#f4f8f4}
+.og-pack-photo img{width:100%;height:100%;object-fit:contain}
+.og-pack-close{margin-left:auto;align-self:start;flex:0 0 40px;height:40px;border:0;border-radius:50%;background:#f0f4f1;color:#18392b;display:grid;place-items:center;cursor:pointer}
+.og-pack-section{margin:14px 0}
+.og-pack-section h3{margin:0 0 8px;font-size:14px}
+.og-pack-groups{display:flex;gap:6px;flex-wrap:wrap}
+.og-pack-groups button,.og-pack-options button{border:1px solid #d8e4db;border-radius:10px;background:#fff;color:#254236;padding:10px;font:inherit;font-size:13px;cursor:pointer;min-height:40px}
+.og-pack-groups button[aria-pressed=true],.og-pack-options button[aria-pressed=true]{border-color:#16823b;background:#edf8ef;box-shadow:inset 0 0 0 1px #16823b}
+.og-pack-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.og-pack-options button{display:flex;text-align:left;align-items:center;justify-content:space-between;gap:5px;overflow-wrap:anywhere}
+.og-pack-options small,.og-pack-qty small{display:block;font-size:11px;color:#68796e;margin-top:3px}
+.og-pack-summary{border-top:1px solid #e1e9e3;padding-top:12px;display:grid;gap:8px;font-size:13px}
+.og-pack-qty,.og-pack-cost{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.og-pack-stepper{display:flex;align-items:center;gap:9px;background:#edf7ee;padding:2px;border-radius:8px}
+.og-pack-stepper button{width:40px;height:36px;background:white;border:0;border-radius:6px;color:#147844;font-size:20px;cursor:pointer}
+.og-pack-dialog button:disabled{opacity:.45;cursor:not-allowed}
+.og-pack-cost strong{font-size:19px}
+.og-pack-saving{color:#147844;font-weight:700}
+.og-pack-confirm{min-height:44px;border:0;border-radius:10px;color:white;background:#147844;font:inherit;font-weight:750;cursor:pointer}
+.og-pack-dialog button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.og-pack-dialog button:focus-visible,.og-mart-categories button:focus-visible{outline:3px solid #e88c21;outline-offset:2px}
+@media(max-width:1000px){#root .shop-front.local-market .market-row .shelf-rail>*{flex-basis:calc((100% - 36px)/5)!important}}
+@media(max-width:760px){
+  #root .shop-front.local-market .market-row .shelf-rail>*{flex-basis:calc((100% - 18px)/2.7)!important;min-width:0!important}
+  #root .shop-front.local-market .lm-results .organigo-product-grid.listing-grid:not(.shelf-rail){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+  #root .shop-front.local-market .lm-browser{display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px}
+  #root .shop-front.local-market .lm-rail{position:sticky;flex-direction:column;max-height:calc(100dvh - 150px);top:116px;padding:2px;margin:0;min-width:0}
+  #root .shop-front.local-market .lm-rail button{flex:0 0 auto;min-height:55px;font-size:10px;line-height:1.2;padding:4px 2px;gap:3px;overflow-wrap:anywhere}
+  #root .shop-front.local-market .lm-rail img{width:36px;height:36px}
+  #root .shop-front.local-market[data-shelf=Kitchen] .lm-rail{position:static;flex-direction:row;margin-bottom:8px;max-height:none}
+  #root .shop-front.local-market .og-browse-card{padding:5px;border-radius:10px}
+  #root .shop-front.local-market .og-browse-card .product-details h3{font-size:12px}
+  #root .shop-front.local-market .og-browse-card .product-price strong{font-size:14px}
+  .og-dept-intro{min-height:84px;margin:6px 0 9px}
+  .og-dept-intro>div{width:65%;padding:10px}
+  .og-dept-intro p{font-size:11px}
+  #root .local-market .lm-feast a{padding:9px;min-height:100px}
+  .og-mart-categories>div{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .og-mart-categories button{font-size:11px;padding:6px;overflow-wrap:anywhere}
+  .og-mart-categories img{height:56px}
+  #root .shop-front.local-market .um-section{padding:7px!important;margin:10px 0!important}
+  .og-pack-dialog{margin:auto auto 0;width:100%;max-width:100%;max-height:90dvh;border-radius:18px 18px 0 0;padding:14px 14px calc(14px + env(safe-area-inset-bottom))}
+}
+@media(max-width:360px){
+  #root .shop-front.local-market .lm-browser{grid-template-columns:55px minmax(0,1fr);gap:5px}
+  #root .customer-layout .shop-front.local-market .og-browse-card .product-bottom .product-add-button{min-height:34px;min-width:0;flex:1 0 100%}
+  #root .shop-front.local-market .og-browse-card .product-price del{margin-left:2px}
+  #root .shop-front.local-market .og-browse-card .product-quantity-control{flex:1 0 100%;justify-content:space-between}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  #root .shop-front.local-market .og-browse-card:hover{border-color:var(--browse-accent);box-shadow:0 3px 10px #263f2210}
+}
+@media(prefers-reduced-motion:reduce){.og-pack-dialog *,.og-browse-card *,.og-dept-intro *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.og-craving-title{font-size:17px;font-weight:750;margin:9px 0 6px;letter-spacing:-.02em}
+#root .shop-front.local-market[data-shelf=Kitchen] .og-discovery[data-food=true]{margin-block:10px 16px}

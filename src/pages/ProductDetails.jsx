@@ -1,8 +1,9 @@
 import FoodMark from "../components/FoodMark";
+import { normalizeProduct, productForPack } from "../utils/catalogPack.mjs";
 import { packQuote } from "../utils/packQuote.mjs";
 import { bindSelectedSeller } from "../utils/selectedSeller.mjs";
 import ShopIcon from "../components/ShopIcon";
-import { prepPhoto, photoChoices } from "../utils/prepPhotos.mjs";
+import { photoChoices } from "../utils/prepPhotos.mjs";
 import { packLabel } from "../utils/packLabel.mjs";
 import {useBrand} from "../branding/brand";
 import { formatPriceNumber as formatPrice } from "../utils/formatters.mjs";
@@ -29,39 +30,6 @@ const API_URL = `${API_BASE_URL}/api/products`;
 // NORMALIZE PRODUCT DATA
 // =====================================
 
-const normalizeProduct = (item) => {
-  if (!item) return null;
-
-  return {
-    ...item,
-
-    id: String(item._id || item.id || item.name),
-
-    name: item.name || "Fresh Product",
-
-    category: item.category || "Fresh Products",
-
-    image: item.image || item.images?.[0] || "",
-
-    images: [...new Set([
-      item.image,
-      ...(Array.isArray(item.images) ? item.images : [])
-    ].filter(value => typeof value === "string" && value))]
-      .slice(0, 4),
-
-    quantity: item.unit || item.quantity || "1 Unit",
-
-    price: Number(item.price ?? 0),
-
-    oldPrice: Number(
-      item.originalPrice ?? item.oldPrice ?? 0
-    ),
-
-    stock: Number(item.stock ?? 0),
-
-    description: item.description || "",
-  };
-};
 
 // =====================================
 // FORMAT PRICE
@@ -121,7 +89,7 @@ function ProductDetails() {
   const [choice, setChoice] = useState(location.state?.packId || "");
   const photos = photoChoices(listing);
   const pack=listing?.packs?.find(p=>p.id===choice) || listing?.packs?.[0];
-  const product=useMemo(()=>pack ? normalizeProduct({...listing,...pack,image:prepPhoto(listing,pack),_id:pack.id,productId:pack.id,requestedStoreId:listing.requestedStoreId,originalPrice:0}) : listing,[listing,pack]);
+  const product=useMemo(()=>productForPack(listing,pack),[listing,pack]);
 
   const [allProducts, setAllProducts] = useState([]);
 

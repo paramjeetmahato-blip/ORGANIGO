@@ -5,7 +5,8 @@ import "../styles/customer/ShopPolish.css";
 import MarketplaceSections, {Discovery} from "../components/MarketplaceSections";
 import FoodMark from "../components/FoodMark";
 import { bindSelectedSeller } from "../utils/selectedSeller.mjs";
-import { photoChoices } from "../utils/prepPhotos.mjs";
+import { catalogPacks, productForPack, addRoom } from "../utils/catalogPack.mjs";
+import ProductPackDialog from "../components/ProductPackDialog";
 import { packLabel } from "../utils/packLabel.mjs";
 import { browseOnly, catalogHeaders } from "../utils/deliveryZones";
 import { readLocation } from "../utils/customerLocation";
@@ -47,6 +48,7 @@ import "../styles/customer/PartnerStoresV12.css";
 
 import "../styles/customer/MarketplaceV148.css";
 import "../styles/customer/LocalMarket.css";
+import "../styles/customer/MarketplaceBrowseV2.css";
 
 const API_URL = `${API_BASE_URL}/api`;
 
@@ -500,7 +502,7 @@ function DepartmentWindows(){
 
 function Home() {
   const [discovery,setDiscovery]=useState(null);
-  const [photoIds, setPhotoIds] = useState({});
+  const [packPicker,setPackPicker] = useState(null);
   const brand = useBrand();
   const navigate = useNavigate();
   const location = useLocation();
@@ -1025,8 +1027,12 @@ function Home() {
     });
 
     if (sort === "new") return matches.sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
-    if (sort === "low") return matches.sort((a, b) => a.price - b.price);
-    if (sort === "high") return matches.sort((a, b) => b.price - a.price);
+    const displayPrice = product => {
+      const packs = catalogPacks(product,filterState);
+      return Number((packs.find(pack=>Number(pack.stock)>0)||packs[0])?.price ?? product.price);
+    };
+    if (sort === "low") return matches.sort((a, b) => displayPrice(a) - displayPrice(b));
+    if (sort === "high") return matches.sort((a, b) => displayPrice(b) - displayPrice(a));
     if (sort === "discount") return matches.sort((a, b) => getDiscount(b) - getDiscount(a));
     return matches;
   }, [availableProducts, selectedCategory, effectiveSubcategory, searchQuery, sort, seller,filterState]);
@@ -1131,6 +1137,8 @@ function Home() {
 
   const addFromCard = (button, product) => {
     const controls = button.closest(".product-bottom");
+    if (storefront && browseOnly()) { chooseLocation(); return; }
+    if (!addRoom(product,cartQuantities.get(cartIdentity(product)) || 0)) return;
     if (
       (product.requestedStoreId || null) !==
       (requestedStore || null)
@@ -1150,143 +1158,63 @@ function Home() {
 
   const feastPreview = overview && scoped?.name === "Kitchen" && !seller && !directoryView && !keys.some(k=>filterState[k]);
   const renderProductCard = (listing) => {
-    const options = photoChoices(listing).filter(pack=>matchesShop({...listing,packs:[pack]},filterState));
-    const matchingPack = (filterState.pack || filterState.prep || filterState.offer || filterState.max) && listing.packs?.find(pack=>matchesShop({...listing,packs:[pack]},filterState));
-    const selected = options.find(option => option.id === photoIds[listing.id]) || matchingPack || options[0];
-    const product = selected ? {...listing, image:selected.image, quantity:selected.unit, price:selected.price, oldPrice:selected.originalPrice || selected.oldPrice || 0} : listing;
-    const select = id => setPhotoIds(prev => ({...prev,[listing.id]:id}));
-    const detailState = {product:listing, packId:selected?.id};
+    const options = catalogPacks(listing,filterState);
+    const selected = options.find(p=>Number(p.stock)>0) || options[0];
+    const product = productForPack(listing,selected);
+    const detailState = {product:listing,packId:selected?.id};
     const lineIdentity = cartIdentity(product);
     const quantity = cartQuantities.get(lineIdentity) || 0;
     const discount = getDiscount(product);
-    const stock = Number(product.stock);
-
-    return (
-      <article
-        ref={storefront ? revealCard : undefined}
-        className="organigo-product-card product-card-v8"
-        key={product.id}
-      >
-        <Link
-          className="product-image-box"
-          onTouchStart={event=>{
-            event.currentTarget.dataset.x = event.touches[0].clientX;
-            event.currentTarget.dataset.y = event.touches[0].clientY;
-          }}
-          onTouchEnd={event=>{
-            const el = event.currentTarget;
-            const dx = event.changedTouches[0].clientX - Number(el.dataset.x);
-            const dy = event.changedTouches[0].clientY - Number(el.dataset.y);
-            if (options.length > 1 && Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)) {
-              el.dataset.swipe = Date.now();
-              select(options[(options.indexOf(selected)+(dx<0?1:-1)+options.length)%options.length].id);
-            }
-          }}
-          onClick={event=>{if(Date.now()-Number(event.currentTarget.dataset.swipe)<350)event.preventDefault()}}
-          to={`/product/${product.id}${requestedStore ? "?seller="+encodeURIComponent(requestedStore) : ""}`}
-          state={detailState}
-          aria-label={`View ${product.name}`}
-        >
-          <SafeImage
-            src={product.image}
-            extras={product.images}
-            alt={product.name}
-          />
-
-          {discount > 0 && (
-            <span className="fresh-tag">
-              {discount}% OFF
-            </span>
-          )}
-        </Link>
-
-        <div className="product-details">
-          {options.length>1 && <div className="prep-strip" style={{display:"flex",gap:4,overflowX:"auto",maxWidth:"100%",paddingBlock:3}}>
-            {options.map(option=><button type="button" key={option.id}
-              style={{flex:"0 0 36px",height:36,padding:2,borderRadius:9,background:"white",border:option===selected?"2px solid #16823b":"1px solid #dde6df"}}
-              aria-label={option.unit} title={option.unit} aria-pressed={option===selected}
-              onClick={()=>select(option.id)}><img loading="lazy" src={option.image} alt="" style={{width:"100%",height:"100%",objectFit:"contain"}}/></button>)}
-          </div>}
-          <span className="product-category">
-            {product.category}
-          </span>
-
-          <h3>
-            <Link
-              to={`/product/${product.id}${requestedStore ? "?seller="+encodeURIComponent(requestedStore) : ""}`}
-              state={detailState}
-            >
-              <FoodMark type={product.foodType}/>{product.name}
-            </Link>
-          </h3>
-
-          {/* MARKETPLACE_PRODUCT_V8 */}
-          {storefront && <span className="shop-stock" data-low={stock<=3}>{stock===0?"Sold out":stock <= 3 ? `Only ${stock} left` : "In stock"}</span>}
-          <p className="product-unit" style={product.quantity?.includes?.(" | ") ? {whiteSpace:"normal",height:"auto",display:"block",lineHeight:1.45} : undefined}>
-            {packLabel(product.quantity)}
-            {selected?.cuttingPaise > 0 && <small className="cut-note">
-              Includes &#8377;{selected.cuttingPaise / 100} {selected.unit.startsWith("Peeled") ? "peeling" : "cutting"}
-            </small>}
-            {product.storeName && (product.isPartner || !storefront) && <small className="seller-label">{product.storeName}</small>}
-          </p>
-
-          <div className="product-bottom">
-            <div className="product-price">
-              <strong>₹{product.price}</strong>
-
-              {discount > 0 && (
-                <span className="shop-price-note">
-                  <del>₹{product.oldPrice}</del>
-                  {storefront && (
-                    <span className="shop-saving">Save ₹{Number((product.oldPrice - product.price).toFixed(2))}</span>
-                  )}
-                </span>
-              )}
-            </div>
-
-            {stock===0?<button disabled className="product-add-button">Sold out</button>:product.packs?.length ? (
-              <Link className="product-add-button pack-link" to={`/product/${product.id}${requestedStore ? "?seller="+encodeURIComponent(requestedStore) : ""}`} state={detailState}>
-                {product.packs.length} options
-              </Link>
-            ) : quantity === 0 ? (
-              <button
-                type="button"
-                className="product-add-button"
-                onClick={event => addFromCard(event.currentTarget, product)}
-                aria-label={`Add ${product.name} to cart`}
-              >
-                Add <span aria-hidden="true">+</span>
-              </button>
-            ) : (
-              <div className="product-quantity-control">
-                <button
-                  type="button"
-                  aria-label={`Remove one ${product.name}`}
-                  onClick={() =>
-                    decreaseQuantity(lineIdentity)
-                  }
-                >
-                  −
-                </button>
-
-                <span key={quantity}>{quantity}</span>
-
-                <button
-                  type="button"
-                  disabled={quantity >= stock}
-                  aria-label={`Add one ${product.name}`}
-                  onClick={() =>
-                    increaseQuantity(lineIdentity)
-                  }
-                >
-                  +
-                </button>
-              </div>
-            )}
-          </div>
+    const stock = listing.packs?.length && !selected ? 0 : Number(product.stock);
+    const multiple = (listing.packs?.length || 0)>1;
+    const path = "/product/"+listing.id+(requestedStore?"?seller="+encodeURIComponent(requestedStore):"");
+    return <article ref={storefront ? revealCard : undefined}
+      className="organigo-product-card product-card-v8 og-browse-card" data-product-dept={listing.shelf} key={listing.id}>
+      <Link className="product-image-box" to={path} state={detailState} aria-label={`View ${product.name}`}>
+        <SafeImage src={product.image} extras={product.images} alt={product.name}/>
+        {discount>0&&<span className="fresh-tag">{discount}% OFF</span>}
+      </Link>
+      <div className="product-details">
+        <span className="product-category">{listing.isPartner && listing.storeName ? listing.storeName : listing.category}</span>
+        <h3><Link to={path} state={detailState}><FoodMark type={product.foodType}/>{product.name}</Link></h3>
+        <p className="product-unit">{packLabel(product.quantity)}
+          {selected?.cuttingPaise>0&&<small className="cut-note">Includes ₹{selected.cuttingPaise/100} prep</small>}
+        </p>
+        <div className="og-card-meta">
+          {multiple&&<span className="og-options-count">{options.length} {options.length===1?"option":"options"}</span>}
+          {storefront&&<span className="shop-stock" data-low={stock<=3}>{stock<=0?"Sold out":stock<=3?`Only ${stock} left`:"In stock"}</span>}
         </div>
-      </article>
-    );
+        <div className="product-bottom">
+          <div className="product-price"><strong>₹{product.price}</strong>{discount>0&&<del>₹{product.oldPrice}</del>}</div>
+          {stock<=0?<button type="button" disabled className="product-add-button">Sold out</button>:
+          multiple?<button type="button" className="product-add-button" aria-label={`Choose options for ${product.name}`} onClick={()=>{
+            if(browseOnly()){chooseLocation();return;}
+            setPackPicker({id:listing.id,key:location.key,store:requestedStore,scope:deliveryScope});
+          }}>ADD <span aria-hidden="true">+</span></button>:
+          quantity===0?<button type="button" className="product-add-button" onClick={event=>addFromCard(event.currentTarget,product)} aria-label={`Add ${product.name} to cart`}>ADD <span aria-hidden="true">+</span></button>:
+          <div className="product-quantity-control">
+            <button type="button" aria-label={`Remove one ${product.name}`} onClick={()=>decreaseQuantity(lineIdentity)}>−</button>
+            <span>{quantity}</span>
+            <button type="button" disabled={!addRoom(product,quantity)} aria-label={`Add one ${product.name}`} onClick={()=>{if(browseOnly())chooseLocation();else if(addRoom(product,quantity))increaseQuantity(lineIdentity);}}>+</button>
+          </div>}
+        </div>
+      </div>
+    </article>;
+  };
+  const packListing = packPicker && packPicker.key===location.key && packPicker.store===requestedStore && packPicker.scope===deliveryScope
+    ? published.find(p=>p.id===packPicker.id && (p.requestedStoreId||null)===(requestedStore||null)) : null;
+  const pickerPacks = packListing ? catalogPacks(packListing,filterState) : [];
+  useEffect(()=>{
+    if(packPicker && (!packListing || pickerPacks.length===0)) setPackPicker(null);
+  },[packPicker,packListing,pickerPacks.length]);
+  const addSelectedPack = (id,count)=>{
+    if(browseOnly()){setPackPicker(null);chooseLocation();return;}
+    const pack=pickerPacks.find(p=>p.id===id);
+    if(!pack||!Number.isInteger(count)||count<1)return;
+    const product=productForPack(packListing,pack);
+    if(count>addRoom(product,cartQuantities.get(cartIdentity(product))||0))return;
+    addToCart(product,count);
+    setPackPicker(null);
   };
 
   /* =========================================
@@ -1394,6 +1322,7 @@ function Home() {
     if(name&&!groups.has(name))groups.set(name,p);
   }
 
+  const showRail = scoped && !searchQuery.trim() && groups.size>0 && !(mode==="Mart" && overview);
   const deal = filteredProducts.reduce((best, item) => {
     if (!item.isOnOffer || item.packs?.length || getDiscount(item) <= 0) return best;
     return !best || getDiscount(item) > getDiscount(best) ? item : best;
@@ -1516,12 +1445,16 @@ function Home() {
         </nav>}
         {scoped&&!seller&&mode==="Kitchen"&&<nav className={directoryView?"lm-tabs":"lm-feast"} aria-label="Feast destinations">
           {directoryView&&<Link to="/kitchen">Explore</Link>}
-          {[["own","ORGANIGO Meals","card-tiffin.jpg","View meals"],["restaurants","Restaurants","card-fastfood.jpg","Find nearby"]].map(([id,name,image,action])=>
+          {[["own","ORGANIGO Meals","card-tiffin-preview.jpg","View meals"],["restaurants","Restaurants","feast-market.webp","Find nearby"]].map(([id,name,image,action])=>
            <Link key={id} to={"/kitchen?view="+id} aria-current={view===id?"page":undefined}>
-             {!directoryView&&<img alt="" src={"/categories/"+image}/>}<strong>{name}</strong>{!directoryView&&<span>{action} &rarr;</span>}
+             {!directoryView&&<img alt="" src={"/categories/"+image} width="1260" height="420" loading="lazy"/>}<strong>{name}</strong>{!directoryView&&<span>{action} &rarr;</span>}
            </Link>)}
         </nav>}
 
+        {scoped && overview && !seller && !directoryView && mode!=="Kitchen" && <section className="og-dept-intro" data-dept={mode}>
+          <img src={mode==="Fresh"?"/categories/harvest-market.webp":"/categories/mart-market.webp"} width="1260" height="420" alt="" loading="lazy"/>
+          <div><h1>{mode==="Fresh"?"Fresh from Harvest":"Everyday essentials"}</h1><p>{mode==="Fresh"?"Whole, cut & ready to cook.":"Shop groceries & household needs."}</p></div>
+        </section>}
         {(scoped||seller)&&(!directoryView||view==="own")&&<ShopFilters sortControl={sortControl} rows={catalog} params={params} update={updateShop} mode={mode}/>}
         {directoryView ? <div className="og-market">
           {loading || !discovery ? <p role="status">Loading nearby options...</p> : error || discovery.error ?
@@ -1770,10 +1703,14 @@ function Home() {
             </div>
           </section>
         )}
-        <div className={scoped&&!searchQuery.trim()&&groups.size?"lm-browser":""}>
-        {scoped&&!searchQuery.trim()&&groups.size>0&&<nav className="lm-rail" aria-label="Categories">
+        {scoped && mode==="Mart" && overview && groups.size>0 && <section className="og-mart-categories"><h2>Shop by category</h2><div>
+          {[...groups].map(([name,p])=><button type="button" key={name} onClick={()=>selectCategory(p.category,name===p.category?"":"group-"+name)}><SafeImage src={p.image||CATEGORY_IMAGES[name]} extras={p.images} alt="" preset="thumbnail"/><span>{name}</span></button>)}
+        </div></section>}
+        <div className={showRail?"lm-browser":""}>
+        {showRail&&mode==="Kitchen"&&<h2 className="og-craving-title">What are you craving?</h2>}
+        {showRail&&<nav className="lm-rail" aria-label="Categories">
           <button aria-pressed={overview} onClick={()=>changeBrowse("Grocery","All","")}><Icon name="image" size={23}/>All</button>
-          {[...groups].map(([name,p])=><button key={name} aria-pressed={selectedCategory===p.category&&(name===p.category||effectiveSubcategory==="group-"+name)} onClick={()=>selectCategory(p.category,name===p.category?"":"group-"+name)}>
+          {[...groups].map(([name,p])=><button key={name} aria-pressed={selectedCategory===p.category&&(name===p.category?!effectiveSubcategory:effectiveSubcategory==="group-"+name)} onClick={()=>selectCategory(p.category,name===p.category?"":"group-"+name)}>
             <SafeImage src={p.image||CATEGORY_IMAGES[name]} extras={p.images} alt="" preset="thumbnail"/>{name}
           </button>)}
         </nav>}
@@ -1797,15 +1734,12 @@ function Home() {
           id="shop-products"
           className="organigo-shopping-area"
         >
-          {overview && !feastPreview && !loading && !error && filteredProducts.length>0 &&
+          {storefront && !feastPreview && !loading && !error && filteredProducts.length>0 &&
             <div className="shop-list-controls">
               <div><h2>{mode === "Kitchen" ? "Feast menu" : mode === "Fresh" ? "Harvest picks" : "Mart picks"}</h2>
                 <small aria-live="polite">{filteredProducts.length} {filterState.stock==="out"?"sold out":"in stock"}</small></div>
               <div className="shelf-tools">
-                <button type="button" onClick={() => {
-                  document.querySelector(".lm-guide")?.setAttribute("open","");jumpToShelf("catalog-prices");
-                  document.getElementById("catalog-prices")?.focus({preventScroll:true});
-                }}>Price list &darr;</button>
+                {(scoped||seller)&&<button type="button" onClick={()=>window.dispatchEvent(new Event("organigoFilters"))}>Filters{keys.filter(k=>filterState[k]).length>0?" ("+keys.filter(k=>filterState[k]).length+")":""}</button>}
                   <label className="sort-choice">
                     <span aria-hidden="true">{{new:"Newest",low:"Price ↑",high:"Price ↓",discount:"Deals"}[sort] || "Sort"}</span>
                     <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5"/></svg>
@@ -2012,6 +1946,7 @@ function Home() {
         </>}
       </main>
 
+      {packListing && pickerPacks.length>0 && <ProductPackDialog key={packListing.id} listing={packListing} packs={pickerPacks} cartQuantities={cartQuantities} onClose={()=>setPackPicker(null)} onAdd={addSelectedPack} Photo={SafeImage}/>}
       <Footer />
     </>
   );
