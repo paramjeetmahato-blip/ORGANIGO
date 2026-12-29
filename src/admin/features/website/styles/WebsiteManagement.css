@@ -699,3 +699,12 @@
 .website-cms .wc-sidebar input[type=search] {margin:10px 0}
 @media(min-width:960px){.website-cms .wc-sidebar{position:sticky;top:84px;max-height:calc(100dvh - 102px);overflow:auto;align-self:start}}
 @media(max-width:650px){.website-cms .wc-actions small{display:none}.website-cms .wc-actions button{min-height:40px}.website-cms .wc-writing select{width:100%}}
+.wc-landing-settings{display:grid;gap:8px;margin-bottom:14px}
+.wc-landing-settings details{border:1px solid var(--wc-border,#d9e5dc);border-radius:10px;padding:12px}
+.wc-landing-settings summary{font-weight:750;color:#164d31;cursor:pointer;padding:5px}
+.wc-setting-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));align-items:center;gap:10px;margin:10px 0}
+.wc-setting-grid input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:#146b39}
+.wc-group-setting{border-bottom:1px solid #e3ece3;padding-bottom:8px}
+.wc-landing-frame-wrap{max-width:100%;overflow:auto;border:1px solid #d7e5d9;border-radius:8px;background:#eef3ee}
+.wc-landing-frame-wrap iframe{display:block;border:0;max-width:none;background:white}
+.wc-landing-frame-wrap small{display:block;padding:8px}

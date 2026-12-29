@@ -1,5 +1,6 @@
 // Existing customer copy. A published revision always takes precedence.
 const pages = {
+  landing: require("./landingDefaults.json"),
   overview: {
     title: "About ORGANIGO",
     sections: [
@@ -363,6 +364,7 @@ function publicPage(slug, record) {
   const page = published || pages[slug];
   return {
     slug, title: page.title,
+    ...(slug === "landing" ? {landingSettings: require("../utils/landingSettings").validateLandingSettings(page.landingSettings)} : {}),
     sections: page.sections.filter(section => section.enabled !== false),
     version: published ? record.version : 0,
     publishedAt: published ? record.publishedAt : null

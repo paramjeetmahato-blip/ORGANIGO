@@ -1,6 +1,7 @@
-export function showLanding(location, seen, authenticated) {
-  return !seen && !authenticated && location.pathname === "/" &&
-    [...new URLSearchParams(location.search).keys()].every(key => /^(utm_[a-z0-9_]+|srsltid|gclid|gclsrc|fbclid|wbraid|gbraid)$/i.test(key)) && !location.hash && !location.state && location.key === "default";
+export function showLanding(location) {
+  return location.pathname === "/" &&
+    [...new URLSearchParams(location.search).keys()].every(key => /^(utm_[a-z0-9_]+|srsltid|gclid|gclsrc|fbclid|wbraid|gbraid)$/i.test(key)) &&
+    (!location.hash || ["#departments","#hygiene","#journey","#opportunities"].includes(location.hash)) && !location.state;
 }
 
 export const modes = [

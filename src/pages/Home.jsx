@@ -417,7 +417,7 @@ const marketplaceImages = {
 
 const shelfTitles = {
   Fresh: "Fruit & vegetables",
-  Kitchen: "From our kitchen",
+  Kitchen: "ORGANIGO Meals",
   Mart: "Groceries & essentials"
 };
 
@@ -1161,6 +1161,7 @@ function Home() {
     });
   };
 
+  const feastLimit = params.has("limit") ? limit : 6;
   const feastPreview = overview && scoped?.name === "Kitchen" && !seller && !directoryView && !keys.some(k=>filterState[k]);
   const renderProductCard = (listing) => {
     const options = catalogPacks(listing,filterState);
@@ -1447,7 +1448,7 @@ function Home() {
           <Link to="/mart" aria-current={!directoryView?"page":undefined}>Products</Link>
           <Link to="/mart?view=stores" aria-current={directoryView?"page":undefined}>Local stores</Link>
         </nav>}
-        {scoped&&!seller&&mode==="Kitchen"&&<nav className={directoryView?"lm-tabs":"lm-feast"} aria-label="Feast destinations">
+        {scoped&&!seller&&mode==="Kitchen"&&(!feastPreview||loading||error)&&<nav className={directoryView?"lm-tabs":"lm-feast"} aria-label="Feast destinations">
           {directoryView&&<Link to="/kitchen">Explore</Link>}
           {[["own","ORGANIGO Meals","card-tiffin-preview.jpg","View meals"],["restaurants","Restaurants","feast-market.webp","Find nearby"]].map(([id,name,image,action])=>
            <Link key={id} to={"/kitchen?view="+id} aria-current={view===id?"page":undefined}>
@@ -1835,7 +1836,26 @@ function Home() {
                 {storefront && searchQuery.trim() && filteredProducts.length > 0 && sortControl}
               </div>}
 
-              {feastPreview ? (filteredProducts.some(p=>!p.isPartner) ? <section className="um-section"><ProductShelf name="From ORGANIGO Meals" seeAll={<Link to="/kitchen?view=own">Full menu →</Link>}>{filteredProducts.filter(p=>!p.isPartner).slice(0,6).map(renderProductCard)}</ProductShelf></section> : <p className="lm-empty" role="status">{hasArea ? "No meals available here yet." : "Select your address to see available meals."}</p>) : filteredProducts.length > 0 ? (
+              {feastPreview ? <section className="og-feast-feature" aria-label="Explore Feast">
+                <div className="og-feast-feature-own">
+                  <img src="/categories/meals-preview.jpg" width="960" height="640" alt="Illustrative Indian meal selection" loading="lazy" decoding="async"/>
+                  <div><h2>ORGANIGO Meals</h2><p>School tiffin, office lunch &amp; home meals.</p>
+                    <div className="og-feast-feature-links">
+                      <Link to="/kitchen?view=own&meal=SCHOOL_TIFFIN">School Tiffin</Link>
+                      <Link to="/kitchen?view=own&meal=OFFICE_LUNCH">Office Lunch</Link>
+                      <Link to="/kitchen?view=own&meal=MEALS">Home Meals</Link>
+                    </div>
+                    <Link className="og-feast-menu-link" to="/kitchen?view=own">Explore menu →</Link>
+                  </div>
+                </div>
+                <div className="og-feast-feature-menu">
+                  <div className="og-feast-feature-heading"><h2>Available meals</h2><Link to="/kitchen?view=restaurants">Explore restaurants →</Link></div>
+                  {filteredProducts.length ? <div className="organigo-product-grid um-products listing-grid og-feast-feature-products">
+                    {filteredProducts.slice(0,feastLimit).map(renderProductCard)}
+                    {filteredProducts.length>feastLimit&&<button className="shop-more" type="button" onClick={()=>updateShop({limit:String(Math.max(24,feastLimit+12))})}>Browse more meals</button>}
+                  </div>:<p className="lm-empty" role="status">{hasArea?"No meals available here yet.":"Select your address to see available meals."}</p>}
+                </div>
+              </section> : filteredProducts.length > 0 ? (
 
                 <div className={storefront ? "organigo-product-grid um-products listing-grid" : "organigo-product-grid"} data-size={filteredProducts.length}>
                   {filteredProducts.slice(0,limit).map(renderProductCard)}
@@ -1951,7 +1971,7 @@ function Home() {
       </main>
 
       {packListing && pickerPacks.length>0 && <ProductPackDialog key={packListing.id} listing={packListing} packs={pickerPacks} cartQuantities={cartQuantities} onClose={()=>setPackPicker(null)} onAdd={addSelectedPack} Photo={SafeImage}/>}
-      <Footer showGrow={unified}/>
+      <Footer/>
     </>
   );
 }

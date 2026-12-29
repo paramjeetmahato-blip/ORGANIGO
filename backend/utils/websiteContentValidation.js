@@ -3,8 +3,10 @@ const allowedSlugs = Object.freeze([
   "careers", "partner", "terms", "privacy",
   "refund", "help", "faqs", "order-support",
   "delivery", "open-source", "licenses",
-  "contact", "footer"
+  "contact", "footer", "landing"
 ]);
+
+const landingSlots = new Set(require("../config/landingDefaults.json").sections.map(section => section.slot));
 
 function invalid(message) {
   const error = new Error(message);
@@ -93,14 +95,21 @@ function validateContent(slug, payload) {
     invalid("Invalid sections.");
   }
 
+  const usedSlots = new Set();
   const result = {
     title: text(payload.title, 160, "title"),
+    ...(slug === "landing" ? {landingSettings: require("./landingSettings").validateLandingSettings(payload.landingSettings)} : {}),
     sections: payload.sections.map(section => {
       if (!section || typeof section !== "object" || Array.isArray(section)) {
         invalid("Invalid section.");
       }
 
+      if (slug === "landing" && (!landingSlots.has(section.slot) || usedSlots.has(section.slot))) {
+        invalid("Invalid or duplicate landing section.");
+      }
+      if (slug === "landing") usedSlots.add(section.slot);
       return {
+        ...(slug === "landing" ? {slot:section.slot, ctaLabel:optionalText(section.ctaLabel,40,"CTA label"), ...(section.slot==="hero"?{mobileImage:media(section.mobileImage,"mobile image"),mobilePosition:choice(section.mobilePosition,["center","top","bottom","left","right"],"center","mobile image position")}:{})} : {}),
         heading: text(section.heading, 160, "heading"),
         text: text(section.text, 12000, "section text"),
         image: media(section.image, "image"),

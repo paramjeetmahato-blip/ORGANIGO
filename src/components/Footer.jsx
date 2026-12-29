@@ -1,4 +1,4 @@
-import {useEffect,useState} from "react";
+import {useEffect,useId,useState} from "react";
 import useWebsiteContent from "../hooks/useWebsiteContent";
 import PublishedWebsiteContent from "./website/PublishedWebsiteContent";
 import BrandContacts from "../branding/BrandContacts";
@@ -8,6 +8,7 @@ import {fetchPublicMetadata} from "../services/productApi";
 import {modes} from "../utils/entry.mjs";
 import {shelfFor,serviceFor} from "../utils/storeCatalog";
 import Grow from "./Grow";
+import ShopIcon from "./ShopIcon";
 import "../styles/customer/Footer.css";
 
 // Structural navigation; the existing CMS remains the source of page titles and published copy.
@@ -19,13 +20,38 @@ const groups=[
   ["Help & support",[["Help Centre","/about/help","help"],["Contact us","/about/contact","contact"],["FAQs","/about/faqs","faqs"],["Order support","/about/order-support","order-support"]]],
   ["Legal & policies",[["Delivery information","/about/delivery","delivery"],["Refund & cancellation","/about/refund","refund"],["Terms of service","/about/terms","terms"],["Privacy policy","/about/privacy","privacy"],["Open source licences","/about/open-source","open-source"]]]
 ];
-function Arrow({up=false}){
-  return <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{up?<path d="M12 19V5m-6 6 6-6 6 6"/>:<path d="m9 6 6 6-6 6"/>}</svg>;
+const groupIcons=["explore","company","support","legal"];
+
+// One panel for both breakpoints; collapsed links are inert during the animation.
+function DirectoryAccordion({title,icon,staticOpen=false,open,onToggle,children,className=""}){
+  const panelId=useId();
+  const expanded=staticOpen||open;
+  const label=<><span className="directory-icon"><ShopIcon name={icon}/></span><span>{title}</span></>;
+  return <section className={"directory-accordion "+className} data-expanded={expanded}>
+    <h2 className="directory-heading">
+      {staticOpen?<span className="directory-heading-label">{label}</span>:
+        <button type="button" className="directory-toggle" aria-expanded={expanded} aria-controls={panelId} onClick={onToggle}>
+          {label}<span className="directory-chevron"><ShopIcon name="chevronDown"/></span>
+        </button>}
+    </h2>
+    <div id={panelId} className="directory-panel" inert={!expanded}>
+      <div className="directory-panel-clip"><div className="directory-panel-content">{children}</div></div>
+    </div>
+  </section>;
 }
+
+function DirectoryGroup({desktop,title,icon,links,content}){
+  const [open,setOpen]=useState(false);
+  return <DirectoryAccordion title={title} icon={icon} staticOpen={desktop} open={open} onToggle={()=>setOpen(v=>!v)} className="directory-group">
+    {links.map(([label,path,slug])=><Link key={path} to={path} onClick={path.includes("#")?undefined:topOfPage}>{slug?content?.titles?.[slug]||label:label}</Link>)}
+  </DirectoryAccordion>;
+}
+
 function topOfPage(){
-  window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+  window.scrollTo({top:0,behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth",left:0});
 }
 function BrowseCategories({desktop}){
+  const [open,setOpen]=useState(false);
   const [opened,setOpened]=useState(false);
   const [attempt,setAttempt]=useState(0);
   const [result,setResult]=useState({loading:true,categories:[],error:false});
@@ -38,8 +64,7 @@ function BrowseCategories({desktop}){
     }).catch(()=>{if(current)setResult({loading:false,error:true,categories:[]});});
     return ()=>{current=false;};
   },[opened,attempt]);
-  return <details className="directory-cats" onToggle={e=>{if(e.currentTarget.open)setOpened(true);}}>
-    <summary>Browse categories<Arrow/></summary>
+  return <DirectoryAccordion title="Browse categories" icon="categories" open={open} onToggle={()=>{setOpen(v=>!v);setOpened(true);}} className="directory-cats">
     {result.loading?<p role="status">Loading categories…</p>:result.error?<p role="alert">Categories unavailable. <button type="button" onClick={()=>{setResult({loading:true,categories:[],error:false});setAttempt(a=>a+1);}}>Retry</button></p>:
       <div className="directory-category-grid">{modes.map(m=>{
         const rows=result.categories.filter(c=>shelfFor(c.name,c.department)===m.name&&(!c.homepage||c.homepage==="Both"||c.homepage===(desktop?"Desktop":"Mobile")));
@@ -48,7 +73,7 @@ function BrowseCategories({desktop}){
           return <Link key={c._id} to={m.to+"?"+params} onClick={topOfPage}>{c.name}</Link>;
         })}</section>:null;
       })}{!result.categories.length&&<p>No categories available right now.</p>}</div>}
-  </details>;
+  </DirectoryAccordion>;
 }
 export default function Footer({landing=false,showGrow=false}){
   const brand=useBrand();
@@ -60,6 +85,17 @@ export default function Footer({landing=false,showGrow=false}){
     media.addEventListener("change",change);
     return ()=>media.removeEventListener("change",change);
   },[]);
+  // Group authored service-area copy with live service cities instead of
+  // displaying a second service-area heading. Other published CMS content stays intact.
+  const isServiceSection=section=>/^(?:service areas?|delivery areas?|cities we serve)$/i.test(section.heading?.trim()||"");
+  const serviceSections=content?.sections?.filter(isServiceSection)||[];
+  const otherContent=content?{...content,sections:(content.sections||[]).filter(section=>!isServiceSection(section))}:null;
+  const cities=Array.isArray(content?.serviceCities)?[...new Set(content.serviceCities)]:null;
+  const cityText=cities?.join(" · ");
+  const normalized=value=>String(value||"").trim().toLowerCase().replace(/\s+/g," ");
+  const serviceCopy=serviceSections.filter(section=>!(
+    cityText && !section.image && !section.video && normalized(section.text)===normalized(cityText)
+  ));
   return <>
     {showGrow&&<Grow landing={landing} cards={content?.growCards}/>}
     <footer className="store-directory">
@@ -67,22 +103,20 @@ export default function Footer({landing=false,showGrow=false}){
         <div className="directory-intro">
           <Link className="directory-logo" to="/shop" onClick={topOfPage}><img src={brand.logo} width={300} height={100} loading="lazy" decoding="async" alt={brand.name}/></Link>
           {brand.tagline&&<strong>{brand.tagline}</strong>}
-          <button type="button" onClick={topOfPage} aria-label="Back to top"><Arrow up/> <span>Back to top</span></button>
+          <button type="button" onClick={topOfPage} aria-label="Back to top"><ShopIcon name="up"/> <span>Back to top</span></button>
         </div>
         <nav className="directory-grid" aria-label="Site directory">
-          {groups.map(([title,links])=><details key={title} open={desktop||undefined} className="directory-group">
-            <summary>{title}<Arrow/></summary>
-            <div>{links.map(([label,path,slug])=><Link key={path} to={path} onClick={path.includes("#")?undefined:topOfPage}>{slug?content?.titles?.[slug]||label:label}</Link>)}</div>
-          </details>)}
+          {groups.map(([title,links],index)=><DirectoryGroup key={title} desktop={desktop} title={title} icon={groupIcons[index]} links={links} content={content}/>)}
         </nav>
         <BrowseCategories desktop={desktop}/>
         <div className="directory-service">
-          <strong>Service areas</strong>
-          {loading?<span role="status">Checking availability…</span>:Array.isArray(content?.serviceCities)?content.serviceCities.length?<span>{content.serviceCities.join(" · ")}</span>:<span>No active areas listed.</span>:<span>Service areas temporarily unavailable.</span>}
-          <Link to="/shop">Check your delivery address</Link>
+          <h2 className="directory-heading-label"><span className="directory-icon"><ShopIcon name="location"/></span>Service areas</h2>
+          {loading?<span role="status">Checking availability…</span>:cities?cities.length?<span>{cityText}</span>:<span>No active areas listed.</span>:<span>Service areas temporarily unavailable.</span>}
+          <Link to="/shop" onClick={topOfPage}>Check your delivery address</Link>
+          {serviceCopy.length>0&&<div className="directory-service-copy"><PublishedWebsiteContent content={{...content,sections:serviceCopy}} showTitle={false}/></div>}
         </div>
         <BrandContacts/>
-        {!loading&&(error||!content)?<p role="status" className="directory-cms-error">Company information temporarily unavailable. <button type="button" onClick={retry}>Retry</button></p>:<PublishedWebsiteContent content={content} showTitle={false}/>}
+        {!loading&&(error||!content)?<p role="status" className="directory-cms-error">Company information temporarily unavailable. <button type="button" onClick={retry}>Retry</button></p>:<PublishedWebsiteContent content={otherContent} showTitle={false}/>}
         <div className="directory-end"><span>© {new Date().getFullYear()} {brand.name}. {brand.footer}</span></div>
       </div>
     </footer>

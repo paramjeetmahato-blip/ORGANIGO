@@ -1,12 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {department,isShop,showLanding,modes,modeFor,partnerStores} from '../src/utils/entry.mjs';
-test('First guest visit shows landing on any screen and preserves deep links',()=>{
+test('Corporate root shows landing on every visit and preserves shopping deep links',()=>{
   const root={pathname:'/',key:'default'};
-  assert.equal(showLanding(root,true,false),false);
+  assert.equal(showLanding(root,true,false),true);
   assert.equal(showLanding(root,false,false),true);
-  assert.equal(showLanding(root,false,true),false);
-  for(const patch of [{pathname:'/cart'},{pathname:'/checkout'},{pathname:'/account'},{key:'returned'},{hash:'#invite'},{state:{openAccountDrawer:true}},...modes.map(m=>({pathname:m.to}))])
+  assert.equal(showLanding(root,false,true),true);
+  assert.equal(showLanding({...root,key:'returned'}),true);
+  assert.equal(showLanding({...root,hash:'#departments'}),true);
+  for(const patch of [{pathname:'/cart'},{pathname:'/checkout'},{pathname:'/account'},{hash:'#invite'},{state:{openAccountDrawer:true}},...modes.map(m=>({pathname:m.to}))])
     assert.equal(showLanding({...root,...patch},false,false),false);
 });
 

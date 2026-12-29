@@ -43,7 +43,7 @@ function CorporateLayout() {
 
             <Link to="/about/terms">Terms</Link>
 
-            <Link to="/">Shop Now</Link>
+            <Link to="/shop">Shop Now</Link>
 
           </div>
 

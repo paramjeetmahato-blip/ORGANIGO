@@ -1,12 +1,15 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 
 import {
   websiteContentApi as api,
   WEBSITE_PAGES
 } from "../services/websiteContentApi";
 
+import landingDefaults from "../../../../../backend/config/landingDefaults.json";
 import WebsiteSection from "../../../../components/website/WebsiteSection";
 
+import LandingSettings, {landingSettings} from "../components/LandingSettings";
+import LandingPreview from "../components/LandingPreview";
 import MediaUpload from "../components/MediaUpload";
 import MediaSettings from "../components/MediaSettings";
 import {
@@ -41,11 +44,13 @@ export default function WebsiteManagement() {
   const [reload, setReload] = useState(0);
 
   const [search, setSearch] = useState("");
+  const [mediaLibrary,setMediaLibrary]=useState(null);
   const matching = WEBSITE_PAGES.filter(p =>
     (p.label + " " + p.group + " " + p.slug).toLowerCase().includes(search.trim().toLowerCase()));
   const visibleCount = draft?.sections.filter(s => s.enabled !== false).length || 0;
-  const customerPath = slug === "overview" ? "/about" : slug === "footer" ? "/shop" : "/about/" + slug;
+  const customerPath = slug === "landing" ? "/" : slug === "overview" ? "/about" : slug === "footer" ? "/shop" : "/about/" + slug;
   const lock = useRef(false);
+  const nextLandingSection = slug === "landing" ? landingDefaults.sections.find(slot => !draft?.sections.some(s => s.slot === slot.slot)) : null;
 
   const selected = WEBSITE_PAGES.find(
     page => page.slug === slug
@@ -190,6 +195,7 @@ export default function WebsiteManagement() {
 
   function saveDraft() {
     if (!draft.title.trim()) return setError("Enter a page title before saving.");
+    if(slug==="landing"){const s=landingSettings(draft.landingSettings);if(s.words.length<1||s.words.length>4||s.words.some(w=>!w.trim()||w.length>24)||!Number.isInteger(s.animationSpeed)||s.animationSpeed<600||s.animationSpeed>1100)return setError("Enter 1–4 animated words (24 characters max each) and an interval of 600–1100 ms.");}
     const missing = draft.sections.findIndex(s => !s.heading.trim() || !s.text.trim());
     if (missing >= 0) {
       document.getElementById("wc-block-" + missing)?.scrollIntoView({block:"center"});
@@ -387,6 +393,7 @@ export default function WebsiteManagement() {
                 </select>}
               </div>
               <fieldset disabled={busy}>
+                {slug==="landing"&&<><LandingSettings value={draft.landingSettings} onChange={value=>updateDraft({...draft,landingSettings:value})}/><button type="button" onClick={()=>runAction(async()=>{setMediaLibrary((await api.mediaLibrary()).assets);})}>Load existing website media library</button>{mediaLibrary&&<small> {mediaLibrary.length} attached media references available for reuse.</small>}</>}
                 <label>
                   {slug === "footer" ? "Internal footer title" : "Page title and footer link"}
                   <input
@@ -401,26 +408,27 @@ export default function WebsiteManagement() {
 
                 {draft.sections.map((section, index) => (
                   <article className="wc-section" id={"wc-block-" + index} key={index}>
+                    {slug === "landing" && <p><strong>Landing position:</strong> {landingDefaults.sections.find(item=>item.slot===section.slot)?.heading || section.slot}</p>}
                     <div className="wc-section-header">
                       <strong>Section {index + 1}</strong>
                       <label style={{display:"flex",alignItems:"center",gap:8}}>
                         <input type="checkbox" checked={section.enabled !== false}
                           onChange={e => updateSection(index, "enabled", e.target.checked)} />
-                        Visible to customers
+                        {slug === "landing" && ["hero","harvest","feast","mart","school","office","home"].includes(section.slot) ? "Use custom content (essential navigation stays visible)" : "Visible to customers"}
                       </label>
 
                       <div className="wc-tools">
                         <button
                           type="button"
                           aria-label="Move section up"
-                          disabled={index === 0}
+                          disabled={slug === "landing" || index === 0}
                           onClick={() => moveSection(index, -1)}
                         >↑</button>
 
                         <button
                           type="button"
                           aria-label="Move section down"
-                          disabled={index === draft.sections.length - 1}
+                          disabled={slug === "landing" || index === draft.sections.length - 1}
                           onClick={() => moveSection(index, 1)}
                         >↓</button>
 
@@ -454,6 +462,7 @@ export default function WebsiteManagement() {
                       />
                     </label>
 
+                    {slug==="landing"&&["harvest","feast","mart","school","office","home","daily","restaurant","retail","supplier","career"].includes(section.slot)&&<label>Card action label (optional)<input maxLength={40} value={section.ctaLabel||""} onChange={e=>updateSection(index,"ctaLabel",e.target.value)}/></label>}
                     <label>
                       {slug === "faqs" ? "Answer" : "Body text"}
                       <textarea
@@ -470,11 +479,9 @@ export default function WebsiteManagement() {
 <details className="wc-attachments">
 <summary>{section.image || section.video ? "Manage attached media" : "Add image or video"}</summary>
 <div className="wc-media">
-  {["image", "video"].map(type => (
-    <MediaUpload
-      key={type}
+  {(slug==="landing"&&section.slot==="hero"?["image","mobileImage","video"]:["image","video"]).map(field => {const type=field==="video"?"video":"image";const Wrapper=slug==="landing"?"div":Fragment;return <Wrapper key={field}>{field==="mobileImage"&&<strong>Mobile hero photograph</strong>}<MediaUpload
       type={type}
-      value={section[type] || ""}
+      value={section[field] || ""}
       disabled={busy}
       onUpload={(file, onProgress) =>
         runAction(async () => {
@@ -484,7 +491,7 @@ export default function WebsiteManagement() {
             onProgress
           );
 
-          updateSection(index, type, url);
+          updateSection(index, field, url);
 
           setMessage(
             "Media uploaded. Save draft to keep changes."
@@ -495,13 +502,16 @@ export default function WebsiteManagement() {
         if (window.confirm(
           "Remove media from this draft?"
         )) {
-          updateSection(index, type, "");
+          updateSection(index, field, "");
         }
       }}
     />
-  ))}
+    {slug==="landing"&&mediaLibrary&&<label>Choose existing {type}<select value="" onChange={e=>{if(e.target.value)updateSection(index,field,e.target.value);}}><option value="">Choose media</option>{mediaLibrary.filter(a=>a.type===type).map(a=><option key={a.url} value={a.url}>{a.label}</option>)}</select></label>}
+    </Wrapper>;})}
 </div>
+{slug==="landing"&&section.slot==="hero"&&<label>Mobile photo position<select value={section.mobilePosition||"center"} onChange={e=>updateSection(index,"mobilePosition",e.target.value)}>{["center","top","bottom","left","right"].map(v=><option key={v}>{v}</option>)}</select></label>}
 <MediaSettings
+  fixedLayout={slug==="landing"}
   section={section}
   disabled={busy}
   onChange={(field, value) =>
@@ -530,10 +540,10 @@ export default function WebsiteManagement() {
                 <button
                   type="button"
                   className="wc-add"
-                  disabled={draft.sections.length >= 40}
+                  disabled={draft.sections.length >= 40 || (slug === "landing" && !nextLandingSection)}
                   onClick={() => updateDraft({
                     ...draft,
-                    sections: [...draft.sections, emptySection()]
+                    sections: [...draft.sections, slug === "landing" ? {...emptySection(), ...nextLandingSection} : emptySection()]
                   })}
                 >
                   + Add content section
@@ -591,7 +601,7 @@ export default function WebsiteManagement() {
                     </button>
                   </div>
 
-                  <div className={
+                  {slug==="landing"?<LandingPreview draft={draft} mobile={mobilePreview}/>:<div className={
                     mobilePreview
                       ? "wc-preview-page mobile"
                       : "wc-preview-page"
@@ -606,7 +616,7 @@ export default function WebsiteManagement() {
                         mobilePreview={mobilePreview}
                       />
                     ))}
-                  </div>
+                  </div>}
                 </section>
               )}
 

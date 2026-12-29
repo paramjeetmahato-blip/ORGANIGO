@@ -104,7 +104,7 @@ function BottomNavigation() {
 
   const handleCategories = () => {
     navigate({
-      pathname: "/",
+      pathname: "/shop",
       hash: "#categories",
     });
   };
@@ -117,7 +117,7 @@ function BottomNavigation() {
     <nav className="organigo-bottom-nav">
 
       <NavLink
-        to="/"
+        to="/shop"
         end
         className={`bottom-nav-item ${isHomeActive ? "active" : ""}`}
       >

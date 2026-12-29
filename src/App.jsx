@@ -143,7 +143,7 @@ function RiderRoute() {
 
 function HomeRedirect() {
   const { search, hash, state } = useLocation();
-  return <Navigate to={{ pathname: "/", search, hash }} replace state={state} />;
+  return <Navigate to={{ pathname: "/shop", search, hash }} replace state={state} />;
 }
 
 

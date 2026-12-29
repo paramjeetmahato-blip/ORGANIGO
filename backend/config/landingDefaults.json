@@ -1,0 +1,165 @@
+{
+  "title": "ORGANIGO landing page",
+  "sections": [
+    {
+      "slot": "hero",
+      "heading": "Every day begins with",
+      "text": "Your local marketplace for farm-fresh produce, freshly prepared meals and everyday essentials."
+    },
+    {
+      "slot": "harvest",
+      "heading": "Harvest",
+      "text": "Whole, cut and ready-to-cook produce."
+    },
+    {
+      "slot": "feast",
+      "heading": "Feast",
+      "text": "Homestyle meals and local restaurant menus."
+    },
+    {
+      "slot": "mart",
+      "heading": "Mart",
+      "text": "Groceries, dairy and household essentials."
+    },
+    {
+      "slot": "school",
+      "heading": "School Tiffin",
+      "text": "Explore lunch boxes and meals for little learners."
+    },
+    {
+      "slot": "office",
+      "heading": "Office Lunch",
+      "text": "Homestyle meals for your workday."
+    },
+    {
+      "slot": "home",
+      "heading": "Home Meals",
+      "text": "Everyday food for your family."
+    },
+    {
+      "slot": "hygiene",
+      "heading": "Freshness you can see. Hygiene you can trust.",
+      "text": "Care in every step, from preparation to packaging. These are our intended operating standards, not evidence of an inspection or certification."
+    },
+    {
+      "slot": "fruit",
+      "heading": "Fruit preparation",
+      "text": "Wash produce, use clean utensils, wash hands and change gloves when needed."
+    },
+    {
+      "slot": "vegetable",
+      "heading": "Vegetable preparation",
+      "text": "Sort, wash and prepare produce on clean, sanitized surfaces."
+    },
+    {
+      "slot": "kitchen",
+      "heading": "Kitchen preparation",
+      "text": "Use hair restraints, clean uniforms, hand hygiene and separate raw and ready-to-eat food."
+    },
+    {
+      "slot": "packing",
+      "heading": "Safe packaging",
+      "text": "Use food-grade containers, appropriate storage and safe temperature handling."
+    },
+    {
+      "slot": "delivery",
+      "heading": "Delivery preparation",
+      "text": "Verify orders and use clean delivery bags; handle food carefully."
+    },
+    {
+      "slot": "journey",
+      "heading": "From source to your doorstep",
+      "text": "Our intended preparation and delivery journey."
+    },
+    {
+      "slot": "daily",
+      "heading": "Your daily needs. On repeat.",
+      "text": "Discover planned subscriptions for milk, produce and meals. Enrolment is not open yet."
+    },
+    {
+      "slot": "restaurant",
+      "heading": "Restaurant partners",
+      "text": "Reach more food lovers."
+    },
+    {
+      "slot": "retail",
+      "heading": "Retail partners",
+      "text": "Take your store online."
+    },
+    {
+      "slot": "supplier",
+      "heading": "Farmers & suppliers",
+      "text": "Supply quality fresh produce."
+    },
+    {
+      "slot": "career",
+      "heading": "Work with us",
+      "text": "Build your future with us."
+    },
+    {
+      "slot": "commitment",
+      "heading": "Our commitment",
+      "text": "Freshness, responsible preparation and support for our local community."
+    },
+    {
+      "slot": "source",
+      "heading": "Fresh sourcing",
+      "text": "Choose quality produce."
+    },
+    {
+      "slot": "wash",
+      "heading": "Washing & sorting",
+      "text": "Prepare clean ingredients."
+    },
+    {
+      "slot": "prepare",
+      "heading": "Hygienic preparation",
+      "text": "Careful handling."
+    },
+    {
+      "slot": "inspect",
+      "heading": "Quality inspection",
+      "text": "Check before packing."
+    },
+    {
+      "slot": "seal",
+      "heading": "Safe packaging",
+      "text": "Protect your order."
+    },
+    {
+      "slot": "doorstep",
+      "heading": "Doorstep delivery",
+      "text": "Handle with care."
+    },
+    {
+      "slot": "value-fresh",
+      "heading": "Freshness",
+      "text": "Quality produce."
+    },
+    {
+      "slot": "value-hygiene",
+      "heading": "Food hygiene",
+      "text": "Clean preparation."
+    },
+    {
+      "slot": "value-responsible",
+      "heading": "Responsible preparation",
+      "text": "Careful handling."
+    },
+    {
+      "slot": "value-local",
+      "heading": "Local businesses",
+      "text": "Support local partners."
+    },
+    {
+      "slot": "value-delivery",
+      "heading": "Convenient delivery",
+      "text": "Availability depends on your address."
+    },
+    {
+      "slot": "value-support",
+      "heading": "Customer support",
+      "text": "Help with orders and services."
+    }
+  ]
+}

@@ -1,11 +1,10 @@
 import "../styles/customer/ShoppingFlow.css";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import API from "../services/api";
 import { Outlet, useLocation } from "react-router-dom";
 
 import { lazy } from "react";
 const Landing = lazy(() => import("../pages/Landing"));
-import {getToken} from "../utils/auth";
 
 import PermissionGate from "../components/notifications/PermissionGate";
 import {refreshDevice} from "../services/webPush";
@@ -22,14 +21,6 @@ const showTestNavigation = navigationOverride === "true";
 
 
 function CustomerLayout({loginOpen}) {
-  const [seen] = useState(() => {
-    try { return localStorage.getItem("organigoWelcomeSeen") === "1"; }
-    catch { return false; }
-  });
-  useEffect(() => {
-    try { localStorage.setItem("organigoWelcomeSeen", "1"); }
-    catch { /* Private browsing may block persistent storage. */ }
-  }, []);
   const location = useLocation();
 
   // A previously opted-in browser may reconnect after the same customer logs
@@ -120,7 +111,7 @@ function CustomerLayout({loginOpen}) {
     location.pathname.startsWith("/checkout") ||
     location.pathname.startsWith("/about");
 
-  if (location.pathname === "/welcome" || showLanding(location,seen,Boolean(getToken()))) return <><Landing />{!loginOpen && <PermissionGate landing/>}</>;
+  if (location.pathname === "/welcome" || showLanding(location)) return <><Landing />{!loginOpen && <PermissionGate landing/>}</>;
 
   return (
     <div className={hideBottomNavigation ? "customer-layout" : "customer-layout has-test-nav"}>

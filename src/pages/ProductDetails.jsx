@@ -417,7 +417,7 @@ function ProductDetails() {
 
           <button
             className="product-message-home"
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/shop")}
           >
             Back to Home
           </button>
@@ -439,7 +439,7 @@ function ProductDetails() {
 
         <div className="product-breadcrumb">
 
-          <button onClick={() => navigate("/")}>
+          <button onClick={() => navigate("/shop")}>
             Home
           </button>
 

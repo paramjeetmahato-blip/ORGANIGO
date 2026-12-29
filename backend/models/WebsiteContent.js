@@ -1,6 +1,10 @@
 const mongoose = require("mongoose");
 
 const sectionSchema = new mongoose.Schema({
+  mobileImage: {type:String, maxlength:2048},
+  mobilePosition: {type:String,enum:["center","top","bottom","left","right"]},
+  ctaLabel: { type: String, trim:true, maxlength:40 },
+  slot: { type: String, trim: true, maxlength: 40 },
   enabled: { type: Boolean, default: true },
   // V147_ADVANCED_MEDIA
 
@@ -68,6 +72,8 @@ const sectionSchema = new mongoose.Schema({
 }, { _id: false });
 
 const contentSchema = new mongoose.Schema({
+  // Validated by the existing draft/publish/restore boundary; no arbitrary CSS or JS.
+  landingSettings: {type:mongoose.Schema.Types.Mixed, validate:{validator:value=>{try{require("../utils/landingSettings").validateLandingSettings(value);return true;}catch{return false;}}}},
   title: {
     type: String,
     required: true,
@@ -95,7 +101,7 @@ const schema = new mongoose.Schema({
       "careers", "partner", "terms", "privacy",
       "refund", "help", "faqs", "order-support",
       "delivery", "open-source", "licenses",
-      "contact", "footer"
+      "contact", "footer", "landing"
     ]
   },
   draft: {

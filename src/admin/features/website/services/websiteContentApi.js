@@ -49,6 +49,8 @@ const pagePath = slug =>
 
 export const websiteContentApi = {
 
+  mediaLibrary(signal) { return request("/admin/media/library",{signal}); },
+
   listPages(signal) {
     return request("/admin/pages", { signal });
   },
@@ -105,6 +107,7 @@ export const websiteContentApi = {
 };
 
 export const WEBSITE_PAGES = Object.freeze([
+  { slug: "landing", label: "Corporate landing page", group: "Company" },
   { slug: "overview", label: "Company Overview", group: "Company" },
   { slug: "fresh", label: "Fresh", group: "Departments" },
   { slug: "kitchen", label: "Kitchen", group: "Departments" },

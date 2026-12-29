@@ -12,7 +12,7 @@ export default function AboutNav() {
   const base = useLocation().pathname.startsWith("/account/") ? "/account" : "";
   return (
     <nav className="about-links" aria-label={"About " + brand.name}>
-      <NavLink to="/">Shop</NavLink>
+      <NavLink to="/shop">Shop</NavLink>
       {sections.map(([path, label]) => (
         <NavLink end key={label} to={base + "/about" + path}>{label}</NavLink>
       ))}

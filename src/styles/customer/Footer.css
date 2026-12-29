@@ -1,34 +1,60 @@
-/* ORGANIGO directory — one responsive footer; published CMS copy is retained. */
-.store-directory{background:#123729;color:#edf6ed;border-top:1px solid #254c3c;font:14px/1.5 var(--shop-font,system-ui);overflow-wrap:anywhere}
-.directory-inner{width:min(94%,1296px);margin:auto;padding:24px 0 20px}
-.directory-intro{display:flex;align-items:center;gap:18px;padding-bottom:16px;border-bottom:1px solid #ffffff24}
-.directory-logo{display:block;flex:none;background:#fff;border-radius:8px;padding:5px 10px}
+/* ORGANIGO directory — content-sized, responsive, with existing CMS content. */
+.store-directory {
+  --directory-line:#ffffff20;
+  --directory-accent:#d2efac;
+  background:#123729;
+  color:#edf6ed;
+  border-top:1px solid #254c3c;
+  font:14px/1.5 var(--shop-font,system-ui);
+  overflow-wrap:anywhere;
+  display:block;
+  height:auto;
+  min-height:0;
+  margin:0;
+  flex:0 0 auto;
+}
+.directory-inner{width:min(94%,1296px);margin:0 auto;padding:18px 0 12px;box-sizing:border-box}
+.directory-intro{display:flex;align-items:center;gap:16px;padding-bottom:12px;border-bottom:1px solid var(--directory-line)}
+.directory-logo{display:block;flex:none;background:#fff;border-radius:8px;padding:4px 10px}
 .directory-intro img{width:140px;height:auto;display:block}
-.directory-intro strong{font-size:14px;font-weight:500;color:#d1e4d8}
-.directory-intro button{margin-left:auto;display:flex;align-items:center;gap:6px;flex:none;border:1px solid #8cab8c;border-radius:8px;background:transparent;color:#e8f7ca;min-height:40px;padding:6px 10px;font:inherit;cursor:pointer}
-.directory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;padding:14px 0}
-.directory-group summary,.directory-cats summary{display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none;cursor:pointer;color:#e5f6c8;font-weight:700;padding:9px 0;min-height:40px}
-.store-directory summary::-webkit-details-marker{display:none}
-.store-directory summary svg{flex:none;transition:transform .16s ease}
-.store-directory details[open]>summary svg{transform:rotate(90deg)}
+.directory-intro strong{font-size:13px;font-weight:500;color:#d1e4d8}
+.directory-intro button{margin-left:auto;display:flex;align-items:center;justify-content:center;gap:7px;flex:none;border:1px solid #7e9e83;border-radius:8px;background:transparent;color:var(--directory-accent);min-height:44px;padding:6px 12px;font:inherit;font-weight:600;cursor:pointer}
+.directory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding:10px 0 12px}
+.directory-heading{margin:0;font:inherit;font-weight:700;color:#e5f6c8}
+.directory-heading-label,.directory-toggle{display:flex;align-items:center;gap:9px;min-height:40px;font-size:14px;font-weight:700;line-height:1.35;color:#e5f6c8}
+.directory-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;color:var(--directory-accent)}
+.directory-icon svg,.directory-chevron svg,.directory-intro button svg{width:19px;height:19px;display:block;flex:none}
+.directory-toggle{width:100%;padding:0;min-height:44px;cursor:pointer;border:0;background:none;text-align:left;font-family:inherit}
+.directory-chevron{margin-left:auto;display:flex;align-items:center;color:#b5ccb9;transition:transform .2s ease}
+.directory-accordion[data-expanded=true] .directory-chevron{transform:rotate(180deg)}
+.directory-panel{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .22s ease,visibility 0s linear .22s}
+.directory-accordion[data-expanded=true]>.directory-panel{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .22s ease,visibility 0s}
+.directory-panel-clip{min-height:0;overflow:hidden}
+.directory-panel-content{padding:0 3px 3px}
 .store-directory a{color:#d0ded3;text-decoration:none}
-.directory-group a,.directory-category-grid a{display:block;padding:4px 0;font-size:13px}
-.store-directory a:hover{color:#e9ffc7;text-decoration:underline}
-.directory-cats,.directory-service,.directory-end{border-top:1px solid #ffffff24}
-.directory-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-bottom:12px}
-.directory-category-grid h3{font-size:14px;color:#e5f6c8;margin:4px 0}
-.directory-service{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap;padding:12px 0;font-size:12px;color:#d5e8d7}
-.directory-service strong{color:#effacf}
-.directory-service>a{margin-left:auto;text-decoration:underline}
-.store-directory .brand-contacts{display:flex;flex-wrap:wrap;gap:5px 14px;padding:8px 0;color:#d0ded3}
+.directory-group a,.directory-category-grid a{display:block;padding:4px 0;font-size:13px;line-height:1.45}
+.store-directory :is(a,button){transition:color .16s ease,background-color .16s ease,border-color .16s ease}
+.store-directory a:hover{color:#e9ffc7;text-decoration:underline;text-underline-offset:3px}
+.directory-intro button:hover,.directory-toggle:hover{color:#fff;background:#ffffff0c}
+.directory-cats,.directory-service,.directory-end{border-top:1px solid var(--directory-line)}
+.directory-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-bottom:8px}
+.directory-category-grid h3{font-size:13px;color:#e5f6c8;margin:4px 0}
+.directory-service{display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;padding:8px 0;font-size:13px;color:#d5e8d7}
+.directory-service .directory-heading-label{min-height:30px;margin:0}
+.directory-service>a{margin-left:auto;text-decoration:underline;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:32px}
+.directory-service-copy{flex-basis:100%;min-width:0}
+.store-directory .directory-service-copy .og-cms-section-copy h3{display:none}
+.store-directory .brand-contacts{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:4px 0;color:#d0ded3;font-size:12px}
 .store-directory .brand-contacts a{color:#d0ded3}
-.store-directory .og-published-content{color:#d0ded3;margin:0}
+.store-directory .og-published-content{color:#d0ded3;margin:0;max-width:none}
 .store-directory .og-cms-section{background:transparent!important;border:0!important;box-shadow:none!important;color:inherit;padding:4px 0!important}
-.store-directory .og-cms-section h3,.store-directory .og-cms-section p{color:inherit;font-size:12px;margin:4px 0}
-.directory-end{font-size:12px;color:#b5ccb9;padding-top:12px}
-.store-directory :is(a,button,summary):focus-visible,.directory-grow a:focus-visible{outline:2px solid #c5ef78;outline-offset:3px;border-radius:4px}
-.store-directory :is(a,button,summary),.directory-grow a{-webkit-tap-highlight-color:transparent}
-.directory-cats button,.directory-cms-error button{background:none;border:0;color:#e5f6c8;text-decoration:underline;cursor:pointer;font:inherit}
+.store-directory .og-cms-section-inner{gap:10px}
+.store-directory .og-cms-section h3,.store-directory .og-cms-section p{color:inherit;font-size:12px;margin:2px 0;line-height:1.5}
+.directory-end{font-size:12px;color:#b5ccb9;padding-top:10px;margin-top:6px}
+#root .store-directory :is(a,button):focus-visible,.directory-grow a:focus-visible{outline:2px solid #c5ef78;outline-offset:2px;border-radius:4px}
+.store-directory :is(a,button),.directory-grow a{-webkit-tap-highlight-color:transparent}
+.directory-cats .directory-panel button,.directory-cms-error button{background:none;border:0;color:#e5f6c8;text-decoration:underline;cursor:pointer;font:inherit;min-height:44px}
+.directory-cms-error{font-size:12px;margin:4px 0}
 .directory-grow{width:min(94%,1296px);margin:18px auto}
 .directory-grow h2{font-size:17px;color:#18382a;margin:0 0 10px}
 .directory-grow>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -41,21 +67,42 @@
 .directory-grow img{width:34%;max-width:160px;aspect-ratio:4/3;height:auto;object-fit:contain;border-radius:8px}
 .directory-grow svg{flex:none;width:clamp(36px,6vw,58px);height:auto}
 @media(max-width:760px){
-  .directory-inner{width:92%;padding:16px 0 calc(88px + env(safe-area-inset-bottom))}
-  .directory-intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding-bottom:12px}
-  .directory-logo{justify-self:start}.directory-intro img{width:116px}
+  .directory-inner{width:92%;padding:12px 0 max(12px,env(safe-area-inset-bottom))}
+  .directory-intro{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding-bottom:9px}
+  .directory-logo{justify-self:start;display:flex;align-items:center;min-height:44px}.directory-intro img{width:116px}
   .directory-intro strong{grid-row:2;grid-column:1/-1;font-size:12px}
-  .directory-intro button{grid-column:2;grid-row:1;min-width:42px;justify-content:center}.directory-intro button span{display:none}
+  .directory-intro button{grid-column:2;grid-row:1;min-width:44px;padding:6px 9px;font-size:12px}
   .directory-grid{display:block;padding:0}
-  .directory-group{border-bottom:1px solid #ffffff24}
-  .directory-group summary,.directory-cats summary{min-height:44px}
-  .directory-group a,.directory-category-grid a{padding:9px 0;min-height:40px}
+  .directory-group{border-bottom:1px solid var(--directory-line)}
+  .directory-group a,.directory-category-grid a{display:flex;align-items:center;padding:7px 0;min-height:44px}
+  .directory-group .directory-panel-content{padding-left:28px}
   .directory-cats{border-top:0}
   .directory-category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .directory-service{display:grid;gap:5px}.directory-service>a{margin-left:0}
+  .directory-service{display:grid;grid-template-columns:1fr;gap:2px;padding:9px 0 2px}
+  .directory-service>span{padding-left:28px}
+  .directory-service>a{margin-left:28px;min-height:44px}
+  .store-directory .brand-contacts a{display:inline-flex;align-items:center;min-height:44px}
+  /* Footer is the final in-flow child; reserve space once, only for visible overlays.
+     Existing floating cart CSS fixes it 14px above the viewport (76px in test-nav mode). */
+  #root .customer-layout:has(> .store-directory){
+    --directory-nav-space:0px;
+    --directory-cart-space:0px;
+    padding-bottom:max(var(--directory-nav-space),var(--directory-cart-space));
+  }
+  #root .customer-layout:has(> .store-directory):has(> .v14-floating-cart){--directory-cart-space:calc(84px + env(safe-area-inset-bottom))}
+  #root .customer-layout.has-test-nav:has(> .store-directory):has(> .v14-floating-cart){--directory-cart-space:calc(146px + env(safe-area-inset-bottom))}
+  body:is(.organigo-location-modal-open,:has(.location-modal,.location-modal-backdrop)) #root .customer-layout:has(> .store-directory):has(> .v14-floating-cart){--directory-cart-space:0px}
+  #root .customer-layout:has(> .store-directory):has(> .v14-floating-cart)>.store-directory .directory-inner{padding-bottom:12px}
+  body:is(.organigo-location-modal-open,:has(.location-modal,.location-modal-backdrop)) #root .customer-layout:has(> .store-directory):has(> .v14-floating-cart)>.store-directory .directory-inner{padding-bottom:max(12px,env(safe-area-inset-bottom))}
   .directory-grow{width:92%;margin:14px auto}
   .directory-grow>div{gap:7px}.directory-grow a{padding:11px;gap:5px;flex-wrap:wrap}
   .directory-grow a span{flex-basis:100%;order:2}.directory-grow strong{font-size:14px}
   .directory-grow img{width:100%;max-width:100%;height:70px;object-fit:contain}.directory-grow svg{height:36px;width:36px}
 }
-@media(prefers-reduced-motion:reduce){.store-directory summary svg{transition:none}}
+@media(max-width:650px){
+  #root .customer-layout.has-test-nav:has(> .store-directory):has(> .organigo-bottom-nav){--directory-nav-space:calc(80px + env(safe-area-inset-bottom))}
+  #root .customer-layout.has-test-nav:has(> .store-directory):has(> .organigo-bottom-nav)>.store-directory .directory-inner{padding-bottom:12px}
+}
+@media(prefers-reduced-motion:reduce){
+  .store-directory :is(a,button,.directory-panel,.directory-chevron){transition:none!important}
+}

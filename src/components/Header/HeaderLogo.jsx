@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 function HeaderLogo() {
   const brand = useBrand();
   return (
-    <Link to="/" className="organigo-header-logo">
+    <Link to="/shop" className="organigo-header-logo">
       <img
         src={brand.logo}
         loading="lazy"

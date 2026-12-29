@@ -4,14 +4,14 @@ export default function MediaSettings({
   section,
   onChange,
   onPosterUpload,
-  disabled
+  disabled, fixedLayout=false
 }) {
   return (
     <div className="wc-media-settings">
 
       <h4>Media appearance</h4>
 
-      <div className="wc-layout-options">
+      {!fixedLayout&&<div className="wc-layout-options">
         {[
           ["full", "Full width"],
           ["left", "Media left"],
@@ -43,11 +43,11 @@ export default function MediaSettings({
             {label}
           </button>
         ))}
-      </div>
+      </div>}
 
       <div className="wc-media-fields">
 
-        <label>
+        {!fixedLayout&&<><label>
           Aspect ratio
           <select
             value={section.aspectRatio || "16:9"}
@@ -75,7 +75,7 @@ export default function MediaSettings({
             <option value="contain">Show full photo</option>
             <option value="cover">Fill frame — crop</option>
           </select>
-        </label>
+        </label></>}
 
         <label>
           Media caption

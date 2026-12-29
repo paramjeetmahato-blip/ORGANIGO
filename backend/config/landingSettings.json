@@ -1,0 +1,29 @@
+{
+  "theme": "forest",
+  "animationEnabled": true,
+  "animationStyle": "rise",
+  "animationSpeed": 1000,
+  "words": ["Freshness.", "Convenience.", "Hygiene.", "Opportunity."],
+  "primaryLabel": "Start shopping",
+  "primaryTarget": "/shop",
+  "secondaryLabel": "Explore services",
+  "secondaryTarget": "#departments",
+  "navigation": [
+    {"label":"Our Services","target":"#departments","enabled":true},
+    {"label":"About Us","target":"/about","enabled":true},
+    {"label":"Help & Support","target":"/about/help","enabled":true},
+    {"label":"Partner with us","target":"/about/partner","enabled":true}
+  ],
+  "groups": [
+    {"id":"departments","title":"One platform. Three experiences.","enabled":true},
+    {"id":"meals","title":"ORGANIGO Meals","enabled":true},
+    {"id":"hygiene","title":"","enabled":true},
+    {"id":"videos","title":"Care in every step","enabled":true},
+    {"id":"journey","title":"","enabled":true},
+    {"id":"daily","title":"","enabled":true},
+    {"id":"opportunities","title":"Grow with ORGANIGO","enabled":true},
+    {"id":"commitment","title":"","enabled":true},
+    {"id":"coverage","title":"Delivery & service coverage","enabled":true}
+  ],
+  "growDescription": "Local businesses. New opportunities. Stronger communities."
+}

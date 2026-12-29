@@ -108,7 +108,7 @@ function Login({overlay = false}) {
     setMessage(persistent ? "Login successful!" :
       "Login successful for this tab. Browser session could not be saved.");
 
-    const redirectPath = location.state?.from || "/";
+    const redirectPath = location.state?.from || "/shop";
 
     setTimeout(() => {
       if (location.state?.shopOrigin) navigate(-1);

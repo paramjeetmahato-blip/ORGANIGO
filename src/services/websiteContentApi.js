@@ -17,10 +17,11 @@ const ALLOWED_PAGES = new Set([
   "open-source",
   "licenses",
   "contact",
-  "footer"
+  "footer",
+  "landing"
 ]);
 
-export const isInfoPage = slug => ALLOWED_PAGES.has(slug) && slug !== "footer";
+export const isInfoPage = slug => ALLOWED_PAGES.has(slug) && slug !== "footer" && slug !== "landing";
 
 export async function getPublishedWebsiteContent(
   slug,

@@ -235,7 +235,7 @@ function Header() {
     if (isShop(location.pathname) && location.state?.openAccountDrawer) {
       const frame = requestAnimationFrame(() => {
         setAccountOpen(Boolean(user));
-        navigate("/", { replace: true, state: null });
+        navigate("/shop", { replace: true, state: null });
       });
       return () => cancelAnimationFrame(frame);
     }

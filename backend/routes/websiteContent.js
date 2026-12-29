@@ -59,8 +59,13 @@ function validateContent(slug, input) {
 // V147_MEDIA_VERIFICATION
 
 const {
-  verifyContentMedia
+  verifyContentMedia: verifyExistingContentMedia
 } = require("../utils/websiteMediaSecurity");
+
+// Verify mobile hero assets with exactly the same signed-media policy and combined quota.
+async function verifyContentMedia(content) {
+  return verifyExistingContentMedia({...content,sections:[...content.sections,...content.sections.filter(s=>s.mobileImage).map(s=>({image:s.mobileImage}))]});
+}
 
 const { pages: defaults, publicPage } = require("../config/websiteDefaults");
 const router = express.Router();
@@ -151,6 +156,22 @@ router.get("/admin/pages",async(req,res)=>{
   }catch(error){
     handleError(res,error);
   }
+});
+
+// Existing attached media only; no new media collection or access to unrelated uploads.
+router.get("/admin/media/library",async(req,res)=>{
+  try {
+    const records=await WebsiteContent.find({slug:{$in:allowedSlugs}}).select("slug draft.sections published.sections -_id").lean();
+    const assets=new Map();
+    for(const record of records)for(const page of [record.draft,record.published])for(const section of page?.sections||[]){
+      for(const field of ["image","mobileImage","poster","video"]){
+        const url=section[field],type=field==="video"?"video":"image";
+        if(typeof url!=="string"||!url.startsWith("https://res.cloudinary.com/")||assets.has(url))continue;
+        assets.set(url,{url,type,label:record.slug+" · "+section.heading});
+      }
+    }
+    res.json({success:true,assets:[...assets.values()]});
+  }catch(error){handleError(res,error);}
 });
 
 // ADMIN READ
@@ -636,17 +657,20 @@ router.get("/:slug",checkSlug,async(req,res)=>{
     .select("slug published version publishedAt -_id")
     .lean();
 
-    const { slug, title, sections, version, publishedAt } = publicPage(req.params.slug, record);
-    const content = { title, sections };
+    const { slug, title, sections, version, publishedAt, landingSettings } = publicPage(req.params.slug, record);
+    const content = { title, sections, ...(slug === "landing" ? {landingSettings} : {}) };
     if (slug === "footer") {
       const titles = await WebsiteContent.find({ publishedAt: { $ne:null } })
         .select("slug published.title -_id").lean();
       content.titles = Object.fromEntries(titles.filter(p => p.published?.title)
         .map(p => [p.slug, p.published.title]));
-      const {serviceCities,growCards}=require("../utils/footerDirectory");
+      const {growCards}=require("../utils/footerDirectory");
       const cards=await WebsiteContent.find({slug:{$in:["partner","careers"]},publishedAt:{$ne:null}})
         .select("slug publishedAt published.sections -_id").lean();
       content.growCards=growCards(cards);
+    }
+    if (slug === "footer" || slug === "landing") {
+      const {serviceCities}=require("../utils/footerDirectory");
       // Service areas are informational and do not replace address-level delivery checks.
       try {
         const settings=await require("../models/DeliverySettings").findOne({storeCode:"CHAIBASA_MAIN"})
