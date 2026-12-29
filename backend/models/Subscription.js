@@ -1,6 +1,7 @@
 "use strict";
 
 const mongoose = require("mongoose");
+const { enrollmentSchema } = require("./subscriptionDraftSchemas");
 
 const ref = model => ({
   type: mongoose.Schema.Types.ObjectId,
@@ -18,6 +19,9 @@ const positiveMoney = () => ({
 });
 
 const schema = new mongoose.Schema({
+
+  // Optional on legacy drafts. Contains a frozen offer, address, and non-payable product estimate.
+  enrollment: {type:enrollmentSchema,default:undefined,immutable:true},
 
   customerId: ref("User"),
   organizationId: ref("Organization"),
@@ -177,6 +181,20 @@ schema.pre("validate", function() {
       "Delivery days require custom frequency.");
   }
 
+  if (this.enrollment) {
+    const e=this.enrollment;
+    if (e.quotedUnitPaise > e.regularUnitPaise ||
+        e.productSubtotalPaise !== e.quotedUnitPaise*this.quantity ||
+        e.estimatedProductSubtotalPaise !== e.productSubtotalPaise*e.requestedDeliveries ||
+        !Number.isSafeInteger(e.estimatedProductSubtotalPaise) ||
+        (this.pricingMode==="FIXED" && this.agreedUnitPaise!==e.quotedUnitPaise)) {
+      this.invalidate("enrollment","Invalid draft price snapshot.");
+    }
+    if (!this.isNew && ["quantity","frequency","deliveryDays","startDate","endDate","maximumUnitPaise","paymentMethod"].some(path=>this.isModified(path))) {
+      this.invalidate("enrollment","Draft terms cannot be modified; create a new draft.");
+    }
+  }
+
   if (this.status !== "DRAFT") {
     this.invalidate("status",
       "Subscription activation is not available yet.");
@@ -187,6 +205,11 @@ schema.pre("validate", function() {
       "Delivery scheduling is not available yet.");
   }
 
+});
+
+schema.index({customerId:1,"enrollment.requestId":1},{
+  name:"unique_subscription_draft_request",unique:true,
+  partialFilterExpression:{"enrollment.requestId":{$type:"string"}}
 });
 
 schema.index({

@@ -276,6 +276,7 @@ app.use(
 app.use("/api/store-admins", require("./routes/storeAdmins"));
 app.use("/api/kitchens", require("./routes/kitchens"));
 app.use("/api/subscription-offers", require("./routes/subscriptionOffers"));
+app.use("/api/subscriptions", require("./routes/subscriptions"));
 app.use("/api/employee-access", require("./routes/employeeAccess"));
 app.use("/api/department-reports", require("./routes/departmentReports"));
 app.use("/api/support", require("./routes/support"));

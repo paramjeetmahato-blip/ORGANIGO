@@ -59,8 +59,12 @@ function cutoffAt(day, slot) {
 }
 
 // Simulation only: no reservation, price confirmation, payment, or order is created.
-function previewDraftSchedule({offer, input, now = new Date()}) {
-  if (!offer || offer.enabled !== true || offer.publicationStatus !== "DRAFT") fail("Enable and save the subscription draft first.");
+function previewDraftSchedule(args) {
+  if (args.offer?.publicationStatus !== "DRAFT") fail("Enable and save the subscription draft first.");
+  return calculateSchedule(args);
+}
+function calculateSchedule({offer, input, now = new Date()}) {
+  if (!offer || offer.enabled !== true) fail("Subscription offer unavailable.");
   const policy = validateDraftPolicy(offer.schedulePolicy, offer.department);
   if (!policy) fail("Save a schedule policy first.");
   object(input,["startDate","frequency","deliveryDays","entitlement","slotCode","skipDates","pauses"],"Unsupported schedule preview field.");
@@ -125,4 +129,4 @@ function previewDraftSchedule({offer, input, now = new Date()}) {
   };
 }
 
-module.exports={validateDraftPolicy,previewDraftSchedule,cutoffAt};
+module.exports={validateDraftPolicy,previewDraftSchedule,calculateSchedule,cutoffAt};
