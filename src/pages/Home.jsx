@@ -1,4 +1,3 @@
-import Grow from "../components/Grow";
 import ShopFilters from "../components/ShopFilters";
 import {keys, matchesShop} from "../utils/shopFilters.mjs";
 import "../styles/customer/ShopPolish.css";
@@ -900,6 +899,12 @@ function Home() {
     (overview ? "Fresh" : shelfFor(selectedCategory, undefined, service));
   const seller = params.get("seller");
   const unified = overview && !seller && !department(location.pathname, params.get("mode"));
+  useEffect(()=>{
+    if(location.hash!=="#daily-plans")return;
+    const frame=requestAnimationFrame(()=>jumpToShelf("daily-plans"));
+    return ()=>cancelAnimationFrame(frame);
+  },[location.hash,location.pathname,unified]);
+
   const marketplaceProducts = visibleListings(published, mobile);
   const catalog = useMemo(() => {
     if (seller && storefront) {
@@ -1428,7 +1433,6 @@ function Home() {
               {rows.length ? <ProductShelf name={title} seeAll={<Link to={m.to}>View all &rarr;</Link>}>{featuredRows.slice(0,8).map(renderProductCard)}</ProductShelf> : <p className="um-empty">Products are not available here yet.</p>}
             </section>;
           })}
-          <Grow/>
         </div> : <>
         {storefront && <nav className="shop-modes" aria-label="Shopping modes">
           <Link to="/shop" onClick={()=>{setSearchQuery("");setSort("");window.dispatchEvent(new Event("organigoSearchReset"));}}>&larr; Shop</Link>
@@ -1947,7 +1951,7 @@ function Home() {
       </main>
 
       {packListing && pickerPacks.length>0 && <ProductPackDialog key={packListing.id} listing={packListing} packs={pickerPacks} cartQuantities={cartQuantities} onClose={()=>setPackPicker(null)} onAdd={addSelectedPack} Photo={SafeImage}/>}
-      <Footer />
+      <Footer showGrow={unified}/>
     </>
   );
 }

@@ -69,7 +69,8 @@ function AboutDetails() {
 
         {loading ? <p role="status">Loading page…</p> : error || !published ?
             <p role="alert">This page could not be loaded. <button onClick={retry}>Try again</button></p> :
-            <PublishedWebsiteContent content={published} showTitle={false} />}
+            <><PublishedWebsiteContent content={published} showTitle={false} />
+            {published.publishedAt && <p className="published-page-meta">Published {new Date(published.publishedAt).toLocaleDateString("en-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"long",year:"numeric"})}{Number.isInteger(published.version) && " · Version "+published.version}</p>}</>}
         {section === "contact" && <BrandContacts />}
         {["help","contact","order-support","faqs"].includes(section) &&
           <nav className="corporate-actions"><Link to="/account/support">Help &amp; Support</Link></nav>}
@@ -79,8 +80,7 @@ function AboutDetails() {
             aria-label="Start shopping"
           >
             <Link to={"/" + section}>
-              Explore {section.charAt(0).toUpperCase() +
-                section.slice(1)}
+              Explore {{fresh:"Harvest",kitchen:"Feast",mart:"Mart"}[section]}
             </Link>
 
             <Link to={corporate ? "/about" : "/account/about"}>

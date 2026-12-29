@@ -39,7 +39,7 @@ export default function AdminLayout({ canAddProducts = false, menuItems, activeT
     return () => window.removeEventListener("keydown", close);
   }, [sidebarOpen, onCloseSidebar]);
 
-  return <div className={"admin-layout studio" + (compact ? " st-compact" : "")}>
+  return <div className={"admin-layout studio" + (owner ? " company-control" : "") + (compact ? " st-compact" : "")}>
     {sidebarOpen && <button className="st-shade" aria-label="Close menu" onClick={onCloseSidebar}/>}
     <aside className={"st-rail" + (sidebarOpen ? " open" : "")} id="admin-nav">
       <button className="st-logo" onClick={()=>onChangeTab("dashboard")}><img src="/organigo-final.png" alt="ORGANIGO"/></button>
@@ -105,7 +105,7 @@ export default function AdminLayout({ canAddProducts = false, menuItems, activeT
     <div className="st-body" inert={sidebarOpen || undefined}>
       <header className="st-bar">
         <button className="st-toggle" onClick={onOpenSidebar} aria-label="Open menu" aria-controls="admin-nav" aria-expanded={sidebarOpen}><Icon name="menu"/></button>
-        <div className="st-crumb"><Icon name="store"/>{currentUser.panelLabel} <span>/</span></div>
+        <div className="st-crumb"><Icon name="store"/>{owner ? "Company Control Centre" : currentUser.panelLabel} <span>/</span></div>
         <strong>{menuItems.find(x=>x.id===activeTab)?.label || "Add product"}</strong>
         <NotificationCentre/>
         <Link aria-label="View store" to="/" target="_blank" rel="noopener">View store <Icon name="external"/></Link>

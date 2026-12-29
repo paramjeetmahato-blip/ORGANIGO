@@ -372,6 +372,8 @@ orderSchema.index(
 );
 
 orderSchema.index({updatedAt:1},{name:"push_committed_updates"});
+orderSchema.index({orderDate:1},{name:"company_order_date"});
+orderSchema.index({"store.branchId":1,orderDate:1},{name:"company_branch_order_date"});
 orderSchema.set("optimisticConcurrency",true);
 const {expose}=require("../utils/businessId");
 expose(orderSchema,"order");

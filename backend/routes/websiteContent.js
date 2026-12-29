@@ -643,6 +643,17 @@ router.get("/:slug",checkSlug,async(req,res)=>{
         .select("slug published.title -_id").lean();
       content.titles = Object.fromEntries(titles.filter(p => p.published?.title)
         .map(p => [p.slug, p.published.title]));
+      const {serviceCities,growCards}=require("../utils/footerDirectory");
+      const cards=await WebsiteContent.find({slug:{$in:["partner","careers"]},publishedAt:{$ne:null}})
+        .select("slug publishedAt published.sections -_id").lean();
+      content.growCards=growCards(cards);
+      // Service areas are informational and do not replace address-level delivery checks.
+      try {
+        const settings=await require("../models/DeliverySettings").findOne({storeCode:"CHAIBASA_MAIN"})
+          .select("storeCode city state hubLatitude hubLongitude deliveryRadiusKm isDeliveryActive").lean();
+        const branches=settings?.isDeliveryActive===true?await require("../config/marketplace").published():[];
+        content.serviceCities=serviceCities(settings,branches,{legacyHub:!process.env.COMMERCE_BRANCH_ID});
+      } catch { content.serviceCities=null; }
     }
     res.json({success:true, slug, content, version, publishedAt});
 

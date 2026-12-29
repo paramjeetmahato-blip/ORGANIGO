@@ -41,6 +41,27 @@ const {businessId} = require("../utils/businessId");
 
 const { protect, authorize } = require("../middleware/auth");
 
+// Company Control Centre: server-filtered order cohorts; no customer details returned.
+router.get("/company-overview",protect,authorize("superadmin"),async(req,res)=>{
+  res.set("Cache-Control","no-store");
+  const {overviewRange,overviewPipeline,emptyOverview}=require("../utils/companyOverview");
+  let range;
+  try { range=overviewRange(req.query); }
+  catch(error){return res.status(400).json({success:false,message:error.message});}
+  try {
+    const Branch=require("../models/Branch");
+    const branches=await Branch.find({}).select("branchName branchCode address.city").sort({branchName:1,_id:1}).lean();
+    const scoped=branches.filter(b=>(!range.city||b.address?.city===range.city)&&(!range.branch||String(b._id)===range.branch));
+    if(range.branch&&!scoped.length)return res.status(404).json({success:false,message:"Store not found in this scope."});
+    const rows=await Order.aggregate(overviewPipeline(range,range.city||range.branch?scoped.map(b=>b._id):null)).option({maxTimeMS:10000});
+    return res.json({success:true,from:range.from,to:range.to,metrics:{...emptyOverview(),...rows[0]?.summary?.[0]},
+      performance:rows[0]?.stores||[],
+      stores:branches.map(b=>({id:String(b._id),name:b.branchName||b.branchCode,city:b.address?.city||""}))});
+  } catch {
+    return res.status(503).json({success:false,message:"Company overview unavailable. Please retry."});
+  }
+});
+
 const RiderProfile = require("../models/RiderProfile");
 
 const {

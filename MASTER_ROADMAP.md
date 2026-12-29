@@ -221,3 +221,14 @@ Next: store-scoped slab prices and piece/dozen options, GST and HSN inclusive/ex
 - [ ] Owner dual-context work. Existing single-role tokens cannot represent both contexts. Require explicit scoped grants, separately issued and revocable Operations sessions, fresh Super Admin login with existing MFA, membership revalidation and audit events. Deny governance access from Operations even when the owner has both grants.
 - [ ] Verify isolated replacement login, cross-city and partner denials, COD rollback, stock updates and dispatch before revoking obsolete grants or deactivating legacy staff. Preserve history. Permanent deletion requires separate approval.
 - [ ] Rollback by reverting the UI and additive employee city projection. No accounts or historical data were changed. Keep previous staff access until verified replacement works.
+
+## 29 Dec 2026 — Company Control Centre and customer CMS footer (initial local-review increment)
+
+- [ ] Company audit: existing workspace, grouped navigation, session guard, organization/store, vendor, customer, catalogue, kitchen, offers, subscription, security, CMS and monitoring routes identified. Existence is not evidence of working end-to-end features.
+- [ ] Company overview: owner-only date/store/city order cohort aggregation, compact KPI grid and filtered store performance. Read-only; no revenue recognition, refunds, approvals, financial authority or operations permission changes.
+- [ ] Customer footer: Harvest/Feast/Mart links, DAILY+ preview and own-meals links, dynamic active root category navigation, active service-city metadata, existing published titles/sections, approved CMS partner/career images with icon fallbacks, and responsive details panels.
+- [ ] Existing legal and company content retained; actual published records and policy completeness must be verified before removing any remaining legacy copy. Existing backend default content is not an approved CMS migration.
+- [ ] Verification: five new isolated unit tests passed; changed JSX parsed; component-only Vite fixture build passed. Full project build, authenticated API/database and device/browser checks remain pending. No production data changes or deployment.
+- [ ] Next company phases: city/store launch gates, manager and employee authority, budgets/cumulative limits, exceptional approvals, actual subscription/partner accounting, quality and finance reports, CMS link controls and security/system integration. Require explicit business configuration and isolated tests.
+- [ ] Next footer phases: verify real published page completeness, support/partner/career workflows, approved media, configurable navigation visibility, actual mobile/desktop screenshots, and regression tests.
+- [ ] DAILY+ customer marketplace Phase 3 remains queued until the two requested areas are verified. No payment or subscription activation enabled.

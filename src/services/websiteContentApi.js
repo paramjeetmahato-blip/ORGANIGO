@@ -72,5 +72,5 @@ export async function getPublishedWebsiteContent(
     throw new Error("Invalid published content.");
   }
 
-  return content;
+  return {...content,version:data.version,publishedAt:data.publishedAt};
 }
