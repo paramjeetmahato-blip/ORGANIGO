@@ -1,3 +1,4 @@
+import {useLocation} from "react-router-dom";
 import {useBrand} from "../../branding/brand";
 import { useEffect, useRef, useState } from "react";
 
@@ -41,11 +42,14 @@ function HeaderSearch({
     return () => window.clearInterval(timer);
   }, [searchSuggestions.length, focused, searchQuery]);
 
+  const route=useLocation();
+  const filterable=/^\/(fresh|mart|kitchen|food|market)\/?$/.test(route.pathname)&&!["stores","restaurants"].includes(new URLSearchParams(route.search).get("view"));
   const suggestion = searchSuggestions[activeIndex % searchSuggestions.length];
 
   return (
     <div className={`header-search ${searchQuery ? "has-query" : ""}`}>
 
+      {filterable&&<button type="button" className="lm-filter-button" aria-label="Filters and sorting" onClick={()=>window.dispatchEvent(new Event("organigoFilters"))}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20"/><path fill="white" d="M6 4h3v4H6zM15 10h3v4h-3zM8 16h3v4H8z"/></svg></button>}
       <svg
         className="header-search-icon"
         viewBox="0 0 24 24"

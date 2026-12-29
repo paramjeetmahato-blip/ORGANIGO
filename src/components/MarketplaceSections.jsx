@@ -11,11 +11,6 @@ function AddressPrompt(){
   return <div className="og-address"><span>Choose a delivery address to check availability.</span>
     <button onClick={()=>window.dispatchEvent(new Event("organigoChooseDelivery"))}>Select Address <Arrow/></button></div>
 }
-const serviceCopy={
-  SCHOOL_TIFFIN:["Healthy lunch for your child.","Explore tiffin"],
-  OFFICE_LUNCH:["Fresh meals for your workday.","Explore meals"],
-  MEALS:["Ghar jaisa lunch & dinner.","View meals"]
-};
 const types={RESTAURANT:"Restaurants",DHABA:"Dhaba",HOTEL:"Hotels",CAFE:"Cafes",CLOUD_KITCHEN:"Cloud Kitchens"};
 const retail={GENERAL:"General store",GROCERY:"Grocery",SUPERMARKET:"Supermarket",DAIRY:"Dairy",BAKERY:"Bakery",FRUIT_VEGETABLE:"Produce"};
 
@@ -47,8 +42,8 @@ export function Discovery({food,directory,products,Photo,query="",shelf}) {
   </section>;
 }
 
-export default function MarketplaceSections({directory,products,loading,error,retry,renderProduct,brand,Photo,kitchenOnly=false}) {
-  const [service,setService]=useState(kitchenOnly?"":null);
+export default function MarketplaceSections({directory,products,loading,error,retry,renderProduct,brand,Photo,initialMeal,kitchenOnly=false}) {
+  const [service,setService]=useState(kitchenOnly?(mealServices.some(([k])=>k===initialMeal)?initialMeal:""):null);
   const [plans,setPlans]=useState("");
   const select=key=>setService(previous=>previous===key?null:key);
   const [mealGroup,setMealGroup]=useState("");
@@ -59,12 +54,12 @@ export default function MarketplaceSections({directory,products,loading,error,re
   const failure=error || directory?.error;
   return <div className="og-market og-editorial">
     <section className="og-canteen">
-      <div className="og-line"><div><small>OUR OWN KITCHEN</small><h2>{brand} Canteen</h2></div>
+      <div className="og-line"><div><h2>{brand} Canteen</h2></div>
         <button disabled={busy || !!failure} aria-expanded={service===""} onClick={()=>{setMealGroup("");select("")}}>{service===""?"Hide menu":"View today's menu"} <Arrow/></button></div>
-      <p>Ghar jaisa khana, har din.</p>
+
       <div className="og-meals">{mealServices.map(([key,title,photo])=>
         <button key={key} disabled={busy || !!failure} aria-expanded={service===key} onClick={()=>{setMealGroup("");select(key)}}>
-          {photo==="meals.jpg"?<span className="lunch-photo" aria-hidden="true"/>:<img src={"/categories/"+photo} loading="lazy" alt=""/>}<span className="og-meal-copy"><strong>{title}</strong><span>{serviceCopy[key][0]}</span><b>{serviceCopy[key][1]} <Arrow/></b></span>
+          <img src={"/categories/"+photo} loading="lazy" alt=""/><span className="og-meal-copy"><strong>{title}</strong><Arrow/></span>
         </button>)}</div>
     </section>
     {service!==null && !busy && !failure && (directory.preview ? <AddressPrompt/> : <section>
@@ -76,16 +71,15 @@ export default function MarketplaceSections({directory,products,loading,error,re
         <p role="status">No meals available for this selection right now.</p>}
     {!kitchenOnly && items.length>4 && <Link to="/kitchen?view=own">Full kitchen menu &rarr;</Link>}
     </section>)}
-    {kitchenOnly && <p>Scheduled menus, advance orders and delivery slots are unavailable.</p>}
+    {kitchenOnly && <p>Advance booking unavailable.</p>}
     <section className="og-daily" id="daily-plans">
       <div className="daily-copy">
         <small>{brand.toUpperCase()} DAILY &middot; PREVIEW</small>
         <h2>Subscribe &amp; Save</h2>
-        <strong>Your daily meals &amp; essentials, delivered on schedule.</strong>
-        <p>Preview daily, weekly and monthly options for tiffin, office lunch, home meals and fresh produce.</p>
+        <p>Fruit boxes · Tiffins · Office lunch</p>
         <div className="daily-actions">
           <button aria-expanded={plans==="plans"} onClick={()=>setPlans(plans==="plans"?"":"plans")}>Explore Plans <Arrow/></button>
-          <button aria-expanded={plans==="help"} onClick={()=>setPlans(plans==="help"?"":"help")}>How it works</button>
+          <button aria-expanded={plans==="help"} onClick={()=>setPlans(plans==="help"?"":"help")}>Details</button>
         </div>
       </div>
       <div className="daily-art"><img src="/categories/daily-market.webp" width="1260" height="420" loading="lazy" alt="Lunchbox, fruit and vegetables"/>
