@@ -1476,7 +1476,7 @@ function Home() {
         </nav>}
         {scoped&&!seller&&mode==="Kitchen"&&<nav className={directoryView?"lm-tabs":"lm-feast"} aria-label="Feast destinations">
           {directoryView&&<Link to="/kitchen">Explore</Link>}
-          {[["own","ORGANIGO Canteen","card-tiffin.jpg","View meals"],["restaurants","Restaurants","card-fastfood.jpg","Find nearby"]].map(([id,name,image,action])=>
+          {[["own","ORGANIGO Meals","card-tiffin.jpg","View meals"],["restaurants","Restaurants","card-fastfood.jpg","Find nearby"]].map(([id,name,image,action])=>
            <Link key={id} to={"/kitchen?view="+id} aria-current={view===id?"page":undefined}>
              {!directoryView&&<img alt="" src={"/categories/"+image}/>}<strong>{name}</strong>{!directoryView&&<span>{action} &rarr;</span>}
            </Link>)}
@@ -1857,7 +1857,7 @@ function Home() {
                 {storefront && searchQuery.trim() && filteredProducts.length > 0 && sortControl}
               </div>}
 
-              {feastPreview ? (filteredProducts.some(p=>!p.isPartner) ? <section className="um-section"><ProductShelf name="From our canteen" seeAll={<Link to="/kitchen?view=own">Full menu →</Link>}>{filteredProducts.filter(p=>!p.isPartner).slice(0,6).map(renderProductCard)}</ProductShelf></section> : <p className="lm-empty" role="status">{hasArea ? "No canteen meals available here yet." : "Select your address to see available meals."}</p>) : filteredProducts.length > 0 ? (
+              {feastPreview ? (filteredProducts.some(p=>!p.isPartner) ? <section className="um-section"><ProductShelf name="From ORGANIGO Meals" seeAll={<Link to="/kitchen?view=own">Full menu →</Link>}>{filteredProducts.filter(p=>!p.isPartner).slice(0,6).map(renderProductCard)}</ProductShelf></section> : <p className="lm-empty" role="status">{hasArea ? "No meals available here yet." : "Select your address to see available meals."}</p>) : filteredProducts.length > 0 ? (
 
                 <div className={storefront ? "organigo-product-grid um-products listing-grid" : "organigo-product-grid"} data-size={filteredProducts.length}>
                   {filteredProducts.slice(0,limit).map(renderProductCard)}

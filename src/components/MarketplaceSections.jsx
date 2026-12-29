@@ -5,6 +5,7 @@ import {canteenItems,mealServices,outlets} from "../utils/marketplaceHome.mjs";
 import "../styles/customer/MarketplaceSections.css";
 
 import "../styles/customer/MarketCovers.css";
+import "../styles/customer/MealsDaily.css";
 
 function Arrow(){return <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><path d="M2 8h12l-5-5m5 5-5 5"/></svg>}
 function AddressPrompt(){
@@ -53,13 +54,39 @@ export default function MarketplaceSections({directory,products,loading,error,re
   const busy=loading || !directory;
   const failure=error || directory?.error;
   return <div className="og-market og-editorial">
-    <section className="og-canteen">
-      <div className="og-line"><div><h2>{brand} Canteen</h2></div>
-        <button disabled={busy || !!failure} aria-expanded={service===""} onClick={()=>{setMealGroup("");select("")}}>{service===""?"Hide menu":"View today's menu"} <Arrow/></button></div>
-
-      <div className="og-meals">{mealServices.map(([key,title,photo])=>
+    <section className="og-meal-discovery" aria-label={brand+" Meals"}>
+      <div className="og-meal-heading">
+        <div className="og-meal-intro">
+      <h2>{brand} Meals</h2>
+      <p>Good food for every part of your day.</p>
+    </div>
+        <button className="og-meal-menu" disabled={busy || !!failure} aria-expanded={service===""} onClick={()=>{setMealGroup("");select("")}}>{service===""?"Hide menu":"Menu"} <Arrow/></button>
+      </div>
+      <div className="og-meal-links">{mealServices.map(([key,title])=>
         <button key={key} disabled={busy || !!failure} aria-expanded={service===key} onClick={()=>{setMealGroup("");select(key)}}>
-          <img src={"/categories/"+photo} loading="lazy" alt=""/><span className="og-meal-copy"><strong>{title}</strong><Arrow/></span>
+          <span className="og-meal-round" data-meal={key}>
+  {key === "SCHOOL_TIFFIN" &&
+    <img
+      src="/categories/school-tiffin.webp"
+      width="128"
+      height="128"
+      loading="lazy"
+      alt=""
+    />}
+</span>
+          <span className="og-meal-info">
+    <strong>{title}</strong>
+    <small>{
+      key === "SCHOOL_TIFFIN"
+        ? "Made for little learners"
+        : key === "OFFICE_LUNCH"
+        ? "A better lunch break"
+        : "Ghar jaisa khana"
+    }</small>
+    <span className="og-meal-explore">
+      Explore <Arrow/>
+    </span>
+  </span>
         </button>)}</div>
     </section>
     {service!==null && !busy && !failure && (directory.preview ? <AddressPrompt/> : <section>
@@ -72,21 +99,53 @@ export default function MarketplaceSections({directory,products,loading,error,re
     {!kitchenOnly && items.length>4 && <Link to="/kitchen?view=own">Full kitchen menu &rarr;</Link>}
     </section>)}
     {kitchenOnly && <p>Advance booking unavailable.</p>}
-    <section className="og-daily" id="daily-plans">
-      <div className="daily-copy">
-        <small>{brand.toUpperCase()} DAILY &middot; PREVIEW</small>
-        <h2>Subscribe &amp; Save</h2>
-        <p>Fruit boxes · Tiffins · Office lunch</p>
-        <div className="daily-actions">
-          <button aria-expanded={plans==="plans"} onClick={()=>setPlans(plans==="plans"?"":"plans")}>Explore Plans <Arrow/></button>
-          <button aria-expanded={plans==="help"} onClick={()=>setPlans(plans==="help"?"":"help")}>Details</button>
+    <section className="og-daily-pass" id="daily-plans" aria-label={brand+" Daily+"}>
+      <div className="og-pass-inner">
+        <div className="og-pass-brand">
+          <strong>DAILY<span>+</span></strong>
+          <small>by {brand} · Preview</small>
         </div>
+        <div className="og-pass-hero">
+          <div>
+            <h2>Subscribe. Save.<br/><span>Repeat.</span></h2>
+            <p>Your everyday needs, on your schedule.</p>
+          </div>
+
+<div className="og-pass-categories">
+  <div className="og-daily-category">
+    <img src="/categories/dairy.webp"
+      alt="" loading="lazy"/>
+    <strong>Milk</strong>
+  </div>
+  <div className="og-daily-category">
+    <img src="/categories/vegetables.webp"
+      alt="" loading="lazy"/>
+    <strong>Vegetables</strong>
+  </div>
+  <div className="og-daily-category">
+    <img src="/categories/fruits.webp"
+      alt="" loading="lazy"/>
+    <strong>Fruits</strong>
+  </div>
+  <div className="og-daily-category">
+    <span className="og-daily-meal-photo"/>
+    <strong>Meals</strong>
+  </div>
+</div>
+        </div>
+        <ol className="og-pass-steps" aria-label="Planned subscription process">
+          <li><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2v6m8-6v6M8 15l3 3 5-5"/></svg></span>Choose plan</li>
+          <li><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Set schedule</li>
+          <li><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M3 10h18M9 15l2 2 4-4"/></svg></span>Get delivery</li>
+        </ol>
       </div>
-      <div className="daily-art"><img src="/categories/daily-market.webp" width="1260" height="420" loading="lazy" alt="Lunchbox, fruit and vegetables"/>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2v6m8-6v6M8 15l3 3 5-5"/></svg></div>
-      {plans && <div className="og-preview" role="status"><strong>Plan preview &middot; Enrolment is not open yet</strong>
-        {plans==="help"?<ol><li>Choose a meal or grocery plan.</li><li>Select delivery days and an available time slot.</li><li>Review and confirm the subscription.</li><li>Receive deliveries on your schedule.</li></ol>:
-        <p>Meals &middot; School tiffin, office lunch and home meals<br/>Essentials &middot; Fruit and vegetable deliveries</p>}</div>}
+      <button className="og-pass-cta" aria-expanded={plans==="plans"} aria-controls="og-daily-preview" onClick={()=>setPlans(plans==="plans"?"":"plans")}>
+        <span>{plans==="plans"?"Hide plan preview":"Explore plans"}</span><Arrow/>
+      </button>
+      <div id="og-daily-preview" className="og-pass-preview" hidden={!plans} role="status">
+        <strong>Enrolment is not open yet.</strong>
+        <p>Planned subscriptions include milk, vegetables, fruits, school tiffin, office lunch and meals from ORGANIGO and participating local partners. Plans, schedules and prices will be available when enrolment opens.</p>
+      </div>
     </section>
     {!kitchenOnly && <div id="nearby-stores">
       {failure ? <p role="alert">Could not load nearby sellers. <button onClick={retry}>Retry</button></p> :

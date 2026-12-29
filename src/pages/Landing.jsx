@@ -77,8 +77,8 @@ export default function Landing(){
           <DepartmentPhoto collection="cards" name={mode.name} width={320} />
         </Link>)}
       </nav>
-      <h2>ORGANIGO Canteen</h2>
-      <nav className="lm-meal-links" aria-label="Canteen meals">{mealServices.map(([id,label,photo])=><Link key={id} to={"/kitchen?view=own&meal="+id}><img src={"/categories/"+photo} loading="lazy" alt=""/>{label} →</Link>)}</nav>
+      <h2>ORGANIGO Meals</h2>
+      <nav className="lm-meal-links" aria-label="ORGANIGO Meals">{mealServices.map(([id,label,photo])=><Link key={id} to={"/kitchen?view=own&meal="+id}><img src={"/categories/"+photo} loading="lazy" alt=""/>{label} →</Link>)}</nav>
       <section className="lm-plan"><div><small>ORGANIGO DAILY · PREVIEW</small><h2>Meals &amp; fruit boxes</h2><Link to="/shop#daily-plans">Explore plans →</Link></div><img loading="lazy" src="/categories/daily-market.webp" alt=""/></section>
       <Grow landing/>
       <h2>Our commitment</h2>
