@@ -410,7 +410,7 @@ const marketplaceImages = {
   "Fresh": "/categories/fruits.webp",
   "Kitchen": "/categories/school-tiffin.webp",
   "Mart": "/categories/staples.webp",
-  "Hero": "/services/table.jpg"
+  "Hero": "/services/table-preview.jpg"
 };
 
 const shelfTitles = {
@@ -1398,7 +1398,10 @@ function Home() {
               <p>Stock your pantry or let our kitchen take care of lunch.</p>
               <button type="button" onClick={() => navigate("/kitchen")}>Explore the kitchen &rarr;</button>
             </div>
-            <SafeImage src={marketplaceImages.Hero} alt="" lazy={false} />
+            <picture>
+              <source media="(max-width:760px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" />
+              <SafeImage src={marketplaceImages.Hero} alt="" lazy={false} />
+            </picture>
           </section>
           <DepartmentWindows />
           <MarketplaceSections directory={discovery} products={marketplaceProducts}

@@ -32,8 +32,9 @@ export default function MapPicker({latitude,longitude,onLocationChange,route}) {
   useEffect(()=>{
     let disposed=false,map,observer;
     async function start(){
-      const {default:lib}=await import("maplibre-gl");
-      await import("maplibre-gl/dist/maplibre-gl.css");
+      const lib = import.meta.env.DEV
+        ? (await Promise.all([import("maplibre-gl"), import("maplibre-gl/dist/maplibre-gl.css")]))[0].default
+        : await import("./mapEngine");
       if(disposed) return;
       const target=center.current||[85.8025,22.5504];
       map=new lib.Map({

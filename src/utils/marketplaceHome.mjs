@@ -1,8 +1,8 @@
 import { shelfFor } from "./storeCatalog.js";
 
 export const mealServices = [
-  ["SCHOOL_TIFFIN","School Tiffin","card-tiffin.jpg"],
-  ["OFFICE_LUNCH","Office Lunch","meals.jpg"],
+  ["SCHOOL_TIFFIN","School Tiffin","card-tiffin-preview.jpg"],
+  ["OFFICE_LUNCH","Office Lunch","meals-preview.jpg"],
   ["MEALS","Home Meals","window-kitchen.webp"]
 ];
 

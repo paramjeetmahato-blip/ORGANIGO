@@ -3,7 +3,8 @@ import { useEffect, useLayoutEffect, useState } from "react";
 import API from "../services/api";
 import { Outlet, useLocation } from "react-router-dom";
 
-import Landing from "../pages/Landing";
+import { lazy } from "react";
+const Landing = lazy(() => import("../pages/Landing"));
 import {getToken} from "../utils/auth";
 
 import PermissionGate from "../components/notifications/PermissionGate";

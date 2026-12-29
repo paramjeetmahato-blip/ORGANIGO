@@ -1,4 +1,4 @@
-import OlaView from "./components/OlaView";
+
 import { isShop } from "./utils/entry.mjs";
 import { Component, lazy, Suspense, useSyncExternalStore } from "react";
 
@@ -18,7 +18,8 @@ import { getToken, getUser } from "./utils/auth";
 
 import CustomerLayout from "./layouts/CustomerLayout";
 import CartDrawer from "./components/CartDrawer";
-import Home from "./pages/Home";
+const Home = lazy(() => import("./pages/Home"));
+const OlaView = lazy(() => import("./components/OlaView"));
 
 import "./styles/common/PageLoader.css";
 

@@ -6,7 +6,7 @@ import {readLocation as getSavedLocation,writeLocation} from "../utils/customerL
 import { coverage } from "../utils/deliveryZones";
 import { fetchPublicProducts } from "../services/productApi";
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 
 import {
@@ -25,7 +25,7 @@ import HeaderSearch from "./Header/HeaderSearch";
 import HeaderCart from "./Header/HeaderCart";
 import HeaderAccount from "./Header/HeaderAccount";
 import NotificationCentre from "./notifications/NotificationCentre";
-import LocationModal from "./Header/LocationModal";
+const LocationModal = lazy(() => import("./Header/LocationModal"));
 
 import {takeGps as getAccurateLocation} from "./Header/getAccurateLocation";
 
@@ -988,7 +988,8 @@ useEffect(() => {
   // HEADER UI
   // =====================================
 
-  const locationDialog = (
+  const locationDialog = locationOpen && (
+    <Suspense fallback={<span role="status">Opening locations...</span>}>
         <LocationModal key={String(locationOpen)}
           locationOpen={locationOpen}
           onClose={() => setLocationOpen(false)}
@@ -1014,6 +1015,7 @@ useEffect(() => {
           selectingAddressId={selectingAddressId}
           onDeleteAddress={deleteSavedAddress}
         />
+    </Suspense>
   );
   if (compactAccount) {
     const overview = /^\/account\/?$/.test(location.pathname);
