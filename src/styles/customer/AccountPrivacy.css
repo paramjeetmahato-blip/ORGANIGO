@@ -10,3 +10,13 @@
 #root .privacy-settings button {padding:12px 16px;background:#fff;color:#a12b20;border:1px solid #dcbcb5;border-radius:10px;min-height:44px;margin:6px 12px 6px 0;cursor:pointer}
 #root .privacy-settings .erase-account {display:block;background:#ad2d20;color:white}
 #root .privacy-settings button:disabled {opacity:.52;cursor:default}
+
+/* A single account-level promotional control, distinct from device access. */
+#root .privacy-settings .og-privacy-push {min-width:0;margin:12px 0}
+#root .privacy-settings .og-promo-label {display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0;min-height:48px;padding:12px;background:#f3f8f4;border:1px solid #e0eae1;border-radius:12px;cursor:pointer}
+#root .privacy-settings .og-promo-label span {display:grid;gap:4px;min-width:0}
+#root .privacy-settings .og-promo-label small {color:#54665c;font-size:12px;line-height:1.45}
+#root .privacy-settings .og-promo-label input {flex:0 0 20px;width:20px;height:20px}
+#root .privacy-settings .og-push-action {color:#126843;border-color:#c8dfd0;margin:8px 0 0;min-height:44px}
+#root .privacy-settings .og-privacy-push :is(button,input):focus-visible {outline:2px solid #178449;outline-offset:3px}
+#root .privacy-settings .og-privacy-push :is(button,input) {-webkit-tap-highlight-color:transparent}

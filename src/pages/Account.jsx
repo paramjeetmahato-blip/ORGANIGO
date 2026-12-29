@@ -1,5 +1,3 @@
-import PushSettings from "../components/notifications/PushSettings";
-import NotificationCentre from "../components/notifications/NotificationCentre";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
@@ -284,31 +282,26 @@ function Account() {
     {
       icon: "orders",
       title: "My Orders",
-      description: "Track, manage and view your orders",
       link: "/account/orders",
     },
     {
       icon: "address",
       title: "Address Book",
-      description: "Manage your delivery addresses",
       link: "/account/addresses",
-    },
-    {
-      icon: "support",
-      title: "Help & Support",
-      description: "Get help with an order",
-      link: "/account/support",
     },
     {
       icon: "offers",
       title: "Offers & Coupons",
-      description: "Check offer availability",
       link: "/account/offers",
+    },
+    {
+      icon: "support",
+      title: "Help & Support",
+      link: "/account/support",
     },
     {
       icon: "privacy",
       title: "Account & Privacy",
-      description: "Manage your account privacy",
       link: "/account/privacy",
     },
   ];
@@ -327,10 +320,6 @@ function Account() {
             </div>
 
             <div className="account-profile-info">
-              <span className="account-welcome-label">
-                WELCOME BACK
-              </span>
-
               <h2>{customerName}</h2>
 
               {user.email && (
@@ -364,8 +353,6 @@ function Account() {
             )}
         </section>}
 
-        {!editing && <PushSettings/>}
-        {!editing && <div className="account-history"><NotificationCentre audience="customer" historyLabel /></div>}
 
         {((editing && !loading && !loadFailed) || message) && <section className="account-edit-section">
           {message && (
@@ -443,7 +430,6 @@ function Account() {
 
                 <span className="account-menu-content">
                   <h3>{item.title}</h3>
-                  <p>{item.description}</p>
                 </span>
 
                 <span className="account-menu-arrow">

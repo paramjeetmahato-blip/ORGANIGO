@@ -1,7 +1,7 @@
 const test=require("node:test"),assert=require("node:assert/strict");
 const {randomUUID,randomBytes}=require("node:crypto");
 const {readFileSync}=require("node:fs"),vm=require("node:vm");
-const {content,orderEvents,seal,open}=require("../utils/pushPolicy");
+const {content,orderEvents,seal,open,promotionUpdate}=require("../utils/pushPolicy");
 const {Device,Preference,Attempt}=require("../models/WebPush");
 const User=require("../models/User"),Order=require("../models/Order"),Branch=require("../models/Branch");
 const worker=require("../utils/pushWorker");
@@ -87,4 +87,25 @@ test("push grants are explicit and unavailable to packing staff",()=>{
  assert.ok(getEffectivePermissions(member).includes("SEND_PUSH"));
  for(const role of ["PACKING_STAFF","OWNER"])assert.ok(!getEffectivePermissions({...member,role}).includes("SEND_PUSH"));
  assert.ok(!getEffectivePermissions({...member,status:"INACTIVE"}).includes("SEND_PUSH"));
+});
+
+test("combined promotional consent is explicit and never changes transactional topics",()=>{
+ assert.deepEqual(promotionUpdate({enabled:true}),{offers:true,products:true,canteen:true});
+ assert.deepEqual(promotionUpdate({enabled:false}),{offers:false,products:false,canteen:false});
+ for(const body of [{},{enabled:"true"},{enabled:true,orders:false},{enabled:false,customer:"other"},null,[]])
+   assert.throws(()=>promotionUpdate(body),{status:400});
+});
+
+test("temporary FCM rejection retries once with the same tag after checking consent",async t=>{
+ process.env.PUSH_TOKEN_KEY=randomBytes(32).toString("hex");
+ const d={_id:"one",marker:"bound",customer:"c",tokenHash:"h",secret:seal("test")};
+ let calls=0,claims=0,attempt,tags=[];
+ t.mock.method(Device,"findOne",()=>({select:()=>({lean:async()=>d})}));
+ t.mock.method(Device,"exists",async()=>true);
+ t.mock.method(User,"exists",async()=>true);
+ t.mock.method(Preference,"exists",async()=>true);
+ t.mock.method(Attempt,"create",async row=>{claims++;attempt={...row,save:async()=>{}};return attempt});
+ const fake={send:async payload=>{tags.push(payload.data.tag);if(++calls===1)throw Object.assign(Error(),{code:"messaging/server-unavailable"})}};
+ await worker.deliver(d,{key:"order:1:Packed",topic:"orders",at:new Date()},null,fake,{wait:async()=>{}});
+ assert.equal(calls,2);assert.equal(claims,1);assert.equal(tags[0],tags[1]);assert.equal(attempt.status,"accepted");
 });

@@ -2,7 +2,7 @@ const router=require("express").Router();
 const {rateLimit}=require("express-rate-limit");
 const {protect,authorize}=require("../middleware/auth");
 const {Campaign,Device,Preference,Attempt,topics}=require("../models/WebPush");
-const {content,seal,hash}=require("../utils/pushPolicy");
+const {content,seal,hash,promotionUpdate}=require("../utils/pushPolicy");
 const {scopeFor,messaging}=require("../utils/pushWorker");
 const guard=rateLimit({windowMs:60000,limit:30,legacyHeaders:false});
 const sendLimit=rateLimit({windowMs:3600000,limit:10,keyGenerator:req=>String(req.user.userId),legacyHeaders:false});
@@ -47,6 +47,14 @@ router.put("/preferences",authorize("customer"),safe(async(req,res)=>{
   const prefs=Object.fromEntries(topics.map(k=>[k,req.body[k]]));
   await Preference.updateOne({customer:req.user.userId},{$set:prefs},{upsert:true});
   res.json({success:true});
+}));
+// Existing per-topic preferences remain intact until the customer explicitly
+// changes the combined promotional preference. Transactional preferences are
+// never overwritten by this route, including concurrent account updates.
+router.patch("/preferences/promotions",authorize("customer"),safe(async(req,res)=>{
+  const prefs=promotionUpdate(req.body);
+  await Preference.updateOne({customer:req.user.userId},{$set:prefs,$setOnInsert:{orders:true,subscriptions:false}},{upsert:true});
+  res.json({success:true,promotions:prefs});
 }));
 router.use(authorize("admin","superadmin"));
 router.use(safe(async(req,res,next)=>{

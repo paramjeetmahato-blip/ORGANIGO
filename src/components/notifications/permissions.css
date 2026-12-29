@@ -22,3 +22,16 @@
 @media(prefers-reduced-motion:reduce){.og-permission[open]{animation:none}}
 
 .og-guest-stop{display:block;margin:12px auto 88px;padding:12px;background:white;color:#14653d;border:1px solid #dce9e1;border-radius:12px}
+
+/* Push is an optional, non-modal prompt; location keeps its existing dialog. */
+.og-push-offer{position:fixed;z-index:1000;inset-inline-end:16px;bottom:calc(92px + env(safe-area-inset-bottom));width:min(370px,calc(100% - 32px));box-sizing:border-box;padding:14px;border:1px solid #cde1d1;border-radius:15px;background:#fff;color:#173b2b;box-shadow:0 5px 24px #163d2524;font:14px/1.4 system-ui,sans-serif}
+.og-push-offer-copy{display:flex;gap:10px;align-items:flex-start}
+.og-push-offer-copy svg{flex:none;color:#146942}
+.og-push-offer h2{font-size:16px;margin:0 0 4px}
+.og-push-offer p{margin:0 0 10px;font-size:13px;color:#53685c}
+.og-push-offer-actions{display:flex;gap:7px;flex-wrap:wrap}
+.og-push-offer button{min-height:44px;flex:1;padding:8px 11px;border:0;border-radius:9px;background:#edf6ef;color:#16563a;font:inherit;font-weight:650;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.og-push-offer .og-allow{background:#126843;color:#fff}
+.og-push-offer button:focus-visible{outline:2px solid #168446;outline-offset:2px}
+.og-push-offer button:disabled{opacity:.6;cursor:default}
+@media(max-width:560px){.og-push-offer{inset-inline:10px;width:auto;bottom:calc(92px + env(safe-area-inset-bottom))}}

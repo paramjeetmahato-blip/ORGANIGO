@@ -8,6 +8,7 @@ const Landing = lazy(() => import("../pages/Landing"));
 import {getToken} from "../utils/auth";
 
 import PermissionGate from "../components/notifications/PermissionGate";
+import {refreshDevice} from "../services/webPush";
 import {isShop, showLanding} from "../utils/entry.mjs";
 import Header from "../components/Header";
 import ConnectionStatus from "../components/ConnectionStatus";
@@ -30,6 +31,17 @@ function CustomerLayout({loginOpen}) {
     catch { /* Private browsing may block persistent storage. */ }
   }, []);
   const location = useLocation();
+
+  // A previously opted-in browser may reconnect after the same customer logs
+  // in, including when login returns to Account rather than the storefront.
+  useEffect(()=>{
+    const sync=()=>{void refreshDevice()};
+    sync();
+    const events=["organigoAuthChanged","focus","online"];
+    events.forEach(event=>window.addEventListener(event,sync));
+    return ()=>events.forEach(event=>window.removeEventListener(event,sync));
+  },[]);
+
 
   useLayoutEffect(() => {
     const previous = window.history.scrollRestoration;

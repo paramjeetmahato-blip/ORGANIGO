@@ -89,3 +89,16 @@
   .profile-overview .account-menu-arrow {transition:transform .2s}
   .profile-overview .account-menu-card:hover .account-menu-arrow {transform:translateX(3px)}
 }
+
+/* Compact profile: profile action, five account destinations and logout. */
+.profile-overview .account-profile-card {padding-bottom:14px}
+.profile-overview .account-menu-card {min-height:56px;gap:12px;padding:9px 4px}
+.profile-overview .account-menu-icon {flex:0 0 34px;width:34px;height:34px;background:#edf6ef;border-radius:10px}
+.profile-overview .account-menu-content {flex:1;min-width:0}
+.profile-overview .account-logout-button {min-height:44px}
+.profile-overview :is(a,button) {-webkit-tap-highlight-color:transparent}
+.profile-overview :is(a,button):focus-visible {outline:2px solid #168446;outline-offset:2px}
+@media(max-width:680px) {
+ .profile-overview .account-menu-card {min-height:54px;padding:8px 3px}
+ .profile-overview .account-profile-card {padding-bottom:10px}
+}

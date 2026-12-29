@@ -1,26 +1,69 @@
-import {useEffect,useState} from "react";
-import {device,disconnect} from "../../utils/pushDisconnect";
-import {pushApi,canOffer,enable,supported} from "../../services/webPush";
+import {useEffect,useRef,useState} from "react";
+import {device} from "../../utils/pushDisconnect";
+import {getToken} from "../../utils/auth";
+import {pushApi,canOffer,enable,disableDevice} from "../../services/webPush";
 import "./permissions.css";
-const labels={orders:"Order & delivery updates",subscriptions:"Subscription reminders",offers:"Promotional offers",products:"New product announcements",canteen:"Canteen menu updates"};
+
+const promoKeys=["offers","products","canteen"];
 export default function PushSettings(){
- const [prefs,set]=useState(null),[ready,show]=useState(false),[note,say]=useState(""),[busy,lock]=useState(false);
+ const [prefs,setPrefs]=useState(null);
+ const [ready,setReady]=useState(false);
+ const [bound,setBound]=useState(()=>Boolean(device()));
+ const [note,setNote]=useState("");
+ const [busy,setBusy]=useState(false);
+ const [failed,setFailed]=useState(false);
+ const [retry,setRetry]=useState(0);
+ const checkbox=useRef(null);
+ const mounted=useRef(false);
+ const all=Boolean(prefs&&promoKeys.every(key=>prefs[key]));
+ const any=Boolean(prefs&&promoKeys.some(key=>prefs[key]));
+ useEffect(()=>{mounted.current=true;return()=>{mounted.current=false}},[]);
  useEffect(()=>{
-   canOffer().then(show);
-   pushApi("/preferences").then(r=>set(r.preferences)).catch(e=>say(e.message));
- },[]);
- async function run(action){
-   lock(true);
-   try{await action();say("Saved");show(await canOffer())}catch(e){say(e.message)}finally{lock(false)}
+   let live=true;
+   const token=getToken();
+   canOffer().then(value=>{if(live&&getToken()===token)setReady(value)});
+   pushApi("/preferences").then(r=>{
+     if(live&&getToken()===token){setPrefs(r.preferences);setFailed(false)}
+   }).catch(()=>{if(live&&getToken()===token)setFailed(true)});
+   return()=>{live=false}
+ },[retry]);
+ useEffect(()=>{if(checkbox.current)checkbox.current.indeterminate=any&&!all},[any,all]);
+ async function updatePromotions(enabled){
+   if(busy||!prefs)return;
+   const token=getToken();
+   setBusy(true);setNote("");
+   try{
+     const result=await pushApi("/preferences/promotions",{enabled},"PATCH");
+     if(mounted.current&&getToken()===token){
+       setPrefs(previous=>({...previous,...result.promotions}));
+       setNote(enabled?"Promotional alerts allowed.":"Promotional alerts turned off.");
+     }
+   }catch{if(mounted.current&&getToken()===token)setNote("Could not save. Please try again.")}
+   finally{if(mounted.current&&getToken()===token)setBusy(false)}
  }
- return <section className="og-settings">
-   <h3>Notifications</h3>
-   {device()?<button disabled={busy} onClick={()=>run(disconnect)}>Stop on this browser</button>:ready?<button disabled={busy} onClick={()=>run(enable)}>Enable Notifications</button>:<p>{supported()?"Push is unavailable or turned off. Check Site settings → Notifications.":"On iPhone or iPad (iOS 16.4+), use Safari → Share → Add to Home Screen, then open the icon. Other browsers need web push support."}</p>}
-   <small>Change browser access under Site settings → Notifications. Your choices below apply across devices.</small>
-   {prefs&&Object.entries(labels).map(([k,label])=><label key={k}><input type="checkbox" checked={prefs[k]} disabled={busy} onChange={e=>{
-     const next={...prefs,[k]:e.target.checked};
-     run(async()=>{await pushApi("/preferences",next,"PUT");set(next)});
-   }}/>{label}</label>)}
-   <span role="status">{note}</span>
+ async function changeDevice(){
+   if(busy)return;
+   const token=getToken();
+   setBusy(true);setNote("");
+   try{
+     if(bound)await disableDevice();
+     else await enable();
+     const available=await canOffer();
+     if(mounted.current&&getToken()===token){setBound(Boolean(device()));setReady(available);setNote(bound?"Device alerts turned off.":"Device alerts enabled.")}
+   }catch(error){if(mounted.current&&getToken()===token)setNote(error.message)}
+   finally{if(mounted.current&&getToken()===token)setBusy(false)}
+ }
+ return <section className="og-privacy-push" aria-label="Communication preferences">
+   <h2>Communication preferences</h2>
+   <div className="og-privacy-pref">
+     <label className="og-promo-label">
+       <span><strong>Promotional notifications</strong><small>Offers, fresh arrivals and menu announcements. Order updates are separate.</small></span>
+       <input ref={checkbox} type="checkbox" checked={any} disabled={busy||!prefs} onChange={e=>updatePromotions(e.target.checked)}/>
+     </label>
+     {prefs&&any&&!all&&<p>Some earlier promotional choices are enabled. Turn off to stop all promotions.</p>}
+     {!prefs&&(failed?<button type="button" className="og-push-action" onClick={()=>setRetry(n=>n+1)}>Retry preferences</button>:<p role="status">Loading preference…</p>)}
+   </div>
+   {(bound||ready)&&<button type="button" className="og-push-action" disabled={busy} onClick={changeDevice}>{bound?"Turn off device alerts":"Enable device alerts"}</button>}
+   {note&&<p role="status">{note}</p>}
  </section>
 }

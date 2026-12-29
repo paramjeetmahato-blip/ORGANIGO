@@ -24,7 +24,6 @@ import HeaderLocation from "./Header/HeaderLocation";
 import HeaderSearch from "./Header/HeaderSearch";
 import HeaderCart from "./Header/HeaderCart";
 import HeaderAccount from "./Header/HeaderAccount";
-import NotificationCentre from "./notifications/NotificationCentre";
 const LocationModal = lazy(() => import("./Header/LocationModal"));
 
 import {takeGps as getAccurateLocation} from "./Header/getAccurateLocation";
@@ -1080,11 +1079,6 @@ useEffect(() => {
           cartTotal={cartTotal}
         />}
 
-        <div className="customer-header-actions">
-          {!narrow && user?.role === "customer" && getToken() && (
-            <NotificationCentre audience="customer"/>
-          )}
-
         <HeaderAccount
           user={user}
           accountOpen={accountOpen}
@@ -1092,8 +1086,6 @@ useEffect(() => {
           accountRef={accountRef}
           onLogout={handleLogout}
         />
-
-        </div>
 
         {locationDialog}
 

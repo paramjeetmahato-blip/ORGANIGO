@@ -28,6 +28,11 @@ function content(body){
   if(!Number.isFinite(+due)||+due<Date.now()-60000||+due>Date.now()+30*86400000)invalid();
   return {title:title.trim(),message:message.trim(),url,image,topic,audience,requestId,due,...(audience==="customer"?{customer}:{})};
 }
+// A single explicit promotional choice updates only commercial topics.
+function promotionUpdate(body){
+  if(!body||typeof body!=="object"||Array.isArray(body)||Object.keys(body).length!==1||typeof body.enabled!=="boolean")invalid();
+  return {offers:body.enabled,products:body.enabled,canteen:body.enabled};
+}
 const statuses={"Order Placed":"Order received",Confirmed:"Order confirmed",Preparing:"Your order is being prepared",Packed:"Order packed","Out for Delivery":"Out for delivery",Delivered:"Order delivered",Cancelled:"Order cancelled"};
 function orderEvents(order){
   const events=[];
@@ -41,4 +46,4 @@ function orderEvents(order){
   if(order.refundStatus)add("refund:"+order.refundStatus,"Refund status updated",order.refundedAt||order.updatedAt);
   return events;
 }
-module.exports={hash,seal,open,orderEvents,content,destinations};
+module.exports={hash,seal,open,orderEvents,content,destinations,promotionUpdate};

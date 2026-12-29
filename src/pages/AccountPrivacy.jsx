@@ -3,6 +3,7 @@ import {Link, useNavigate} from "react-router-dom";
 import API_BASE_URL from "../services/api";
 import {clearSession, getToken, getUser} from "../utils/auth";
 import "../styles/customer/AccountPrivacy.css";
+import PushSettings from "../components/notifications/PushSettings";
 
 export default function AccountPrivacy() {
   const navigate = useNavigate();
@@ -61,6 +62,7 @@ export default function AccountPrivacy() {
     <h1>Account &amp; privacy</h1>
     <Link to="/account?edit=profile">Edit profile</Link>
     <Link to="/about/privacy">Privacy policy</Link>
+    <PushSettings/>
     <h2>Delete account</h2>
     <p>This permanently deletes your account and saved addresses. Complete active orders and resolve any organisation links first.</p>
     {requested && <>

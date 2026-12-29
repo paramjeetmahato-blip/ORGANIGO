@@ -35,7 +35,9 @@ async function scopeFor(user,branch,city){
   if(!found)return null;
   return {scope:"branch",branch:store._id,organization:store.organizationId,city:found.address?.city||""};
 }
-async function deliver(device,event,campaign,sender=messaging()){
+const transientCodes=new Set(["messaging/server-unavailable","messaging/internal-error"]);
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function deliver(device,event,campaign,sender=messaging(),{wait=delay,authorizeRetry}={}){
   if(!sender)return;
   const current=await Device.findOne({_id:device._id,active:true,expires:{$gt:new Date()},
     tokenHash:device.tokenHash,customer:device.customer||null,boundAt:{$lte:event.at}}).select("+secret").lean();
@@ -49,17 +51,32 @@ async function deliver(device,event,campaign,sender=messaging()){
   try{
     attempt=await Attempt.create({device:device._id,eventKey:event.key,campaign:campaign?._id,status:"sending"});
   }catch(e){if(e.code===11000)return;throw e}
-  try{
-    await sender.send({token:open(current.secret),data:{
+  const payload={data:{
       title:event.title,message:event.message,url:event.url,image:event.image||"",
       marker:current.marker,tag:hash(event.key),timestamp:String(+event.at)
-    },webpush:{headers:{TTL:"3600",Urgency:campaign?"normal":"high"}}});
-    attempt.status="accepted";
-  }catch(e){
-    attempt.status="failed";
-    attempt.reason=String(e.code||"delivery-error").slice(0,90);
-    if(["messaging/registration-token-not-registered","messaging/invalid-registration-token"].includes(e.code))
-      await Device.updateOne({_id:device._id,tokenHash:device.tokenHash},{$set:{active:false},$unset:{secret:1}});
+    },webpush:{headers:{TTL:"3600",Urgency:campaign?"normal":"high"}}};
+  // One bounded retry for explicit temporary provider errors, reusing the
+  // same per-device attempt and notification tag. Do not retry unknown errors.
+  for(let retry=0;retry<=1;retry++){
+    try{
+      await sender.send({...payload,token:open(current.secret)});
+      attempt.status="accepted";
+      attempt.reason=undefined;
+      break;
+    }catch(e){
+      attempt.status="failed";
+      attempt.reason=String(e.code||"delivery-error").slice(0,90);
+      if(["messaging/registration-token-not-registered","messaging/invalid-registration-token"].includes(e.code)){
+        await Device.updateOne({_id:device._id,tokenHash:device.tokenHash,marker:current.marker},{$set:{active:false},$unset:{secret:1}});
+        break;
+      }
+      if(retry||!transientCodes.has(e.code)||!current.customer||(campaign&&!authorizeRetry))break;
+      await wait(1000);
+      if(campaign&&!await authorizeRetry())break;
+      if(!await Device.exists({_id:device._id,active:true,expires:{$gt:new Date()},tokenHash:device.tokenHash,customer:current.customer,marker:current.marker})||
+         !await User.exists({_id:current.customer,role:"customer",isActive:true})||
+         !await Preference.exists({customer:current.customer,[event.topic]:true}))break;
+    }
   }
   await attempt.save();
 }
@@ -121,7 +138,7 @@ async function campaigns(now){
     let count=0;
     for await(const d of Device.find(query).lean().cursor()){
       if(count++%25===0&&!await authorized())throw Error("revoked");
-      await deliver(d,{key:"campaign:"+c._id,title:c.title,message:c.message,image:c.image,url:c.url,topic:c.topic,at:c.due},c);
+      await deliver(d,{key:"campaign:"+c._id,title:c.title,message:c.message,image:c.image,url:c.url,topic:c.topic,at:c.due},c,undefined,{authorizeRetry:authorized});
     }
     c.state="completed";
   }catch{c.state="failed";c.reason="Check sender access, audience and provider status."}

@@ -86,3 +86,11 @@ PUSH_GUESTS_ENABLED=false
 - src/utils/pushDisconnect.js
 - vercel.json
 - WEB_PUSH.md
+
+## Customer account simplification (local follow-up)
+
+The main customer account and header no longer expose an inbox or technical notification settings. Account & Privacy has one explicit promotional preference, with legacy per-topic preferences preserved until the customer changes it. The new promotional endpoint only changes offers, products and canteen flags. Device alerts can be enabled or turned off separately from marketing consent. The notification offer is non-modal and does not request device permission until clicked.
+
+The existing Firebase provider, worker, admin campaigns and in-app notification storage for internal/admin use remain intact. An explicitly consenting customer can reconnect their own previously enabled browser after login if browser permission remains granted; a different account does not inherit that opt-in. Delivery attempts use one bounded retry for explicit temporary FCM errors, with a fresh binding, consent and campaign authority check; this is not a durable queue or a guarantee of delivery. Guest alerts do not receive retries. Subscription activation is still unavailable, so no synthetic subscription events are dispatched.
+
+Verify actual Android, desktop and installed iOS PWA delivery with a separately configured test Firebase project. This release does not set credentials, enable campaign flags or send notifications.
