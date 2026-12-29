@@ -10,6 +10,7 @@ import {getToken} from "../utils/auth";
 import PermissionGate from "../components/notifications/PermissionGate";
 import {isShop, showLanding} from "../utils/entry.mjs";
 import Header from "../components/Header";
+import ConnectionStatus from "../components/ConnectionStatus";
 import BottomNavigation from "../components/BottomNavigation";
 import FloatingCart from "../components/FloatingCart";
 
@@ -46,10 +47,13 @@ function CustomerLayout({loginOpen}) {
   useEffect(()=>{
     const controller = new AbortController();
     let syncing=false;
+    let lastSync=0;
 
-    const sync = async ()=>{
-      if(syncing || controller.signal.aborted) return;
+    const sync = async (force=false)=>{
+      if(syncing || controller.signal.aborted || navigator.onLine===false ||
+          document.visibilityState==="hidden" || (!force && Date.now()-lastSync<30000)) return;
       syncing=true;
+      lastSync=Date.now();
       try {
         const res = await fetch(API+"/api/delivery-settings",{
           cache:"no-store",
@@ -76,9 +80,18 @@ function CustomerLayout({loginOpen}) {
       } catch { /* Keep last settings offline. */ }
       finally { syncing=false; }
     };
-    sync();
-    window.addEventListener("focus",sync);
-    return ()=>{ controller.abort();window.removeEventListener("focus",sync); };
+    const onReturn=()=>sync();
+    const onReconnect=()=>sync(true);
+    sync(true);
+    window.addEventListener("focus",onReturn);
+    window.addEventListener("online",onReconnect);
+    document.addEventListener("visibilitychange",onReturn);
+    return ()=>{
+      controller.abort();
+      window.removeEventListener("focus",onReturn);
+      window.removeEventListener("online",onReconnect);
+      document.removeEventListener("visibilitychange",onReturn);
+    };
   }, []);
 
   const isAccountPage = location.pathname.startsWith("/account") || ["/my-orders","/addresses","/support"].includes(location.pathname);
@@ -109,6 +122,7 @@ function CustomerLayout({loginOpen}) {
         </div>
       )}
 
+      <ConnectionStatus />
       <Outlet />
       {!loginOpen && isShop(location.pathname) && <PermissionGate/>}
 

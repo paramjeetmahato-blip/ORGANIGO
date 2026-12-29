@@ -1,6 +1,6 @@
 import { catalogHeaders } from "../utils/deliveryZones";
 import API_BASE_URL from "./api";
-import { makePublicReadGate } from "./publicReadGate.mjs";
+import { makePublicReadGate, publicReadError, shouldRetryRead } from "./publicReadGate.mjs";
 import { catalogEvent, catalogKey } from "../utils/storeCatalog";
 
 /* ORGANIGO V14.6A SMART PRODUCT CACHE */
@@ -77,79 +77,41 @@ if (typeof window !== "undefined") {
 
 // V146S_SAFE_PRODUCT_RETRY
 
-async function fetchCatalogue(
-  url,headers,isCurrent
-){
-  for(let attempt=0;attempt<2;attempt++){
-
-    if(!isCurrent()){
-      throw new DOMException(
-        "Catalogue context changed.",
-        "AbortError"
-      );
+async function fetchCatalogue(url, headers, isCurrent) {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    if (!isCurrent()) throw new DOMException("Catalogue context changed.", "AbortError");
+    if (typeof navigator !== "undefined" && navigator.onLine === false) {
+      throw publicReadError("offline");
     }
-
     publicGate.check();
-    let response;
 
-    try{
-      response=await fetch(url,{
-        headers,
-        cache:"no-store",
-        signal:AbortSignal.timeout(10000)
+    try {
+      const response = await fetch(url, {
+        headers, cache: "no-store", signal: AbortSignal.timeout(10000)
       });
-    }catch(error){
-
-      const retryable=
-        error instanceof TypeError ||
-        error.name==="TimeoutError";
-
-      if(
-        attempt!==0 ||
-        !retryable ||
-        !isCurrent()
-      ){
+      publicGate.observe(response);
+      if (!response.ok) {
+        if (response.body) void response.body.cancel().catch(() => {});
+        // Respect the shared server cooldown before any retry.
+        publicGate.check();
+        const error = publicReadError("http", response.status);
+        if (response.headers.get("Retry-After")) throw Object.assign(error, { noRetry: true });
         throw error;
       }
+      // Read the body under the same timeout; a stalled response body also
+      // participates in the bounded retry policy.
+      const data = await response.json();
+      if (!isCurrent()) throw new DOMException("Catalogue context changed.", "AbortError");
+      return data;
+    } catch (error) {
+      if (!isCurrent()) throw new DOMException("Catalogue context changed.", "AbortError");
+      if (error.noRetry || !shouldRetryRead(error, attempt)) throw error;
+      if (typeof navigator !== "undefined" && navigator.onLine === false) throw publicReadError("offline");
+      // Exponential delay with jitter, capped by the two-attempt budget.
+      await new Promise(resolve => setTimeout(resolve, 500 * 2 ** attempt + Math.random() * 500));
     }
-
-    if(response){
-      publicGate.observe(response);
-      if (response.status === 429 || response.status === 503) {
-        // A server-requested cooldown wins over retries from other components.
-        try { publicGate.check(); }
-        catch (error) {
-          if (response.body) await response.body.cancel().catch(() => {});
-          throw error;
-        }
-      }
-
-      if(
-        attempt!==0 ||
-        ![502,503,504].includes(response.status)
-      ){
-        return response;
-      }
-
-      const retryAfter=
-        response.headers.get("Retry-After");
-
-      if(retryAfter){
-        return response;
-      }
-
-      if(response.body){
-        await response.body.cancel()
-          .catch(()=>{});
-      }
-    }
-
-    await new Promise(resolve=>
-      setTimeout(resolve,500+Math.random()*500)
-    );
   }
-
-  throw new Error("Unable to load products.");
+  throw publicReadError("unknown");
 }
 
 export function fetchPublicProducts(
@@ -190,13 +152,7 @@ export function fetchPublicProducts(
     ()=>currentGeneration===generation &&
       requestContext(storeId).key===key
   )
-    .then(async response => {
-      if (!response.ok) {
-        throw new Error("Unable to load products.");
-      }
-
-      const data = await response.json();
-
+    .then(data => {
       const products = Array.isArray(data)
         ? data
         : data?.products ?? data?.data;
@@ -242,9 +198,7 @@ export function fetchPublicMetadata(path, headers = {}, ttl = 60000) {
   const currentGeneration = generation;
   const request = fetchCatalogue(API_BASE_URL + "/api" + path, headers,
     () => currentGeneration === generation)
-    .then(async response => {
-      if (!response.ok) throw new Error("Unable to load store information.");
-      const data = await response.json();
+    .then(data => {
       if (currentGeneration !== generation) throw new DOMException("Catalogue changed", "AbortError");
       metadataCache.delete(key);
       metadataCache.set(key, { time: Date.now(), data });

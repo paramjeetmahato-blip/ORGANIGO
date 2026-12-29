@@ -16,7 +16,8 @@ import { imageCandidates, responsiveImageSet } from "../utils/optimizedImage.mjs
 import "../styles/customer/ImagePerformance.css";
 import { readCategories, rememberCategories } from "../services/categoryCache";
 import { fetchPublicProducts, fetchPublicMetadata } from "../services/productApi";
-import { storefrontError } from "../services/publicReadGate.mjs";
+import "../styles/customer/ConnectionStatus.css";
+import { storefrontError, classifyReadFailure } from "../services/publicReadGate.mjs";
 import { useRef, useEffectEvent, useEffect, useState, useCallback, useMemo } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 
@@ -557,6 +558,10 @@ function Home() {
   const searchQuery=(storefront && params.get("q"))||globalQuery;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [cachedWarning, setCachedWarning] = useState(false);
+  const [directoryWarning, setDirectoryWarning] = useState(false);
+  const lastProductSuccess = useRef(0);
+  const lastDirectorySuccess = useRef(0);
   const [paused, setPaused] = useState(false);
   const [activeHeroIndex, setActiveHeroIndex] = useState(0);
 
@@ -586,6 +591,8 @@ function Home() {
     setDiscovery(null);
     setPhotoIds({});
     setError("");
+    setCachedWarning(false);
+    setDirectoryWarning(false);
     setLoading(true);
   }
 
@@ -612,10 +619,21 @@ function Home() {
       ).then(data => {
         if (!data?.success || !Array.isArray(data.stores)) throw Error("Directory unavailable");
         if (!controller.signal.aborted) {
+          lastDirectorySuccess.current = Date.now();
+          setDirectoryWarning(false);
           setPartnerDirectory(data.stores);
           setDiscovery({...data,preview:!actual || data.preview});
         }
-      }).catch(() => {if(!controller.signal.aborted)setDiscovery({error:true})});
+      }).catch(error => {
+        if (controller.signal.aborted || classifyReadFailure(error) === "cancelled") return;
+        if (discovery && !discovery.error && Date.now() - lastDirectorySuccess.current < 600000) {
+          setDirectoryWarning(true);
+        } else {
+          setPartnerDirectory([]);
+          setDiscovery({error:true});
+          setDirectoryWarning(false);
+        }
+      });
     }
     async function fetchProducts() {
       const productList = await fetchPublicProducts(requestedStore);
@@ -647,12 +665,21 @@ function Home() {
 
     fetchProducts().then(items => {
       if (controller.signal.aborted) return;
+      lastProductSuccess.current = Date.now();
       setError("");
+      setCachedWarning(false);
       setProducts(items);
     }).catch(err => {
-      if (controller.signal.aborted) return;
-      console.error("ORGANIGO Product Error:", err);
-      setError(storefrontError(err));
+      if (controller.signal.aborted || classifyReadFailure(err) === "cancelled") return;
+      if (import.meta.env.DEV) console.debug("Catalogue read failed", classifyReadFailure(err), err?.status);
+      if (products.length && Date.now() - lastProductSuccess.current < 600000) {
+        setCachedWarning(true);
+        setError("");
+      } else {
+        setProducts([]);
+        setCachedWarning(false);
+        setError(storefrontError(err));
+      }
     }).finally(() => {
       if (!controller.signal.aborted) setLoading(false);
     });
@@ -766,10 +793,10 @@ function Home() {
       else if (event.key === catalogKey) loadProducts();
     };
     // V146_PRODUCT_REFRESH_THROTTLE
-    let lastRefresh = 0;
+    let lastRefresh = Date.now();
 
     const refreshOnReturn = () => {
-      if (document.visibilityState !== "visible") return;
+      if (document.visibilityState !== "visible" || navigator.onLine === false) return;
 
       const now = Date.now();
 
@@ -778,8 +805,14 @@ function Home() {
       lastRefresh = now;
       loadProducts();
     };
+    const refreshOnReconnect = () => {
+      if (document.visibilityState !== "visible") return;
+      lastRefresh = Date.now();
+      loadProducts();
+    };
     if (storefront) {
       window.addEventListener("storage", handleStorage);
+      window.addEventListener("online", refreshOnReconnect);
       document.addEventListener("visibilitychange", refreshOnReturn);
       window.addEventListener("focus", refreshOnReturn);
       window.addEventListener("organigoSelectedAddressUpdated", handleLocation);
@@ -815,6 +848,7 @@ function Home() {
     return () => {
       window.clearInterval(refreshTimer);
       window.removeEventListener("storage", handleStorage);
+      window.removeEventListener("online", refreshOnReconnect);
       document.removeEventListener("visibilitychange", refreshOnReturn);
       window.removeEventListener("focus", refreshOnReturn);
       window.removeEventListener("organigoSelectedAddressUpdated", handleLocation);
@@ -1381,6 +1415,12 @@ function Home() {
     <>
       <main data-shelf={storefront && !unified ? mode : undefined} className={storefront ? "organigo-home shop-front shop-v2 local-market" : "organigo-home"}>
 
+        {(cachedWarning || directoryWarning) && (
+          <div className="og-connection-status" role="status">
+            <span>{cachedWarning ? "Showing previously loaded products. Prices and stock will be checked at checkout." : "Showing previously loaded partner information."}</span>
+            <button type="button" onClick={loadProducts}>Retry</button>
+          </div>
+        )}
         {storefront && browseOnly() && (
           <section className="area-notice" role="status">
             <div><strong>Delivery isn’t available here yet</strong>

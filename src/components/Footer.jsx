@@ -63,7 +63,7 @@ export default function Footer({landing=false}) {
   return <footer className="store-directory">
     <div className="directory-inner">
       <div className="directory-intro">
-        <Link to="/shop" onClick={topOfPage}><img src={brand.logo} loading="lazy" alt={brand.name}/></Link>
+        <Link to="/shop" onClick={topOfPage}><img src={brand.logo} width={300} height={100} loading="lazy" alt={brand.name}/></Link>
         <strong>{brand.tagline}</strong>
         <button onClick={topOfPage} aria-label="Back to top">↑</button>
       </div>

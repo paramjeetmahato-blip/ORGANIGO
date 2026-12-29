@@ -1,0 +1,36 @@
+.og-connection-status {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  max-width: 1160px;
+  margin: .55rem auto;
+  padding: .65rem .85rem;
+  border: 1px solid #e6e2d7;
+  border-radius: 10px;
+  background: #fffaf0;
+  color: #514422;
+  font-size: .82rem;
+  line-height: 1.4;
+}
+.og-cart-connection { width: calc(100% - 24px); }
+.og-connection-status svg { flex: 0 0 auto; }
+.og-connection-status span { flex: 1; min-width: 0; }
+.og-connection-status button {
+  flex: 0 0 auto;
+  border: 1px solid #246842;
+  border-radius: 7px;
+  min-height: 36px;
+  padding: .3rem .75rem;
+  background: #fff;
+  color: #205b38;
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+.og-connection-status button:disabled { opacity: .55; cursor: default; }
+.og-connection-status button:focus-visible { outline: 2px solid #205b38; outline-offset: 2px; }
+@media (max-width: 760px) {
+  .og-connection-status { font-size: .78rem; padding: .55rem .65rem; }
+  .og-connection-status button { min-height: 44px; }
+}
