@@ -1,3 +1,4 @@
+import ShopDiscovery from "../components/ShopDiscovery";
 import ShopFilters from "../components/ShopFilters";
 import {keys, matchesShop} from "../utils/shopFilters.mjs";
 import "../styles/customer/ShopPolish.css";
@@ -413,12 +414,6 @@ const marketplaceImages = {
   "Kitchen": "/categories/school-tiffin.webp",
   "Mart": "/categories/staples.webp",
   "Hero": "/services/table-preview.jpg"
-};
-
-const shelfTitles = {
-  Fresh: "Fruit & vegetables",
-  Kitchen: "ORGANIGO Meals",
-  Mart: "Groceries & essentials"
 };
 
 function jumpToShelf(id) {
@@ -1163,11 +1158,14 @@ function Home() {
 
   const feastLimit = params.has("limit") ? limit : 6;
   const feastPreview = overview && scoped?.name === "Kitchen" && !seller && !directoryView && !keys.some(k=>filterState[k]);
-  const renderProductCard = (listing) => {
+  const renderProductCard = (listing, presentation) => {
     const options = catalogPacks(listing,filterState);
     const selected = options.find(p=>Number(p.stock)>0) || options[0];
     const product = productForPack(listing,selected);
     const detailState = {product:listing,packId:selected?.id};
+    const sellerLabel=listing.isPartner
+      ? listing.storeName || (presentation==="dish" && partnerDirectory.find(s=>s.storeId===listing.storeId)?.name)
+      : presentation==="dish" ? brand.name+" Canteen" : null;
     const lineIdentity = cartIdentity(product);
     const quantity = cartQuantities.get(lineIdentity) || 0;
     const discount = getDiscount(product);
@@ -1175,13 +1173,13 @@ function Home() {
     const multiple = (listing.packs?.length || 0)>1;
     const path = "/product/"+listing.id+(requestedStore?"?seller="+encodeURIComponent(requestedStore):"");
     return <article ref={storefront ? revealCard : undefined}
-      className="organigo-product-card product-card-v8 og-browse-card" data-product-dept={listing.shelf} key={listing.id}>
+      className="organigo-product-card product-card-v8 og-browse-card" data-dish={presentation==="dish"||undefined} data-product-dept={listing.shelf} key={listing.id}>
       <Link className="product-image-box" to={path} state={detailState} aria-label={`View ${product.name}`}>
         <SafeImage src={product.image} extras={product.images} alt={product.name}/>
         {discount>0&&<span className="fresh-tag">{discount}% OFF</span>}
       </Link>
       <div className="product-details">
-        <span className="product-category">{listing.isPartner && listing.storeName ? listing.storeName : listing.category}</span>
+        <span className="product-category">{sellerLabel || listing.category}</span>
         <h3><Link to={path} state={detailState}><FoodMark type={product.foodType}/>{product.name}</Link></h3>
         <p className="product-unit">{packLabel(product.quantity)}
           {selected?.cuttingPaise>0&&<small className="cut-note">Includes ₹{selected.cuttingPaise/100} prep</small>}
@@ -1382,58 +1380,9 @@ function Home() {
           <MarketplaceSections directory={discovery} products={marketplaceProducts}
             loading={loading} error={error} retry={loadProducts} renderProduct={renderProductCard}
             brand={brand.name} Photo={SafeImage} />
-          {/* V1483_INSTANT_MARKETPLACE */}
-          {loading ? modes.map(m=>(
-            <section
-              key={m.name}
-              id={"um-"+m.name}
-              className="um-section"
-              data-dept={m.name}
-              aria-busy="true"
-            >
-              <div className="um-heading">
-                <div>
-                  <small>{m.label}</small>
-                  <h2>{shelfTitles[m.name]}</h2>
-                  <p role="status">Loading products…</p>
-                </div>
-                <Link to={m.to}>View all →</Link>
-              </div>
-              <div className="um-products organigo-product-grid">
-                {Array.from({length:6},(_,i)=>(
-                  <div
-                    key={i}
-                    className="og-market-skeleton"
-                    aria-hidden="true"
-                  >
-                    <div className="og-skeleton-photo"/>
-                    <div className="og-skeleton-line"/>
-                    <div className="og-skeleton-line short"/>
-                    <div className="og-skeleton-bottom"/>
-                  </div>
-                ))}
-              </div>
-            </section>
-          )) : error ? <div role="alert">{error} <button type="button" onClick={()=>{setLoading(true);loadProducts();}}>Retry</button></div> : modes.map(m=>{
-            const rows = marketplaceProducts.filter(p => p.shelf === m.name);
-            const ownKitchen = m.name === "Kitchen" && rows.length > 0 && rows.every(p => !p.isPartner);
-            // V14.4I: prioritize genuine offers
-            const offerScore = p =>
-              p.isOnOffer && !p.packs?.length
-                ? Math.max(0, getDiscount(p))
-                : 0;
-
-            const featuredRows = [...rows].sort(
-              (a,b) => offerScore(b) - offerScore(a)
-            );
-
-
-            const title = m.name === "Kitchen" && !ownKitchen ? "Local meals" : shelfTitles[m.name];
-            if(!rows.length)return null;
-            return <section key={m.name} id={'um-'+m.name} className="um-section" data-dept={m.name}>
-              {rows.length ? <ProductShelf name={title} seeAll={<Link to={m.to}>View all &rarr;</Link>}>{featuredRows.slice(0,8).map(renderProductCard)}</ProductShelf> : <p className="um-empty">Products are not available here yet.</p>}
-            </section>;
-          })}
+          <ShopDiscovery directory={discovery} products={marketplaceProducts} Photo={SafeImage}
+            loading={loading} error={error} retry={loadProducts} mobile={mobile}
+            renderProduct={renderProductCard} Shelf={ProductShelf} brand={brand.name}/>
         </div> : <>
         {storefront && <nav className="shop-modes" aria-label="Shopping modes">
           <Link to="/shop" onClick={()=>{setSearchQuery("");setSort("");window.dispatchEvent(new Event("organigoSearchReset"));}}>&larr; Shop</Link>

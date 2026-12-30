@@ -1,4 +1,11 @@
 {
+  "discovery": [
+    {"id": "daily", "title": "Subscribe & Save", "description": "", "enabled": true, "mobile": 6, "desktop": 12, "categories": "", "products": "", "photo": ""},
+    {"id": "Fresh", "title": "Fresh Picks", "description": "", "enabled": true, "mobile": 6, "desktop": 12, "categories": "", "products": "", "photo": ""},
+    {"id": "Kitchen", "title": "What\u2019s Cooking?", "description": "", "enabled": true, "mobile": 6, "desktop": 12, "categories": "", "products": "", "photo": ""},
+    {"id": "Mart", "title": "Restock Your Home", "description": "", "enabled": true, "mobile": 6, "desktop": 12, "categories": "", "products": "", "photo": ""},
+    {"id": "partners", "title": "Discover Local Partners", "description": "", "enabled": true, "mobile": 6, "desktop": 12, "categories": "", "products": "", "photo": ""}
+  ],
   "entryMode": "smart",
   "theme": "forest",
   "animationEnabled": true,

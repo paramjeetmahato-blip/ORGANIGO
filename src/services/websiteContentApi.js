@@ -23,6 +23,12 @@ const ALLOWED_PAGES = new Set([
 
 export const isInfoPage = slug => ALLOWED_PAGES.has(slug) && slug !== "footer" && slug !== "landing";
 
+// Reuse a just-resolved root entry on its immediate transition to /shop.
+let recentLanding;
+export function recentShopContent(){
+  return recentLanding && Date.now()-recentLanding.time<5000 ? recentLanding.value : null;
+}
+
 export async function getPublishedWebsiteContent(
   slug,
   signal
@@ -73,5 +79,7 @@ export async function getPublishedWebsiteContent(
     throw new Error("Invalid published content.");
   }
 
-  return {...content,version:data.version,publishedAt:data.publishedAt};
+  const value={...content,version:data.version,publishedAt:data.publishedAt};
+  if(slug==="landing")recentLanding={time:Date.now(),value};
+  return value;
 }

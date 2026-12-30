@@ -60,11 +60,6 @@ const mealArt = {
   OFFICE_LUNCH: [["tiffin"],["dishes",4,3,"Indian lunchbox"],["dishes",3,4,"Indian thali"]],
   MEALS: [["kitchen"],["dishes",3,4,"Indian thali"],["dishes",3,3,"Idli and chutney"]]
 };
-const dailyCategories = [
-  {key:"dairy",title:"Milk & Dairy",art:[["dairy"]],preview:"Milk and dairy subscription options."},
-  {key:"produce",title:"Fruits & Vegetables",art:[["fruit"],["vegetables"],["cut"],["juice"]],preview:"Whole and prepared fruit and vegetable subscriptions."},
-  {key:"meals",title:"Meals",art:[["kitchen"],["dishes",4,3,"Packed lunchbox"],["dishes",3,4,"Indian thali"]],preview:"School tiffin, office lunch and home meal subscriptions."}
-];
 function FoodCollage({art}) {
   return <span className="og-food-collage" data-count={art.length}>
     {art.map(([key,col,row,description],index)=>{
@@ -79,9 +74,6 @@ function FoodCollage({art}) {
 
 export default function MarketplaceSections({directory,products,loading,error,retry,renderProduct,brand,Photo,initialMeal,kitchenOnly=false}) {
   const [service,setService]=useState(kitchenOnly?(mealServices.some(([k])=>k===initialMeal)?initialMeal:""):null);
-  const [plans,setPlans]=useState("");
-  const togglePlan=key=>setPlans(previous=>previous===key?"":key);
-  const activePlan=dailyCategories.find(category=>category.key===plans);
   const select=key=>setService(previous=>previous===key?null:key);
   const [mealGroup,setMealGroup]=useState("");
   const menu=canteenItems(directory,products,service);
@@ -111,33 +103,6 @@ export default function MarketplaceSections({directory,products,loading,error,re
     {!kitchenOnly && items.length>4 && <Link to="/kitchen?view=own">Full kitchen menu &rarr;</Link>}
     </section>)}
     {kitchenOnly && <p>Advance booking unavailable.</p>}
-    <section className="og-daily-pass" id="daily-plans" aria-label={brand+" Daily+"}>
-      <div className="og-pass-inner">
-        <div className="og-pass-brand">
-          <div className="og-pass-lockup"><strong>DAILY<span>+</span></strong><small>by {brand}</small></div>
-          <h2>Subscribe &amp; Save</h2>
-          <p>Subscription preview</p>
-        </div>
-        <div className="og-pass-categories">
-          {dailyCategories.map(({key,title,art})=>
-            <button key={key} className="og-food-card" data-daily={key} aria-label={title+" subscription preview"} aria-expanded={plans===key} aria-controls="og-daily-preview" onClick={()=>togglePlan(key)}>
-              <span className="og-food-title"><strong>{title}</strong><Arrow/></span>
-              <FoodCollage art={art}/>
-            </button>)}
-        </div>
-        <button className="og-pass-cta" aria-expanded={!!plans} aria-controls="og-daily-preview" onClick={()=>plans?setPlans(""):togglePlan("plans")}>
-          <span>{plans?"Close plan preview":"Explore subscription plans"}</span><Arrow/>
-        </button>
-      </div>
-      <div id="og-daily-preview" className="og-pass-preview" hidden={!plans} role="status">
-        <strong>{activePlan?activePlan.title:"Subscription plans"} — enrolment is not open yet.</strong>
-        <p>{activePlan?activePlan.preview:"Planned milk, produce and meal subscriptions from ORGANIGO and participating local partners."} Availability, schedules and prices will be confirmed when enrolment opens.</p>
-      </div>
-    </section>
-    {!kitchenOnly && <div id="nearby-stores">
-      {failure ? <p role="alert">Could not load nearby sellers. <button onClick={retry}>Retry</button></p> :
-        busy ? <p role="status">Finding nearby stores…</p> :
-        directory.preview ? (service===null && <AddressPrompt/>) : [true,false].map(food=><Discovery key={String(food)} {...{food,directory,products,Photo}}/>)}
-    </div>}
+    {directory?.preview && service===null && <AddressPrompt/>}
   </div>;
 }

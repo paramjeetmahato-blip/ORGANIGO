@@ -1,3 +1,5 @@
+import landing from "../../../../../backend/config/landingDefaults.json";
+const slots=landing.sections.map(row=>row.slot);
 import defaults from "../../../../../backend/config/landingSettings.json";
 const targets=["/shop","#departments","/about","/about/help","/about/partner","/about/careers","/fresh","/kitchen","/mart","/shop#daily-plans"];
 const groupNames={departments:"Departments",meals:"ORGANIGO Meals",hygiene:"Hygiene & Food Safety",videos:"Videos",journey:"Source-to-doorstep",daily:"DAILY+ Promotions",opportunities:"Partners & Careers",commitment:"Our commitment",coverage:"Service coverage"};
@@ -8,7 +10,31 @@ export default function LandingSettings({value,onChange,publishedMode,dirty}){
   const update=(field,v)=>onChange({...s,[field]:v});
   const changeItem=(field,index,key,v)=>update(field,s[field].map((item,i)=>i===index?{...item,[key]:v}:item));
   function move(i,d){const groups=[...s.groups];if(!groups[i+d])return;[groups[i],groups[i+d]]=[groups[i+d],groups[i]];update("groups",groups);}
+  function moveShelf(i,d){
+    const rows=[...s.discovery];
+    [rows[i],rows[i+d]]=[rows[i+d],rows[i]];
+    update("discovery",rows);
+  }
   return <div className="wc-landing-settings">
+    <details><summary>Shopping homepage · /shop</summary>
+      <p>Use published section photos from Website Media. Theme and motion follow the website settings.</p>
+      {s.discovery.map((row,i)=>{
+        const set=(key,v)=>changeItem("discovery",i,key,v);
+        return <fieldset key={row.id}><legend>{row.id}</legend>
+          <label><input type="checkbox" checked={row.enabled} onChange={e=>set("enabled",e.target.checked)}/> Visible</label>
+          <button type="button" disabled={!i} onClick={()=>moveShelf(i,-1)}>Move up</button>
+          <button type="button" disabled={i===s.discovery.length-1} onClick={()=>moveShelf(i,1)}>Move down</button>
+          <label>Heading<input required maxLength={60} value={row.title} onChange={e=>set("title",e.target.value)}/></label>
+          <label>Description<input maxLength={120} value={row.description} onChange={e=>set("description",e.target.value)}/></label>
+          <label>Promotional photo<select value={row.photo} onChange={e=>set("photo",e.target.value)}>
+            <option value="">Automatic</option>{slots.map(slot=><option key={slot}>{slot}</option>)}
+          </select></label>
+          {row.id!=="daily"&&["mobile","desktop"].map(k=><label key={k}>{k} item limit<input type="number" min="1" max="24" value={row[k]||""} onChange={e=>set(k,Number(e.target.value))}/></label>)}
+          {["Fresh","Mart"].includes(row.id)&&<label>Featured category names, comma separated<input maxLength={240} value={row.categories} onChange={e=>set("categories",e.target.value)}/></label>}
+          {["Fresh","Mart","Kitchen"].includes(row.id)&&<label>Featured product IDs, comma separated<input maxLength={600} value={row.products} onChange={e=>set("products",e.target.value)}/></label>}
+        </fieldset>;
+      })}
+    </details>
     <fieldset className="wc-entry">
       <legend>Website Entry Settings</legend>
       <small>Published mode · {({landing:"Always Landing",shop:"Always Shopping",smart:"Smart Entry"})[publishedMode]}

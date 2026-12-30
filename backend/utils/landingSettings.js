@@ -7,6 +7,19 @@ function str(value, max, empty=false){
 }
 function bool(value){if(typeof value!=="boolean")invalid();return value;}
 function pick(value, choices){if(!choices.includes(value))invalid();return value;}
+function discovery(rows){
+  if(!Array.isArray(rows)||rows.length!==defaults.discovery.length||
+     new Set(rows.map(row=>row?.id)).size!==rows.length)invalid();
+  const limit=n=>{if(!Number.isInteger(n)||n<1||n>24)invalid();return n;};
+  const slots=require("../config/landingDefaults.json").sections.map(s=>s.slot);
+  return rows.map(row=>{
+    if(!row||!defaults.discovery.some(d=>d.id===row.id))invalid();
+    return {id:row.id,title:str(row.title,60),description:str(row.description,120,true),
+      enabled:bool(row.enabled),mobile:limit(row.mobile),desktop:limit(row.desktop),
+      categories:str(row.categories,240,true),products:str(row.products,600,true),
+      photo:pick(row.photo,["",...slots])};
+  });
+}
 function validateLandingSettings(input){
   if(input===undefined||input===null)return structuredClone(defaults);
   if(typeof input!=="object"||Array.isArray(input))invalid();
@@ -18,6 +31,7 @@ function validateLandingSettings(input){
   const ids=s.groups.map(g=>g?.id);
   if(new Set(ids).size!==ids.length||ids.some(id=>!defaults.groups.some(g=>g.id===id)))invalid();
   return {
+    discovery:discovery(s.discovery),
     entryMode:pick(s.entryMode,["landing","shop","smart"]),
     theme:pick(s.theme,["forest","sage","cream"]),
     animationEnabled:bool(s.animationEnabled),
