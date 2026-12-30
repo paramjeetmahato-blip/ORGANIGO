@@ -269,6 +269,8 @@ app.use("/api/categories", require("./routes/categories"));
 app.use( "/api/organizations", require("./routes/organizations") );
 app.use("/api/organizations", require("./routes/branches"));
 app.use("/api/super-admin/organizations", require("./routes/superAdminOrganizations"));
+app.use("/api/super-admin/cities", require("./routes/cities"));
+app.use("/api/super-admin/finance", require("./routes/finance"));
 app.use(
   "/api/super-admin/monitoring",
   require("./routes/systemMonitoring")

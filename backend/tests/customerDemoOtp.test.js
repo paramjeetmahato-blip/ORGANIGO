@@ -1,0 +1,51 @@
+const test=require("node:test");
+const assert=require("node:assert/strict");
+const crypto=require("node:crypto");
+const express=require("express");
+const User=require("../models/User");
+const OTP=require("../models/SignupOTP");
+test("demo OTP request, invalid, expired, resend, valid, replay, production block",async t=>{
+  const env={...process.env};
+  Object.assign(process.env,{NODE_ENV:"test",OTP_DEV_MODE:"true",JWT_SECRET:crypto.randomUUID(),TEST_LOGIN_KEY:crypto.randomUUID()});
+  const old=User.db.name;
+  User.db.name="organigo_testing";
+  t.after(()=>{User.db.name=old;for(const k of ["NODE_ENV","OTP_DEV_MODE","JWT_SECRET","TEST_LOGIN_KEY"])if(env[k]===undefined)delete process.env[k];else process.env[k]=env[k]});
+  let pending;
+  t.mock.method(User,"findOne",()=>({select:()=>({then:resolve=>resolve(null),session:async()=>null})}));
+  t.mock.method(User.db,"transaction",async fn=>fn({}));
+  t.mock.method(User.db,"collection",()=>({updateOne:async()=>({matchedCount:1})}));
+  t.mock.method(User,"create",async rows=>[{...rows[0],_id:"a".repeat(24)}]);
+  t.mock.method(OTP,"findOneAndUpdate",async (_,update)=>{pending=update.$set});
+  t.mock.method(OTP,"updateOne",async()=>{if(pending)pending.otpAttempts++});
+  t.mock.method(OTP,"findOneAndDelete",async filter=>{
+    if(!pending||filter.otpHash!==pending.otpHash||pending.otpExpiresAt<=filter.otpExpiresAt.$gt||pending.otpAttempts>=5)return null;
+    const previous=pending;pending=null;return previous;
+  });
+  const app=express();
+  app.use(express.json(),require("../config/browserOrigins")(),require("../routes/Auth"));
+  const server=app.listen(0,"127.0.0.1");
+  t.after(()=>server.close());
+  await new Promise(resolve=>server.once("listening",resolve));
+  const device=crypto.randomBytes(32).toString("hex");
+  const post=async(step,otp)=>{
+    const res=await fetch("http://127.0.0.1:"+server.address().port+"/demo-customer/"+step,{
+      method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({device,otp})});
+    return {status:res.status,body:await res.json()};
+  };
+  const initial=await post("request");
+  assert.equal(initial.status,200);
+  const code=initial.body.devOtp;
+  assert.equal(typeof code,"string");
+  assert.equal((await post("verify",String(1000+(Number(code)-999)%9000))).status,400);
+  pending.otpExpiresAt=new Date(0);
+  assert.equal((await post("verify",code)).status,400);
+  const next=await post("request");
+  const login=await post("verify",next.body.devOtp);
+  assert.equal(login.status,200);
+  assert.equal(login.body.user.role,"customer");
+  assert.ok(login.body.token&&login.body.sessionGrant);
+  assert.equal((await post("verify",next.body.devOtp)).status,400);
+  process.env.NODE_ENV="production";
+  const denied=await post("request");
+  assert.ok(denied.status>=400&&!denied.body.devOtp);
+});

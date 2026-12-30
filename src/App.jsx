@@ -1,3 +1,4 @@
+import {Link} from "react-router-dom";
 
 import { isShop } from "./utils/entry.mjs";
 import { Component, lazy, Suspense, useSyncExternalStore } from "react";
@@ -176,7 +177,7 @@ function ApplicationRoutes() {
   );
 
   const loginBackground = login &&
-    (origin && isShop(origin.pathname) ? origin : {pathname:"/shop", search:"", hash:"", state:null, key:"login-shop"});
+    (typeof origin?.pathname==="string" && (isShop(origin.pathname)||origin.pathname.startsWith("/product/")) ? origin : {pathname:"/shop", search:"", hash:"", state:null, key:"login-shop"});
   const background = cartOverlay ? cartOrigin : loginBackground;
 
   return <>
@@ -349,8 +350,13 @@ class CustomerPageBoundary extends Component {
   state = { failed: false };
 
   static getDerivedStateFromError(error) {
-    if (!/preload CSS|dynamically imported module|module script|ChunkLoadError/i.test(String(error))) throw error;
+    if (/^\/(?:admin|super-admin|store-admin|franchise|partner|rider)(?:[/-]|$)/i.test(window.location.pathname)
+        && !/preload CSS|dynamically imported module|module script|ChunkLoadError/i.test(String(error))) throw error;
     return { failed: true };
+  }
+
+  componentDidCatch(error){
+    console.warn("Customer route failed",error instanceof ReferenceError?"reference":"render");
   }
 
   render() {
@@ -358,9 +364,10 @@ class CustomerPageBoundary extends Component {
     return (
       <main role="alert" style={{maxWidth:400, margin:"12vh auto", padding:24}}>
         <h2>This page couldn't load</h2>
-        <p>Check your connection and try again.</p>
+        <p>Try opening this page again or return to shopping.</p>
         <button type="button" style={{padding:"12px 18px",background:"#126940",color:"white",border:0,borderRadius:10}}
-          onClick={() => window.location.reload()}>Reload page</button>
+          onClick={() => this.setState({failed:false})}>Try again</button>
+        <Link to="/shop" replace onClick={()=>this.setState({failed:false})} style={{marginLeft:16}}>Back to shop</Link>
       </main>
     );
   }

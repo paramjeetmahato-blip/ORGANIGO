@@ -108,14 +108,22 @@ export default function AdminLayout({ canAddProducts = false, menuItems, activeT
         <div className="st-crumb"><Icon name="store"/>{owner ? "Company Control Centre" : currentUser.panelLabel} <span>/</span></div>
         <strong>{menuItems.find(x=>x.id===activeTab)?.label || "Add product"}</strong>
         <NotificationCentre/>
-        <Link aria-label="View store" to="/" target="_blank" rel="noopener">View store <Icon name="external"/></Link>
+        {owner
+    ? <button className="sa-security-link"
+        onClick={()=>onChangeTab("security")}>
+        <Icon name="security"/>
+        <span>Security Centre</span>
+      </button>
+    : <Link aria-label="View store" to="/" target="_blank"
+        rel="noopener">View store <Icon name="external"/></Link>
+  }
         {canAddProducts && activeTab!=="add" && activeTab!=="inventory" && <button className="st-primary" onClick={()=>onChangeTab("add")}><Icon name="plus"/>Add product</button>}
       </header>
       <main key={activeTab} className="st-page">{children}</main>
       <footer className="st-footer"><span>© {new Date().getFullYear()} ORGANIGO</span>
-        <Link target="_blank" rel="noopener" to="/about/help">Help centre</Link>
-        <Link target="_blank" rel="noopener" to="/about/refund">Refund policy</Link>
-        <Link target="_blank" rel="noopener" to="/about/privacy">Privacy</Link>
+        {!owner && <Link target="_blank" rel="noopener" to="/about/help">Help centre</Link>}
+        {!owner && <Link target="_blank" rel="noopener" to="/about/refund">Refund policy</Link>}
+        {!owner && <Link target="_blank" rel="noopener" to="/about/privacy">Privacy</Link>}
       </footer>
     </div>
   </div>;

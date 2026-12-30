@@ -14,6 +14,7 @@ const KitchenProfile = require("../models/KitchenProfile");
 const SecurityAudit = require("../models/SecurityAudit");
 
 const { createLoginToken } = require("../utils/loginToken");
+const { createAdminSession } = require("../utils/adminSessionService");
 
 const router = require("../routes/kitchens");
 
@@ -162,7 +163,11 @@ test("Kitchen API security and atomic audit", {
       headers.Authorization = "Bearer " +
         createLoginToken(
           user,
-          process.env.JWT_SECRET
+          process.env.JWT_SECRET,
+          user.role === "admin"
+            ? await createAdminSession(user, {}, "operations")
+            : undefined,
+          user.role === "admin" ? "operations" : undefined
         );
     }
 
@@ -468,7 +473,8 @@ test("Kitchen API security and atomic audit", {
       const token = createLoginToken(
         superadmin,
         process.env.JWT_SECRET,
-        sid
+        sid,
+        sid ? "super-admin" : undefined
       );
 
       const response = await fetch(base + store.id, {

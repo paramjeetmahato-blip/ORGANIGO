@@ -77,7 +77,8 @@ async function setup(t, role = "superadmin") {
     const token = createLoginToken(
       user,
       process.env.JWT_SECRET,
-      session
+      session,
+      role === "superadmin" ? "super-admin" : "operations"
     );
 
     return fetch(base + "/api/auth/admin-session" + path, {
@@ -107,12 +108,31 @@ test("Session endpoint rejects unauthenticated access", async t => {
   assert.equal(response.status, 401);
 });
 
-test("Normal Admin cannot access Super Admin session endpoint", async t => {
-  const { request } = await setup(t, "admin");
-  const response = await request();
 
-  assert.equal(response.status, 403);
+test("Operations Admin can verify its own session", async t => {
+  const { request } = await setup(t, "admin");
+  assert.equal((await request()).status, 200);
 });
+
+test("Operations Admin cannot use owner logout-all endpoint", async t => {
+  const { request } = await setup(t, "admin");
+  assert.equal(
+    (await request("/logout-all", "POST")).status, 403
+  );
+});
+
+test("Operations Admin logout revokes its session", async t => {
+  const { request, sessions } = await setup(t, "admin");
+
+  assert.equal(
+    (await request("/logout", "POST")).status, 200
+  );
+
+  assert.equal(sessions.has(sid), false);
+  assert.equal(sessions.has(secondSid), true);
+  assert.equal((await request()).status, 401);
+});
+
 
 test("Logout revokes current session only", async t => {
   const { request, sessions, auditEvents } = await setup(t);

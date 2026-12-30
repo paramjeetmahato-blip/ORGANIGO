@@ -1,0 +1,366 @@
+
+/* ORGANIGO Super Admin V2 — owner workspace only */
+
+.company-control {
+  --sa-navy:#102437;
+  --sa-green:#16764d;
+  --sa-muted:#9fb4c5;
+  background:#f3f6f8;
+}
+
+.company-control .st-rail {
+  background:var(--sa-navy);
+  border-right:1px solid #263b4e;
+  color:#e6edf4;
+}
+
+.company-control .st-logo {
+  background:#fff;
+  border-radius:12px;
+  margin:12px;
+  width:calc(100% - 24px);
+}
+
+.company-control .st-nav-tools {
+  padding:8px;
+}
+
+.company-control .st-nav-search,
+.company-control .st-collapse,
+.company-control .st-mobile-close {
+  background:#1b3347;
+  border-color:#344c60;
+  color:#dbe8f2;
+}
+
+.company-control .st-nav-search input {
+  color:#fff;
+  background:transparent;
+}
+
+.company-control .st-nav-search input::placeholder {
+  color:#9fb4c5;
+}
+
+.company-control .owner-fold {
+  background:transparent;
+  color:#a6bacb;
+  border-color:transparent;
+  font-size:11px;
+  letter-spacing:.04em;
+}
+
+.company-control .owner-fold:hover {
+  background:#1d3548;
+  color:#fff;
+}
+
+.company-control .owner-links button {
+  color:#d9e5ef;
+  border-color:transparent;
+}
+
+.company-control .owner-links button:hover {
+  background:#203c50;
+  color:#fff;
+}
+
+.company-control .owner-links button[aria-current="page"] {
+  background:#205343;
+  color:#b8f5d3;
+  border-color:#4bc78c;
+}
+
+.company-control .st-account {
+  border-color:#344c60;
+  color:#fff;
+}
+
+.company-control .st-account strong {
+  color:#fff;
+}
+
+.company-control .st-account span {
+  color:#a6bacb;
+}
+
+.company-control .st-account button {
+  color:#dce8f0;
+}
+
+.company-control .st-bar {
+  background:#fff;
+  border-bottom:1px solid #e1e8ee;
+}
+
+.company-control .sa-security-link {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:9px 13px;
+  margin-left:auto;
+  background:#edf7f1;
+  color:#176b48;
+  border:1px solid #d7e9df;
+  border-radius:9px;
+  cursor:pointer;
+  font-weight:600;
+  font-size:12px;
+}
+
+.company-control .sa-security-link svg {
+  width:17px;
+  height:17px;
+}
+
+.company-control .sa-dashboard {
+  gap:18px;
+}
+
+.company-control .sa-subtitle {
+  color:#64748b;
+  font-size:13px;
+  margin:6px 0 0;
+}
+
+.company-control .company-kpis button {
+  background:#fff;
+  border:1px solid #e0e7ec;
+  border-radius:12px;
+  padding:16px;
+  transition:border-color .18s,transform .18s;
+}
+
+.company-control .company-kpis button:hover {
+  border-color:#82bba0;
+  transform:translateY(-2px);
+}
+
+.company-control .company-kpis strong {
+  color:#102f29;
+  font-size:clamp(22px,2vw,30px);
+}
+
+.company-control .sa-management {
+  background:#fff;
+  border:1px solid #e0e7ec;
+  border-radius:14px;
+  padding:18px;
+}
+
+.company-control .sa-section-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:14px;
+}
+
+.company-control .sa-section-heading h2 {
+  font-size:17px;
+  margin:0;
+  color:#172f40;
+}
+
+.company-control .sa-section-heading span {
+  color:#64748b;
+  font-size:11px;
+}
+
+.company-control .sa-management-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:10px;
+}
+
+.company-control .sa-management-grid button {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  text-align:left;
+  gap:8px;
+  min-width:0;
+  padding:15px;
+  border:1px solid #e1e9ee;
+  border-radius:11px;
+  background:#f8fafb;
+  color:#173346;
+  cursor:pointer;
+}
+
+.company-control .sa-management-grid button:hover {
+  background:#edf7f1;
+  border-color:#a2cbb4;
+}
+
+.company-control .sa-tile-icon {
+  display:grid;
+  place-items:center;
+  width:36px;
+  height:36px;
+  border-radius:10px;
+  color:#16764d;
+  background:#e4f2e9;
+}
+
+.company-control .sa-tile-icon svg {
+  width:20px;
+  height:20px;
+}
+
+.company-control .sa-management-grid strong {
+  font-size:14px;
+}
+
+.company-control .sa-management-grid small {
+  color:#64748b;
+  font-size:11px;
+  line-height:1.5;
+}
+
+.company-control .sa-approval-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;
+}
+
+.company-control .sa-approval-grid button {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  text-align:left;
+  padding:13px;
+  border:1px solid #e0e7ec;
+  background:#fff;
+  border-radius:9px;
+  color:#173346;
+  cursor:pointer;
+}
+
+.company-control .sa-approval-grid button:hover {
+  background:#edf7f1;
+}
+
+.company-control .sa-approval-grid button span {
+  flex:1;
+  font-size:12px;
+}
+
+.company-control .sa-approval-grid svg {
+  width:17px;
+  height:17px;
+  flex-shrink:0;
+  color:#16764d;
+}
+
+.company-control button:focus-visible,
+.company-control input:focus-visible,
+.company-control select:focus-visible {
+  outline:2px solid #48b780;
+  outline-offset:2px;
+}
+
+@media(max-width:1000px){
+  .company-control .sa-management-grid,
+  .company-control .sa-approval-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
+
+@media(max-width:600px){
+  .company-control .sa-management {
+    padding:12px;
+  }
+
+  .company-control .sa-management-grid button {
+    padding:11px;
+  }
+
+  .company-control .sa-approval-grid {
+    grid-template-columns:1fr;
+  }
+
+  .company-control .sa-security-link span {
+    display:none;
+  }
+
+  .company-control .sa-subtitle {
+    font-size:11px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  .company-control .company-kpis button {
+    transition:none;
+    transform:none;
+  }
+}
+
+
+/* SUPER ADMIN CONTRAST V3 */
+
+.studio.company-control .st-rail {
+  --ink:#e8f0f7;
+  --hint:#b7c9d8;
+  --edge:#344b60;
+  background:#102437;
+  color:#e8f0f7;
+}
+
+.studio.company-control .st-rail nav .owner-fold {
+  background:transparent;
+  color:#c2d2e0;
+  border:1px solid transparent;
+  font-weight:600;
+}
+
+.studio.company-control .st-rail nav
+.owner-fold[aria-expanded="true"] {
+  background:#203c50;
+  color:#ffffff;
+}
+
+.studio.company-control .st-rail nav
+.owner-links button {
+  background:transparent;
+  color:#e1eaf2;
+}
+
+.studio.company-control .st-rail nav
+.owner-links button:hover {
+  background:#29475c;
+  color:#ffffff;
+}
+
+.studio.company-control .st-rail nav
+.owner-links button[aria-current="page"] {
+  background:#205343;
+  color:#d4ffe5;
+  border-color:#4bc78c;
+}
+
+.studio.company-control .st-rail nav button svg,
+.studio.company-control .st-rail nav button span {
+  color:inherit;
+}
+
+.studio.company-control .st-account button {
+  color:#e1eaf2;
+  background:transparent;
+}
+
+.studio.company-control .st-account button:hover {
+  background:#29475c;
+  color:#ffffff;
+}
+
+.studio.company-control .st-nav-search svg,
+.studio.company-control .st-search-empty {
+  color:#b7c9d8;
+}
+
+.studio.company-control .st-rail
+button:focus-visible {
+  outline:2px solid #7de4ae;
+  outline-offset:2px;
+}

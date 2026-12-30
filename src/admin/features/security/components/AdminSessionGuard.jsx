@@ -8,13 +8,15 @@ import AdminSessionWarning from "./AdminSessionWarning";
 
 export default function AdminSessionGuard({
   token,
-  children
+  children,
+  role = "superadmin",
+  loginPath = "/super-admin/login"
 }) {
   const navigate = useNavigate();
   const loggingOut = useRef(false);
 
   const session = useAdminIdleSession(
-    "superadmin",
+    role,
     token
   );
 
@@ -37,11 +39,11 @@ export default function AdminSessionGuard({
         );
       });
 
-    navigate("/super-admin/login", {
+    navigate(loginPath, {
       replace: true,
       state: { message }
     });
-  }, [token, navigate]);
+  }, [token, navigate, loginPath]);
 
   useEffect(() => {
     if (session.status === "expired") {

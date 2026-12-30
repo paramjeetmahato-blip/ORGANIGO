@@ -1,0 +1,218 @@
+
+/* Super Admin only — other portal layouts remain unchanged. */
+
+.workspace-entry.owner-secure-entry {
+  --portal:#14764f;
+  --wash:#eaf5ef;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:stretch;
+  padding:0;
+  gap:0;
+  background:#f3f6f9;
+  min-height:100dvh;
+}
+
+.owner-secure-entry .owner-security-panel {
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  width:100%;
+  min-height:100dvh;
+  padding:42px clamp(28px,5vw,88px);
+  background:
+    radial-gradient(ellipse at 10% 90%,#18544855,transparent 55%),
+    linear-gradient(145deg,#0c1728,#142d40);
+  color:#fff;
+}
+
+.owner-security-brand {
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.18em;
+  color:#a8c7bc;
+}
+
+.owner-security-content {
+  max-width:510px;
+  margin:48px 0;
+}
+
+.owner-shield {
+  display:grid;
+  place-items:center;
+  width:76px;
+  height:76px;
+  border:1px solid #6de2b34d;
+  border-radius:22px;
+  background:#6de2b314;
+  color:#85e8bd;
+  margin-bottom:28px;
+}
+
+.owner-shield svg {
+  width:42px;
+  height:42px;
+}
+
+.owner-eyebrow {
+  color:#85e8bd;
+  font-size:11px;
+  font-weight:750;
+  letter-spacing:.16em;
+}
+
+.owner-security-content h2 {
+  color:white;
+  font-size:clamp(30px,3.6vw,54px);
+  line-height:1.13;
+  letter-spacing:-.04em;
+  margin:16px 0;
+}
+
+.owner-secure-entry .owner-security-content p {
+  color:#bacbd7;
+  font-size:15px;
+  line-height:1.8;
+  max-width:420px;
+}
+
+.owner-security-content ul {
+  list-style:none;
+  display:grid;
+  gap:18px;
+  margin:30px 0 0;
+  padding:0;
+}
+
+.owner-security-content li {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  font-size:14px;
+  color:#dbe7ef;
+}
+
+.owner-security-content li::before {
+  content:"✓";
+  color:#85e8bd;
+  border:1px solid #85e8bd55;
+  border-radius:50%;
+  width:23px;
+  height:23px;
+  display:grid;
+  place-items:center;
+}
+
+.owner-security-panel small {
+  color:#94aaba;
+  font-size:12px;
+}
+
+.workspace-entry.owner-secure-entry > section {
+  align-self:center;
+  justify-self:center;
+  width:min(calc(100% - 64px),460px);
+  padding:36px;
+  border:1px solid #e0e7e9;
+  border-radius:24px;
+  background:white;
+  box-shadow:0 24px 70px #152d4010;
+}
+
+.owner-secure-entry .portal-intro h1 {
+  color:#142c40;
+  font-size:28px;
+}
+
+.owner-secure-entry .portal-intro svg {
+  background:#eaf5ef;
+  color:#14764f;
+}
+
+.owner-secure-entry .portal-steps li {
+  padding-bottom:12px;
+}
+
+.owner-secure-entry .login-input-wrapper {
+  min-height:56px;
+  border-radius:12px;
+  border-color:#d6e0e4;
+}
+
+.owner-secure-entry .login-submit-btn {
+  min-height:54px;
+  border-radius:12px;
+  background:linear-gradient(135deg,#14764f,#105b40);
+  transition:filter .18s,transform .18s;
+}
+
+.owner-secure-entry .login-submit-btn:not(:disabled):active {
+  transform:scale(.985);
+}
+
+.owner-secure-entry .otp-input-wrapper input {
+  text-align:center;
+  font-size:24px;
+  font-weight:650;
+  letter-spacing:.25em;
+}
+
+.owner-secure-entry .otp-input-wrapper input::placeholder {
+  font-size:14px;
+  font-weight:400;
+  letter-spacing:normal;
+}
+
+.owner-secure-entry .portal-reveal {
+  flex-shrink:0;
+  padding:0 8px;
+}
+
+.owner-secure-entry .portal-notice {
+  border:1px solid #d5e5dd;
+  background:#f1f7f3;
+  padding:14px;
+}
+
+.owner-secure-entry footer {
+  font-size:12px;
+  line-height:1.7;
+}
+
+@media(max-width:850px){
+  .workspace-entry.owner-secure-entry {
+    grid-template-columns:1fr;
+    align-content:center;
+    padding:24px 16px;
+    background:#eef3f5;
+    border-top:0;
+  }
+
+  .owner-secure-entry .owner-security-panel {
+    display:none;
+  }
+
+  .workspace-entry.owner-secure-entry > section {
+    width:min(100%,460px);
+    padding:28px 24px;
+    border-radius:20px;
+  }
+
+  .owner-secure-entry .portal-intro {
+    flex-direction:row;
+    margin:24px 0;
+  }
+
+  .owner-secure-entry .portal-intro h1 {
+    font-size:24px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  .owner-secure-entry *,
+  .owner-secure-entry *::before {
+    animation:none !important;
+    transition:none !important;
+  }
+}

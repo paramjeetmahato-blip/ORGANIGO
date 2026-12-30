@@ -162,8 +162,10 @@ export default function Workspace({panel:Panel}) {
     {portals.filter(item=>item.path!==path).map(item=>
       <a className="st-btn" key={item.path} href={item.path}>{item.label} &rarr;</a>)}
   </div>;
-  return <Panel key={path+selected._id} panelLabel={label} partner={type==="PARTNER"}
+  return <AdminSessionGuard key={token} token={token} role="admin" loginPath={path+"/login"}>
+    <Panel key={path+selected._id} panelLabel={label} partner={type==="PARTNER"}
     franchise={type==="FRANCHISE"} stores={[selected]} switcher={switcher}
     permissions={permissions}
-    employeeRole={selected.employeeRole}/>;
+    employeeRole={selected.employeeRole}/>
+    </AdminSessionGuard>;
 }

@@ -64,6 +64,13 @@ test("footer returns only published navigation titles",async t=>{
   const query = data => ({select:()=>({lean:async()=>data})});
   t.mock.method(WebsiteContent,"findOne",()=>query(null));
   t.mock.method(WebsiteContent,"find",filter=>{
+    if (filter.slug) {
+      assert.deepEqual(filter,{
+        slug:{$in:["partner","careers"]},
+        publishedAt:{$ne:null}
+      });
+      return query([]);
+    }
     assert.deepEqual(filter,{publishedAt:{$ne:null}});
     return query([{slug:"privacy",published:{title:"Privacy notice"},draft:{title:"secret"}}]);
   });

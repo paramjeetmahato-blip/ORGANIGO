@@ -1,3 +1,10 @@
+
+const { resolveCityAccess } =
+  require("../utils/cityAccessService");
+
+const { resolveBranchType } =
+  require("../utils/portalStorePolicy");
+
 require("mongoose");
 
 const Branch = require("../models/Branch");
@@ -117,6 +124,27 @@ async function getAuthorizedStores(
     if (!scopes.length) return [];
 
     branchFilter.$or = scopes;
+
+    // CITY_SCOPE_ENFORCEMENT_V1
+
+    const cityAccess = await resolveCityAccess(
+      user, session
+    );
+
+    if (cityAccess.managed) {
+      if (!cityAccess.cityIds.length) return [];
+
+      const branchType = resolveBranchType(user.portal);
+
+      if (branchType !== "OWN") return [];
+
+      branchFilter.cityId = {
+        $in: cityAccess.cityIds
+      };
+
+      branchFilter.branchType = branchType;
+    }
+
   }
 
   return Branch.find(branchFilter)

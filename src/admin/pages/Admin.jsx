@@ -9,6 +9,7 @@ import { summarizeOrders } from "../utils/orderSummary.mjs";
 import RiderManagement from "./RiderManagement";
 import StoreManagementCentre from "../features/stores/pages/StoreManagementCentre";
 import OrganizationManagement from "../features/organization/pages/OrganizationManagement";
+import CityManagement from "../features/cities/pages/CityManagement";
 // =============================================
 // ORGANIGO - ADMIN PANEL
 // =============================================
@@ -16,7 +17,7 @@ import OrganizationManagement from "../features/organization/pages/OrganizationM
 import { useState, useEffect, useCallback } from "react";
 import Operations from "../Operations";
 import Dispatch from "./Dispatch";
-import { showOperations } from "../utils/workspaceAccess.mjs";
+import { showOperations, showOperationsDashboard } from "../utils/workspaceAccess.mjs";
 import Workspace from "../Workspace";
 import "../../styles/admin/MobileWorkspace.css";
 import {
@@ -37,6 +38,7 @@ import {
 import "../../styles/admin/Admin.css";
 import "../../styles/admin/Admin.responsive.css";
 import Payments from "./Payments";
+import FinanceCentre from "./FinanceCentre";
 import DepartmentDashboard from "./DepartmentDashboard";
 import "../../styles/admin/StoreAdmin.css";
 
@@ -57,6 +59,7 @@ import CustomerOrders from "./CustomerOrders";
 import StoreCommerce, {MasterRates} from "./StoreCommerce";
 import {CustomerDirectory, SystemHealth} from "./OwnerTools";
 import "../../styles/admin/OwnerTools.css";
+import "../../styles/admin/SuperAdminV2.css";
 import DeliverySettings from "./DeliverySettings";
 import AboutOrganigo from "./AboutOrganigo";
 import BrandManagement from "./BrandManagement";
@@ -154,6 +157,11 @@ function Panel({
     permissions
   );
 
+  const canViewOperationsDashboard =
+    !partner && !franchise
+      ? showOperationsDashboard(permissions)
+      : canViewOperations;
+
   const canViewRiders =
     platformAdmin || canManageDelivery;
 
@@ -209,7 +217,7 @@ function Panel({
     const activeToken = getToken();
     const activeUser = getUser();
 
-    if (activeUser?.role === "superadmin" && activeToken) {
+    if (["superadmin", "admin"].includes(activeUser?.role) && activeToken) {
       try {
         const response = await fetch(
           API_URL + "/auth/admin-session/logout",
@@ -633,9 +641,10 @@ function Panel({
   const menuItems = isSuperAdmin ? [
     {id:"dashboard",label:"Business overview",group:"Workspace"},
     {id:"analytics",label:"Business analytics"},
-    {id:"organization",label:"Organizations",group:"Business management"},
-    {id:"store-admins",label:"Stores & branches"},
-    {id:"kitchen",label:"Kitchen management"},
+    {id:"organization",label:"Company & organizations",group:"Company management"},
+    {id:"cities",label:"Cities & operations"},
+    {id:"store-admins",label:"Stores, managers & teams"},
+    {id:"kitchen",label:"Feast & canteen"},
     {id:"vendorOverview",label:"Vendor overview",group:"Vendors & Partners"},
     {id:"vendors",label:"All vendors"},
     {id:"vendorAdd",label:"Add vendor"},
@@ -652,19 +661,20 @@ function Panel({
     {id:"orders",label:"Orders",group:"Operations"},
     {id:"riders",label:"Rider management"},
     {id:"delivery",label:"Delivery settings"},
-    {id:"master",label:"Master Products",group:"Catalog Management"},
+    {id:"master",label:"Master products",group:"Product & catalogue"},
     {id:"categories",label:"Categories & Subcategories"},
     {id:"product-images",label:"Media & Image Library"},
     {id:"menus",label:"Restaurant Menus"},
     {id:"variants",label:"Variants & Preparation"},
     {id:"migration",label:"Migration Review"},
-    {id:"approvals",label:"Product Approvals",group:"Marketplace Management"},
+    {id:"approvals",label:"Product approvals",group:"Marketplace & approvals"},
     {id:"stockReport",label:"Store Inventory"},
-    {id:"subscriptions",label:"Subscription Plans"},
+    {id:"subscriptions",label:"DAILY+ subscriptions"},
     {id:"offers",label:"Offers, coupons & fees",group:"Promotions & plans"},
-    {id:"payments",label:"Payments & collections",group:"Finance"},
+    {id:"finance",label:"Finance overview",group:"Finance & accounts"},
+    {id:"payments",label:"Payments & collections"},
     {id:"incentives",label:"Rider incentives"},
-    {id:"branding",label:"Brand management",group:"Website"},
+    {id:"branding",label:"Brand management",group:"Website management"},
     {id:"website-management",label:"Website management"},
     {id:"about",label:"About ORGANIGO"},
     {id:"security",label:"Security Centre",group:"Security & system"},
@@ -725,7 +735,7 @@ function Panel({
 
       {switcher}
       {activeTab === "dashboard" && !isSuperAdmin &&
-        !canViewOperations && (
+        !canViewOperationsDashboard && (
           <section className="employee-workspace-home">
             <h1>{roleLabel(employeeRole)} Workspace</h1>
             <p>Welcome, {currentUser.name}.</p>
@@ -755,13 +765,10 @@ function Panel({
             refresh={fetchOrders} onChangeTab={changeTab} loading={ordersLoading} error={ordersError}/>
       )}
       {activeTab === "dashboard" && !isSuperAdmin &&
-        canViewOperations && (
+        canViewOperationsDashboard && (
         <Operations permissions={permissions} orders={orders} stores={stores} partner={partner} franchise={franchise} refresh={fetchOrders} onChangeTab={changeTab} loading={ordersLoading} error={ordersError}/>
       )}
-      {activeTab === "dashboard" && isSuperAdmin && <nav className="owner-shortcuts" aria-label="Shop management">
-        {[["categories","Categories"],["master","Catalogue"],["store-admins","Stores"]].map(([key,label])=>
-          <button key={key} onClick={()=>changeTab(key)}>{label}</button>)}
-      </nav>}
+
       {activeTab === "analytics" && isSuperAdmin && <AnalyticsPage orders={orders} loading={ordersLoading} error={ordersError}/>}
       {activeTab === "customers" && isSuperAdmin && <CustomerDirectory/>}
       {activeTab === "monitoring" && isSuperAdmin && <SystemHealth/>}
@@ -804,6 +811,8 @@ function Panel({
             }
           />
         )}
+
+      {activeTab === "finance" && isSuperAdmin && <FinanceCentre/>}
 
       {activeTab === "payments" && <Payments
     canManageAccounts={
@@ -869,6 +878,10 @@ function Panel({
             platformAdmin={platformAdmin}
             onLogout={logoutAdmin}
           />
+      )}
+
+      {activeTab === "cities" && isSuperAdmin && (
+        <CityManagement onLogout={logoutAdmin}/>
       )}
 
       {activeTab === "organization" && isSuperAdmin && (

@@ -62,13 +62,24 @@ test("Future activity timestamp fails safely", () => {
   );
 });
 
-test("Only authenticated Super Admin uses idle policy", () => {
+test("Authenticated administrators use idle policy", () => {
   assert.equal(
     canTrackAdminActivity("superadmin", "token"),
     true
   );
 
-  for (const role of ["admin", "customer", "rider"]) {
+
+  assert.equal(
+    canTrackAdminActivity("admin", "token"),
+    true
+  );
+
+  assert.equal(
+    canTrackAdminActivity("admin", null),
+    false
+  );
+
+  for (const role of ["customer", "rider"]) {
     assert.equal(
       canTrackAdminActivity(role, "token"),
       false

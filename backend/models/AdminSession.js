@@ -7,6 +7,18 @@ const adminSessionSchema = new mongoose.Schema({
     required: true,
     index: true
   },
+  role: {
+    type: String,
+    enum: ["superadmin", "admin"],
+    immutable: true
+  },
+
+  portal: {
+    type: String,
+    enum: ["super-admin", "operations", "partner", "franchise"],
+    immutable: true
+  },
+
   sessionId: {
     type: String,
     required: true,

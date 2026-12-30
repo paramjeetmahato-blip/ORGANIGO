@@ -8,7 +8,9 @@
     "dev:otp": "vite --mode customer-otp --host 127.0.0.1 --port 5174 --strictPort",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "dev:super-admin": "vite --config vite.super-admin.config.mjs",
+    "build:super-admin": "vite build --config vite.super-admin.config.mjs"
   },
   "dependencies": {
     "firebase": "^13.5.1",

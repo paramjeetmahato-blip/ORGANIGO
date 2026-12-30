@@ -1,3 +1,4 @@
+const { resolvePortalRole } = require("../utils/adminPortalPolicy");
 const testingOtp = require("../config/testingOtp");
 const express = require("express");
 const bcrypt = require("bcryptjs");
@@ -142,13 +143,11 @@ async function auditAdminLogin(
 
 const createToken = user => createLoginToken(user, JWT_SECRET);
 
-async function createAdminLoginToken(user, req) {
-  if (user.role !== "superadmin") {
-    return createToken(user);
-  }
-
-  const sessionId = await createAdminSession(user, req);
-  return createLoginToken(user, JWT_SECRET, sessionId);
+async function createAdminLoginToken(
+  user, req, portal = "super-admin"
+) {
+  const sessionId = await createAdminSession(user, req, portal);
+  return createLoginToken(user, JWT_SECRET, sessionId, portal);
 }
 
 // New customer profile verification token
@@ -1040,7 +1039,11 @@ router.post(
 otpRequestLimiter,
 async (req, res) => {
 try {
-const { phone } = req.body;
+const { phone, portal } = req.body;
+const portalRole = resolvePortalRole(portal);
+if (!portalRole) {
+  return res.status(400).json({message:"Invalid login portal."});
+}
 
   if (!validPhone(phone)) {
     return res.status(400).json({
@@ -1051,10 +1054,10 @@ const { phone } = req.body;
 
   const user = await User.findOne({
     phone,
-    role: { $in: ["admin", "superadmin"] },
+    role: portalRole,
   }).select("+adminTotp");
 
-  if (!user || !user.isActive) {
+  if (!user || !user.isActive || user.role !== portalRole) {
     return res.status(404).json({
       success: false,
       message: "Admin account not found or inactive.",
@@ -1090,7 +1093,11 @@ router.post(
 otpVerifyLimiter,
 async (req, res) => {
 try {
-const { phone, otp } = req.body;
+const { phone, otp, portal } = req.body;
+const portalRole = resolvePortalRole(portal);
+if (!portalRole) {
+  return res.status(400).json({message:"Invalid login portal."});
+}
 
   if (!validPhone(phone) || !validOTP(otp)) {
     return res.status(400).json({
@@ -1101,10 +1108,10 @@ const { phone, otp } = req.body;
 
   const user = await User.findOne({
     phone,
-    role: { $in: ["admin", "superadmin"] },
+    role: portalRole,
   }).select("+adminTotp");
 
-  if (!user || !user.isActive) {
+  if (!user || !user.isActive || user.role !== portalRole) {
     return res.status(404).json({
       success: false,
       message: "Admin account not found.",
@@ -1128,7 +1135,7 @@ const { phone, otp } = req.body;
       return res.status(400).json({message:"Use a fresh Authenticator code."});
     }
     return res.json({success:true, verificationToken:jwt.sign({
-      userId:user._id, phone, purpose:"admin-login-verified", challenge
+      userId:user._id, phone, purpose:"admin-login-verified", challenge, portal, role:user.role
     }, JWT_SECRET, {expiresIn:"5m"})});
   }
 
@@ -1157,7 +1164,11 @@ router.post(
 loginLimiter,
 async (req, res) => {
 try {
-const { phone, password, verificationToken } = req.body;
+const { phone, password, verificationToken, portal } = req.body;
+const portalRole = resolvePortalRole(portal);
+if (!portalRole) {
+  return res.status(400).json({message:"Invalid login portal."});
+}
 
   if (
     !validPhone(phone) ||
@@ -1187,7 +1198,9 @@ const { phone, password, verificationToken } = req.body;
   if (
     typeof verified.challenge !== "string" || !/^[a-f0-9]{48}$/.test(verified.challenge) ||
     verified.purpose !== "admin-login-verified" ||
-    verified.phone !== phone
+    verified.phone !== phone ||
+    verified.portal !== portal ||
+    verified.role !== portalRole
   ) {
     return res.status(401).json({
       success: false,
@@ -1198,10 +1211,10 @@ const { phone, password, verificationToken } = req.body;
   const user = await User.findOne({
     _id: verified.userId,
     phone,
-    role: { $in: ["admin", "superadmin"] },
+    role: portalRole,
   }).select("+adminTotp");
 
-  if (!user || !user.isActive) {
+  if (!user || !user.isActive || user.role !== portalRole) {
     return res.status(403).json({
       success: false,
       message: "Admin account unavailable.",
@@ -1240,7 +1253,7 @@ const { phone, password, verificationToken } = req.body;
     return res.status(401).json({message:"Please verify again."});
   }
 
-  const token = await createAdminLoginToken(user, req);
+  const token = await createAdminLoginToken(user, req, portal);
 
   await auditAdminLogin(
     req, user,
@@ -1579,7 +1592,7 @@ const {
 router.get(
   "/admin-session",
   protectAdminSession,
-  authorizeAdminSession("superadmin"),
+  authorizeAdminSession("superadmin", "admin"),
   (req, res) => {
     res.set("Cache-Control", "no-store");
     return res.json({
@@ -1612,7 +1625,7 @@ async function auditSessionAction(
 router.post(
   "/admin-session/logout",
   protectAdminSession,
-  authorizeAdminSession("superadmin"),
+  authorizeAdminSession("superadmin", "admin"),
   async (req, res) => {
     try {
       const revoked = await revokeAdminSession(
@@ -1620,7 +1633,7 @@ router.post(
         req.user.sessionId
       );
 
-      if (revoked) {
+      if (revoked && req.user.role === "superadmin") {
         await auditSessionAction(req, "LOGOUT");
       }
 

@@ -151,7 +151,7 @@ function CustomerLayout({loginOpen}) {
             location.pathname === "/addresses" ? "addresses-page-header" : ""
           }`}
         >
-          <Header key={isAccountPage ? "account" : "shop"} />
+          <Header promptForAddress={!loginOpen && /^\/shop\/?$/i.test(location.pathname)} key={isAccountPage ? "account" : "shop"} />
         </div>
       )}
 

@@ -1,4 +1,11 @@
 
+const { resolveCityAccess } =
+  require("../utils/cityAccessService");
+
+const { matchesBranchPortal } =
+  require("../utils/portalStorePolicy");
+
+
 const mongoose = require("mongoose");
 
 const {getEffectivePermissions,} = require("../config/organizationPermissions");
@@ -100,6 +107,36 @@ const organizationAuth = async (req, res, next) => {
       return next();
     }
 
+
+// CITY_ORGANIZATION_SCOPE_V1
+
+    if (req.user.role === "admin") {
+      const cityAccess = await resolveCityAccess(
+        req.user
+      );
+
+      if (cityAccess.managed) {
+        const allowed = Boolean(
+          branch &&
+          branch.cityId &&
+          matchesBranchPortal(
+            req.user.portal,
+            branch.branchType
+          ) &&
+          cityAccess.cityIds.some(
+            id => String(id) === String(branch.cityId)
+          )
+        );
+
+        if (!allowed) {
+          return res.status(403).json({
+            success: false,
+            message: "City-scoped branch access required."
+          });
+        }
+      }
+    }
+
     // Find active organization membership
     const membership = await OrganizationMember.findOne({
       organizationId: organization._id,
@@ -175,10 +212,7 @@ const requirePermission = (...requiredPermissions) => {
         });
       }
 
-      // Organization Owner has full organization permissions
-      if (membership.role === "OWNER") {
-        return next();
-      }
+      // OWNER permissions follow the central permission policy.
 
       // Check employee permissions
       // Combine role-based default permissions and custom permissions

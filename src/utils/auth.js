@@ -8,6 +8,8 @@ const CUSTOMER_STATE = "organigoCustomerSessionState";
 const API = "/api/auth/customer-session";
 let generation = 0;
 let refreshPending = null;
+// Observe startup restoration without initiating a second refresh.
+export const pendingCustomerRestore = () => refreshPending;
 let lastUnauthorizedRecovery = 0;
 
 export const getToken = () => sessionStorage.getItem(TOKEN);
@@ -66,7 +68,7 @@ export const saveSession = (token, user) => {
   sessionStorage.setItem(TOKEN, token);
   sessionStorage.setItem(USER, JSON.stringify(user));
 
-  if (user?.role === "superadmin") {
+  if (["superadmin", "admin"].includes(user?.role)) {
     sessionStorage.setItem("organigoAdminLastActivity", String(Date.now()));
   } else {
     sessionStorage.removeItem("organigoAdminLastActivity");

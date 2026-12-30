@@ -26,13 +26,12 @@ test("Store approval, location filtering and scoped pricing",{skip:!uri},async t
     await require("../models/User").collection.insertOne({_id,name:role,phone:role==="admin"?"9000000011":"9000000012",role,isActive:true});
     const user={_id,role,isActive:true};
 
-    const sid=role==="superadmin"
-      ? await require("../utils/adminSessionService")
-          .createAdminSession(user)
-      : undefined;
+    const portal=role==="superadmin"?"super-admin":"partner";
+    const sid=await require("../utils/adminSessionService")
+      .createAdminSession(user,{},portal);
 
     tokens[role]=require("../utils/loginToken")
-      .createLoginToken(user,process.env.JWT_SECRET,sid);
+      .createLoginToken(user,process.env.JWT_SECRET,sid,portal);
   }
   const location={latitude:22.5504,longitude:85.8025};
   await require("../models/DeliverySettings").create({storeCode:"CHAIBASA_MAIN"});

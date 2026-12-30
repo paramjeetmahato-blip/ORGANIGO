@@ -1,7 +1,9 @@
 import {useBrand} from "../branding/brand";
 import API_BASE_URL from "../services/api";
 import { useEffect, useState, useRef, useLayoutEffect } from "react";
-import { startCustomerSession } from "../utils/auth";
+import {readLocation,writeLocation} from "../utils/customerLocation";
+import {digits,customerResponse,destination,readReply} from "../utils/customerOtp.mjs";
+import { getToken,getUser,startCustomerSession } from "../utils/auth";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import "../styles/customer/CustomerAuth.css";
 
@@ -32,11 +34,16 @@ function testerDetails(share) {
 
 function Login({overlay = false}) {
   const dialog = useRef(null);
+  const field=useRef(null);
+  const request=useRef(null);
+  const mounted=useRef(false);
+  const [caret,setCaret]=useState(0);
   useLayoutEffect(() => {
     const element = dialog.current;
+    mounted.current=true;
     element.showModal();
     element.focus({preventScroll:true});
-    return () => element.close();
+    return () => {mounted.current=false;request.current?.abort();element.close()};
   }, []);
   const brand = useBrand();
   const navigate = useNavigate();
@@ -98,31 +105,58 @@ function Login({overlay = false}) {
   // FINISH CUSTOMER LOGIN
   // =====================================
 
-  const finishLogin = async (data) => {
-    if (!data.token || data.user?.role !== "customer") {
-      setMessage("Customer authentication failed.");
-      return;
-    }
+  useLayoutEffect(()=>{
+    if(step!=="otp")return;
+    const input=field.current;
+    input.focus();
+    const reveal=()=>input.scrollIntoView({block:"nearest"});
+    window.visualViewport?.addEventListener("resize",reveal);
+    return ()=>window.visualViewport?.removeEventListener("resize",reveal);
+  },[step]);
 
-    const persistent = await startCustomerSession(data);
-    setMessage(persistent ? "Login successful!" :
-      "Login successful for this tab. Browser session could not be saved.");
-
-    const redirectPath = location.state?.from || "/shop";
-
-    setTimeout(() => {
-      if (location.state?.shopOrigin) navigate(-1);
-      else navigate(redirectPath, { replace: true });
-    }, 700);
+  const closeLogin=(success=false)=>{
+    if(location.state?.shopOrigin && window.history.state?.idx>0)navigate(-1);
+    else navigate(destination(success?location.state?.from||location.state?.shopOrigin:location.state?.shopOrigin),{replace:true});
   };
 
-  // =====================================
+  const finishLogin = async (data) => {
+    if(!customerResponse(data)){
+      setMessage("Invalid customer session. Please request a new code.");
+      return;
+    }
+    const guest=!getUser()?readLocation():null;
+    try{
+      await startCustomerSession(data);
+      if(!mounted.current)return;
+      const current=getUser();
+      if(!getToken()||current?.role!=="customer"||
+          (current.id||current._id)!==(data.user.id||data.user._id)){
+        setMessage("Your session changed. Please sign in again.");
+        return;
+      }
+    }catch{
+      setMessage("Unable to save your session. Allow browser storage and try again.");
+      return;
+    }
+    // Carry only a guest-selected delivery point, never a saved customer address.
+    if(["manual","gps"].includes(guest?.source)&&!readLocation()&&
+        Number.isFinite(guest.latitude)&&Math.abs(guest.latitude)<=90&&
+        Number.isFinite(guest.longitude)&&Math.abs(guest.longitude)<=180){
+      try{
+        writeLocation(guest);
+        window.dispatchEvent(new Event("organigoLocationUpdated"));
+      }catch{/* The existing picker remains available. */}
+    }
+    closeLogin(true);
+  };
+
   // STEP 1: REQUEST OTP
   // =====================================
 
   const handleContinue = async (e, useDemo = false) => {
-    setDemo(useDemo);
     e.preventDefault();
+    if(request.current)return;
+    setDemo(useDemo);
 
     setMessage("");
     setDevOtp("");
@@ -132,6 +166,7 @@ function Login({overlay = false}) {
       return;
     }
 
+    request.current=new AbortController();
     setLoading(true);
 
     try {
@@ -139,6 +174,7 @@ function Login({overlay = false}) {
         API_URL + (useDemo ? "/demo-customer/request" : share ? "/shared-test/request" : "/request-customer-login-otp"),
         {
           method: "POST",
+          signal:AbortSignal.any([request.current.signal,AbortSignal.timeout(20000)]),
           headers: {
             "Content-Type": "application/json",
           },
@@ -152,9 +188,10 @@ function Login({overlay = false}) {
         }
       );
 
-      const data = await response.json();
+      const data = await readReply(response);
+      if(!mounted.current)return;
 
-      if (!response.ok) {
+      if (!response.ok || data.success!==true) {
         setMessage(data.message || "Unable to send OTP.");
         return;
       }
@@ -163,16 +200,16 @@ function Login({overlay = false}) {
       setOtp("");
       setResendTimer(60);
 
-      setMessage(data.message || "OTP sent successfully.");
+      setMessage("");
 
-      if (data.devOtp) {
-        setDevOtp(data.devOtp);
+      if (/^\d{4}$/.test(String(data.devOtp))) {
+        setDevOtp(String(data.devOtp));
       }
     } catch (error) {
-      console.error("Customer OTP Request Error:", error);
-      setMessage("Server connection failed. Please try again.");
+      if(mounted.current)setMessage(error?.name==="TimeoutError"?"Connection timed out. Please retry.":"Connection failed. Check your network and try again.");
     } finally {
-      setLoading(false);
+      request.current=null;
+      if(mounted.current)setLoading(false);
     }
   };
 
@@ -182,6 +219,7 @@ function Login({overlay = false}) {
 
   const handleVerifyOTP = async (e) => {
     e.preventDefault();
+    if(request.current)return;
 
     setMessage("");
 
@@ -190,6 +228,7 @@ function Login({overlay = false}) {
       return;
     }
 
+    request.current=new AbortController();
     setLoading(true);
 
     try {
@@ -197,6 +236,7 @@ function Login({overlay = false}) {
         API_URL + (demo ? "/demo-customer/verify" : share ? "/shared-test/verify" : "/verify-customer-login-otp"),
         {
           method: "POST",
+          signal:AbortSignal.any([request.current.signal,AbortSignal.timeout(20000)]),
           headers: {
             "Content-Type": "application/json",
           },
@@ -208,9 +248,10 @@ function Login({overlay = false}) {
         }
       );
 
-      const data = await response.json();
+      const data = await readReply(response);
+      if(!mounted.current)return;
 
-      if (!response.ok) {
+      if (!response.ok || data.success!==true) {
         setMessage(data.message || "OTP verification failed.");
         return;
       }
@@ -231,10 +272,10 @@ function Login({overlay = false}) {
 
       setMessage("Unable to verify customer account.");
     } catch (error) {
-      console.error("OTP Verification Error:", error);
-      setMessage("Server connection failed. Please try again.");
+      if(mounted.current)setMessage(error?.name==="TimeoutError"?"Connection timed out. Please retry.":"Connection failed. Check your network and try again.");
     } finally {
-      setLoading(false);
+      request.current=null;
+      if(mounted.current)setLoading(false);
     }
   };
 
@@ -244,6 +285,7 @@ function Login({overlay = false}) {
 
   const handleCompleteProfile = async (e) => {
     e.preventDefault();
+    if(request.current)return;
 
     setMessage("");
 
@@ -254,6 +296,7 @@ function Login({overlay = false}) {
       return;
     }
 
+    request.current=new AbortController();
     setLoading(true);
 
     try {
@@ -261,6 +304,7 @@ function Login({overlay = false}) {
         `${API_URL}/complete-customer-profile`,
         {
           method: "POST",
+          signal:AbortSignal.any([request.current.signal,AbortSignal.timeout(20000)]),
           headers: {
             "Content-Type": "application/json",
           },
@@ -271,19 +315,20 @@ function Login({overlay = false}) {
         }
       );
 
-      const data = await response.json();
+      const data = await readReply(response);
+      if(!mounted.current)return;
 
-      if (!response.ok) {
+      if (!response.ok || data.success!==true) {
         setMessage(data.message || "Unable to create account.");
         return;
       }
 
       await finishLogin(data);
     } catch (error) {
-      console.error("Customer Profile Error:", error);
-      setMessage("Server connection failed. Please try again.");
+      if(mounted.current)setMessage(error?.name==="TimeoutError"?"Connection timed out. Please retry.":"Connection failed. Check your network and try again.");
     } finally {
-      setLoading(false);
+      request.current=null;
+      if(mounted.current)setLoading(false);
     }
   };
 
@@ -292,10 +337,11 @@ function Login({overlay = false}) {
   // =====================================
 
   const resendOTP = async () => {
-    if (resendTimer > 0 || loading) return;
+    if (request.current || resendTimer > 0 || loading) return;
 
     setMessage("");
     setDevOtp("");
+    request.current=new AbortController();
     setLoading(true);
 
     try {
@@ -303,6 +349,7 @@ function Login({overlay = false}) {
         API_URL + (demo ? "/demo-customer/request" : share ? "/shared-test/request" : "/request-customer-login-otp"),
         {
           method: "POST",
+          signal:AbortSignal.any([request.current.signal,AbortSignal.timeout(20000)]),
           headers: {
             "Content-Type": "application/json",
           },
@@ -316,9 +363,10 @@ function Login({overlay = false}) {
         }
       );
 
-      const data = await response.json();
+      const data = await readReply(response);
+      if(!mounted.current)return;
 
-      if (!response.ok) {
+      if (!response.ok || data.success!==true) {
         setMessage(data.message || "Unable to resend OTP.");
         return;
       }
@@ -326,16 +374,17 @@ function Login({overlay = false}) {
       setOtp("");
       setResendTimer(60);
 
-      setMessage(data.devOtp ? "Use the new test OTP below." : "A new OTP has been sent.");
+      setMessage("New code sent.");
+      field.current?.focus();
 
-      if (data.devOtp) {
-        setDevOtp(data.devOtp);
+      if (/^\d{4}$/.test(String(data.devOtp))) {
+        setDevOtp(String(data.devOtp));
       }
     } catch (error) {
-      console.error("Resend OTP Error:", error);
-      setMessage("Server connection failed. Please try again.");
+      if(mounted.current)setMessage(error?.name==="TimeoutError"?"Connection timed out. Please retry.":"Connection failed. Check your network and try again.");
     } finally {
-      setLoading(false);
+      request.current=null;
+      if(mounted.current)setLoading(false);
     }
   };
 
@@ -372,7 +421,7 @@ function Login({overlay = false}) {
   // =====================================
 
   return (
-    <dialog ref={dialog} aria-label="Customer login"
+    <dialog data-step={step} ref={dialog} aria-label="Customer login"
       className={overlay ? "customer-login-dialog over-shop" : "customer-login-dialog"}
       onCancel={event => {
         event.preventDefault();
@@ -390,11 +439,11 @@ function Login({overlay = false}) {
           <button
             type="button"
             className="auth-back-button"
+            disabled={loading}
             aria-label={step === "login" ? "Close login" : "Go back"}
             onClick={() => {
               if (step === "login") {
-                if (location.state?.shopOrigin) navigate(-1);
-                else navigate("/shop", {replace:true});
+                closeLogin();
               } else if (step === "profile") {
                 backToPhone();
               } else {
@@ -479,78 +528,34 @@ function Login({overlay = false}) {
 
             {step === "otp" && (
               <>
-                <h2>Verify Mobile Number</h2>
-
-                <p className="auth-subtitle">
-                  {devOtp ? "Enter the test OTP shown below for" : "Enter the 4-digit OTP sent to"}
-                </p>
-
-                <div className="auth-phone-display">
-                  <span>{demo ? "Demo customer" : "+91 " + cleanPhone}</span>
-
-                  <button type="button" onClick={backToPhone}>
-                    Change
-                  </button>
+                <button type="button" className="otp-close" aria-label="Close login" disabled={loading} onClick={()=>closeLogin()}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+                </button>
+                <h2 className="otp-title"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true"><path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5z"/><path d="m8 11 3 3 5-6"/></svg>Verify Your Number</h2>
+                <div className="otp-recipient"><span>{demo?"Demo customer":"+91 "+cleanPhone}</span>
+                  <button type="button" disabled={loading} onClick={backToPhone}>Change number</button>
                 </div>
-
-                <form onSubmit={handleVerifyOTP}>
-                  <label htmlFor="login-otp">4-Digit OTP</label>
-
-                  <input
-                    id="login-otp"
-                    name="otp"
-                    type="text"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    placeholder="Enter OTP"
-                    value={otp}
-                    onChange={(e) => {
-                      setOtp(
-                        e.target.value.replace(/\D/g, "").slice(0, 4)
-                      );
-                      setMessage("");
-                    }}
-                    maxLength={4}
-                    required
-                  />
-
-                  {devOtp && (
-                    <p className="dev-otp" role="status">
-                      Developer OTP: <strong>{devOtp}</strong>
-                      {import.meta.env.DEV && demo && (
-                        <button type="button" className="auth-demo-action" disabled={loading}
-                          onClick={() => {setOtp(String(devOtp));setMessage("");}}>
-                          Fill OTP
-                        </button>
-                      )}
-                    </p>
-                  )}
-
-                  <button
-                    type="submit"
-                    className="auth-primary-button"
-                    disabled={loading}
-                  >
-                    {loading ? "Verifying..." : "Verify & Continue"}
+                <form onSubmit={handleVerifyOTP} aria-busy={loading}>
+                  <label htmlFor="login-otp">Enter the 4-digit code</label>
+                  <div className="otp-cells">
+                    {[0,1,2,3].map(i=><span key={i} aria-hidden="true" data-current={i===Math.min(3,caret)}>{otp[i]}</span>)}
+                    <input ref={field} id="login-otp" name="otp" type="text" inputMode="numeric"
+                      autoComplete="one-time-code" required pattern="[0-9]{4}" readOnly={loading}
+                      value={otp} onSelect={e=>setCaret(e.currentTarget.selectionStart)}
+                      onClick={e=>{const el=e.currentTarget;const pos=Math.min(otp.length,Math.floor((e.clientX-el.getBoundingClientRect().left)*4/el.clientWidth));if(pos>=0)el.setSelectionRange(pos,pos===otp.length?pos:pos+1)}}
+                      onPaste={e=>{const value=digits(e.clipboardData.getData("text"));if(!loading&&value.length===4){e.preventDefault();setOtp(value);setCaret(4);setMessage("");requestAnimationFrame(()=>field.current?.setSelectionRange(4,4))}}}
+                      onChange={e=>{const value=digits(e.target.value);setOtp(value);setCaret(Math.min(value.length,e.target.selectionStart));setMessage("")}}/>
+                  </div>
+                  {devOtp&&<div className="otp-test">
+                    <span>Developer testing mode <strong>{devOtp}</strong></span>
+                    <button type="button" disabled={loading} onClick={()=>{setOtp(devOtp);setCaret(4);setMessage("");field.current?.focus();requestAnimationFrame(()=>field.current?.setSelectionRange(4,4))}}>Use OTP</button>
+                  </div>}
+                  <button type="submit" className="auth-primary-button" disabled={loading||otp.length!==4}>
+                    {loading?<><span className="otp-spinner" aria-hidden="true"/>Please wait…</>:"Verify & Continue"}
                   </button>
                 </form>
-
-                <div className="auth-resend-section">
-                  {resendTimer > 0 ? (
-                    <p>
-                      Resend OTP in <strong>{resendTimer}s</strong>
-                    </p>
-                  ) : (
-                    <button
-                      type="button"
-                      className="auth-link-button"
-                      onClick={resendOTP}
-                      disabled={loading}
-                    >
-                      Resend OTP
-                    </button>
-                  )}
-                </div>
+                <div className="otp-resend">{resendTimer>0?<span>Resend code in {resendTimer}s</span>:
+                  <button type="button" disabled={loading} onClick={resendOTP}>Resend OTP</button>}</div>
               </>
             )}
 

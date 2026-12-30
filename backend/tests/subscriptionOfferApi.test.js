@@ -18,6 +18,7 @@ const Inventory = require("../models/Inventory");
 const SecurityAudit = require("../models/SecurityAudit");
 
 const { createLoginToken } = require("../utils/loginToken");
+const { createAdminSession } = require("../utils/adminSessionService");
 
 const router = require("../routes/subscriptionOffers");
 
@@ -222,7 +223,19 @@ test("Subscription offer API security and atomic audit", {
 
     if (user) {
       headers.Authorization = "Bearer " +
-        createLoginToken(user, process.env.JWT_SECRET);
+        createLoginToken(
+      user,
+      process.env.JWT_SECRET,
+      ["admin","superadmin"].includes(user.role)
+        ? await createAdminSession(
+            user, {},
+            user.role === "superadmin"
+              ? "super-admin" : "operations"
+          )
+        : undefined,
+      user.role === "superadmin" ? "super-admin" :
+      user.role === "admin" ? "operations" : undefined
+    );
     }
 
     const response = await fetch(base + path, {
@@ -1002,7 +1015,8 @@ test("Subscription offer API security and atomic audit", {
       const token = createLoginToken(
         superadmin,
         process.env.JWT_SECRET,
-        sid
+        sid,
+        sid ? "super-admin" : undefined
       );
 
       const response = await fetch(base + path, {

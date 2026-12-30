@@ -30,7 +30,7 @@ export function getIdleState(lastActivityAt, now = Date.now()) {
 }
 
 export function canTrackAdminActivity(role, token) {
-  return role === "superadmin" &&
+  return ["superadmin", "admin"].includes(role) &&
     typeof token === "string" &&
     token.length > 0;
 }

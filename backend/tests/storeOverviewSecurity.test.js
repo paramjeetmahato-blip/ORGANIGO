@@ -112,7 +112,9 @@ async function setup(t, options = {}) {
     const token = createLoginToken(
       user,
       process.env.JWT_SECRET,
-      sid
+      sid,
+      user.role === "superadmin" ? "super-admin" :
+      user.role === "admin" ? "operations" : undefined
     );
 
     const headers = {};

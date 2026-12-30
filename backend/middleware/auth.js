@@ -1,5 +1,6 @@
 const testerSessionValid = require("./testerSessionValid");
 const jwt = require("jsonwebtoken");
+const { matchesPortal } = require("../utils/adminPortalPolicy");
 const { validCustomerSession } = require("../utils/customerSessionService");
 const User = require("../models/User");
 const { validateAdminSession } = require("../utils/adminSessionService");
@@ -30,7 +31,7 @@ const protect = async (req, res, next) => {
 
     // Get latest user from MongoDB
     const user = await User.findById(decoded.userId).select(
-      "_id name phone email role isActive passwordChangedAt +testerInvite"
+      "_id name phone email role isActive passwordChangedAt staffAccessMode +testerInvite"
     );
 
     if (!user || !user.isActive || decoded.purpose || decoded.role !== user.role) {
@@ -44,7 +45,13 @@ const protect = async (req, res, next) => {
       return res.status(401).json({ message: "Testing access ended." });
     }
 
-    if (user.role === "superadmin") {
+    if (["superadmin", "admin"].includes(user.role)) {
+      if (!matchesPortal(decoded.portal, user.role)) {
+        return res.status(401).json({
+          success: false,
+          message: "Invalid admin portal. Please login again."
+        });
+      }
       // SUPERADMIN_PASSWORD_INVALIDATION
       const passwordVersion = user.passwordChangedAt
         ? new Date(user.passwordChangedAt).getTime()
@@ -62,13 +69,15 @@ const protect = async (req, res, next) => {
 
       const validSession = await validateAdminSession(
         user._id,
-        decoded.sid
+        decoded.sid,
+        user.role,
+        decoded.portal
       );
 
       if (!validSession) {
         return res.status(401).json({
           success: false,
-          message: "Super Admin session expired. Please login again."
+          message: "Admin session expired. Please login again."
         });
       }
     }
@@ -81,10 +90,11 @@ const protect = async (req, res, next) => {
     // Always use current database role
     req.user = {
       userId: user._id.toString(),
-      ...(user.role === "superadmin"
-        ? { sessionId: decoded.sid }
+      ...(["superadmin", "admin"].includes(user.role)
+        ? { sessionId: decoded.sid, portal: decoded.portal }
         : {}),
       role: user.role,
+      staffAccessMode: user.staffAccessMode || "STANDARD",
       name: user.name,
       phone: user.phone,
     };

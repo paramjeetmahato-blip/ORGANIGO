@@ -52,20 +52,26 @@ test("Admin and superadmin require an enrolled authenticator even with customer 
     user.role = role;
     delete user.adminTotp;
     delete user.adminTotpCounter;
-    const body = {phone,otp:"287082"};
+    const portal = role === "superadmin" ? "super-admin" : "operations";
+    const wrongPortal = role === "superadmin" ? "operations" : "super-admin";
+    const body = {phone,portal,otp:"287082"};
     for (const path of ["request-admin-login-otp","verify-admin-login-otp","request-admin-reset-otp","admin-reset-password"]) {
       assert.equal((await post(path,body)).code,403);
     }
     user.adminTotp = totp.seal("GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ",phone);
+    assert.equal((await post("request-admin-login-otp",{phone})).code,400);
+    assert.equal((await post("request-admin-login-otp",{...body,portal:wrongPortal})).code,404);
+    assert.equal((await post("verify-admin-login-otp",{...body,portal:wrongPortal})).code,404);
     const start = await post("request-admin-login-otp",body);
     assert.equal(start.data.authenticator,true);
     assert.equal(start.data.devOtp,undefined);
-    assert.equal((await post("verify-admin-login-otp",{phone,otp:"000000"})).code,400);
+    assert.equal((await post("verify-admin-login-otp",{phone,portal,otp:"000000"})).code,400);
     const verified = await post("verify-admin-login-otp",body);
     assert.ok(verified.data.verificationToken);
     assert.equal((await post("verify-admin-login-otp",body)).code,400);
-    const login = {phone,password,verificationToken:verified.data.verificationToken};
+    const login = {phone,portal,password,verificationToken:verified.data.verificationToken};
     assert.equal((await post("admin-login",{...login,password:"wrong"})).code,401);
+    assert.equal((await post("admin-login",{...login,portal:wrongPortal})).code,401);
     assert.ok((await post("admin-login",login)).data.token);
     assert.equal((await post("admin-login",login)).code,401);
   }

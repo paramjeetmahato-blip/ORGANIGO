@@ -104,7 +104,9 @@ async function setup(t, role = "superadmin") {
     const token = createLoginToken(
       user,
       process.env.JWT_SECRET,
-      sid
+      sid,
+      user.role === "superadmin" ? "super-admin" :
+      user.role === "admin" ? "operations" : undefined
     );
 
     return fetch(base + query, {

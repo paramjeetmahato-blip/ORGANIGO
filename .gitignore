@@ -35,3 +35,12 @@ backend/.env.*
 *.njsproj
 *.sln
 *.sw?
+
+# Generated builds and private backups
+dist-super-admin/
+backend-test-report.txt
+OrganigoBackups/
+*.archive.gz
+*.bson
+*.pem
+*.key

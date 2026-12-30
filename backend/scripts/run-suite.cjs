@@ -45,7 +45,9 @@ async function main() {
         [
     "--test",
     "--test-concurrency=2",
-    ...process.argv.slice(2)
+    ...(process.argv.length > 2
+      ? process.argv.slice(2)
+      : ["tests/**/*.test.js", "test/**/*.test.js"])
   ],
         {
           cwd: path.resolve(__dirname, ".."),

@@ -10,6 +10,13 @@ const {
 
 const branchSchema = new mongoose.Schema(
 {
+// City Reference
+cityId: {
+  type: mongoose.Schema.Types.ObjectId,
+  ref: "City",
+  default: null
+},
+
 // Organization Reference
 organizationId: {
 type: mongoose.Schema.Types.ObjectId,
@@ -163,6 +170,12 @@ branchSchema.index(
   {"isActive":1,"marketplaceEnabled":1},
   {name:"marketplace_active_branches"}
 );
+
+branchSchema.index({
+  cityId: 1,
+  branchType: 1,
+  isActive: 1
+});
 
 module.exports =
 mongoose.models.Branch ||

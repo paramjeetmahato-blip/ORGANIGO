@@ -18,7 +18,7 @@ test('Brand routes enforce roles, snapshots, validation, stale versions and roll
   t.mock.method(AdminSession,"updateOne",
     async filter=>({
       matchedCount:
-        filter.userId==="superadmin" &&
+        ["superadmin","admin"].includes(filter.userId) &&
         filter.sessionId===sessionId ? 1 : 0
     })
   );
@@ -36,7 +36,9 @@ test('Brand routes enforce roles, snapshots, validation, stale versions and roll
     headers:{'Content-Type':'application/json',Authorization:role?'Bearer '+createLoginToken(
       {_id:role,role},
       process.env.JWT_SECRET,
-      role==="superadmin"?sessionId:undefined
+      ["superadmin","admin"].includes(role)?sessionId:undefined,
+      role==="superadmin"?"super-admin":
+      role==="admin"?"operations":undefined
     ):''}
   });
   const owner='superadmin';

@@ -3,11 +3,12 @@ import "../styles/admin/storeDesk.css";
 import {useEffect,useState,lazy,Suspense} from "react";
 import {money,paymentState} from "./utils/store";
 import {summarizeOrders} from "./utils/orderSummary.mjs";
-import {workspaceAccess} from "./utils/workspaceAccess.mjs";
+import {workspaceAccess,showOperations} from "./utils/workspaceAccess.mjs";
 import {managementModeLabel} from "./utils/storeManagement.mjs";
 import API from "../services/api";
 import {getToken} from "../utils/auth";
 import "../styles/admin/operations.css";
+import "../styles/admin/OperationsControl.css";
 
 const BusinessAnalytics = lazy(
   () => import("./components/BusinessAnalytics")
@@ -30,6 +31,8 @@ export default function Operations({
   const id = store?._id;
   const access = workspaceAccess(permissions);
   const stockAllowed = access.stockOverview;
+  const dispatchAllowed = access.orders &&
+    showOperations(store?.managementMode,permissions);
 
   const [stockResult,setStockResult] = useState(null);
   const [tick,reload] = useState(0);
@@ -156,12 +159,17 @@ export default function Operations({
     timeZone:"Asia/Kolkata",weekday:"short",day:"numeric",month:"short",year:"numeric"
   });
 
-  return <section className={"ops desk "+type}>
+  return <section className={"ops desk "+type+(!partner&&!franchise?" oc-centre":"")}>
     <header className="desk-banner">
       <div className="desk-emblem"><Icon name="store"/></div>
       <div>
         <small>{store.branchCode} · {managementModeLabel(store.managementMode)}</small>
-        <h1>{store.branchName}</h1>
+        <h1>{!partner&&!franchise
+    ?"Operations Control Centre"
+    :store.branchName}</h1>
+    {!partner&&!franchise&&
+      <p>{store.city||"City not assigned"} · {store.branchName}</p>
+    }
         {info && <p>{[info.address?.city,info.address?.state].filter(Boolean).join(", ")}</p>}
       </div>
       <div className="desk-date">
@@ -173,7 +181,7 @@ export default function Operations({
     </header>
 
     <div className="st-head">
-      <h2>Daily overview</h2>
+      <h2>Operational performance</h2>
 
       <button
         className="st-btn"
@@ -193,7 +201,10 @@ export default function Operations({
             {stats.map(([label,value,tab])=>
               <button
                 key={label}
-                onClick={()=>onChangeTab(tab)}
+                onClick={()=>onChangeTab(
+    tab==="dispatch"&&!dispatchAllowed
+      ?"orders":tab
+  )}
               >
                 <span>{label}</span>
                 <i><Icon name={({"Orders today":"orders","Awaiting confirmation":"clock","Ready for pickup":"delivery","Pending packing":"packing","Delivered sales today":"sales"})[label]||"rupee"}/></i>
@@ -203,12 +214,77 @@ export default function Operations({
           </div>
 
           <small>
-            Today follows India time.
+            Selected working store · India Standard Time.
             Totals are based on loaded orders.
           </small>
         </>
     }
 
+
+    {!partner&&!franchise&&access.orders&&
+      !loading&&!error&&
+      <section className="oc-section">
+        <div className="oc-section-head">
+          <div>
+            <h2>Live order operations</h2>
+            <small>Current order queue</small>
+          </div>
+          <button className="st-btn"
+            onClick={()=>onChangeTab("orders")}>
+            View orders
+          </button>
+        </div>
+        <div className="oc-pipeline">
+          {[
+            ["New orders","Order Placed"],
+            ["Confirmed","Confirmed"],
+            ["Packed","Packed"]
+          ].map(([label,status])=>
+            <button key={status}
+              onClick={()=>onChangeTab("orders")}>
+              <small>{label}</small>
+              <strong>{open.filter(
+                order=>order.status===status
+              ).length}</strong>
+              <span>View queue →</span>
+            </button>
+          )}
+        </div>
+      </section>
+    }
+
+    {!partner&&!franchise&&
+      <section className="oc-section">
+        <div className="oc-section-head">
+          <div>
+            <h2>Business departments</h2>
+            <small>Harvest · Feast · Mart</small>
+          </div>
+        </div>
+
+        <div className="oc-departments">
+          {[
+            ["Harvest","Fresh fruits, vegetables & preparation","harvest"],
+            ["Feast","Canteen, food & meals","feast"],
+            ["Mart","Grocery & daily essentials","mart"]
+          ].map(([name,description,key])=>
+            <article key={key} className={"oc-department oc-"+key}>
+              <div className="oc-department-icon">
+                <Icon name={key==="feast"?"orders":"store"}/>
+              </div>
+              <h3>{name}</h3>
+              <p>{description}</p>
+              {stockAllowed&&
+                <button className="st-btn"
+                  onClick={()=>onChangeTab("inventory")}>
+                  Products & stock →
+                </button>
+              }
+            </article>
+          )}
+        </div>
+      </section>
+    }
 
     {stockAllowed && <div className="ops-panels">
       <article>

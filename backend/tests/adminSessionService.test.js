@@ -51,14 +51,14 @@ test("Inactive Super Admin cannot create session", async () => {
 
 test("Legacy token without session ID is rejected", async () => {
   assert.equal(
-    await validateAdminSession(userId, undefined),
+    await validateAdminSession(userId, undefined, "superadmin", "super-admin"),
     false
   );
 });
 
 test("Malformed session ID is rejected", async () => {
   assert.equal(
-    await validateAdminSession(userId, "invalid"),
+    await validateAdminSession(userId, "invalid", "superadmin", "super-admin"),
     false
   );
 });
@@ -67,6 +67,8 @@ test("Session validation requires ownership and active timestamps", async t => {
   t.mock.method(AdminSession, "updateOne", async (filter, update, options) => {
     assert.equal(filter.userId, userId);
     assert.equal(filter.sessionId, sessionId);
+    assert.equal(filter.role, "superadmin");
+    assert.equal(filter.portal, "super-admin");
     assert.equal(filter.revokedAt, null);
     assert.deepEqual(filter.$expr.$and, [
       { $gt: ["$expiresAt", "$$NOW"] },
@@ -94,7 +96,7 @@ test("Session validation requires ownership and active timestamps", async t => {
   });
 
   assert.equal(
-    await validateAdminSession(userId, sessionId),
+    await validateAdminSession(userId, sessionId, "superadmin", "super-admin"),
     true
   );
 });
@@ -105,7 +107,7 @@ test("Session not matching security conditions is rejected", async t => {
   }));
 
   assert.equal(
-    await validateAdminSession(userId, sessionId),
+    await validateAdminSession(userId, sessionId, "superadmin", "super-admin"),
     false
   );
 });
@@ -116,7 +118,7 @@ test("Database failure does not grant access", async t => {
   });
 
   await assert.rejects(
-    validateAdminSession(userId, sessionId)
+    validateAdminSession(userId, sessionId, "superadmin", "super-admin")
   );
 });
 
@@ -144,4 +146,43 @@ test("Revoke all sessions is scoped to the account", async t => {
   });
 
   assert.equal(await revokeAllAdminSessions(userId), 3);
+});
+
+
+test("Operations Admin creates an isolated session", async t => {
+  t.mock.method(AdminSession, "create", async data => {
+    assert.equal(data.role, "admin");
+    assert.equal(data.portal, "operations");
+    return data;
+  });
+
+  const id = await createAdminSession({
+    _id: userId,
+    role: "admin",
+    isActive: true
+  }, {}, "operations");
+
+  assert.match(id, /^[a-f0-9]{64}$/);
+});
+
+test("Invalid portal role combination is rejected", async () => {
+  assert.equal(
+    await validateAdminSession(userId, sessionId, "admin", "super-admin"),
+    false
+  );
+});
+
+test("Operations session validation is portal scoped", async t => {
+  t.mock.method(AdminSession, "updateOne", async filter => {
+    assert.equal(filter.userId, userId);
+    assert.equal(filter.sessionId, sessionId);
+    assert.equal(filter.role, "admin");
+    assert.equal(filter.portal, "operations");
+    return { matchedCount: 1 };
+  });
+
+  assert.equal(
+    await validateAdminSession(userId, sessionId, "admin", "operations"),
+    true
+  );
 });

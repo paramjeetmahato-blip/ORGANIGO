@@ -1,6 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { useBrand } from "../branding/brand";
 import "../styles/common/WorkspaceLogin.css";
+import "../styles/common/SuperAdminLogin.css";
 
 const portals = {
   "/rider-login": ["Rider", "Delivery", "Check assigned pickups and update deliveries on your route.", "#984119", "#fff1df",
@@ -11,7 +12,7 @@ const portals = {
     "M12 3a5 5 0 0 1 5 5c0 4-5 9-5 9S7 12 7 8a5 5 0 0 1 5-5Zm0 4a1 1 0 1 0 0 2 1 1 0 1 0 0-2ZM6 14H4l-2 7h20l-2-7h-2"],
   "/store-admin/login": ["ORGANIGO Operations", "Business & Daily Operations Management", "Check inventory, prepare orders and assign riders for your store.", "#20612e", "#e7f4df",
     "M3 7l9-5 9 5v10l-9 5-9-5V7Zm0 0 9 5 9-5m-9 5v10M8 4l9 5v5"],
-  "/super-admin/login": ["Super Admin", "Platform controls", "Manage store access, administrators and platform settings.", "#243653", "#e6edf8",
+  "/super-admin/login": ["Super Admin", "Company Control Centre", "Secure access to company management, business operations and security controls.", "#243653", "#e6edf8",
     "M12 2 3 6v5c0 5 4 9 9 11 5-2 9-6 9-11V6l-9-4Zm-4 9 3 3 5-5"],
   "/admin-login": ["Admin", "Administration", "Access the tools and reports assigned to your account.", "#225990", "#e6f1ff",
     "M3 3h7v7H3ZM14 3h7v7h-7ZM3 14h7v7H3Zm11 0h7v7h-7Z"]
@@ -20,11 +21,55 @@ const portals = {
 export default function WorkspaceLogin({children}) {
   const brand = useBrand();
   const path = useLocation().pathname.toLowerCase().replace(/\/$/, "");
+  const privateOwner =
+    path === "/super-admin/login";
+
   const [role, area, description, ink, tint, symbol] = portals[path] || portals["/admin-login"];
-  return <main className="workspace-entry" style={{"--portal":ink,"--wash":tint}}>
+  return <main className={"workspace-entry"+(privateOwner?" owner-secure-entry":"")} style={{"--portal":ink,"--wash":tint}}>
+    {privateOwner && (
+      <aside className="owner-security-panel">
+        <div className="owner-security-brand">
+          ORGANIGO / INTERNAL
+        </div>
+
+        <div className="owner-security-content">
+          <div className="owner-shield">
+            <svg viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" strokeWidth="1.5"
+              aria-hidden="true">
+              <path d="M12 2 3 6v5c0 5 4 9 9 11 5-2 9-6 9-11V6Z"/>
+              <path d="m8 12 3 3 5-6"/>
+            </svg>
+          </div>
+
+          <span className="owner-eyebrow">
+            COMPANY CONTROL CENTRE
+          </span>
+
+          <h2>Your business.<br/>Securely connected.</h2>
+
+          <p>Manage company operations, cities,
+          teams and business resources from
+          one authorized workspace.</p>
+
+          <ul>
+            <li>Multi-factor authentication</li>
+            <li>Protected administrative sessions</li>
+            <li>Security activity monitoring</li>
+            <li>Role-based access control</li>
+          </ul>
+        </div>
+
+        <small>ORGANIGO · Internal Administration</small>
+      </aside>
+    )}
     <section aria-labelledby="portal-title">
       <header>
-        <Link to="/shop"><img src={brand.logo} alt={brand.name}/></Link>
+        {privateOwner
+          ? <img src={brand.logo} alt={brand.name}/>
+          : <Link to="/shop">
+              <img src={brand.logo} alt={brand.name}/>
+            </Link>}
         <span>{area}</span>
       </header>
       <div className="portal-intro">
@@ -34,7 +79,15 @@ export default function WorkspaceLogin({children}) {
         <div><h1 id="portal-title">{role} login</h1><p>{description}</p></div>
       </div>
       {children}
-      <footer>Shopping instead? <Link to="/login">Customer login</Link></footer>
+      {privateOwner
+        ? <footer>
+            Restricted company access.
+            Authorized administrators only.
+          </footer>
+        : <footer>
+            Shopping instead?
+            <Link to="/login">Customer login</Link>
+          </footer>}
     </section>
   </main>;
 }

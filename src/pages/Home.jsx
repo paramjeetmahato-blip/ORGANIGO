@@ -585,7 +585,6 @@ function Home() {
     setProducts([]);
     setPartnerDirectory([]);
     setDiscovery(null);
-    setPhotoIds({});
     setError("");
     setCachedWarning(false);
     setDirectoryWarning(false);

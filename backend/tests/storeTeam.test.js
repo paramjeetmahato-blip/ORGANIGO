@@ -41,13 +41,17 @@ test("Own, franchise and partner stores, delivery activation, manager and rider 
   await new Promise(resolve=>server.once("listening",resolve));
   t.after(()=>server.close());
   const call = async (user,path,body,method="POST",headers={}) => {
-    const sid=user.role==="superadmin"
+    const portal = user.role === "superadmin"
+      ? "super-admin"
+      : user.role === "admin" ? "operations" : undefined;
+
+    const sid = portal
       ? await require("../utils/adminSessionService")
-          .createAdminSession(user)
+          .createAdminSession(user, {}, portal)
       : undefined;
 
     const token=require("../utils/loginToken")
-      .createLoginToken(user,process.env.JWT_SECRET,sid);
+      .createLoginToken(user,process.env.JWT_SECRET,sid,portal);
     const response = await fetch("http://127.0.0.1:"+server.address().port+path,{
       method, headers:{...headers,Authorization:"Bearer "+token,"Content-Type":"application/json"},
       body:JSON.stringify(body)

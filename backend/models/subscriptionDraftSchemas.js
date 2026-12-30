@@ -5,7 +5,7 @@ const ref=(model,required=true)=>({type:Schema.Types.ObjectId,...(model?{ref:mod
 const integer=(min,max=Number.MAX_SAFE_INTEGER)=>({type:Number,required:true,min,max,validate:Number.isSafeInteger,immutable:true});
 const str=(maxLength,required=true)=>({type:String,required,maxLength,immutable:true});
 const clock=()=>({type:String,required:true,match:/^([01]\d|2[0-3]):[0-5]\d$/,immutable:true});
-const nested=fields=>new Schema(fields,{_id:false,strict:"throw"});
+const nested=fields=>new Schema(fields,{_id:false,versionKey:false,strict:"throw"});
 const slotSchema=nested({code:{type:String,required:true,match:/^[A-Z][A-Z0-9_]{0,23}$/,immutable:true},
   label:str(60),start:clock(),end:clock(),cutoffDaysBefore:integer(0,1),cutoffTime:clock()});
 const addressSchema=nested({houseNo:str(250),floor:str(250,false),area:str(250),landmark:str(250,false),

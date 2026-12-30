@@ -1,6 +1,6 @@
 import OwnerSetup from "./OwnerSetup";
 import API_BASE_URL from "../../services/api";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { saveSession } from "../../utils/auth";
 import { useLocation, useNavigate } from "react-router-dom";
 import WorkspaceLogin from "../../components/WorkspaceLogin";
@@ -8,12 +8,32 @@ import WorkspaceLogin from "../../components/WorkspaceLogin";
 const API_URL = `${API_BASE_URL}/api/auth`;
 
 function AdminLogin() {
-  return window.location.hash === "#setup" ? <OwnerSetup /> : <AdminSignIn />;
+  const location = useLocation();
+  const path = location.pathname
+    .toLowerCase().replace(/\/$/, "");
+
+  const ownerSetup =
+    path === "/super-admin/login" &&
+    location.hash === "#setup";
+
+  return ownerSetup
+    ? <OwnerSetup />
+    : <AdminSignIn key={path} />;
 }
 
 function AdminSignIn() {
   const navigate = useNavigate();
-  const location=useLocation();
+  const location = useLocation();
+
+  const path = location.pathname.toLowerCase().replace(/\/$/, "");
+  const portal =
+    path === "/super-admin/login" ? "super-admin" :
+    path === "/partner/login" ? "partner" :
+    path === "/franchise/login" ? "franchise" :
+    "operations";
+
+  const expectedRole =
+    portal === "super-admin" ? "superadmin" : "admin";
 
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
@@ -25,7 +45,30 @@ function AdminSignIn() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const requestLock = useRef(false);
+
   const cleanPhone = phone.replace(/\D/g, "");
+
+  function beginRequest(){
+    if(requestLock.current) return false;
+    requestLock.current = true;
+    setLoading(true);
+    return true;
+  }
+
+  function finishRequest(){
+    requestLock.current = false;
+    setLoading(false);
+  }
+
+  function restartVerification(){
+    setVerificationToken("");
+    setPassword("");
+    setShowPassword(false);
+    setOtp("");
+    setStep("otp");
+    setMessage("Verification expired. Enter a fresh Authenticator code.");
+  }
 
   // STEP 1: REQUEST OTP
   const requestOTP = async (e) => {
@@ -45,7 +88,9 @@ function AdminSignIn() {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ phone: cleanPhone }),
+          cache: "no-store",
+          signal: AbortSignal.timeout(15000),
+          body: JSON.stringify({ phone: cleanPhone, portal }),
         }
       );
 
@@ -64,9 +109,9 @@ function AdminSignIn() {
       setStep("otp");
 
     } catch {
-      setMessage("Server connection failed.");
+      setMessage("Connection unavailable. Please try again.");
     } finally {
-      setLoading(false);
+      finishRequest();
     }
   };
 
@@ -88,8 +133,11 @@ function AdminSignIn() {
         {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          cache: "no-store",
+          signal: AbortSignal.timeout(15000),
           body: JSON.stringify({
             phone: cleanPhone,
+            portal,
             otp,
           }),
         }
@@ -102,15 +150,20 @@ function AdminSignIn() {
         return;
       }
 
+      if(typeof data.verificationToken !== "string" ||
+         !data.verificationToken){
+        setMessage("Verification response invalid. Please retry.");
+        return;
+      }
       setVerificationToken(data.verificationToken);
       setOtp("");
       setStep("password");
       setMessage("Authenticator verified.");
 
     } catch {
-      setMessage("Server connection failed.");
+      setMessage("Connection unavailable. Please try again.");
     } finally {
-      setLoading(false);
+      finishRequest();
     }
   };
 
@@ -130,8 +183,11 @@ function AdminSignIn() {
       const response = await fetch(`${API_URL}/admin-login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+          cache: "no-store",
+          signal: AbortSignal.timeout(15000),
         body: JSON.stringify({
           phone: cleanPhone,
+          portal,
           password,
           verificationToken,
         }),
@@ -140,11 +196,18 @@ function AdminSignIn() {
       const data = await response.json();
 
       if (!response.ok) {
+        if(response.status === 401 &&
+           /expired|verify again|invalid otp verification/i.test(data.message || "")){
+          restartVerification();
+          return;
+        }
         setMessage(data.message || "Admin login failed.");
         return;
       }
 
-      if (!["admin", "superadmin"].includes(data.user?.role)) {
+      if (typeof data.token !== "string" ||
+          !data.token ||
+          data.user?.role !== expectedRole) {
         setMessage("Admin account required.");
         return;
       }
@@ -153,14 +216,36 @@ function AdminSignIn() {
 
       setMessage("Admin Login Successful!");
 
-      setTimeout(() => {
-        navigate(/^\/(admin|store-admin|super-admin|franchise|partner)(?:\/|$)/.test(location.state?.from) ? location.state.from : location.pathname.replace(/\/login$/, "") === "/admin-login" ? "/admin" : location.pathname.replace(/\/login$/, ""), { replace: true });
-      }, 700);
+      {
+        const root = {
+          "super-admin": "/super-admin",
+          operations: path === "/admin-login"
+            ? "/admin" : "/store-admin",
+          partner: "/partner",
+          franchise: "/franchise"
+        }[portal];
+
+        const from = location.state?.from;
+
+        const safeReturn =
+          typeof from === "string" &&
+          (from === root || from.startsWith(root + "/")) &&
+          !from.includes("\\") &&
+          !from.includes("%") &&
+          !from.split("/").some(part =>
+            part === "." || part === ".."
+          ) &&
+          !from.split("/").includes("login");
+
+        navigate(safeReturn ? from : root, {
+          replace: true
+        });
+      }
 
     } catch {
-      setMessage("Server connection failed.");
+      setMessage("Connection unavailable. Please try again.");
     } finally {
-      setLoading(false);
+      finishRequest();
     }
   };
 
@@ -205,7 +290,7 @@ function AdminSignIn() {
             className="login-submit-btn"
             disabled={loading}
           >
-            {loading ? "Checking account..." : "Continue"}
+            {loading ? "Checking account..." : portal === "super-admin" ? "Continue securely" : "Continue"}
           </button>
 
         </form>
@@ -250,7 +335,7 @@ function AdminSignIn() {
 
           <button
             type="button"
-            className="login-back-btn"
+            className="login-back-btn" disabled={loading}
             onClick={() => {
               setStep("phone");
               setOtp("");
@@ -302,7 +387,7 @@ function AdminSignIn() {
 
           <button
             type="button"
-            className="login-back-btn"
+            className="login-back-btn" disabled={loading}
             onClick={() => {
               setStep("phone");
               setPassword("");

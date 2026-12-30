@@ -125,6 +125,13 @@ const userSchema = new mongoose.Schema(
       default: "customer",
     },
 
+    // STAFF ACCESS CLASSIFICATION
+    staffAccessMode: {
+      type: String,
+      enum: ["STANDARD", "CITY_MANAGED"],
+      default: "STANDARD",
+    },
+
     // ACCOUNT STATUS
     testerInvite: { type: String, select: false },
     isActive: {

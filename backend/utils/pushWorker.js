@@ -127,7 +127,7 @@ async function campaigns(now){
     {$set:{state:"running",started:now},$push:{audit:{action:"running",at:now}}},{sort:{due:1},new:true});
   if(!c)return;
   async function authorized(){
-    const user=await User.findOne({_id:c.author,isActive:true}).select("role").lean();
+    const user=await User.findOne({_id:c.author,isActive:true}).select("role staffAccessMode").lean();
     const scope=user&&await scopeFor({...user,userId:String(user._id)},c.branch,c.scope==="city"?c.city:null);
     return scope&&scope.scope===c.scope&&String(scope.organization)===String(c.organization)&&scope.city===c.city;
   }

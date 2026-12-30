@@ -1,4 +1,5 @@
 const AdminSession = require("../models/AdminSession");
+const { matchesPortal } = require("./adminPortalPolicy");
 
 const {
   generateSessionId,
@@ -6,15 +7,17 @@ const {
   IDLE_TIMEOUT_MS
 } = require("./adminSessionPolicy");
 
-async function createAdminSession(user, req = {}) {
-  if (user.role !== "superadmin" || !user.isActive) {
-    throw new Error("Super Admin access required.");
+async function createAdminSession(user, req = {}, portal = "super-admin") {
+  if (!matchesPortal(portal, user.role) || !user.isActive) {
+    throw new Error("Authorized admin portal required.");
   }
 
   const sessionId = generateSessionId();
 
   await AdminSession.create({
     userId: user._id,
+    role: user.role,
+    portal,
     sessionId,
     ...createSessionWindow(),
     userAgent: String(
@@ -26,7 +29,8 @@ async function createAdminSession(user, req = {}) {
   return sessionId;
 }
 
-async function validateAdminSession(userId, sessionId) {
+async function validateAdminSession(userId, sessionId, role, portal) {
+  if (!matchesPortal(portal, role)) return false;
   if (
     typeof sessionId !== "string" ||
     !/^[a-f0-9]{64}$/.test(sessionId)
@@ -38,6 +42,8 @@ async function validateAdminSession(userId, sessionId) {
   const result = await AdminSession.updateOne({
     userId,
     sessionId,
+    role,
+    portal,
     revokedAt: null,
     $expr: {
       $and: [

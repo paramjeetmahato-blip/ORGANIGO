@@ -1239,3 +1239,75 @@ body:has(.customer-login-dialog[open]) {overflow:hidden}
 }
 @keyframes slideSignIn {from {transform:translateY(100%)}}
 @keyframes shadeSignIn {from {opacity:0}}
+
+/* Customer verification only. Keep the real autofill input over four visual cells. */
+#root dialog.customer-login-dialog[data-step=otp] {
+  width:min(402px,94vw);height:fit-content;max-height:calc(100dvh - 28px);
+  margin:auto;inset:0;overflow:auto;overscroll-behavior:contain;
+  border-radius:22px;box-shadow:0 16px 50px #08281729;color:#15291e;
+}
+#root dialog[data-step=otp]::backdrop{background:#08291c80;backdrop-filter:blur(3px)}
+#root dialog[data-step=otp] :is(.auth-container,.auth-card,.login-panel,.customer-signin){
+  display:block;width:100%;max-width:none;min-height:0;height:auto;
+  margin:0;padding:0;box-sizing:border-box;overflow:visible;background:white;
+}
+#root dialog[data-step=otp] .auth-card{position:relative}
+#root dialog[data-step=otp] .auth-card .login-panel{
+  padding:16px clamp(16px,5vw,28px) 12px;text-align:center;
+}
+#root dialog[data-step=otp] .auth-brand{display:flex;align-items:center;justify-content:center;margin:0 auto 14px;height:40px}
+#root dialog[data-step=otp] .auth-brand img{width:116px;max-height:40px;object-fit:contain}
+#root dialog[data-step=otp] :is(button,a){-webkit-tap-highlight-color:transparent;touch-action:manipulation;cursor:pointer}
+#root dialog[data-step=otp] button:not(.auth-primary-button){
+  display:inline-flex;justify-content:center;align-items:center;min-height:44px;
+  padding:0 6px;border:0;background:none;color:#07663c;font:inherit;font-size:13px;font-weight:700;
+}
+#root dialog[data-step=otp] :is(.otp-close,.auth-back-button){
+  position:absolute;top:12px;right:10px;left:auto;width:44px;height:44px;
+  border-radius:50%;box-shadow:none;z-index:2;transform:none;
+}
+#root dialog.customer-login-dialog[data-step=otp] .auth-back-button,
+#root dialog.customer-login-dialog.over-shop[data-step=otp] .auth-back-button{inset:10px auto auto 10px;width:44px;height:44px}
+#root dialog[data-step=otp] :is(button,a):focus-visible{outline:3px solid #167f51;outline-offset:1px}
+#root dialog[data-step=otp] h2.otp-title{
+  display:flex;align-items:center;justify-content:center;gap:7px;letter-spacing:-.6px;
+  margin:0;font-size:clamp(19px,5.7vw,24px);line-height:1.22;color:#103d29;
+}
+.otp-title svg{color:#148049}
+.otp-recipient,.otp-test{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;font-size:14px}
+#root dialog[data-step=otp] form{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;margin:6px 0 0}
+#root dialog[data-step=otp] form label{margin:0;text-align:center;font-size:13px;color:#506558}
+.otp-cells{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;width:min(100%,254px);margin:auto}
+.otp-cells span{
+  display:grid;place-items:center;height:54px;font-size:23px;font-weight:700;font-variant-numeric:tabular-nums;
+  background:#f5f9f6;border:1px solid #cbdcd0;border-radius:13px;color:#0c4127;
+}
+.otp-cells:focus-within span[data-current=true]{outline:2px solid #10723f;background:white;outline-offset:1px}
+#root dialog[data-step=otp] #login-otp{
+  position:absolute;inset:0;width:100%;height:100%;min-height:0;max-width:none;opacity:0;
+  padding:0;border:none;margin:0;font-size:18px;scroll-margin:70px;cursor:text;
+}
+.otp-test{padding:2px 10px;background:#fff5e5;color:#794008;border-radius:12px;font-size:12px;justify-content:space-between}
+.otp-test strong{display:block;text-align:left;letter-spacing:3px;font-size:17px}
+#root dialog[data-step=otp] .otp-test button{color:#8b3d00}
+#root dialog[data-step=otp] .auth-primary-button{display:flex;align-items:center;justify-content:center;gap:9px;margin:0;min-height:46px;height:auto;padding:12px;border-radius:13px;font-size:15px}
+.otp-spinner{width:16px;height:16px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%}
+.otp-resend{min-height:44px;display:grid;place-items:center;color:#54655c;font-size:13px;font-variant-numeric:tabular-nums}
+#root dialog[data-step=otp] .auth-message{font-size:13px;padding:8px;margin:0 0 6px;color:#84320b;background:#fff4eb}
+#root dialog[data-step=otp] :is(.auth-terms,.auth-local-line){font-size:12px;line-height:1.55;margin:0;padding:0;color:#56645b}
+#root dialog[data-step=otp] .auth-local-line a{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:600px){
+  #root dialog.customer-login-dialog.over-shop[data-step=otp]{
+    position:fixed;width:100%;margin:0 auto;inset:auto 0 0;border-radius:22px 22px 0 0;max-height:96dvh;
+  }
+  #root dialog[data-step=otp] .auth-card .login-panel{padding-bottom:max(6px,env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:no-preference){
+  .otp-spinner{animation:og-otp-spin .85s linear infinite}
+  @keyframes og-otp-spin{to{transform:rotate(360deg)}}
+  @supports (transition-behavior:allow-discrete){
+    #root dialog.customer-login-dialog[data-step=otp]{transition:opacity .14s,translate .14s,display .14s allow-discrete,overlay .14s allow-discrete}
+    #root dialog.customer-login-dialog[data-step=otp]:not([open]){opacity:0;translate:0 12px}
+  }
+}
+@media(prefers-reduced-motion:reduce){#root dialog[data-step=otp] *{animation:none!important;transition:none!important}}

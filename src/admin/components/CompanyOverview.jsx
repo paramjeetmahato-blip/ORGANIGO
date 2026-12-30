@@ -20,13 +20,13 @@ const fields=[
   ["orders","Sandbox orders","sandboxOrders",false,"orders"]
 ];
 
-export default function CompanyOverview({onChangeTab}){
+export default function CompanyOverview({onChangeTab,refreshKey=0}){
   const today=todayIST();
   const [filters,setFilters]=useState({from:today,to:today,city:"",branch:""});
   const [applied,setApplied]=useState(filters);
   const [stores,setStores]=useState([]);
   const [state,setState]=useState({loading:true,data:null,error:""});
-  const [refresh,setRefresh]=useState(0);
+
   const token=getToken();
   useEffect(()=>{
     const controller=new AbortController();
@@ -45,7 +45,7 @@ export default function CompanyOverview({onChangeTab}){
       if(!controller.signal.aborted&&getToken()===token)setState({loading:false,data:null,error:error.message||"Overview unavailable."});
     });
     return ()=>controller.abort();
-  },[applied,refresh,token]);
+  },[applied,refreshKey,token]);
   const cities=[...new Set(stores.map(s=>s.city).filter(Boolean))].sort();
   const set=(key,value)=>setFilters(prev=>({...prev,[key]:value,...(key==="city"?{branch:""}:{})}));
   return <section className="company-overview" aria-label="Company order overview">
@@ -55,7 +55,7 @@ export default function CompanyOverview({onChangeTab}){
       <label>City<select value={filters.city} onChange={e=>set("city",e.target.value)}><option value="">All cities</option>{cities.map(c=><option key={c}>{c}</option>)}</select></label>
       <label>Store<select value={filters.branch} onChange={e=>set("branch",e.target.value)}><option value="">All stores</option>{stores.filter(s=>!filters.city||s.city===filters.city).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
       <button className="st-primary" type="submit">Apply filters</button>
-      <button className="st-btn" type="button" onClick={()=>setRefresh(v=>v+1)} disabled={state.loading}><Icon name="refresh"/>Refresh</button>
+
     </form>
     <div className="company-scope">Orders placed {applied.from} – {applied.to} (IST). Status and collection as of now.</div>
     {state.error&&<p role="alert">{state.error}</p>}

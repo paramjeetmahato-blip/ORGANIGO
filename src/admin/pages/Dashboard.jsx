@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState } from "react";
 
 const BusinessAnalytics = lazy(
   () => import("../components/BusinessAnalytics")
@@ -14,13 +14,74 @@ export function AnalyticsPage(props) {
 }
 
 export default function Dashboard({orders, ordersLoading, ordersError, onRefreshOrders, onChangeTab, delivery, riders}) {
-  return <div className="st-stack">
+  const [refreshKey,setRefreshKey] = useState(0);
+
+  function refreshAll(){
+    setRefreshKey(value=>value+1);
+    onRefreshOrders();
+  }
+
+  return <div className="st-stack sa-dashboard">
     <div className="st-head"><div><span className="st-overline">{new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",timeZone:"Asia/Kolkata"})}</span>
-      <h1>Company Control Centre</h1></div>
-      <button className="st-btn" aria-label="Refresh" onClick={onRefreshOrders} disabled={ordersLoading}><Icon name="refresh"/>{ordersLoading?"Loading":"Refresh"}</button>
+      <h1>Company Control Centre</h1>
+    <p className="sa-subtitle">
+      Manage your business network, operations and company resources.
+    </p></div>
+      <button className="st-btn" aria-label="Refresh" onClick={refreshAll} disabled={ordersLoading}><Icon name="refresh"/>{ordersLoading?"Loading":"Refresh"}</button>
     </div>
     {ordersError && <p role="alert">{ordersError}</p>}
-    <CompanyOverview onChangeTab={onChangeTab}/>
+    <CompanyOverview onChangeTab={onChangeTab}
+    refreshKey={refreshKey}/>
+
+    <section className="sa-management">
+      <div className="sa-section-heading">
+        <h2>Business management</h2>
+        <span>Company controls</span>
+      </div>
+
+      <div className="sa-management-grid">
+        {[
+          ["cities","Cities & operations","City access and operations managers"],
+          ["store-admins","Stores & teams","Branches and employee management"],
+          ["vendors","Vendors & partners","Manage business relationships"],
+          ["kitchen","Feast & canteen","Food service management"],
+          ["master","Product catalogue","Harvest, Feast and Mart products"],
+          ["subscriptions","DAILY+","Manage subscription plans"]
+        ].map(([id,label,note])=>
+          <button key={id} type="button"
+            onClick={()=>onChangeTab(id)}>
+            <span className="sa-tile-icon">
+              <Icon name={id}/>
+            </span>
+            <strong>{label}</strong>
+            <small>{note}</small>
+          </button>
+        )}
+      </div>
+    </section>
+
+    <section className="sa-management">
+      <div className="sa-section-heading">
+        <h2>Approvals & oversight</h2>
+      </div>
+      <div className="sa-approval-grid">
+        {[
+          ["vendorPending","Vendor approvals"],
+          ["vendorDocuments","Document verification"],
+          ["approvals","Product approvals"],
+          ["settlements","Settlement overview"],
+          ["security","Security Centre"],
+          ["monitoring","System health"]
+        ].map(([id,label])=>
+          <button key={id} type="button"
+            onClick={()=>onChangeTab(id)}>
+            <Icon name={id}/>
+            <span>{label}</span>
+            <Icon name="arrow"/>
+          </button>
+        )}
+      </div>
+    </section>
     <button className="st-btn" onClick={()=>onChangeTab("analytics")}><Icon name="analytics"/>View business analytics</button>
     <div className="st-columns">
       <section className="st-panel"><div className="st-head"><h2>Recent orders</h2>

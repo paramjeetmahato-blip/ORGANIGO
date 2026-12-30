@@ -13,6 +13,7 @@ import {
   getUser,
   getToken,
   clearSession,
+  pendingCustomerRestore,
 } from "../utils/auth";
 
 import { useCart } from "../context/CartContext";
@@ -26,7 +27,7 @@ import HeaderCart from "./Header/HeaderCart";
 import HeaderAccount from "./Header/HeaderAccount";
 const LocationModal = lazy(() => import("./Header/LocationModal"));
 
-import {takeGps as getAccurateLocation} from "./Header/getAccurateLocation";
+import getAccurateLocation from "./Header/getAccurateLocation";
 
 import "../styles/header/Header.css";
 
@@ -110,7 +111,7 @@ function watchScreen(update) {
   return () => compactScreen.removeEventListener("change", update);
 }
 
-function Header() {
+function Header({promptForAddress=false}) {
   const navigate = useNavigate();
   const location = useLocation();
   const isAccountPage = location.pathname.startsWith("/account") ||
@@ -320,7 +321,8 @@ const [savedAddresses, setSavedAddresses] = useState([]);
   // SAVED ADDRESSES
   // =====================================
 
-  // V1482_AUTO_LOCATION
+  const [restoredFor,setRestoredFor]=useState(undefined);
+  const pickerOffered=useRef(false);
   const gpsLock = useRef(false);
   const gpsVersion = useRef(0);
   const addressVersion=useRef(0);
@@ -367,7 +369,7 @@ const [savedAddresses, setSavedAddresses] = useState([]);
       setSavedAddresses(addresses);
       setSelectedAddressId(selected?._id || null);
       const cached=getSavedLocation();
-      if (!force && ["gps","manual"].includes(cached?.source)) return;
+      if (!force && hasValidCoordinates(cached) && ["gps","manual"].includes(cached?.source)) return;
       if (selected) showAddress(selected);
       else if (cached?.source==="saved-address") {
         writeLocation(null);
@@ -383,7 +385,14 @@ const [savedAddresses, setSavedAddresses] = useState([]);
 
   useEffect(() => {
     const controller=new AbortController();
-    const timer = setTimeout(()=>loadSavedAddresses(false,controller.signal), 0);
+    const timer = setTimeout(async()=>{
+      await pendingCustomerRestore();
+      if(controller.signal.aborted)return;
+      const restored=getUser();
+      if(restored?.role==="customer" && !user){setUser(restored);return;}
+      await loadSavedAddresses(false,controller.signal);
+      if(!controller.signal.aborted)setRestoredFor(user ?? null);
+    }, 0);
     return () => { clearTimeout(timer); controller.abort(); };
   }, [user, loadSavedAddresses]);
   // =====================================
@@ -891,7 +900,7 @@ useEffect(() => {
 
   } catch (error) {
     if (version !== gpsVersion.current || token !== getToken()) return;
-    console.error("GPS Location Error:", error);
+    // Permission denial is an expected choice. Keep manual search available.
 
     setLocationMessage(
       error.message ||
@@ -906,26 +915,23 @@ useEffect(() => {
 };
 
   // =====================================
-  // Native GPS is initiated only by an explicit customer action.
-  const gpsAction=useRef(null);
-  useEffect(()=>{gpsAction.current=useCurrentLocation});
+  // Only the picker button may start GPS. Never replay browser history as consent.
   useEffect(()=>{
     const version=gpsVersion;
-    const request=()=>{setLocationOpen(true);gpsAction.current?.()};
-    window.addEventListener("organigoRequestGPS",request);
-    return ()=>{version.current++;window.removeEventListener("organigoRequestGPS",request)};
+    return ()=>{version.current++};
   },[]);
 
   useEffect(()=>{
-    const request=location.state?.requestLocation;
-    if(!request)return;
-    const timer=setTimeout(()=>{
-      window.dispatchEvent(new Event(request==="gps"?"organigoRequestGPS":"organigoChooseDelivery"));
-      const {requestLocation,...rest}=location.state;
-      if(requestLocation)navigate(location.pathname,{replace:true,state:rest});
-    },0);
-    return ()=>clearTimeout(timer);
-  },[location.state,location.pathname,navigate]);
+    if(!/^\/shop\/?$/i.test(location.pathname)){
+      pickerOffered.current=false;
+      return;
+    }
+    if(locationOpen)pickerOffered.current=true;
+    if(!promptForAddress || pickerOffered.current || addressesLoading ||
+       restoredFor!==(user ?? null) || location.state?.openAccountDrawer)return;
+    pickerOffered.current=true;
+    if(!hasValidCoordinates(getSavedLocation()))setLocationOpen(true);
+  },[promptForAddress,location.pathname,location.state,locationOpen,addressesLoading,restoredFor,user]);
 
   const deleteSavedAddress = async address => {
     const token=getToken();

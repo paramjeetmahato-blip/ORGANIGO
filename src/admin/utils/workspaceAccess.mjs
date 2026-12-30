@@ -35,3 +35,14 @@ export function showOperations(mode,permissions) {
     access.inventory &&
     access.riders;
 }
+
+export function showOperationsDashboard(permissions) {
+  const access = workspaceAccess(permissions);
+
+  return access.orders ||
+    access.inventory ||
+    access.packing ||
+    access.riders ||
+    access.sales ||
+    access.accounts;
+}
