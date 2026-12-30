@@ -14,7 +14,7 @@ import "../styles/customer/Footer.css";
 // Structural navigation; the existing CMS remains the source of page titles and published copy.
 const groups=[
   ["Explore ORGANIGO",[
-    ...modes.map(m=>[m.label,m.to]),["DAILY+","/shop#daily-plans"],["ORGANIGO Meals","/kitchen?view=own"],["All departments","/shop"]
+    ["All departments","/shop"],["ORGANIGO Meals","/kitchen?view=own"],["DAILY+ plans","/shop#daily-plans"]
   ]],
   ["Company",[["About ORGANIGO","/about","overview"],["Careers","/about/careers","careers"],["Partner with ORGANIGO","/about/partner","partner"],["Business licences","/about/licenses","licenses"]]],
   ["Help & support",[["Help Centre","/about/help","help"],["Contact us","/about/contact","contact"],["FAQs","/about/faqs","faqs"],["Order support","/about/order-support","order-support"]]],
@@ -40,10 +40,10 @@ function DirectoryAccordion({title,icon,staticOpen=false,open,onToggle,children,
   </section>;
 }
 
-function DirectoryGroup({desktop,title,icon,links,content}){
-  const [open,setOpen]=useState(false);
-  return <DirectoryAccordion title={title} icon={icon} staticOpen={desktop} open={open} onToggle={()=>setOpen(v=>!v)} className="directory-group">
+function DirectoryGroup({desktop,title,icon,links,content,open,onToggle}){
+  return <DirectoryAccordion title={title} icon={icon} staticOpen={desktop} open={open} onToggle={onToggle} className="directory-group">
     {links.map(([label,path,slug])=><Link key={path} to={path} onClick={path.includes("#")?undefined:topOfPage}>{slug?content?.titles?.[slug]||label:label}</Link>)}
+    {icon==="explore"&&<BrowseCategories desktop={desktop}/>}
   </DirectoryAccordion>;
 }
 
@@ -76,6 +76,7 @@ function BrowseCategories({desktop}){
   </DirectoryAccordion>;
 }
 export default function Footer({landing=false,showGrow=false}){
+  const [active,setActive]=useState(null);
   const brand=useBrand();
   const {content,loading,error,retry}=useWebsiteContent("footer");
   const [desktop,setDesktop]=useState(()=>window.matchMedia("(min-width:761px)").matches);
@@ -100,25 +101,33 @@ export default function Footer({landing=false,showGrow=false}){
     {showGrow&&<Grow landing={landing} cards={content?.growCards}/>}
     <footer className="store-directory">
       <div className="directory-inner">
+        <nav className="directory-shortcuts" aria-label="Departments">
+          {modes.map(({label,to},i)=><Link key={to} to={to} onClick={topOfPage}>
+            <ShopIcon name={["sprout","chef","basket"][i]}/>
+            <span><strong>{label}</strong><small>{["Farm-fresh produce","Freshly cooked meals","Everyday essentials"][i]}</small></span>
+            <ShopIcon name="northeast"/>
+          </Link>)}
+        </nav>
+        <nav className="directory-grid" aria-label="Site directory">
+          {groups.map(([title,links],index)=><DirectoryGroup key={title} open={active===index} onToggle={()=>setActive(old=>old===index?null:index)} desktop={desktop} title={title} icon={groupIcons[index]} links={links} content={content}/>)}
+        </nav>
+        <div className="directory-service">
+          <ShopIcon name="location"/>
+          {loading?<span role="status">Checking availability…</span>:cities?cities.length?<span>Serving {cityText}</span>:<span>No active areas listed.</span>:<span>Service areas temporarily unavailable.</span>}
+          <Link to="/shop" onClick={topOfPage}>Check address <ShopIcon name="forward"/></Link>
+          {serviceCopy.length>0&&<div className="directory-service-copy"><PublishedWebsiteContent content={{...content,sections:serviceCopy}} showTitle={false}/></div>}
+        </div>
+        {!loading&&(error||!content)?<p role="status" className="directory-cms-error">Company information temporarily unavailable. <button type="button" onClick={retry}>Retry</button></p>:<PublishedWebsiteContent content={otherContent} showTitle={false}/>}
+      </div>
+      <div className="directory-strip"><div className="directory-inner">
         <div className="directory-intro">
           <Link className="directory-logo" to="/shop" onClick={topOfPage}><img src={brand.logo} width={300} height={100} loading="lazy" decoding="async" alt={brand.name}/></Link>
           {brand.tagline&&<strong>{brand.tagline}</strong>}
           <button type="button" onClick={topOfPage} aria-label="Back to top"><ShopIcon name="up"/> <span>Back to top</span></button>
         </div>
-        <nav className="directory-grid" aria-label="Site directory">
-          {groups.map(([title,links],index)=><DirectoryGroup key={title} desktop={desktop} title={title} icon={groupIcons[index]} links={links} content={content}/>)}
-        </nav>
-        <BrowseCategories desktop={desktop}/>
-        <div className="directory-service">
-          <h2 className="directory-heading-label"><span className="directory-icon"><ShopIcon name="location"/></span>Service areas</h2>
-          {loading?<span role="status">Checking availability…</span>:cities?cities.length?<span>{cityText}</span>:<span>No active areas listed.</span>:<span>Service areas temporarily unavailable.</span>}
-          <Link to="/shop" onClick={topOfPage}>Check your delivery address</Link>
-          {serviceCopy.length>0&&<div className="directory-service-copy"><PublishedWebsiteContent content={{...content,sections:serviceCopy}} showTitle={false}/></div>}
-        </div>
         <BrandContacts/>
-        {!loading&&(error||!content)?<p role="status" className="directory-cms-error">Company information temporarily unavailable. <button type="button" onClick={retry}>Retry</button></p>:<PublishedWebsiteContent content={otherContent} showTitle={false}/>}
         <div className="directory-end"><span>© {new Date().getFullYear()} {brand.name}. {brand.footer}</span></div>
-      </div>
+      </div></div>
     </footer>
   </>;
 }

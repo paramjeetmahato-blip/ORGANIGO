@@ -1,4 +1,9 @@
 const paths = {
+  sprout:'M3 21 16 8M6 18C0 5 14 6 21 3 21 15 16 21 6 18Z',
+  chef:'M6 14a5 5 0 1 1 1-10 6 6 0 0 1 10 0 5 5 0 1 1 1 10v7H6zM6 17h12',
+  basket:'M2 9h20l-3 12H5zM6 9l4-6m8 6-4-6M10 13v4m4-4v4',
+  northeast:'M5 19 19 5M6 5h13v13',
+  forward:'M3 12h18m-6-6 6 6-6 6',
   back: 'M20 12H4m7-7-7 7 7 7',
   share: 'M12 16V3m-5 5 5-5 5 5M4 13v7h16v-7',
   bag: 'M4 8h16l1 13H3L4 8zm4 1V6a4 4 0 0 1 8 0v3',
