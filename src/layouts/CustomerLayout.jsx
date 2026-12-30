@@ -1,14 +1,16 @@
 import "../styles/customer/ShoppingFlow.css";
 import { useEffect, useLayoutEffect } from "react";
 import API from "../services/api";
-import { Outlet, useLocation } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 
-import { lazy } from "react";
+import { lazy, useState } from "react";
 const Landing = lazy(() => import("../pages/Landing"));
 
 import PermissionGate from "../components/notifications/PermissionGate";
 import {refreshDevice} from "../services/webPush";
-import {isShop, showLanding} from "../utils/entry.mjs";
+import {getPublishedWebsiteContent} from "../services/websiteContentApi";
+import {getToken,getUser,restoreCustomerSession} from "../utils/auth";
+import {isShop, showLanding,loadEntry,shopDestination} from "../utils/entry.mjs";
 import Header from "../components/Header";
 import ConnectionStatus from "../components/ConnectionStatus";
 import BottomNavigation from "../components/BottomNavigation";
@@ -19,6 +21,33 @@ import FloatingCart from "../components/FloatingCart";
 const navigationOverride = import.meta.env.VITE_SHOW_TEST_BOTTOM_NAV;
 const showTestNavigation = navigationOverride === "true";
 
+
+const CorporateView=lazy(()=>import("../pages/Landing").then(module=>({default:module.LandingView})));
+
+function RootEntry({location,loginOpen}){
+  const [result,setResult]=useState(null);
+  const [attempt,retry]=useState(0);
+  useEffect(()=>{
+    let active=true;
+    async function resolve(){
+      const page=await loadEntry(getPublishedWebsiteContent);
+      if(!active)return;
+      if(page.mode==="smart"&&!location.hash&&!shopDestination(location,page.mode,false)){
+        try{await restoreCustomerSession();}catch{/* No available session. */}
+      }
+      if(!active)return;
+      let customer=false;
+      try{customer=getUser()?.role==="customer"&&Boolean(getToken());}catch{/* Storage blocked. */}
+      setResult({...page,to:shopDestination(location,page.mode,customer)});
+    }
+    void resolve();
+    return ()=>{active=false;};
+  },[location,attempt]);
+  if(!result)return null;
+  if(result.to)return <Navigate replace to={result.to}/>;
+  return <><CorporateView content={result.content} error={result.error} retry={()=>retry(n=>n+1)}/>
+    {!loginOpen&&<PermissionGate landing/>}</>;
+}
 
 function CustomerLayout({loginOpen}) {
   const location = useLocation();
@@ -111,7 +140,8 @@ function CustomerLayout({loginOpen}) {
     location.pathname.startsWith("/checkout") ||
     location.pathname.startsWith("/about");
 
-  if (location.pathname === "/welcome" || showLanding(location)) return <><Landing />{!loginOpen && <PermissionGate landing/>}</>;
+  if(showLanding(location))return <RootEntry key={location.key} location={location} loginOpen={loginOpen}/>;
+  if (location.pathname === "/welcome" || location.pathname === "/welcome/") return <><Landing />{!loginOpen && <PermissionGate landing/>}</>;
 
   return (
     <div className={hideBottomNavigation ? "customer-layout" : "customer-layout has-test-nav"}>

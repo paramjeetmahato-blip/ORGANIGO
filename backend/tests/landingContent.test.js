@@ -57,3 +57,20 @@ test("hero mobile media and card CTA use constrained fields",()=>{
   assert.equal(saved.ctaLabel,"Browse");
   for(const extra of [{mobileImage:"https://example.com/x"},{mobilePosition:"url(x)"}])assert.throws(()=>validateContent("landing",{title:"Landing",sections:[{...hero,...extra}]}),{status:400});
 });
+test("entry mode defaults to smart and only published modes are returned",()=>{
+  assert.equal(publicPage("landing",null).landingSettings.entryMode,"smart");
+  for(const entryMode of ["smart","shop","landing"]){
+    const published=validateContent("landing",{...pages.landing,landingSettings:{entryMode}});
+    assert.equal(publicPage("landing",{published,publishedAt:new Date(),draft:{landingSettings:{entryMode:"private"}}}).landingSettings.entryMode,entryMode);
+  }
+  for(const entryMode of ["redirect","",null,{},false])assert.throws(()=>validateContent("landing",{...pages.landing,landingSettings:{entryMode}}),{status:400});
+});
+test("Grow links preserve original routes and restrict CMS overrides",()=>{
+  for(const slot of ["restaurant","retail","supplier","career"]){
+    const card=pages.landing.sections.find(s=>s.slot===slot);
+    const save=partnerTarget=>validateContent("landing",{title:"Landing",sections:[{...card,partnerTarget}]}).sections[0];
+    assert.equal(save(undefined).partnerTarget,"");
+    assert.equal(save("/about/contact").partnerTarget,"/about/contact");
+    assert.throws(()=>save("https://example.com"),{status:400});
+  }
+});

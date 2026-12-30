@@ -31,6 +31,7 @@ export default function WebsiteManagement() {
   const [pages, setPages] = useState([]);
   const [draft, setDraft] = useState(null);
   const [revision, setRevision] = useState(null);
+  const [publishedMode,setPublishedMode]=useState("smart");
   const [version, setVersion] = useState(0);
   const [dirty, setDirty] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -98,6 +99,7 @@ export default function WebsiteManagement() {
         if (controller.signal.aborted) return;
 
         const content = result.content;
+        setPublishedMode(content?.published?.landingSettings?.entryMode||"smart");
 
         setDraft(content?.draft || result.template || {
           title: selected.label,
@@ -228,6 +230,7 @@ export default function WebsiteManagement() {
       setRevision(result.revision);
       setVersion(result.version);
       setHistory(null);
+      if(slug==="landing")setPublishedMode(draft.landingSettings?.entryMode||"smart");
       setMessage("Content published successfully.");
 
       await refreshDirectory();
@@ -393,7 +396,7 @@ export default function WebsiteManagement() {
                 </select>}
               </div>
               <fieldset disabled={busy}>
-                {slug==="landing"&&<><LandingSettings value={draft.landingSettings} onChange={value=>updateDraft({...draft,landingSettings:value})}/><button type="button" onClick={()=>runAction(async()=>{setMediaLibrary((await api.mediaLibrary()).assets);})}>Load existing website media library</button>{mediaLibrary&&<small> {mediaLibrary.length} attached media references available for reuse.</small>}</>}
+                {slug==="landing"&&<><LandingSettings publishedMode={publishedMode} dirty={dirty} value={draft.landingSettings} onChange={value=>updateDraft({...draft,landingSettings:value})}/><button type="button" onClick={()=>runAction(async()=>{setMediaLibrary((await api.mediaLibrary()).assets);})}>Load existing website media library</button>{mediaLibrary&&<small> {mediaLibrary.length} attached media references available for reuse.</small>}</>}
                 <label>
                   {slug === "footer" ? "Internal footer title" : "Page title and footer link"}
                   <input
@@ -462,6 +465,11 @@ export default function WebsiteManagement() {
                       />
                     </label>
 
+                    {slug==="landing"&&["restaurant","retail","supplier","career"].includes(section.slot)&&
+                      <label>Card destination<select value={section.partnerTarget||""} onChange={e=>updateSection(index,"partnerTarget",e.target.value)}>
+                        <option value="">{section.slot==="career"?"Careers":"Partner information"}</option>
+                        <option value="/about/contact">Contact us</option>
+                      </select></label>}
                     {slug==="landing"&&["harvest","feast","mart","school","office","home","daily","restaurant","retail","supplier","career"].includes(section.slot)&&<label>Card action label (optional)<input maxLength={40} value={section.ctaLabel||""} onChange={e=>updateSection(index,"ctaLabel",e.target.value)}/></label>}
                     <label>
                       {slug === "faqs" ? "Answer" : "Body text"}

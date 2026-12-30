@@ -18,6 +18,7 @@ function validateLandingSettings(input){
   const ids=s.groups.map(g=>g?.id);
   if(new Set(ids).size!==ids.length||ids.some(id=>!defaults.groups.some(g=>g.id===id)))invalid();
   return {
+    entryMode:pick(s.entryMode,["landing","shop","smart"]),
     theme:pick(s.theme,["forest","sage","cream"]),
     animationEnabled:bool(s.animationEnabled),
     animationStyle:pick(s.animationStyle,["rise","fade"]),

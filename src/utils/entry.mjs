@@ -38,3 +38,37 @@ export function partnerStores(rows) {
   }
   return stores;
 }
+
+const preferenceKey="organigo.shopping.v1";
+const modeKey="organigo.entryMode.v1";
+const validMode=value=>["landing","shop","smart"].includes(value);
+function read(key){try{return localStorage.getItem(key);}catch{return null;}}
+function write(key,value){try{localStorage.setItem(key,value);}catch{/* Browser storage is optional. */}}
+export function rememberShopping(){write(preferenceKey,"1");}
+export function prefersShopping(){return read(preferenceKey)==="1";}
+export function entryMode(content){
+  const mode=content?.landingSettings?.entryMode;
+  if(validMode(mode)){
+    write(modeKey,mode);
+    return mode;
+  }
+  const cached=read(modeKey);
+  return validMode(cached)?cached:"smart";
+}
+export function shopDestination(location,mode,customer,preferred=prefersShopping()){
+  if(!showLanding(location)||location.hash||mode==="landing")return null;
+  if(mode==="shop"||customer||preferred)return {pathname:"/shop",search:location.search,hash:location.hash};
+  return null;
+}
+
+// StrictMode remounts share one pending public CMS read. Revisit revalidates.
+let pendingEntry;
+export function loadEntry(fetchPage){
+  if(!pendingEntry){
+    pendingEntry=Promise.resolve().then(()=>fetchPage("landing",AbortSignal.timeout(3500)))
+      .then(content=>({content,mode:entryMode(content),error:!content}))
+      .catch(()=>({content:null,mode:entryMode(null),error:true}))
+      .finally(()=>{pendingEntry=undefined;});
+  }
+  return pendingEntry;
+}

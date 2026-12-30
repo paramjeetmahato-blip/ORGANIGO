@@ -109,7 +109,10 @@ function validateContent(slug, payload) {
       }
       if (slug === "landing") usedSlots.add(section.slot);
       return {
-        ...(slug === "landing" ? {slot:section.slot, ctaLabel:optionalText(section.ctaLabel,40,"CTA label"), ...(section.slot==="hero"?{mobileImage:media(section.mobileImage,"mobile image"),mobilePosition:choice(section.mobilePosition,["center","top","bottom","left","right"],"center","mobile image position")}:{})} : {}),
+        ...(slug === "landing" ? {slot:section.slot,
+          ...(["restaurant","retail","supplier","career"].includes(section.slot)?{
+            partnerTarget:choice(section.partnerTarget,["","/about/contact",section.slot==="career"?"/about/careers":"/about/partner"],"","partner destination")
+          }:{}), ctaLabel:optionalText(section.ctaLabel,40,"CTA label"), ...(section.slot==="hero"?{mobileImage:media(section.mobileImage,"mobile image"),mobilePosition:choice(section.mobilePosition,["center","top","bottom","left","right"],"center","mobile image position")}:{})} : {}),
         heading: text(section.heading, 160, "heading"),
         text: text(section.text, 12000, "section text"),
         image: media(section.image, "image"),

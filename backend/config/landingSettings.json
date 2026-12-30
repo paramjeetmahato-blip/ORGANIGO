@@ -1,4 +1,5 @@
 {
+  "entryMode": "smart",
   "theme": "forest",
   "animationEnabled": true,
   "animationStyle": "rise",

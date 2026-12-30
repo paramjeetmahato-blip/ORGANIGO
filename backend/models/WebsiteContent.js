@@ -3,6 +3,7 @@ const mongoose = require("mongoose");
 const sectionSchema = new mongoose.Schema({
   mobileImage: {type:String, maxlength:2048},
   mobilePosition: {type:String,enum:["center","top","bottom","left","right"]},
+  partnerTarget:{type:String,enum:["/about/partner","/about/careers","/about/contact",""]},
   ctaLabel: { type: String, trim:true, maxlength:40 },
   slot: { type: String, trim: true, maxlength: 40 },
   enabled: { type: Boolean, default: true },

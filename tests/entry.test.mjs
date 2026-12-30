@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {department,isShop,showLanding,modes,modeFor,partnerStores} from '../src/utils/entry.mjs';
-test('Corporate root shows landing on every visit and preserves shopping deep links',()=>{
+test('Root eligibility preserves shopping deep links before mode selection',()=>{
   const root={pathname:'/',key:'default'};
   assert.equal(showLanding(root,true,false),true);
   assert.equal(showLanding(root,false,false),true);
@@ -50,4 +50,32 @@ test("Chaibasa category routes stay within their department",()=>{
   for(const name of ["Fruits","Vegetables","Fresh Cut","Fruits & Vegetables"]) assert.equal(modeFor(name),"Fresh");
   for(const name of ["School Tiffin","Salads & Juices"]) assert.equal(modeFor(name),"Kitchen");
   for(const name of ["Snacks","Bakery","Dairy","Atta, Rice & Dal","Beverages"]) assert.equal(modeFor(name),"Mart");
+});
+
+import {shopDestination,entryMode,loadEntry,rememberShopping,prefersShopping} from "../src/utils/entry.mjs";
+test("root selection, direct links and explicit corporate visits",()=>{
+  const root={pathname:"/",search:"?utm_source=share",hash:""};
+  for(const mode of ["smart","landing","shop"])for(const customer of [false,true])for(const guest of [false,true]){
+    const expected=mode==="shop"||(mode==="smart"&&(customer||guest));
+    assert.deepEqual(shopDestination(root,mode,customer,guest),expected?{...root,pathname:"/shop"}:null);
+    for(const pathname of ["/welcome","/shop","/product/42","/fresh","/kitchen","/mart","/admin","/super-admin","/rider","/login","/checkout","/cart"])
+      assert.equal(shopDestination({...root,pathname},mode,customer,guest),null);
+    for(const hash of ["#departments","#daily-plans","#invite"])assert.equal(shopDestination({...root,hash},mode,customer,guest),null);
+  }
+});
+test("guest storage, cleared data, blocked storage, cached mode and single pending request",async t=>{
+  const map=new Map();
+  globalThis.localStorage={getItem:key=>map.get(key),setItem:(key,value)=>map.set(key,value)};
+  t.after(()=>delete globalThis.localStorage);
+  assert.equal(prefersShopping(),false);
+  rememberShopping();
+  assert.equal(prefersShopping(),true);
+  let calls=0;
+  const read=async()=>{calls++;return {landingSettings:{entryMode:"landing"}};};
+  const pages=await Promise.all([loadEntry(read),loadEntry(read)]);
+  assert.equal(calls,1);assert.equal(pages[0].mode,"landing");
+  assert.equal((await loadEntry(()=>Promise.reject(Error("offline")))).mode,"landing");
+  map.clear();assert.equal(prefersShopping(),false);assert.equal(entryMode(null),"smart");
+  globalThis.localStorage={getItem(){throw Error()},setItem(){throw Error()}};
+  rememberShopping();assert.equal(prefersShopping(),false);assert.equal(entryMode(null),"smart");
 });

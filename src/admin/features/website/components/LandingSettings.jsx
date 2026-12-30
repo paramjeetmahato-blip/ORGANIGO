@@ -3,12 +3,28 @@ const targets=["/shop","#departments","/about","/about/help","/about/partner","/
 const groupNames={departments:"Departments",meals:"ORGANIGO Meals",hygiene:"Hygiene & Food Safety",videos:"Videos",journey:"Source-to-doorstep",daily:"DAILY+ Promotions",opportunities:"Partners & Careers",commitment:"Our commitment",coverage:"Service coverage"};
 export function landingSettings(value){return {...defaults,...value};}
 function Target({value,onChange}){return <select value={value} onChange={e=>onChange(e.target.value)}>{targets.map(t=><option key={t}>{t}</option>)}</select>;}
-export default function LandingSettings({value,onChange}){
+export default function LandingSettings({value,onChange,publishedMode,dirty}){
   const s=landingSettings(value);
   const update=(field,v)=>onChange({...s,[field]:v});
   const changeItem=(field,index,key,v)=>update(field,s[field].map((item,i)=>i===index?{...item,[key]:v}:item));
   function move(i,d){const groups=[...s.groups];if(!groups[i+d])return;[groups[i],groups[i+d]]=[groups[i+d],groups[i]];update("groups",groups);}
   return <div className="wc-landing-settings">
+    <fieldset className="wc-entry">
+      <legend>Website Entry Settings</legend>
+      <small>Published mode · {({landing:"Always Landing",shop:"Always Shopping",smart:"Smart Entry"})[publishedMode]}
+        {dirty?" · Unsaved draft changes":s.entryMode!==publishedMode?" · Draft awaiting publication":""}</small>
+      <div className="wc-setting-grid">
+        {[
+          ["smart","Smart Entry","First visit opens the landing page. Returning shoppers and signed-in customers go to the shop.","M4 5h4l8 14h5M4 19h4l8-14h5M18 2l3 3-3 3m0 8 3 3-3 3"],
+          ["landing","Always Landing","Open the corporate page at the main website address.","M3 10l9-7 9 7v11H3zM9 21v-8h6v8"],
+          ["shop","Always Shopping","Open the shop even on the first visit.","M4 8h16l1 13H3zM8 9V6a4 4 0 0 1 8 0v3"]
+        ].map(([id,label,description,path])=><label key={id} data-selected={s.entryMode===id}>
+          <input type="radio" name="websiteEntry" checked={s.entryMode===id} onChange={()=>update("entryMode",id)}/>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d={path}/></svg>
+          <strong>{label}</strong><small>{description}</small>
+        </label>)}
+      </div>
+    </fieldset>
     <details open><summary>Theme & hero animation</summary>
       <div className="wc-setting-grid">
         <label>Approved theme<select value={s.theme} onChange={e=>update("theme",e.target.value)}><option value="forest">Forest green</option><option value="sage">Soft sage</option><option value="cream">Warm cream</option></select></label>

@@ -1,5 +1,5 @@
 import {Children,useEffect,useRef,useState} from "react";
-import {Link} from "react-router-dom";
+import {Link,useLocation} from "react-router-dom";
 import {useBrand} from "../branding/brand";
 import {getToken,getUser} from "../utils/auth";
 import Footer from "../components/Footer";
@@ -7,7 +7,7 @@ import ShopIcon from "../components/ShopIcon";
 import useWebsiteContent from "../hooks/useWebsiteContent";
 import {LandingPhoto,LandingVideo,mediaUrl} from "../components/landing/LandingMedia";
 import defaults from "../../backend/config/landingDefaults.json";
-import {modes} from "../utils/entry.mjs";
+import {modes,rememberShopping} from "../utils/entry.mjs";
 import {mealServices} from "../utils/marketplaceHome.mjs";
 import {readLocation} from "../utils/customerLocation";
 import {coverage} from "../utils/deliveryZones";
@@ -15,9 +15,15 @@ import "../styles/customer/Landing.css";
 
 import defaultSettings from "../../backend/config/landingSettings.json";
 const fallbackSlots=new Map(defaults.sections.map(section=>[section.slot,section]));
-const steps=[["explore","source"],["check","wash"],["support","prepare"],["legal","inspect"],["bag","seal"],["location","doorstep"]];
-const values=[["explore","value-fresh"],["check","value-hygiene"],["legal","value-responsible"],["store","value-local"],["location","value-delivery"],["help","value-support"]];
+const steps=[["explore","source"],["legal","inspect"],["check","wash"],["support","prepare"],["bag","seal"],["location","doorstep"]];
+const values=[["explore","value-fresh"],["legal","value-hygiene"],["store","value-local"],["location","value-delivery"]];
 // Use the same outline SVG renderer as the shopping website, with landing-specific paths.
+const photos={
+  fruit:"/categories/harvest-cups.jpg",vegetable:"/services/fresh-cut.jpg",
+  kitchen:"/categories/window-kitchen.webp",packing:"/categories/harvest-box.jpg",
+  restaurant:"/categories/card-feast.jpg",retail:"/services/grocery.jpg",
+  supplier:"/categories/produce-preview.jpg",career:"/categories/harvest-combo.jpg"
+};
 const paths={
   explore:"M4 20 16 8M6 18C-1 6 14 5 21 3 20 14 18 21 6 18Z",
   check:"M12 2Q5 11 5 15a7 7 0 0 0 14 0Q19 11 12 2ZM9 15l2 2 4-5",
@@ -53,7 +59,16 @@ function deliveryText(){
   return "Choose your delivery address in the shop to check availability.";
 }
 
-function LandingLink({to,children,...props}){return to.startsWith("#")?<a href={to} {...props}>{children}</a>:<Link to={to} {...props}>{children}</Link>;}
+function LandingLink({to,children,...props}){
+  const location=useLocation();
+  if(to.startsWith("#"))return <a href={to} {...props}>{children}</a>;
+  if(to==="/shop"){
+    // Replace the smart root so Back cannot immediately bounce back to shopping.
+    const root=location.pathname==="/";
+    return <Link to={{pathname:to,search:location.search}} replace={root} onClick={rememberShopping} {...props}>{children}</Link>;
+  }
+  return <Link to={to} {...props}>{children}</Link>;
+}
 
 function LandingHeader({brand,settings}){
   const [open,setOpen]=useState(false);
@@ -66,13 +81,13 @@ function LandingHeader({brand,settings}){
   },[]);
   return <header className="lp-header">
     <div className="lp-header-inner" onKeyDown={event=>{if(event.key==="Escape"&&open){setOpen(false);toggleRef.current?.focus();}}}>
-      <Link className="lp-logo" to="/" aria-label={brand.name+" home"}><img src={brand.logo} width={150} height={50} alt={brand.name}/></Link>
+      <Link className="lp-logo" to="/welcome" aria-label={brand.name+" home"}><img src={brand.logo} width={150} height={50} alt={brand.name}/></Link>
       <button ref={toggleRef} className="lp-nav-toggle" type="button" aria-expanded={open} aria-controls="lp-nav" onClick={()=>setOpen(v=>!v)} aria-label={open?"Close navigation":"Open navigation"}><Mark name={open?"close":"menu"}/></button>
       <nav id="lp-nav" className="lp-nav" aria-label="Main navigation" data-open={open}>
         {settings.navigation.filter(item=>item.enabled).map((item,i)=><LandingLink key={i} to={item.target} onClick={()=>setOpen(false)}>{item.label}</LandingLink>)}
       </nav>
       <Link className="lp-login" to={account?"/account":"/login"} aria-label={account?"Account":"Login"}><Mark name="account"/><span>{account?"Account":"Login"}</span></Link>
-      <Link className="lp-button lp-header-shop" to="/shop">Start shopping <Arrow/></Link>
+      <LandingLink className="lp-button lp-header-shop" to="/shop">Start shopping <Arrow/></LandingLink>
     </div>
   </header>;
 }
@@ -157,7 +172,9 @@ export function LandingView({content,loading=false,error=null,retry=()=>{},previ
   const coverageText=loading&&!content?"Checking service cities…":cityText||(!error&&Array.isArray(content?.serviceCities)?"No active cities listed":"Select your address to check delivery");
   const departments=[["harvest","/categories/harvest-market.webp","Shop Fresh"],["feast","/categories/feast-market.webp","Order Food"],["mart","/categories/mart-market.webp","Shop Essentials"]];
   const mealSlots=["school","office","home"];
-  const hygieneCards=[["fruit","explore"],["vegetable","check"],["kitchen","support"],["packing","bag"],["delivery","location"]].flatMap(([id,icon])=>slot(id)?[{section:slot(id),icon}]:[]);
+  const hygieneCards=[["fruit","explore"],["vegetable","check"],["kitchen","support"],["packing","bag"]].flatMap(([id,icon])=>slot(id)?[{section:slot(id),icon}]:[]);
+  const delivery=slot("delivery");
+  const moreValues=["value-responsible","value-support"].map(id=>slot(id)).filter(Boolean);
   const films=[...published.values()].filter(section=>section.slot!=="hero"&&mediaUrl(section.video,"video"));
   const partners=[["restaurant","support","/about/partner","Join as a restaurant"],["retail","store","/about/partner","Register your store"],["supplier","explore","/about/partner","Become a supplier"],["career","career","/about/careers","Explore careers"]];
   return <>
@@ -195,7 +212,7 @@ export function LandingView({content,loading=false,error=null,retry=()=>{},previ
           <div className="lp-meals">{mealServices.map(([id,title,photo],i)=>{
             const section=slot(mealSlots[i],true);
             return <Link className="lp-meal" key={id} to={"/kitchen?view=own&meal="+encodeURIComponent(id)}>
-              <CardVisual section={section} photo={"/categories/"+photo} icon="support" alt={title}/>
+              <CardVisual section={section} photo={"/categories/"+(i===1?"card-tiffin.jpg":photo)} icon="support" alt={title}/>
               <div className="lp-card-copy"><h3>{section.heading}</h3><p>{section.text}</p><span>{section.ctaLabel||"View menu"} <Arrow/></span></div>
             </Link>;
           })}</div>
@@ -205,10 +222,12 @@ export function LandingView({content,loading=false,error=null,retry=()=>{},previ
           <div className="lp-section-title"><div><h2>{groupTitle("hygiene",hygiene.heading)}</h2><p>{hygiene.text}</p></div></div>
           {mediaUrl(hygiene.image,"image")&&<div className="lp-hygiene-banner"><LandingPhoto section={hygiene} alt="Food preparation illustration"/></div>}
           <div className="lp-hygiene-grid">{hygieneCards.map(({section,icon})=><article key={section.slot} className="lp-hygiene-card">
-            {mediaUrl(section.image,"image")?<CardVisual section={section} icon={icon}/>:<span className="lp-step-icon"><Mark name={icon}/></span>}
-            <h3>{section.heading}</h3><p>{section.text}</p>{section.caption&&<small>{section.caption}</small>}
+            <CardVisual section={section} photo={photos[section.slot]} icon={icon}/>
+            <details><summary>{section.heading}</summary><p>{section.text}</p></details>
           </article>)}</div>
-          <p className="lp-safety-note">Hygiene standards are commitments, not a claim of certification or verified operations.</p>
+          {delivery&&<details className="lp-extra"><summary>{delivery.heading}</summary>
+            {delivery.image&&<CardVisual section={delivery} icon="location"/>}<p>{delivery.text}</p></details>}
+          <p className="lp-safety-note">Illustrative photos · Our preparation standards are not certification claims.</p>
         </section>}
 
         {films.length>0&&<section data-group="videos" className="lp-section" data-reveal>
@@ -233,17 +252,18 @@ export function LandingView({content,loading=false,error=null,retry=()=>{},previ
           <div className="lp-section-title"><div><h2>{groupTitle("opportunities","Grow with ORGANIGO")}</h2><p>{settings.growDescription}</p></div></div>
           <div className="lp-partners">{partners.map(([id,icon,to,action])=>{
             const section=slot(id);
-            return section?<Link key={id} to={to} className="lp-partner">
-              <CardVisual section={section} icon={icon}/>
+            return section?<Link key={id} to={section.partnerTarget||to} className="lp-partner">
+              <CardVisual section={section} icon={icon} photo={photos[id]}/>
               <div className="lp-card-copy"><h3>{section.heading}</h3><p>{section.text}</p><span>{section.ctaLabel||action} <Arrow/></span></div>
             </Link>:null;
           })}</div>
-          <p className="lp-partner-note">Explore partnership information and published opportunities. Applications and registration depend on available workflows.</p>
+          <p className="lp-partner-note">Illustrative photos. Select a card for partnership or career information.</p>
         </section>
 
         {commitment&&<section data-group="commitment" className="lp-section lp-commitment" data-reveal>
           <div className="lp-section-title"><div><h2>{groupTitle("commitment",commitment.heading)}</h2><p>{commitment.text}</p></div></div>
-          <div className="lp-values">{values.map(([icon,id])=>{const value=slot(id);return value?<span key={id}><Mark name={icon}/><span><strong>{value.heading}</strong><small>{value.text}</small></span></span>:null;})}</div>
+          <div className="lp-values">{values.map(([icon,id])=>{const value=slot(id);return value?<article key={id} data-value={id}><Mark name={icon}/><div><h3>{value.heading}</h3><p>{value.text}</p></div></article>:null;})}</div>
+          {moreValues.length>0&&<details className="lp-extra"><summary>Preparation &amp; support</summary>{moreValues.map(v=><p key={v.slot}><strong>{v.heading}</strong> · {v.text}</p>)}</details>}
           {mediaUrl(commitment.image,"image")&&<div className="lp-hygiene-banner"><LandingPhoto section={commitment} alt="Our commitment"/></div>}
         </section>}
 

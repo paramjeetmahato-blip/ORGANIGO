@@ -708,3 +708,10 @@
 .wc-landing-frame-wrap{max-width:100%;overflow:auto;border:1px solid #d7e5d9;border-radius:8px;background:#eef3ee}
 .wc-landing-frame-wrap iframe{display:block;border:0;max-width:none;background:white}
 .wc-landing-frame-wrap small{display:block;padding:8px}
+.website-cms .wc-entry{min-width:0;border:0;padding:0}
+.wc-entry legend{font-weight:700}
+.website-cms .wc-entry label{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;margin:0;padding:12px;border:1px solid #ccd9cf;border-radius:12px;cursor:pointer;height:100%}
+.wc-entry label[data-selected=true]{background:#edf8ed;border-color:#16823b;color:#124e32}
+.website-cms .wc-entry input[type=radio]{grid-column:3;grid-row:1;width:18px;height:18px;accent-color:#16823b;margin:0}
+.wc-entry label small{grid-column:1/-1;line-height:1.45;color:#465b4d}
+.wc-entry label:focus-within{outline:2px solid #16823b;outline-offset:2px}
