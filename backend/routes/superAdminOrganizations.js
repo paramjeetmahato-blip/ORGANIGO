@@ -11,6 +11,9 @@ const { protect, authorize } = require("../middleware/auth");
 // =====================================
 
 router.use(protect, authorize("superadmin"));
+router.use("/company/setup", require("./companySetup"));
+router.use("/company/compliance", require("./companyCompliance"));
+router.use("/company/ownership", require("./companyOwnership"));
 
 // =====================================
 // GET: PENDING ORGANIZATIONS

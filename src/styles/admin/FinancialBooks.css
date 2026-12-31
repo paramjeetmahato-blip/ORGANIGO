@@ -1,0 +1,184 @@
+
+.financial-books .fbooks-types,
+.financial-books .fbooks-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.financial-books .fbooks-types button {
+  display: grid;
+  gap: 6px;
+  text-align: left;
+  padding: 15px;
+  border-radius: 12px;
+}
+
+.financial-books .fbooks-types button[aria-pressed="true"] {
+  border-color: #16823b;
+  background: #eaf7ef;
+  box-shadow: inset 0 0 0 1px #16823b;
+}
+
+.financial-books .fbooks-types span,
+.financial-books .fbooks-stats span {
+  font-size: 12px;
+  color: #64776e;
+}
+
+.financial-books .fbooks-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+  gap: 12px;
+  align-items: end;
+  padding: 16px;
+  border: 1px solid #dce8e1;
+  border-radius: 12px;
+}
+
+.financial-books .fbooks-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.financial-books .fbooks-heading span {
+  font-size: 12px;
+  color: #64776e;
+}
+
+.financial-books .fbooks-stats > div {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid #dce8e1;
+  background: #f4f9f6;
+  border-radius: 12px;
+}
+
+.financial-books .fbooks-stats strong {
+  font-size: clamp(16px, 2vw, 23px);
+  color: #126742;
+  font-variant-numeric: tabular-nums;
+}
+
+.financial-books .fbooks-table-wrap {
+  overflow-x: auto;
+  border: 1px solid #dce8e1;
+  border-radius: 12px;
+}
+
+.financial-books .fbooks-table {
+  width: 100%;
+  min-width: 580px;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.financial-books .fbooks-table th,
+.financial-books .fbooks-table td {
+  display: table-cell;
+  padding: 14px 12px;
+  border-bottom: 1px solid #e5ede8;
+  vertical-align: top;
+}
+
+.financial-books .fbooks-table th {
+  background: #f0f6f2;
+  text-align: left;
+}
+
+.financial-books .fbooks-table th:not(:first-child),
+.financial-books .fbooks-table td:not(:first-child) {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.financial-books .fbooks-table summary {
+  cursor: pointer;
+}
+
+.financial-books .fbooks-table summary span {
+  display: block;
+  font-size: 11px;
+  margin-top: 5px;
+  color: #64776e;
+}
+
+.financial-books .fbooks-lines > div {
+  display: grid;
+  gap: 4px;
+  padding: 10px;
+  background: #f4f9f6;
+  margin-top: 6px;
+  border-radius: 8px;
+}
+
+@container (max-width: 760px) {
+  .financial-books .fbooks-types,
+  .financial-books .fbooks-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (max-width: 420px) {
+  .financial-books .fbooks-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .financial-books .fbooks-stats > div {
+    padding: 12px;
+  }
+}
+
+.financial-books .fbooks-export {
+  display: grid;
+  gap: 8px;
+  padding: 12px 0;
+}
+
+.financial-books .fbooks-export-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.financial-books .fbooks-export-buttons button {
+  padding: 10px 16px;
+  border: 1px solid #dce8e1;
+  border-radius: 8px;
+  background: white;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.financial-books .fbooks-export-buttons button:first-child {
+  background: #16823b;
+  color: white;
+  border-color: #16823b;
+}
+
+.financial-books .fbooks-export-buttons button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.financial-books .fbooks-export small {
+  color: #64776e;
+  font-size: 11px;
+}
+
+.financial-books .fbooks-export [role="alert"] {
+  color: #b42318;
+}
+
+@media (max-width: 600px) {
+  .financial-books .fbooks-export-buttons button {
+    flex: 1 1 120px;
+  }
+}

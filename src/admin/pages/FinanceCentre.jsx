@@ -1,3 +1,9 @@
+import {CompanyBooks,JournalTools,usePendingTransaction} from "./CompanyBooks";
+import VoucherRegister from "./VoucherRegister";
+import FinancialBooks from "./FinancialBooks";
+import FinancialStatements from "./FinancialStatements";
+import CustomLedgerForm from "./CustomLedgerForm";
+import BalanceSheet from "./BalanceSheet";
 import {useEffect,useState} from "react";
 import API from "../../services/api";
 import {getToken} from "../../utils/auth";
@@ -14,28 +20,30 @@ function money(value){
     String(abs%100n).padStart(2,"0");
 }
 
-async function request(path,method="GET",signal){
+async function request(path,method="GET",signal,body){
   const token=getToken();
 
   if(!token) throw Error("Session expired.");
 
   const response=await fetch(
     API+"/api/super-admin/finance"+path,{
-      method,
+      method,body,
       cache:"no-store",
-      signal:signal || AbortSignal.timeout(15000),
+      signal:signal || AbortSignal.timeout(body ? 45000 : 15000),
       headers:{
         Authorization:"Bearer "+token
       }
     }
   );
 
-  const data=await response.json();
+  const file=path.endsWith("/proof") && response.ok;
+  const data=file ? await response.blob() : await response.json();
 
   if(getToken()!==token){
     throw Error("Session changed.");
   }
 
+  if(file && data.type==="application/octet-stream")return data;
   if(!response.ok || !data.success){
     throw Error(data.message || "Finance request failed.");
   }
@@ -45,9 +53,14 @@ async function request(path,method="GET",signal){
 
 export default function FinanceCentre(){
   const [tab,setTab]=useState("overview");
+  const [hideZero,setHideZero]=useState(false);
   const [accounts,setAccounts]=useState(null);
   const [balance,setBalance]=useState(null);
   const [journals,setJournals]=useState(null);
+  const [books,setBooks]=useState(null);
+  const [bookError,setBookError]=useState("");
+  const [message,setMessage]=useState("");
+  const [contributor,setContributor]=useState("");
   const [page,setPage]=useState(1);
   const [revision,setRevision]=useState(0);
   const [loading,setLoading]=useState(true);
@@ -64,7 +77,7 @@ export default function FinanceCentre(){
     async function load(){
       setLoading(true);
       setError("");
-      setAccounts(null);
+      setAccounts(null);setBooks(null);setBookError("");
       setBalance(null);
       setJournals(null);
 
@@ -75,15 +88,17 @@ export default function FinanceCentre(){
         setAccounts(a);
 
         if(a.configured){
-          const [b,j]=await Promise.all([
+          const [b,j,c]=await Promise.all([
             request("/trial-balance","GET",signal),
-            request("/journals?page="+page,"GET",signal)
+            request("/journals?page="+page+(contributor?"&contributor="+encodeURIComponent(contributor):""),"GET",signal),
+            request("/company","GET",signal).catch(err=>({error:err.message}))
           ]);
 
           if(controller.signal.aborted) return;
 
           setBalance(b);
           setJournals(j);
+          if(c.error)setBookError(c.error);else setBooks(c);
         }
       }catch(e){
         if(!controller.signal.aborted){
@@ -98,7 +113,7 @@ export default function FinanceCentre(){
 
     load();
     return ()=>controller.abort();
-  },[revision,page]);
+  },[revision,page,contributor]);
 
   async function initialize(){
     if(busy || loading) return;
@@ -120,6 +135,17 @@ export default function FinanceCentre(){
     }
   }
 
+  function posted(result){
+    setContributor("");
+    setMessage(
+      "Posted " +
+      (result.voucherNumber || result.reference) +
+      ". Check Vouchers for details."
+    );
+    setPage(1);
+    setRevision(n=>n+1);
+  }
+  const pendingRequest=usePendingTransaction(books?.id);
   const summary=balance?.summary;
 
   const cards=[
@@ -149,10 +175,17 @@ export default function FinanceCentre(){
 
     <div className="fc-notice">
       Reports include posted journals only.
-      Order, payment, expense and GST accounting
-      integrations are not active yet.
+      Manual entries only. Orders, bank feeds, online payments and GST are not synced.
     </div>
 
+    {pendingRequest && tab!=="entries" && (
+      <div className="fc-notice fb-recovery-banner" role="status">
+        <span>Transaction recovery needs attention before recording another entry.</span>
+        <button className="st-btn" onClick={()=>setTab("entries")}>Open recovery</button>
+      </div>
+    )}
+    {message && <p className="fc-balanced" role="status">{message}</p>}
+    {bookError && <p role="alert" className="fc-error">Company books · {bookError}</p>}
     {error && <p role="alert"
       className="fc-error">{error}</p>}
 
@@ -177,6 +210,13 @@ export default function FinanceCentre(){
     <div className="fc-tabs">
       {[
         ["overview","Overview"],
+        ["entries","Record entry"],
+        ["capital","Capital"],
+        ["profit","Profit & loss"],
+        ["vouchers","Vouchers"],
+        ["books","Financial Books"],
+        ["statements","Financial Statements"],
+        ["balance-sheet","Balance Sheet"],
         ["accounts","Chart of Accounts"],
         ["journals","Journal entries"],
         ["trial","Trial balance"]
@@ -188,6 +228,46 @@ export default function FinanceCentre(){
         </button>
       )}
     </div>
+
+    {!loading && !error && books && ["overview","entries","capital","profit"].includes(tab) &&
+      <CompanyBooks key={tab} tab={tab} books={books} accounts={accounts.accounts}
+        request={request} money={money} posted={posted} switchTab={setTab} history={id=>{setPage(1);setContributor(id);setTab("journals");}}/>}
+    {!loading && !error &&
+      tab==="vouchers" && books && accounts &&
+      <VoucherRegister
+        books={books}
+        accounts={accounts.accounts}
+        request={request}
+        money={money}
+        posted={posted}
+        revision={revision}
+      />
+    }
+
+    {!loading && !error && tab==="balance-sheet" &&
+      books && balance?.configured &&
+      <BalanceSheet
+        books={books}
+        balance={balance}
+        money={money}
+      />
+    }
+
+    {!loading && !error && tab==="books" &&
+      books && accounts?.configured &&
+      <FinancialBooks
+        key={books.id}
+        books={books}
+        accounts={accounts.accounts}
+        request={request}
+        money={money}
+        revision={revision}
+      />
+    }
+
+    {!loading && !error && tab==="statements" && books && accounts?.configured &&
+      <FinancialStatements key={books.id} books={books} request={request} money={money} revision={revision}/>
+    }
 
     {tab==="overview" &&
       <div className="fc-grid">
@@ -206,11 +286,12 @@ export default function FinanceCentre(){
       tab==="accounts" && accounts &&
       <section className="st-panel">
         <h2>Chart of Accounts</h2>
+        {books && accounts.configured && <CustomLedgerForm key={books.id} books={books} accounts={accounts.accounts} request={request} onCreated={a=>{setMessage("Ledger "+a.name+" created. No journal posted.");setRevision(n=>n+1);}}/>}
         <div className="st-scroll">
           <table>
             <thead><tr>
               <th>Code</th><th>Account</th>
-              <th>Classification</th><th>Status</th>
+              <th>Classification</th><th>Group / Scope</th><th>Status</th>
             </tr></thead>
             <tbody>
               {accounts.accounts.map(a=>
@@ -218,6 +299,7 @@ export default function FinanceCentre(){
                   <td>{a.code}</td>
                   <td>{a.name}</td>
                   <td>{a.type}</td>
+                  <td>{a.companyId ? (a.group||"CUSTOM").replaceAll("_"," ") : "Standard"}</td>
                   <td>{a.isActive?"Active":"Inactive"}</td>
                 </tr>
               )}
@@ -233,17 +315,25 @@ export default function FinanceCentre(){
       tab==="journals" && journals &&
       <section className="st-panel">
         <h2>Posted journal entries</h2>
+        {books && <label className="fb-filter">Contributor
+          <select value={contributor} onChange={e=>{setContributor(e.target.value);setPage(1);}}>
+            <option value="">All entries</option>
+            {books.people.map(p=><option value={p.id} key={p.id}>{p.name} · …{p.id.slice(-6)}</option>)}
+          </select>
+        </label>}
         {!journals.journals.length &&
           <p>No journal entries posted.</p>}
 
         {journals.journals.map(j=>
           <details className="fc-journal" key={j._id}>
             <summary>
-              {j.reference} · {j.source}
+              {j.reference} · {j.source}{j.reversedBy?" · Reversed":""}
             </summary>
             <p>{j.description}</p>
+            {j.reversedBy && <p>Reversed by {j.reversedBy}</p>}
+            {j.companyId && books && <JournalTools entry={j} books={books} request={request} posted={posted} money={money}/>}
             <small>{new Date(j.postingDate)
-              .toLocaleString("en-IN")}</small>
+              .toLocaleString("en-IN",{timeZone:"Asia/Kolkata"})} IST</small>
             {j.reversalOf &&
               <p>Reversal of: {j.reversalOf}</p>}
             <div className="st-scroll">
@@ -288,6 +378,23 @@ export default function FinanceCentre(){
         <h2>Trial balance</h2>
         <p>All posted accounting periods · Closing balances</p>
 
+        <label className="fc-zero-toggle">
+          <input
+            type="checkbox"
+            checked={hideZero}
+            onChange={e=>setHideZero(e.target.checked)}
+          />
+          Hide zero balances
+        </label>
+
+        <p>
+          Showing {balance.rows.filter(row=>
+            !hideZero ||
+            BigInt(row.closingDebitPaise)!==0n ||
+            BigInt(row.closingCreditPaise)!==0n
+          ).length} of {balance.rows.length} accounts
+        </p>
+
         <div className="st-scroll">
           <table>
             <thead><tr>
@@ -296,7 +403,11 @@ export default function FinanceCentre(){
               <th>Credit balance</th>
             </tr></thead>
             <tbody>
-              {balance.rows.map(row=>
+              {balance.rows.filter(row=>
+                !hideZero ||
+                BigInt(row.closingDebitPaise)!==0n ||
+                BigInt(row.closingCreditPaise)!==0n
+              ).map(row=>
                 <tr key={row.accountId}>
                   <td>{row.code} · {row.name}</td>
                   <td>{money(row.closingDebitPaise)}</td>

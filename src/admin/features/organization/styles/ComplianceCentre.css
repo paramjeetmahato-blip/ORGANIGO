@@ -1,0 +1,292 @@
+.og-legal {
+  min-width: 0;
+  background: #fff;
+  border: 1px solid #d6e2dc;
+  border-radius: 15px;
+  color: #15352c;
+  container-type: inline-size;
+}
+.og-legal * {
+  box-sizing: border-box;
+  min-width: 0;
+}
+.og-legal > summary,
+.og-legal .lc-line,
+.og-legal .lc-tools,
+.og-legal footer,
+.og-legal .lc-row > div:last-child,
+.og-legal .lc-guide div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.og-legal summary {
+  cursor: pointer;
+}
+.og-legal > summary {
+  list-style: none;
+  padding: 19px 22px;
+  font-weight: 720;
+  font-size: 17px;
+}
+.og-legal > summary::-webkit-details-marker {
+  display: none;
+}
+.og-legal > summary svg {
+  color: #117845;
+}
+.og-legal > summary span {
+  flex: 1;
+}
+.og-legal > summary:after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  border: solid #415a50;
+  border-width: 0 2px 2px 0;
+  margin: 0 4px 4px;
+}
+.og-legal[open] > summary:after {
+  transform: rotate(225deg);
+  margin: 4px 4px 0 0;
+}
+.og-legal > summary strong,
+.og-legal .lc-row span {
+  display: inline-block;
+  padding: 6px 10px;
+  border-radius: 9px;
+  font-size: 13px;
+  background: #edf4f0;
+  color: #345546;
+  font-weight: 650;
+}
+.og-legal .lc-warn,
+.og-legal .lc-row span.lc-warn {
+  background: #fff1d9;
+  color: #914600;
+}
+.og-legal .lc-content {
+  padding: 0 22px 10px;
+}
+.og-legal p {
+  font-size: 14px;
+  margin: 5px 0;
+  line-height: 1.5;
+  color: #53685f;
+}
+.og-legal .lc-tools {
+  margin: 16px 0;
+}
+.og-legal button,
+.og-legal input,
+.og-legal select {
+  font: inherit;
+  font-size: 14px;
+  padding: 10px 12px;
+  min-height: 42px;
+  background: white;
+  border: 1px solid #cbdad3;
+  border-radius: 9px;
+  color: inherit;
+  width: 100%;
+}
+.og-legal .lc-tools input {
+  flex: 1 1 235px;
+}
+.og-legal button {
+  font-weight: 650;
+  width: auto;
+  color: #10643d;
+  cursor: pointer;
+}
+.og-legal button:hover {
+  background: #eff8f1;
+  border-color: #10854b;
+}
+.og-legal button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.og-legal button.lc-main,
+.og-legal button[aria-pressed="true"] {
+  background: #0e7042;
+  color: white;
+  border-color: #0e7042;
+}
+.og-legal :is(button, summary, input, a, select):focus-visible {
+  outline: 3px solid #389669;
+  outline-offset: 2px;
+}
+.og-legal article {
+  padding: 16px 0;
+  border-top: 1px solid #dee8e2;
+  overflow-wrap: anywhere;
+}
+.og-legal h3 {
+  font-size: 17px;
+  margin: 0 0 4px;
+}
+.og-legal small {
+  font-size: 13px;
+  color: #51675f;
+}
+.og-legal .lc-line {
+  justify-content: space-between;
+}
+.og-legal details summary,
+.og-legal a {
+  font-size: 14px;
+  color: #096c42;
+  font-weight: 650;
+}
+.og-legal details summary {
+  margin: 10px 0;
+}
+.og-legal .lc-guide {
+  padding: 12px 14px;
+  background: #f3f8f6;
+  border-radius: 10px;
+  margin-top: 14px;
+}
+.og-legal .lc-guide div {
+  margin-top: 10px;
+  gap: 16px;
+}
+.og-legal .lc-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  align-items: center;
+  border-top: 1px dashed #dee8e2;
+  padding: 12px 0 0;
+  gap: 10px;
+  font-size: 15px;
+}
+.og-legal .lc-row p {
+  font-size: 13px;
+}
+.og-legal [role="alert"],
+.og-legal [role="status"] {
+  padding: 10px 14px;
+  border-radius: 8px;
+  color: #8e2921;
+  background: #fff2ef;
+}
+.og-legal [role="status"] {
+  background: #eef8f2;
+  color: #0b6036;
+}
+.og-legal dialog {
+  position: fixed;
+  inset: 0;
+  padding: 0;
+  margin: auto;
+  border: 0;
+  border-radius: 18px;
+  color: inherit;
+  background: white;
+  width: min(660px, 96vw);
+  max-width: none;
+  max-height: none;
+  box-shadow: 0 26px 80px #09291844;
+}
+.og-legal dialog::backdrop {
+  background: #102434a6;
+  backdrop-filter: blur(3px);
+}
+body:has(.og-legal dialog[open]) {
+  overflow: hidden;
+}
+.og-legal form {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  max-height: 92dvh;
+  padding: 0;
+  gap: 0;
+}
+.og-legal header,
+.og-legal footer {
+  position: static;
+  padding: 16px 22px;
+  background: #f3faf6;
+  justify-content: flex-end;
+}
+.og-legal header small {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  font-weight: bold;
+  color: #0a7140;
+}
+.og-legal h2 {
+  font-size: 21px;
+  margin: 4px 0 0;
+}
+.og-legal .lc-scroll {
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 20px 22px;
+}
+.og-legal fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0 0 12px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  min-inline-size: 0;
+}
+.og-legal label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.og-legal label input,
+.og-legal select {
+  font-weight: 400;
+}
+.og-legal .lc-wide {
+  grid-column: 1/-1;
+}
+@container (max-width:650px) {
+  .og-legal .lc-row {
+    grid-template-columns: 1fr 1fr;
+  }
+  .og-legal .lc-row > div:last-child {
+    grid-column: 1/-1;
+  }
+  .og-legal > summary strong {
+    order: 3;
+    flex-basis: 100%;
+  }
+  .og-legal > summary,
+  .og-legal .lc-content {
+    padding-inline: 14px;
+  }
+}
+@media (max-width: 580px) {
+  .og-legal dialog {
+    width: 100vw;
+    border-radius: 0;
+  }
+  .og-legal dialog form {
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+  .og-legal .lc-scroll {
+    flex: 1;
+    padding: 16px;
+  }
+  .og-legal fieldset {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .og-legal input,
+  .og-legal select {
+    font-size: 16px;
+  }
+  .og-legal footer {
+    padding: 12px 14px max(12px, env(safe-area-inset-bottom));
+  }
+}

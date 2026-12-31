@@ -1,0 +1,415 @@
+.og-org-management:has(.og-company) {
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.og-company,
+.oc-directory {
+  container-type: inline-size;
+  min-width: 0;
+}
+.og-company {
+  background: linear-gradient(110deg, #f0faf4, #fff 68%);
+  border: 1px solid #cde4d6;
+  border-radius: 16px;
+  padding: 22px;
+  color: #142d2a;
+}
+.og-company *,
+.oc-directory * {
+  box-sizing: border-box;
+}
+.og-company .oc-banner,
+.og-company .oc-line,
+.og-company .oc-footer,
+.oc-directory .oc-filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.og-company .oc-banner {
+  gap: 18px;
+}
+.og-company .oc-banner > div {
+  flex: 1;
+  min-width: 0;
+}
+.og-company .oc-banner svg {
+  background: #daefe2;
+  color: #106b45;
+  padding: 10px;
+  border-radius: 14px;
+  flex: none;
+}
+.og-company small,
+.og-company em {
+  color: #14643f;
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.1em;
+}
+.og-company em {
+  font-style: normal;
+  letter-spacing: 0;
+  background: #e6eeea;
+  border-radius: 20px;
+  padding: 4px 9px;
+  margin-left: 10px;
+  color: #38534e;
+}
+.og-company h2,
+.oc-directory h2 {
+  font-size: 21px;
+  letter-spacing: -0.025em;
+  margin: 6px 0 0;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+.og-company p,
+.oc-empty p {
+  font-size: 14px;
+  color: #526560;
+  margin: 5px 0 0;
+  line-height: 1.5;
+}
+.og-company button,
+.oc-directory .oc-filters button {
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+  min-height: 42px;
+  padding: 9px 15px;
+  border: 1px solid #d5dfdb;
+  border-radius: 9px;
+  color: #24443a;
+  background: #fff;
+}
+.og-company button:hover:not(:disabled),
+.oc-directory .oc-filters button:hover {
+  border-color: #18824b;
+  background: #eff9f2;
+}
+.og-company button.oc-primary,
+.oc-directory .oc-filters button[aria-pressed="true"] {
+  color: white;
+  background: #107343;
+  border-color: #107343;
+}
+.og-company button.oc-primary:hover:not(:disabled),
+.oc-directory .oc-filters button[aria-pressed="true"]:hover {
+  background: #095b34;
+}
+.og-company dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(700px, 96vw);
+  max-width: none;
+  max-height: none;
+  border: 0;
+  border-radius: 20px;
+  color: inherit;
+  padding: 0;
+  background: #fff;
+  box-shadow: 0 25px 90px #041c2940;
+}
+.og-company dialog::backdrop {
+  background: #0c2136a8;
+  backdrop-filter: blur(3px);
+}
+body:has(.og-company dialog[open]) {
+  overflow: hidden;
+}
+.og-company dialog form {
+  display: flex;
+  flex-direction: column;
+  max-height: 92dvh;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+}
+.og-company .oc-top {
+  padding: 18px 28px 0;
+  background: linear-gradient(120deg, #effaf3, #fff);
+  border-bottom: 1px solid #dce7e1;
+}
+.og-company .oc-line {
+  justify-content: space-between;
+}
+.og-company .oc-line button {
+  min-height: 34px;
+  padding: 4px 10px;
+  color: #117043;
+}
+.og-company .oc-top .oc-line button {
+  font-size: 22px;
+  line-height: 1;
+}
+.og-company .oc-top h2 {
+  font-size: 24px;
+  margin: 0 0 16px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.og-company .oc-steps {
+  display: flex;
+  gap: 6px;
+}
+.og-company .oc-steps button {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+  font-size: 13px;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid #caddd1;
+  border-radius: 0;
+  color: #187346;
+}
+.og-company .oc-steps button[aria-current] {
+  border-color: #128348;
+  background: #e0f3e6;
+  border-radius: 8px 8px 0 0;
+}
+.og-company .oc-steps button:disabled {
+  color: #586a66;
+  opacity: 1;
+  cursor: default;
+  border-color: transparent;
+}
+.og-company .oc-body {
+  padding: 24px 28px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 65px 0;
+}
+.og-company fieldset {
+  border: none;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+.og-company h3,
+.og-company h4 {
+  font-size: 18px;
+  margin: 0;
+  outline: none;
+}
+.og-company h4 {
+  font-size: 15px;
+  margin: 22px 0 0;
+}
+.og-company .oc-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+}
+.og-company .oc-wide {
+  grid-column: 1/-1;
+}
+.og-company label {
+  display: grid;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  min-width: 0;
+}
+.og-company label b {
+  color: #ae361b;
+}
+.og-company .oc-grid input:not([type="checkbox"]),
+.og-company .oc-grid select {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  padding: 9px 12px;
+  border: 1px solid #cbdad3;
+  border-radius: 9px;
+  font: inherit;
+  font-weight: 400;
+  font-size: 15px;
+  color: inherit;
+  background: white;
+}
+.og-company .oc-grid input[aria-invalid="true"] {
+  border-color: #bd342d !important;
+}
+.og-company label.oc-check {
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  border: 1px solid #dce5df;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.og-company label.oc-check:has(:checked) {
+  background: #eef9f1;
+  border-color: #80bd99;
+}
+.og-company .oc-check input {
+  width: 18px;
+  height: 18px;
+  accent-color: #107343;
+}
+.og-company .oc-footer {
+  padding: 16px 28px;
+  border-top: 1px solid #dce7e1;
+}
+.og-company .oc-footer button:first-child {
+  margin-right: auto;
+}
+.og-company .oc-review {
+  border: 1px solid #dfe9e3;
+  border-radius: 12px;
+  padding: 14px;
+  margin-top: 14px;
+}
+.og-company dl {
+  margin: 8px 0 0;
+}
+.og-company dl div {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  gap: 10px;
+  font-size: 14px;
+  padding: 6px 0;
+}
+.og-company dt {
+  color: #526560;
+}
+.og-company dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-weight: 600;
+}
+.og-company :is(button, input, select):focus-visible,
+.oc-filters button:focus-visible {
+  outline: 3px solid #439c73;
+  outline-offset: 2px;
+}
+.og-company :disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.og-company [role="alert"],
+.og-company [role="status"] {
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-top: 12px;
+  background: #e5f6eb;
+  color: #125930;
+}
+.og-company [role="alert"] {
+  color: #982718;
+  background: #fff0ed;
+}
+.oc-directory h2 {
+  margin: 0;
+  font-size: 19px;
+}
+.oc-directory .oc-filters {
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 16px 0;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e3ece8;
+}
+.oc-directory .oc-filters button {
+  font-size: 13px;
+  min-height: 38px;
+  padding: 7px 12px;
+}
+.oc-directory .oc-filters span {
+  display: inline-block;
+  min-width: 22px;
+  border-radius: 20px;
+  padding: 2px 6px;
+  background: #ebf1ef;
+  margin-left: 7px;
+}
+.oc-directory .oc-filters [aria-pressed="true"] span {
+  background: #ffffff30;
+}
+.og-org-management .oc-directory .og-org-toolbar {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.oc-empty {
+  text-align: center;
+  padding: 32px 8px;
+  border: 1px dashed #d6e2dc;
+  border-radius: 12px;
+  margin-top: 12px;
+  background: #fafcfb;
+}
+@container (max-width:560px) {
+  .og-company .oc-banner {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .og-company .oc-banner button {
+    width: 100%;
+  }
+  .og-company .oc-banner svg {
+    display: none;
+  }
+  .og-org-management .oc-directory .og-org-toolbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .og-company,
+  .og-org-management .oc-directory {
+    padding: 14px;
+  }
+  .og-company dialog {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+  }
+  .og-company dialog form {
+    height: 100%;
+    max-height: 100dvh;
+  }
+  .og-company .oc-top {
+    padding: 12px 14px 0;
+  }
+  .og-company .oc-body {
+    flex: 1;
+    padding: 18px 16px;
+  }
+  .og-company .oc-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .og-company .oc-grid input:not([type="checkbox"]),
+  .og-company .oc-grid select {
+    font-size: 16px;
+  }
+  .og-company .oc-footer {
+    padding: 12px 10px max(12px, env(safe-area-inset-bottom));
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .og-company .oc-footer button {
+    font-size: 13px;
+    padding: 8px;
+    flex: auto;
+  }
+  .og-company .oc-steps button {
+    font-size: 12px;
+  }
+  .oc-directory .oc-filters button {
+    padding: 6px 8px;
+  }
+}
+@media (max-height: 510px) {
+  .og-company .oc-top h2 {
+    display: none;
+  }
+  .og-company .oc-top,
+  .og-company .oc-footer {
+    padding: 4px 12px;
+  }
+}

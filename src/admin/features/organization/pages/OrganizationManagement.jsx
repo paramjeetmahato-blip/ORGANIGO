@@ -1,6 +1,10 @@
+import Ownership from "../components/Ownership";
+import {getOrganizationActions,ACTION_LABELS} from "../utils/organizationActions.mjs";
+import ComplianceCentre from "../components/ComplianceCentre";
+import CompanySetup from "../components/CompanySetup";
 import { useEffect, useState, useRef } from "react";
 
-import OrganizationStats from "../components/OrganizationStats";
+
 import OrganizationTable from "../components/OrganizationTable";
 import OrganizationDetails from "../components/OrganizationDetails";
 import OrganizationProfileEdit from "../components/OrganizationProfileEdit";
@@ -15,7 +19,7 @@ import {
 } from "../services/organizationApi";
 
 import {
-  ORGANIZATION_STATUSES,
+  summarizeOrganizations,
   filterOrganizations
 } from "../utils/organizationFilters.mjs";
 
@@ -261,8 +265,12 @@ export default function OrganizationManagement({ onLogout }) {
     }
   }
 
+  const [companyId,setCompanyId] = useState(null);
+  const mainCompany = organizations.find(row=>row._id===companyId);
+  const external = organizations.filter(row=>row._id!==companyId);
+  const counts = summarizeOrganizations(external);
   const filtered = filterOrganizations(
-    organizations,
+    external,
     status,
     query
   );
@@ -274,7 +282,7 @@ export default function OrganizationManagement({ onLogout }) {
           <span className="og-org-eyebrow">
             BUSINESS MANAGEMENT
           </span>
-          <h1>Organizations</h1>
+          <h1>Company &amp; organizations</h1>
           <p>Manage registered businesses and their platform access.</p>
         </div>
 
@@ -297,12 +305,37 @@ export default function OrganizationManagement({ onLogout }) {
         </div>
       )}
 
-      <OrganizationStats
-        organizations={organizations}
-        loading={loading || Boolean(error)}
-      />
+      <CompanySetup onIdentity={setCompanyId} onLogout={onLogout} organizations={organizations} refresh={refresh}
+        onCreated={() => { setStatus("ALL"); setQuery(""); setRefresh(n => n + 1); }} />
 
-      <section className="og-org-panel">
+      {mainCompany && <>
+        <div className="own-controls">
+          <span>{mainCompany.organizationCode} · {mainCompany.isActive ? "Active" : "Inactive"}</span>
+          <button type="button" className="og-org-button" onClick={() => {
+            setDetails(null); setDetailsError(""); setDetailsLoading(true); setSelectedId(companyId);
+          }}>View details</button>
+          {getOrganizationActions(mainCompany.approvalStatus).map(action=>
+            <button type="button" key={action} disabled={actionBusy}
+              className={"og-org-button "+(["reject","suspend"].includes(action)?"og-org-danger":"og-org-primary")}
+              onClick={()=>openAction(mainCompany,action)}>{ACTION_LABELS[action]}</button>)}
+        </div>
+        <Ownership key={companyId} companyId={companyId} refresh={refresh} onLogout={onLogout}/>
+      </>}
+      {companyId && !mainCompany && !loading && !error &&
+        <p role="alert">Company missing from the directory. Refresh to check the company link.</p>}
+      {error && companyId===null && <p role="alert">{error}</p>}
+      <ComplianceCentre onLogout={onLogout} refresh={refresh} />
+
+      {companyId!==null && <section className="og-org-panel oc-directory">
+        <h2>External organizations</h2>
+        <div className="oc-filters" role="group" aria-label="Filter by approval status">
+          {["ALL","PENDING","APPROVED","REJECTED","SUSPENDED"].map((key,i)=>
+            <button key={key} type="button" aria-pressed={status===key}
+              onClick={()=>setStatus(key)}>
+              {["All","Pending","Approved","Rejected","Suspended"][i]}
+              <span>{loading || error?"—":counts[key==="ALL"?"total":key.toLowerCase()]}</span>
+            </button>)}
+        </div>
         <div className="og-org-toolbar">
           <label>
             Search organizations
@@ -312,21 +345,6 @@ export default function OrganizationManagement({ onLogout }) {
               value={query}
               onChange={event => setQuery(event.target.value)}
             />
-          </label>
-
-          <label>
-            Approval status
-            <select
-              value={status}
-              onChange={event => setStatus(event.target.value)}
-            >
-              <option value="ALL">All statuses</option>
-              {ORGANIZATION_STATUSES.map(item => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </select>
           </label>
 
           <button
@@ -354,10 +372,13 @@ export default function OrganizationManagement({ onLogout }) {
         {!loading && !error && (
           <>
             <p className="og-org-result-count">
-              Showing {filtered.length} of {organizations.length} organizations
+              Showing {filtered.length} of {external.length} organizations
             </p>
 
-            <OrganizationTable
+            {!external.length ? <div className="oc-empty">
+              <strong>No external organizations yet</strong>
+              <p>Partner and franchise organizations appear here. Your own company is managed separately.</p>
+            </div> : <OrganizationTable
               organizations={filtered}
               busy={actionBusy}
               onAction={openAction}
@@ -367,10 +388,10 @@ export default function OrganizationManagement({ onLogout }) {
                 setDetailsLoading(true);
                 setSelectedId(id);
               }}
-            />
+            />}
           </>
         )}
-      </section>
+      </section>}
 
       {pendingAction && (
         <OrganizationActionConfirm

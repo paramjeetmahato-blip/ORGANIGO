@@ -26,6 +26,10 @@ const schema = new mongoose.Schema({
       "EXPENSE"
     ]
   },
+  companyId: { type: mongoose.Schema.Types.ObjectId, immutable: true },
+  nameKey: { type: String, maxlength: 80, immutable: true },
+  group: { type: String, enum: ["OTHER_INCOME","OPERATING_REVENUE","OPERATING_EXPENSE","OTHER_EXPENSE"], immutable: true },
+  createdBy: { type: mongoose.Schema.Types.ObjectId, immutable: true },
   isActive: {
     type: Boolean,
     default: true

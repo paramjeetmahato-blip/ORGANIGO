@@ -36,7 +36,32 @@ async function assertIndexes() {
     );
   }
 
+
+  const requestIndex = journals.some(i =>
+    i.name === "company_request_unique" &&
+    i.unique === true &&
+    Object.keys(i.key).length === 2 &&
+    i.key.companyId === 1 &&
+    i.key.requestKey === 1 &&
+    Object.keys(i.partialFilterExpression || {}).length === 2 &&
+    i.partialFilterExpression?.companyId?.$type === "objectId" &&
+    i.partialFilterExpression?.requestKey?.$type === "string"
+  );
+
+  const voucherIndex = journals.some(i =>
+    i.name === "company_voucher_unique" &&
+    i.unique === true &&
+    Object.keys(i.key).length === 2 &&
+    i.key.companyId === 1 &&
+    i.key.voucherNumber === 1 &&
+    Object.keys(i.partialFilterExpression || {}).length === 2 &&
+    i.partialFilterExpression?.companyId?.$type === "objectId" &&
+    i.partialFilterExpression?.voucherNumber?.$type === "string"
+  );
+
   if (
+    !requestIndex ||
+    !voucherIndex ||
     !unique(accounts, "code") ||
     !unique(journals, "reference") ||
     !unique(journals, "reversalOf", true)
@@ -60,7 +85,7 @@ async function initializeAccounts(actorId) {
 
     for (const [code, name, type] of chart) {
       const account = await Account.findOneAndUpdate(
-        { code },
+        { code, companyId: { $exists: false } },
         {
           $setOnInsert: {
             code,
@@ -91,6 +116,15 @@ async function initializeAccounts(actorId) {
 
 async function postJournal(input, actorId) {
   await assertIndexes();
+
+  // Company journals must use the dedicated company finance service.
+  if (
+    !input ||
+    typeof input !== "object" ||
+    Object.hasOwn(input, "companyId")
+  ) {
+    throw new Error("Company journal requires dedicated finance service.");
+  }
 
   // Manual opening balances only in this foundation.
   // Order, payment and tax postings need dedicated services.
@@ -127,6 +161,7 @@ async function postJournal(input, actorId) {
 
     const accounts = await Account.find({
       _id: { $in: ids },
+      companyId: { $exists: false },
       isActive: true,
       type: { $in: ["ASSET", "LIABILITY", "EQUITY"] }
     }).session(session);
@@ -167,8 +202,11 @@ async function reverseJournal(journalId, reason, actorId) {
   return mongoose.connection.transaction(async session => {
     await assertOwner(actorId, session);
 
-    const original = await Journal.findById(journalId)
-      .session(session);
+    // Legacy service cannot reverse company-specific journals.
+    const original = await Journal.findOne({
+      _id: journalId,
+      companyId: { $exists: false }
+    }).session(session);
 
     if (!original || original.source !== "OPENING_BALANCE") {
       throw new Error("Journal cannot be reversed.");
@@ -203,6 +241,7 @@ async function reverseJournal(journalId, reason, actorId) {
 }
 
 module.exports = {
+  assertOwner,
   initializeAccounts,
   postJournal,
   reverseJournal,

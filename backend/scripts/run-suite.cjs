@@ -10,7 +10,7 @@ async function main() {
   try {
     replica = await MongoMemoryReplSet.create({
       instanceOpts: [
-        { ip: "127.0.0.1" }
+        { ip: "127.0.0.1", launchTimeout: 120000 }
       ],
       replSet: {
         count: 1,
