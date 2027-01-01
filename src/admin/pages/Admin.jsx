@@ -38,7 +38,7 @@ import {
 import "../../styles/admin/Admin.css";
 import "../../styles/admin/Admin.responsive.css";
 import Payments from "./Payments";
-import FinanceCentre from "./FinanceCentre";
+import FinanceCentre from "../features/finance/pages/FinanceCentre";
 import DepartmentDashboard from "./DepartmentDashboard";
 import "../../styles/admin/StoreAdmin.css";
 
@@ -663,7 +663,7 @@ function Panel({
     {id:"delivery",label:"Delivery settings"},
     {id:"master",label:"Master products",group:"Product & catalogue"},
     {id:"categories",label:"Categories & Subcategories"},
-    {id:"product-images",label:"Media & Image Library"},
+
     {id:"menus",label:"Restaurant Menus"},
     {id:"variants",label:"Variants & Preparation"},
     {id:"migration",label:"Migration Review"},
@@ -674,7 +674,8 @@ function Panel({
     {id:"finance",label:"Finance overview",group:"Finance & accounts"},
     {id:"payments",label:"Payments & collections"},
     {id:"incentives",label:"Rider incentives"},
-    {id:"branding",label:"Brand management",group:"Website management"},
+    {id:"product-images",label:"Media & Image Library",group:"Website management"},
+    {id:"branding",label:"Brand management"},
     {id:"website-management",label:"Website management"},
     {id:"about",label:"About ORGANIGO"},
     {id:"security",label:"Security Centre",group:"Security & system"},

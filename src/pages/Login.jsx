@@ -1,3 +1,4 @@
+import TestingMediaImage from "../components/TestingMediaImage";
 import {useBrand} from "../branding/brand";
 import API_BASE_URL from "../services/api";
 import { useEffect, useState, useRef, useLayoutEffect } from "react";
@@ -456,12 +457,12 @@ function Login({overlay = false}) {
 
           {step === "login" && !owner && !invite && (
             <div className="signin-cover" aria-hidden="true">
-              <img src="/services/table.jpg" alt="" fetchPriority="high" />
+              <TestingMediaImage src="/services/table.jpg" alt="" fetchPriority="high" />
               <strong>Fresh picks.<br/><em>Happy plates.</em></strong>
             </div>
           )}
           <div className="login-panel" key={step}>
-            <div className="auth-brand"><img src={brand.logo} alt={brand.name}/></div>
+            <div className="auth-brand"><TestingMediaImage src={brand.logo} alt={brand.name}/></div>
 
             {/* =====================================
                 STEP 1: PHONE NUMBER

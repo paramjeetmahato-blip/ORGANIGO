@@ -1,3 +1,4 @@
+import TestingMediaImage from "../../components/TestingMediaImage";
 import {shelfFor} from "../../utils/storeCatalog";
 import { categoryMaster } from "../../utils/categoryMaster";
 import { notifyCatalogChange } from "../../utils/storeCatalog";
@@ -504,7 +505,7 @@ function CategoryManagement() {
             )}
 
             {category.image ? (
-              <img
+              <TestingMediaImage
                 src={category.image}
                 alt={category.name}
               />
@@ -709,7 +710,7 @@ function CategoryManagement() {
 
           {imagePreview && (
             <div className="category-image-preview">
-              <img
+              <TestingMediaImage
                 src={imagePreview}
                 alt="Category preview"
               />

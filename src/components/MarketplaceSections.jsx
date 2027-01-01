@@ -1,3 +1,4 @@
+import TestingMediaImage from "./TestingMediaImage";
 import {useState} from "react";
 import {Link} from "react-router-dom";
 import {department} from "../utils/entry.mjs";
@@ -66,7 +67,7 @@ function FoodCollage({art}) {
       const [src,width,height,alt]=categoryPhotos[key];
       return <span key={index} className={"og-food-layer"+(col?" og-food-sprite":"")}
         style={col?{"--sprite-x":(1-col)*20+"%","--sprite-y":(1-row)*20+"%"}:undefined}>
-        <img src={src} width={width} height={height} alt={description || alt} loading="lazy" decoding="async"/>
+        <TestingMediaImage src={src} width={width} height={height} alt={description || alt} loading="lazy" decoding="async"/>
       </span>;
     })}
   </span>;

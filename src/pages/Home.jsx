@@ -1,3 +1,4 @@
+import TestingMediaImage from "../components/TestingMediaImage";
 import ShopDiscovery from "../components/ShopDiscovery";
 import ShopFilters from "../components/ShopFilters";
 import {keys, matchesShop} from "../utils/shopFilters.mjs";
@@ -368,7 +369,7 @@ function ImageWithFallback({
   }
 
   return (
-    <img
+    <TestingMediaImage
       className={[
         className,
         "organigo-optimized-image",
@@ -483,7 +484,7 @@ const covers={Fresh:"harvest",Kitchen:"feast",Mart:"mart"};
 function DepartmentWindows(){
   return <nav className="shop-windows" aria-label="Marketplace departments">
     {modes.map(m=><Link key={m.name} to={m.to} data-dept={m.name}>
-      <img className="department-cover" src={"/categories/"+covers[m.name]+"-market.webp"} width="1260" height="420" alt="" decoding="async"/>
+      <TestingMediaImage className="department-cover" src={"/categories/"+covers[m.name]+"-market.webp"} width="1260" height="420" alt="" decoding="async"/>
       <span className="window-caption">
         <strong>{m.label}</strong>
         <b>{{Fresh:"Shop Harvest",Kitchen:"Order Food",Mart:"Shop Groceries"}[m.name]}
@@ -1400,12 +1401,12 @@ function Home() {
           {directoryView&&<Link to="/kitchen">Explore</Link>}
           {[["own","ORGANIGO Meals","card-tiffin-preview.jpg","View meals"],["restaurants","Restaurants","feast-market.webp","Find nearby"]].map(([id,name,image,action])=>
            <Link key={id} to={"/kitchen?view="+id} aria-current={view===id?"page":undefined}>
-             {!directoryView&&<img alt="" src={"/categories/"+image} width="1260" height="420" loading="lazy"/>}<strong>{name}</strong>{!directoryView&&<span>{action} &rarr;</span>}
+             {!directoryView&&<TestingMediaImage alt="" src={"/categories/"+image} width="1260" height="420" loading="lazy"/>}<strong>{name}</strong>{!directoryView&&<span>{action} &rarr;</span>}
            </Link>)}
         </nav>}
 
         {scoped && overview && !seller && !directoryView && mode!=="Kitchen" && <section className="og-dept-intro" data-dept={mode}>
-          <img src={mode==="Fresh"?"/categories/harvest-market.webp":"/categories/mart-market.webp"} width="1260" height="420" alt="" loading="lazy"/>
+          <TestingMediaImage src={mode==="Fresh"?"/categories/harvest-market.webp":"/categories/mart-market.webp"} width="1260" height="420" alt="" loading="lazy"/>
           <div><h1>{mode==="Fresh"?"Fresh from Harvest":"Everyday essentials"}</h1><p>{mode==="Fresh"?"Whole, cut & ready to cook.":"Shop groceries & household needs."}</p></div>
         </section>}
         {(scoped||seller)&&(!directoryView||view==="own")&&<ShopFilters sortControl={sortControl} rows={catalog} params={params} update={updateShop} mode={mode}/>}
@@ -1786,7 +1787,7 @@ function Home() {
 
               {feastPreview ? <section className="og-feast-feature" aria-label="Explore Feast">
                 <div className="og-feast-feature-own">
-                  <img src="/categories/meals-preview.jpg" width="960" height="640" alt="Illustrative Indian meal selection" loading="lazy" decoding="async"/>
+                  <TestingMediaImage src="/categories/meals-preview.jpg" width="960" height="640" alt="Illustrative Indian meal selection" loading="lazy" decoding="async"/>
                   <div><h2>ORGANIGO Meals</h2><p>School tiffin, office lunch &amp; home meals.</p>
                     <div className="og-feast-feature-links">
                       <Link to="/kitchen?view=own&meal=SCHOOL_TIFFIN">School Tiffin</Link>
@@ -1829,7 +1830,7 @@ function Home() {
                   {browsingMenu ? <div className="empty-selection" aria-hidden="true">
                     {effectiveSubcategory ? <CategoryPhoto item={subcategories.find(item => String(item._id) === effectiveSubcategory)}
                       products={availableProducts} produce={selectedCategory === PRODUCE} service={service} /> :
-                      serviceMenu ? <img src={SERVICE_PHOTOS[service]} alt="" /> :
+                      serviceMenu ? <TestingMediaImage src={SERVICE_PHOTOS[service]} alt="" /> :
                       <CatalogPhoto category={selectedCategory} photos={categoryPictures.get(selectedCategory)} />}
                   </div> : <Icon name="search" size={42} />}
                   <h3>{searchQuery.trim() ? "No products found" : "No items available"}</h3>

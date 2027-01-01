@@ -1,3 +1,4 @@
+import {testingMediaUrl} from "./frontendTestingMedia.mjs";
 
 export const IMAGE_SIZES = Object.freeze({
   thumbnail: 160,
@@ -13,6 +14,9 @@ export function optimizedImage(src, preset = "card") {
   const size = IMAGE_SIZES[preset];
 
   if (!size) return src;
+
+  const mapped=testingMediaUrl(src,size);
+  if(mapped!==src)return mapped;
 
   try {
     const url = new URL(src);

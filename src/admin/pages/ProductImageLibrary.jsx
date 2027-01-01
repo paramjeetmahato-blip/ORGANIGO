@@ -6,6 +6,8 @@ import { compressProductImage } from "../../utils/compressProductImage";
 
 import "../../styles/admin/ProductImageLibrary.css";
 import BulkProductImages from "./BulkProductImages";
+import MediaLibrary from "../features/media/pages/MediaLibrary";
+import MediaPicker from "../features/media/components/MediaPicker";
 
 const departments=["Fresh","Kitchen","Mart","Unassigned"];
 const mediaTypes=["Product","Category","Banner","Restaurant cover"];
@@ -23,6 +25,12 @@ const parentId = category =>
   String(category.parentCategory?._id || category.parentCategory || "");
 
 export default function ProductImageLibrary() {
+  const [view,setView]=useState("assets");
+  return <><div className="cm-tabs" role="tablist" aria-label="Media library"><button type="button" role="tab" aria-selected={view==="assets"} onClick={()=>setView("assets")}>Central assets</button><button type="button" role="tab" aria-selected={view==="sets"} onClick={()=>setView("sets")}>Catalogue image sets</button></div><MediaLibraryPanel view={view}/></>;
+}
+function MediaLibraryPanel({view}){return <><div hidden={view!=="assets"}>{view==="assets"&&<MediaLibrary/>}</div><div hidden={view!=="sets"}><CatalogueImageSets/></div></>;}
+function CatalogueImageSets() {
+  const [showPicker,setShowPicker]=useState(false);
   const [audit,setAudit]=useState(null);
   async function checkCatalog(){
     setAudit({loading:true});
@@ -157,6 +165,7 @@ export default function ProductImageLibrary() {
     setEditing(null);
     setError("");
     setSuccess("");
+    setShowPicker(false);
     setShowForm(true);
   }
 
@@ -460,7 +469,9 @@ export default function ProductImageLibrary() {
               )}
             </div>
 
-            <small>Images are automatically compressed to WebP.</small>
+            {form.images.length < 4 && <button type="button" className="pil-primary" onClick={()=>setShowPicker(v=>!v)}>Choose existing media</button>}
+            {showPicker && form.images.length < 4 && <MediaPicker excluded={form.images} onClose={()=>setShowPicker(false)} onSelect={url=>{setForm(old=>old.images.includes(url)||old.images.length>=4?old:{...old,images:[...old.images,url]});setShowPicker(false);}}/>}
+            <small>New uploads are automatically compressed to WebP.</small>
 
             <div className="pil-actions">
               <button type="button" onClick={() => setShowForm(false)}>

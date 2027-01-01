@@ -1,3 +1,4 @@
+import TestingMediaImage from "./TestingMediaImage";
 import {useBrand} from "../branding/brand";
 import { useState } from "react";
 
@@ -24,7 +25,7 @@ export default function DepartmentPhoto({name, collection="shop", width=320, pri
   const src = [custom, collection === "landing" && "/services/table-preview.jpg", original].find(url => url && !failed.includes(url)) || "/services/"+(collection === "landing" ? "grocery" : backup)+".jpg";
   return <picture className="department-photo">
     {desktop && <source media="(max-width:760px)" srcSet="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" />}
-    <img src={src} alt="" decoding="async" referrerPolicy="no-referrer"
+    <TestingMediaImage src={src} alt="" decoding="async" referrerPolicy="no-referrer"
       loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : "auto"}
       onError={()=>setFailed(previous=>previous.includes(src) ? previous : [...previous,src])} />
   </picture>;

@@ -1,3 +1,4 @@
+import testingMediaCss from "./tools/testingMediaCss.mjs";
 import { demoImages } from "./demoImages.mjs";
 import react from "@vitejs/plugin-react";
 import basicSsl from "@vitejs/plugin-basic-ssl";
@@ -24,6 +25,7 @@ export default defineConfig(({command,mode}) => {
     },
   },
   plugins: [
+    testingMediaCss(),
     {
       // Emit a module worker in the same graph so map and worker reuse shared code.
       name: "maplibre-module-worker",

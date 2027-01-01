@@ -1,3 +1,4 @@
+import TestingMediaImage from "../TestingMediaImage";
 import {useEffect,useRef,useState} from "react";
 
 export function mediaUrl(value,type){
@@ -23,7 +24,7 @@ export function LandingPhoto({section, fallback, secondaryFallback, alt="",prior
   if(!src)return children||null;
   return <picture className="lp-picture">
     {small&&!failed.includes(small)&&<source media="(max-width: 600px)" srcSet={original?small:sources(small)} sizes="100vw"/>}
-    <img src={src} srcSet={mediaUrl(src,"image")&&!original?sources(src):undefined}
+    <TestingMediaImage src={src} srcSet={mediaUrl(src,"image")&&!original?sources(src):undefined}
       sizes={priority?"(max-width: 600px) 100vw, 55vw":"(max-width: 600px) 50vw, 33vw"} alt={supplied===src?section.altText||alt:alt} width={960} height={640}
       loading={priority?"eager":"lazy"} fetchPriority={priority?"high":"auto"} decoding="async"
       onError={event=>{if(!original){setOriginal(true);return;}const failedSrc=event.currentTarget.currentSrc;setFailed(previous=>[...previous,failedSrc===small?small:src]);}}/>

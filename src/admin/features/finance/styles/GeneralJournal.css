@@ -1,0 +1,7 @@
+.fc-centre .gj-lines{display:grid;gap:8px;margin-bottom:12px}
+.fc-centre .gj-line{display:grid;grid-template-columns:minmax(180px,2fr) minmax(85px,1fr) minmax(100px,1fr) auto;gap:8px;align-items:end;border-bottom:1px solid #e0ebe4;padding:8px 0}
+.fc-centre .gj-line select,.fc-centre .gj-line input{width:100%;max-width:100%}
+.fc-centre .gj-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:12px 0;font-size:13px}
+.fc-centre .gj-totals>div{display:grid;gap:4px;padding:12px;border:1px solid #dce8e1;border-radius:8px;background:#f3f8f5}
+.fc-centre .gj-totals strong{font-size:16px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+@media(max-width:720px){.fc-centre .gj-line{grid-template-columns:repeat(2,minmax(0,1fr))}.fc-centre .gj-totals{grid-template-columns:repeat(2,minmax(0,1fr))}}

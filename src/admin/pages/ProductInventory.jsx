@@ -1,3 +1,4 @@
+import TestingMediaImage from "../../components/TestingMediaImage";
 import {suggestFoodType} from "../../utils/suggestFoodType.mjs";
 import Icon from "../components/Icon";
 import "../../styles/admin/storeDesk.css";
@@ -959,7 +960,7 @@ function BranchProducts({
 
             <section className="pi-photo" aria-label="Product photo">
               <div className="pi-photo-frame">
-                {imagePreview ? <img key={imagePreview} src={imagePreview} alt={form.name || "Product preview"}
+                {imagePreview ? <TestingMediaImage key={imagePreview} src={imagePreview} alt={form.name || "Product preview"}
                   referrerPolicy="no-referrer" onLoad={()=>setReadyPhoto(imagePreview)}
                   onError={()=>setFailedPhoto(imagePreview)} /> :
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -993,7 +994,7 @@ function BranchProducts({
                 <div className="pi-gallery-grid">
                   {gallery.map((src, index) => (
                     <div className="pi-gallery-card" key={src}>
-                      <img
+                      <TestingMediaImage
                         src={src}
                         alt={"Product photo " + (index + 1)}
                         loading="lazy"
@@ -1541,7 +1542,7 @@ function BranchProducts({
           </div>
 
           <aside className="pi-store-preview" aria-label="Customer preview">
-            {imagePreview && <img src={imagePreview} alt="" />}
+            {imagePreview && <TestingMediaImage src={imagePreview} alt="" />}
             <div>
               <small>{selectedMain ? `${storefrontService} / ${selectedMain.name}` : "Select a main category"}</small>
               <strong>{form.name.trim() || "Product name"}</strong>
@@ -1658,7 +1659,7 @@ function BranchProducts({
                       <div className="pi-product-cell">
 
                         {product.image ? (
-                          <img
+                          <TestingMediaImage
                             src={product.image}
                             alt={product.name}
                           />
@@ -1788,7 +1789,7 @@ function DemoRequests({refresh,endpoint,categories,branchId,token}) {
       <><button type="button" disabled={busy || !categories.length} onClick={submit}>{busy?"Submitting…":"Request missing demo packs"}</button>
       <p role="status">{Object.values(results).filter(s=>s==="Submitted").length} submitted · {rows.length} samples</p>
       {rows.map(r=><div key={r.sku} style={{display:"flex",alignItems:"center",gap:12,paddingBlock:8,borderBottom:"1px solid #ddd"}}>
-        <img width="56" height="56" style={{objectFit:"contain"}} loading="lazy" decoding="async" src={r.image} alt=""/>
+        <TestingMediaImage width="56" height="56" style={{objectFit:"contain"}} loading="lazy" decoding="async" src={r.image} alt=""/>
         <div>{r.name} · {r.unit}<br/>{r.category} · ₹{r.price} · {r.stock} packs<br/><strong>{results[r.sku]}</strong></div>
       </div>)}</>}
     {error && <p role="alert">{error}</p>}

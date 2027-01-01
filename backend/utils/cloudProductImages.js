@@ -106,6 +106,7 @@ async function uploadProductImages(images) {
 }
 
 module.exports = {
+  configureCloudinary,
   isCloudConfigured,
   uploadProductImage,
   uploadProductImages

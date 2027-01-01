@@ -1,3 +1,4 @@
+import TestingMediaImage from "../components/TestingMediaImage";
 import {Children,useEffect,useRef,useState} from "react";
 import {Link,useLocation} from "react-router-dom";
 import {useBrand} from "../branding/brand";
@@ -81,7 +82,7 @@ function LandingHeader({brand,settings}){
   },[]);
   return <header className="lp-header">
     <div className="lp-header-inner" onKeyDown={event=>{if(event.key==="Escape"&&open){setOpen(false);toggleRef.current?.focus();}}}>
-      <Link className="lp-logo" to="/welcome" aria-label={brand.name+" home"}><img src={brand.logo} width={150} height={50} alt={brand.name}/></Link>
+      <Link className="lp-logo" to="/welcome" aria-label={brand.name+" home"}><TestingMediaImage src={brand.logo} width={150} height={50} alt={brand.name}/></Link>
       <button ref={toggleRef} className="lp-nav-toggle" type="button" aria-expanded={open} aria-controls="lp-nav" onClick={()=>setOpen(v=>!v)} aria-label={open?"Close navigation":"Open navigation"}><Mark name={open?"close":"menu"}/></button>
       <nav id="lp-nav" className="lp-nav" aria-label="Main navigation" data-open={open}>
         {settings.navigation.filter(item=>item.enabled).map((item,i)=><LandingLink key={i} to={item.target} onClick={()=>setOpen(false)}>{item.label}</LandingLink>)}

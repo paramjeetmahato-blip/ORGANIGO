@@ -1,0 +1,458 @@
+[
+  {
+    "path": "public/categories/baby-care.webp",
+    "bytes": 20770,
+    "sha256": "fd9e26c8ebf3238a9446aa760f643aac431830bbbc2e8c9b38966d17900b2932",
+    "folder": "categories/mart"
+  },
+  {
+    "path": "public/categories/bakery.webp",
+    "bytes": 29608,
+    "sha256": "f410445167922c8dbbe0e8da53e37c4666fd7c0b41bc6076731e96a87fad9469",
+    "folder": "categories/mart"
+  },
+  {
+    "path": "public/categories/beverages.webp",
+    "bytes": 23780,
+    "sha256": "3d7372c96b08ac05b3477453e391109172e12beaf83eeee222fb960be5c16c42",
+    "folder": "categories/mart"
+  },
+  {
+    "path": "public/categories/card-care.jpg",
+    "bytes": 65213,
+    "sha256": "55337445d2c60d4bd56c60ba094de21d7adf1eff02d5da4519a7ecf514270a5a",
+    "folder": "categories/mart"
+  },
+  {
+    "path": "public/categories/card-fastfood.jpg",
+    "bytes": 96879,
+    "sha256": "d06b621a4a42c501024c436d1684265c22fc5a6b6aa2a06bf64a45db7baf7664",
+    "folder": "categories/feast"
+  },
+  {
+    "path": "public/categories/card-feast.jpg",
+    "bytes": 121575,
+    "sha256": "7f4bccc7261be7911ed943ec4132275288e4fe04b8fd0ccab8bc08beea74adbc",
+    "folder": "categories/feast"
+  },
+  {
+    "path": "public/categories/card-mango.jpg",
+    "bytes": 87826,
+    "sha256": "e51a4278f59710c444abccc044f75093c52dce21aefcb501e67894568f9eeec0",
+    "folder": "categories/harvest"
+  },
+  {
+    "path": "public/categories/card-pantry.jpg",
+    "bytes": 105219,
+    "sha256": "2e55a92065ac3669f5a5eb524ef7eee1bfac7bfed87848d727700c6efa255d31",
+    "folder": "categories/mart"
+  },
+  {
+    "path": "public/categories/card-tiffin-preview.jpg",
+    "bytes": 21042,
+    "sha256": "1cddf49faca36170557fd8dc82cf991f467029c3d429c10e1a8d17395dbfbc51",
+    "folder": "canteen"
+  },
+  {
+    "path": "public/categories/card-tiffin.jpg",
+    "bytes": 110188,
+    "sha256": "b17a84854cbc0176cc1b73a63475900b0f7c3a4ee820a37c445cbb2722056e75",
+    "folder": "canteen"
+  },
+  {
+    "path": "public/categories/daily-market.webp",
+    "bytes": 161224,
+    "sha256": "582676253c088f9ea2362cb051aaa6291b4fef3d6c77c5628da5754fd67bbdd4",
+    "folder": "categories/mart"
+  },
+  {
+    "path": "public/categories/dairy.webp",
+    "bytes": 17814,
+    "sha256": "2017d17ed472d1e8e82070b45ffab28207a01b5853b6bb175d22c535c8f6f0db",
+    "folder": "categories/mart"
+  },
+  {
+    "path": "public/categories/drinks.jpg",
+    "bytes": 211124,
+    "sha256": "cea12a939a9c9257680acd510dde0a23f5861195dd390577b01c9b7f07662531",
+    "folder": "categories/feast"
+  },
+  {
+    "path": "public/categories/feast-market.webp",
+    "bytes": 128890,
+    "sha256": "bd969e5c36b48cfe07244a67676d25f2b302a3c91abc7fc37e9a07afafef7580",
+    "folder": "categories/feast"
+  },
+  {
+    "path": "public/categories/fresh-cut.webp",
+    "bytes": 25644,
+    "sha256": "fae40a0d18cae459f36bb840e88baea75169b64192c09d5fbac41ad6040ef068",
+    "folder": "preparation/cut-fruits"
+  },
+  {
+    "path": "public/categories/fruits.webp",
+    "bytes": 29466,
+    "sha256": "9bde961043ee42fcad42591b16ef455a361b03991a9afb20ce7ab2c93239dd55",
+    "folder": "categories/harvest"
+  },
+  {
+    "path": "public/categories/harvest-banner.jpg",
+    "bytes": 194431,
+    "sha256": "1df7476b7a5c9b5ee9a9c3574968fd42b3bab05fec88f97e1e85d8a318259291",
+    "folder": "categories/harvest"
+  },
+  {
+    "path": "public/categories/harvest-box.jpg",
+    "bytes": 71881,
+    "sha256": "39ad623c2ae8b9cdc85cb24737383a7491d50b271e761a57f5d33054c57ea39f",
+    "folder": "categories/harvest"
+  },
+  {
+    "path": "public/categories/harvest-combo.jpg",
+    "bytes": 195054,
+    "sha256": "bf8b237762e44a704b15f21f078f9134d68c4ae66b285298fcd15eff2bdeec67",
+    "folder": "categories/harvest"
+  },
+  {
+    "path": "public/categories/harvest-cups.jpg",
+    "bytes": 137421,
+    "sha256": "6a51583f37306a385c5dc984a739cf9e3658450777f3e72f4cba5f1c665a5117",
+    "folder": "categories/harvest"
+  },
+  {
+    "path": "public/categories/harvest-market.webp",
+    "bytes": 163042,
+    "sha256": "accc885cdcf3e8f411ce92d423f2993c188294c3cc3ca680ad18e3cfe9997bed",
+    "folder": "categories/harvest"
+  },
+  {
+    "path": "public/categories/household.webp",
+    "bytes": 22892,
+    "sha256": "847a21bd16832bf3aa259e6f00ebad89280b6aac6a84f5110b5740131e25d4f4",
+    "folder": "categories/mart"
+  },
+  {
+    "path": "public/categories/market-preview.jpg",
+    "bytes": 20128,
+    "sha256": "fb11a3d10eaff44830609382891f6daf1800676b639e5ce87ad6504df6c03fcc",
+    "folder": "categories/mart"
+  },
+  {
+    "path": "public/categories/market.jpg",
+    "bytes": 177076,
+    "sha256": "cb399a285b295f65730d5827a269cd2f79478809fda5ef842ed4c524dae9ef1d",
+    "folder": "categories/mart"
+  },
+  {
+    "path": "public/categories/mart-market.webp",
+    "bytes": 101944,
+    "sha256": "4b1cc70dcd16dde876e8ce61578eabf0baf768d0ab12f291cda4f47b6ce0590c",
+    "folder": "website-content"
+  },
+  {
+    "path": "public/categories/meals-preview.jpg",
+    "bytes": 44071,
+    "sha256": "8355a41fa8eef275d46ba6dc159521e010be7dbcdd453b10332732a11f0dfbab",
+    "folder": "canteen"
+  },
+  {
+    "path": "public/categories/meals.jpg",
+    "bytes": 282622,
+    "sha256": "41b8c74ade709158773a4ebb680e884915adf200937f6354163f8caabf1959c9",
+    "folder": "canteen"
+  },
+  {
+    "path": "public/categories/pooja.webp",
+    "bytes": 28058,
+    "sha256": "2fa86d09ac7521e610842e4ba61b9344d9bd4b098a138835780f12b8d7cc1d1c",
+    "folder": "categories/mart"
+  },
+  {
+    "path": "public/categories/produce-preview.jpg",
+    "bytes": 24587,
+    "sha256": "cc90da2d78b39b0bd7e46fb7ca75cc2df9a9d7f2cafd8897fc6fd6599cfcb789",
+    "folder": "categories/harvest"
+  },
+  {
+    "path": "public/categories/produce.jpg",
+    "bytes": 249826,
+    "sha256": "f0490a3ce0302c20c14bad100670c0470bcc4f43df43fb9ac1e8578cb1b6abfc",
+    "folder": "categories/harvest"
+  },
+  {
+    "path": "public/categories/salads-juices.webp",
+    "bytes": 25810,
+    "sha256": "1f5b36410857678a13cd8f5248ff9cbad5311738f4b4329f684f7cc9cdd0434c",
+    "folder": "categories/feast"
+  },
+  {
+    "path": "public/categories/school-tiffin.webp",
+    "bytes": 24316,
+    "sha256": "2b9e6b78c3b440d2d81ca51c4b656d6bc58beadc346cb5f9006103caf2545dd5",
+    "folder": "canteen"
+  },
+  {
+    "path": "public/categories/snacks.webp",
+    "bytes": 25740,
+    "sha256": "ab8414e38dca5be90447da7caf1475725d8bc19a45920bd6234940abefe55b64",
+    "folder": "categories/mart"
+  },
+  {
+    "path": "public/categories/spices.webp",
+    "bytes": 29326,
+    "sha256": "b2c180bf3d89e9d129a1fd0a3370dc7ba74fa78d4311964b0715f89e4c80c2fd",
+    "folder": "categories/mart"
+  },
+  {
+    "path": "public/categories/staples.webp",
+    "bytes": 31084,
+    "sha256": "e143eb6b78de2fbe1776bd7570a5097a2fce62e1a8a0b7967a7a37ff254f85be",
+    "folder": "categories/mart"
+  },
+  {
+    "path": "public/categories/stationery.webp",
+    "bytes": 25344,
+    "sha256": "1ee8319c7c1d4f12902d1fc3484ebcdf0d7a7edc8929100f2bc8345e1ba3e7f1",
+    "folder": "categories/mart"
+  },
+  {
+    "path": "public/categories/vegetables.webp",
+    "bytes": 30200,
+    "sha256": "dad6cdbf69c93f647958de0dd780a72996cc834eb94df62632cb49cb7dbf49e7",
+    "folder": "categories/harvest"
+  },
+  {
+    "path": "public/categories/window-fresh.webp",
+    "bytes": 105688,
+    "sha256": "db8cb254ce5135bdd867df94550ae7620dd199dade70263b999d8df69b4a1e8f",
+    "folder": "categories/harvest"
+  },
+  {
+    "path": "public/categories/window-kitchen.webp",
+    "bytes": 112116,
+    "sha256": "7a80f00d466a3af5e3af08afec36b2edbea0b4d9e17fef5bd9741691d357e151",
+    "folder": "categories/feast"
+  },
+  {
+    "path": "public/categories/window-mart.webp",
+    "bytes": 117300,
+    "sha256": "d0fdc138a25234363b2136f7740f23940274793abedb6f98393985c07f627389",
+    "folder": "categories/mart"
+  },
+  {
+    "path": "public/prep/0.jpg",
+    "bytes": 18768,
+    "sha256": "222fd58e91611b67e788da247027d18fc93353d7ecf824b147eeeea60ac1ed3f",
+    "folder": "preparation/peeled-products"
+  },
+  {
+    "path": "public/prep/1.jpg",
+    "bytes": 19074,
+    "sha256": "78df17ba3be22b03c0492cb38ea3d61488ecc19436512c312800eb79dca92cfc",
+    "folder": "preparation/cut-fruits"
+  },
+  {
+    "path": "public/prep/10.jpg",
+    "bytes": 21323,
+    "sha256": "d75c9ee0de51be98cefe24929741fa6bb8457f249ee7b6617e867b9ea779df1a",
+    "folder": "preparation/peeled-products"
+  },
+  {
+    "path": "public/prep/11.jpg",
+    "bytes": 22461,
+    "sha256": "b2956fe9dda84b92e1482106f0deb8fface7bcb41901a7af11fa9d413df965a4",
+    "folder": "preparation/cut-vegetables"
+  },
+  {
+    "path": "public/prep/12.jpg",
+    "bytes": 22298,
+    "sha256": "cb4ae06078627775c07ea5f041ebab7870a36aab62569fae3d1fa4dda3fd2f22",
+    "folder": "preparation/cut-vegetables"
+  },
+  {
+    "path": "public/prep/13.jpg",
+    "bytes": 26096,
+    "sha256": "c2702dafff5ee2f3e4acba790444b1029579c1a35f88c35fa1c57789de560cfc",
+    "folder": "preparation/cut-vegetables"
+  },
+  {
+    "path": "public/prep/14.jpg",
+    "bytes": 19436,
+    "sha256": "9404b78d9d65434c6c63bf6aa71d4593103ebcc4e1959294be3394c0628646cd",
+    "folder": "preparation/peeled-products"
+  },
+  {
+    "path": "public/prep/15.jpg",
+    "bytes": 23268,
+    "sha256": "62d3cab0ab7ea992c7cc7a911d2a98c12f270ec049de99b73d9f1c4dd580e41a",
+    "folder": "preparation/cut-vegetables"
+  },
+  {
+    "path": "public/prep/16.jpg",
+    "bytes": 21346,
+    "sha256": "b33b2902b3808ebafb797acfb4301a713cad29ac69a13976c56a6beaeb84313c",
+    "folder": "preparation/cut-vegetables"
+  },
+  {
+    "path": "public/prep/17.jpg",
+    "bytes": 21583,
+    "sha256": "9a1ca1a914113e5eaa387f9648e8b00eaca3a4c1821e8b4b93908f5c31a533fd",
+    "folder": "preparation/cut-vegetables"
+  },
+  {
+    "path": "public/prep/18.jpg",
+    "bytes": 11398,
+    "sha256": "d126aeabf2bad98d5693ea82284080359c35d59bfe9c1fc11974f812d01181b1",
+    "folder": "preparation/peeled-products"
+  },
+  {
+    "path": "public/prep/19.jpg",
+    "bytes": 14854,
+    "sha256": "66054de1be34eb0124cfd8019f75d8cf5f36f83a5e7974a8012bb3b985fe7d81",
+    "folder": "preparation/cut-vegetables"
+  },
+  {
+    "path": "public/prep/2.jpg",
+    "bytes": 19133,
+    "sha256": "f245eb8673dd0385e9e414a1ee22b00bdb47f9b775d6f3c463030412a3a8ad2b",
+    "folder": "preparation/cut-fruits"
+  },
+  {
+    "path": "public/prep/20.jpg",
+    "bytes": 17439,
+    "sha256": "13ba37928f414593840b866a0eb41227e42c99801610e46e0c21416d0d5269d2",
+    "folder": "preparation/cut-vegetables"
+  },
+  {
+    "path": "public/prep/21.jpg",
+    "bytes": 18990,
+    "sha256": "5c447ab19b4babcc9bce7a0518ff6edfc31be1e7c4ac8e5049a1b5193eb85282",
+    "folder": "preparation/cut-vegetables"
+  },
+  {
+    "path": "public/prep/22.jpg",
+    "bytes": 26306,
+    "sha256": "b55d77df4ab5f246a53dac5169b09028253e721ce9f6ea7a9e0c55df4828ddb3",
+    "folder": "preparation/cut-vegetables"
+  },
+  {
+    "path": "public/prep/23.jpg",
+    "bytes": 27972,
+    "sha256": "c2e62fa36f2c00f13b302cc96d16a7bc0ebdfdce594e2055a81b269789412f70",
+    "folder": "preparation/cut-vegetables"
+  },
+  {
+    "path": "public/prep/24.jpg",
+    "bytes": 29938,
+    "sha256": "e87154e335a2f78e31a97f3576ba23b695f5cc63c9171be6ff28ceb37c5f1c77",
+    "folder": "preparation/cut-vegetables"
+  },
+  {
+    "path": "public/prep/25.jpg",
+    "bytes": 14154,
+    "sha256": "6ecf2911fcb9141924b7f1421ef78817e21a7801f8b10a6ece97542b1e92921f",
+    "folder": "preparation/peeled-products"
+  },
+  {
+    "path": "public/prep/26.jpg",
+    "bytes": 14841,
+    "sha256": "bfe05fd5f442330fde57d37cd00b37544c1eb27c907005bc511fee455e578ecb",
+    "folder": "preparation/cut-fruits"
+  },
+  {
+    "path": "public/prep/27.jpg",
+    "bytes": 16436,
+    "sha256": "0b9f12f724c77d504def90ec20ffaa90cc6726a6bf27e8baa4b7c65b177f22a1",
+    "folder": "preparation/cut-fruits"
+  },
+  {
+    "path": "public/prep/3.jpg",
+    "bytes": 20088,
+    "sha256": "2bde0e5fe386aed0d26bf873ff1516953324082c8c03cd7433eebcdf609df3a5",
+    "folder": "preparation/peeled-products"
+  },
+  {
+    "path": "public/prep/4.jpg",
+    "bytes": 18153,
+    "sha256": "d1453fc61e715c849246df2c84dc3fa6e5e251e5ffcdc9141bc970c43c72bcba",
+    "folder": "preparation/cut-fruits"
+  },
+  {
+    "path": "public/prep/5.jpg",
+    "bytes": 20500,
+    "sha256": "249678cceecca76b275eb6ede2580b5bb9ffdb085b948b75beb9a35f538cc049",
+    "folder": "preparation/cut-fruits"
+  },
+  {
+    "path": "public/prep/6.jpg",
+    "bytes": 13324,
+    "sha256": "c0893d375bd8a739387c243ef2f716e2d611b46caf5e5f2d0bc06c8e26476601",
+    "folder": "preparation/peeled-products"
+  },
+  {
+    "path": "public/prep/7.jpg",
+    "bytes": 15092,
+    "sha256": "6a82f7c3280c6c324d063af3052c5b26c4d0580fd952f94bc532d81610510fca",
+    "folder": "preparation/cut-vegetables"
+  },
+  {
+    "path": "public/prep/8.jpg",
+    "bytes": 13467,
+    "sha256": "0c40b896f30f15ec401ea9bf3fa9d0bd5b5fa27735428bc7fda86ac377ca379d",
+    "folder": "preparation/cut-vegetables"
+  },
+  {
+    "path": "public/prep/9.jpg",
+    "bytes": 17201,
+    "sha256": "6370fd65ee3491e2a75f3c3bae4be68d326fe912f42ae8f7f8779cf71ee7260e",
+    "folder": "preparation/cut-vegetables"
+  },
+  {
+    "path": "public/services/departments.webp",
+    "bytes": 39886,
+    "sha256": "22e7c2a6dfe881f3daa8b5cce06197508c43d8aeba7ac66a158b8de8912feaa0",
+    "folder": "website-content"
+  },
+  {
+    "path": "public/services/fresh-cut.jpg",
+    "bytes": 48291,
+    "sha256": "a75128b2afee98024cf171a57dfe9e1f2c3c85753ac04d1d586366dd0c251537",
+    "folder": "preparation/cut-fruits"
+  },
+  {
+    "path": "public/services/grocery.jpg",
+    "bytes": 64017,
+    "sha256": "35ab3e894e32be58843853e241acb39a70c32552704cd2ffcc20aa1a3bc6c60d",
+    "folder": "categories/mart"
+  },
+  {
+    "path": "public/services/salads-juices.jpg",
+    "bytes": 41156,
+    "sha256": "a6f9d2fb3727a07c702f75c558c84030682482deb43923047a41d674cd11e68a",
+    "folder": "categories/feast"
+  },
+  {
+    "path": "public/services/school-tiffin.jpg",
+    "bytes": 48292,
+    "sha256": "2b2f49bff1587dd865325521cfde7c0cb8063c3f879972aac9fd4e90118df8f2",
+    "folder": "canteen"
+  },
+  {
+    "path": "public/services/table-preview.jpg",
+    "bytes": 221511,
+    "sha256": "308a06c66acdd57f70f32cf24e06614036781b67f9d36c639ea8e14f9346bfa4",
+    "folder": "website-content"
+  },
+  {
+    "path": "public/services/table.jpg",
+    "bytes": 447831,
+    "sha256": "cdb9540df1b27d4b5f3b1c90db88cfca417b769d7e11648d38da8777cf95044d",
+    "folder": "website-content"
+  },
+  {
+    "path": "src/assets/hero.png",
+    "bytes": 13057,
+    "sha256": "881ffbcaafc212e49addad08846a5b82761355fa20624253af3477ba33262c5c",
+    "folder": "homepage/desktop"
+  }
+]
