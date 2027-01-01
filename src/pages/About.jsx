@@ -1,6 +1,5 @@
 import useWebsiteContent from "../hooks/useWebsiteContent";
 import PublishedWebsiteContent from "../components/website/PublishedWebsiteContent";
-import AboutBrand from "../components/AboutBrand";
 import {useBrand} from "../branding/brand";
 import AboutNav from "./AboutNav";
 import BrandContacts from "../branding/BrandContacts";
@@ -33,7 +32,6 @@ function About() {
       <AboutNav />
       <div className="about-detail-content">
 
-        <AboutBrand title={corporate ? title : undefined} />
 
         <article className="market-story">
           {loading ? <p role="status">Loading page…</p> : error || !published ?

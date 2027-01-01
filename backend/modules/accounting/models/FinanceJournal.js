@@ -40,6 +40,9 @@ const schema = new mongoose.Schema({
       "ORDER",
       "PAYMENT",
       "PURCHASE",
+      "PURCHASE_RETURN",
+      "ORDER_COGS",
+      "SUPPLIER_PAYMENT",
       "EXPENSE",
       "REFUND",
       "SETTLEMENT",
@@ -177,6 +180,15 @@ schema.pre("validate",function(){
   if (hasKey !== hasFingerprint ||
       (hasKey && !this.companyId)) {
     throw Error("Incomplete transaction request identity.");
+  }
+
+  if(this.source==="ORDER_COGS"&&(!this.companyId||!this.branchId||this.voucherType!=="JRN"||this.hasProof!==false||this.contributorId||this.reversalOf||this.lines.length!==2||new Set(this.lines.map(l=>String(l.accountId))).size!==2))throw Error("Invalid protected delivery cost journal.");
+
+  if(this.source==="PURCHASE_RETURN"&&(!this.companyId||!this.branchId||this.voucherType!=="JRN"||this.hasProof!==true||this.contributorId||this.reversalOf||this.lines.length!==2||new Set(this.lines.map(l=>String(l.accountId))).size!==2))throw Error("Invalid protected purchase return journal.");
+
+  if(this.source==="SUPPLIER_PAYMENT"&&(!this.companyId||this.voucherType!=="PAY"||this.hasProof!==true||this.contributorId||
+      this.reversalOf||this.branchId||this.lines.length!==2||new Set(this.lines.map(l=>String(l.accountId))).size!==2)){
+    throw Error("Invalid protected supplier payment journal.");
   }
 
   if(this.source==="GENERAL_JOURNAL" && (!this.companyId || !hasKey || this.voucherType!=="JRN" ||

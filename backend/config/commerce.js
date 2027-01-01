@@ -2,7 +2,8 @@ const fresh=require("./freshPacks");
 const mongoose = require("mongoose");
 const Product = require("../models/Product");
 const Price = require("../models/StorePrice");
-const Inventory = require("../models/Inventory");
+const Inventory = require("../modules/inventory/models/Inventory");
+const {recordMovement,requireTransaction}=require("../modules/inventory/services/stockMovements");
 const Branch = require("../models/Branch");
 const Settings = require("../models/DeliverySettings");
 const { businessId } = require("../utils/businessId");
@@ -190,6 +191,12 @@ async function quote(items,shop,location,extras,session=null,firstOrder=false) {
 
 async function moveStock(order,sign,session) {
   const branch=order.store?.branchId;
+  check(sign===-1||sign===1,"Invalid stock direction.");
+  if(branch){
+    requireTransaction(session);
+    check(mongoose.isObjectIdOrHexString(order._id),"Invalid order stock reference.");
+    if(await require("../modules/accounting/services/orderCostReservations").tryMove(order,sign,session))return;
+  }
   for(const item of order.items){
     const amount=item.quantity*(item.rawProductId?item.rawGrams:1);
     check(Number.isSafeInteger(amount)&&amount>0&&(!item.rawProductId||branch),"Invalid stock amount.");
@@ -197,8 +204,18 @@ async function moveStock(order,sign,session) {
     const filter=branch?{branchId:branch,organizationId:order.store.organizationId,
       productId:item.rawProductId||item.productId,variantId:null,stockUnit:item.rawProductId?"GRAM":"PIECE"}:{_id:item.productId};
     if(sign<0) Object.assign(filter,{isActive:true,[field]:{$gte:amount}});
-    const result=await (branch?Inventory:Product).updateOne(filter,{$inc:{[field]:sign*amount}},{session});
-    check(result.matchedCount,"Stock changed. Refresh your cart.");
+    if(branch){
+      if(sign>0)filter[field]={$gte:0,$lte:Number.MAX_SAFE_INTEGER-amount};
+      const previous=await Inventory.findOneAndUpdate(filter,{$inc:{[field]:sign*amount}},
+        {session,returnDocument:"before",lean:true});
+      check(previous,"Stock changed. Refresh your cart.");
+      await recordMovement(previous,previous.quantityOnHand,previous.quantityOnHand+sign*amount,
+        {kind:"order",referenceId:order._id},session);
+    }else{
+      // Legacy unscoped product stock remains outside the branch inventory audit.
+      const result=await Product.updateOne(filter,{$inc:{[field]:sign*amount}},{session});
+      check(result.matchedCount,"Stock changed. Refresh your cart.");
+    }
   }
 }
 module.exports={Cart,History,Fees,policy,normalize,store,delivery,catalog,lines,bill,quote,moveStock,check};

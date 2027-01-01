@@ -14,7 +14,7 @@ const SubscriptionOffer = require("../models/SubscriptionOffer");
 const Product = require("../models/Product");
 const Category = require("../models/Category");
 const StorePrice = require("../models/StorePrice");
-const Inventory = require("../models/Inventory");
+const Inventory = require("../modules/inventory/models/Inventory");
 const SecurityAudit = require("../models/SecurityAudit");
 
 const { createLoginToken } = require("../utils/loginToken");

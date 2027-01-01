@@ -32,7 +32,8 @@ test("corporate navigation respects the brand, unknown sections and account scop
   for (const path of ["/about", "/about/careers", "/about/partner", "/about/licenses"]) {
     const html = render(path);
     assert.match(html, /Test &amp; Co/);
-    assert.match(html, /Local first/);
+    assert.match(html, /Loading page/);
+    assert.doesNotMatch(html, /Local first/);
     assert.doesNotMatch(html, /ORGANIGO/);
     assert.equal(html.match(/Example rights/g)?.length,1);
   }

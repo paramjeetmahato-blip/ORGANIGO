@@ -9,7 +9,7 @@ const securityAuditSchema = new mongoose.Schema({
 
   actorRole: {
     type: String,
-    enum: ["superadmin", "admin", "system", "unknown"],
+    enum: ["superadmin", "admin", "rider", "system", "unknown"],
     default: "unknown"
   },
 
@@ -44,6 +44,9 @@ const securityAuditSchema = new mongoose.Schema({
       "COMPANY_ENTRY_REVERSED",
       "COMPANY_PERIOD_LOCKED",
       "COMPANY_PERIOD_REOPENED",
+      "COMPANY_SUPPLIER_CREATED",
+      "COMPANY_PURCHASE_DRAFT_CREATED",
+      "COMPANY_GOODS_RECEIVED",
       "COMPANY_PROOF_DOWNLOADED",
       "OWNERSHIP_DOCUMENT_DOWNLOADED",
       "COMPLIANCE_RECORD_SAVED",

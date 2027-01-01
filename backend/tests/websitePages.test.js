@@ -77,5 +77,6 @@ test("footer returns only published navigation titles",async t=>{
   let result;
   await handler({params:{slug:"footer"}},{json:data=>{result=data}});
   assert.deepEqual(result.content.titles,{privacy:"Privacy notice"});
+  assert.equal(result.content.navigation.find(g=>g.id==="legal").links.find(l=>l.id==="privacy").label,"Privacy notice");
   assert.ok(!JSON.stringify(result).includes("secret"));
 });

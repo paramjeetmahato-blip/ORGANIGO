@@ -7,10 +7,16 @@ test("Try optimized, original and gallery images once each",()=>{
   assert.notEqual(optimizedImage(src),src);
   assert.deepEqual(imageCandidates(src,[src,"/extra.jpg",null]),[optimizedImage(src),src,"/extra.jpg"]);
   assert.deepEqual(imageCandidates("",["/extra.jpg"]),["/extra.jpg"]);
-  const img={src:optimizedImage(src),getAttribute(){return this.src}};
+  const img={
+    src:optimizedImage(src),
+    srcset:"optimized 400w",
+    getAttribute(name){return this[name] ?? null},
+    removeAttribute(name){delete this[name]}
+  };
   let failed=false;
   retryOriginal({currentTarget:img},src,()=>{failed=true});
   assert.equal(img.src,src);
+  assert.equal(img.srcset,undefined);
   assert.equal(failed,false);
   retryOriginal({currentTarget:img},src,()=>{failed=true});
   assert.equal(failed,true);

@@ -22,7 +22,7 @@ const { resolveSubscriptionListing } = require("../utils/subscriptionListingCont
 const Product = require("../models/Product");
 const Category = require("../models/Category");
 const StorePrice = require("../models/StorePrice");
-const Inventory = require("../models/Inventory");
+const Inventory = require("../modules/inventory/models/Inventory");
 const { calculateSubscriptionPrice } =
   require("../utils/subscriptionPricing");
 const SubscriptionOffer = require("../models/SubscriptionOffer");

@@ -2,7 +2,7 @@
 
 const {
   calculateStockRequirement,
-} = require("./advancedInventory");
+} = require("../modules/inventory/utils/advancedInventory");
 
 const {
   calculatePrice,

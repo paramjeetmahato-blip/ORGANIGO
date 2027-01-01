@@ -1,11 +1,15 @@
+import publishedMedia from "./tools/publishedMedia.mjs";
 import testingMediaCss from "./tools/testingMediaCss.mjs";
+import { demoImages } from "./demoImages.mjs";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import basicSsl from "@vitejs/plugin-basic-ssl";
 
 export default defineConfig({
   plugins: [
+    publishedMedia(),
     testingMediaCss(),
+    demoImages(),
     react(),
     basicSsl(),
     {

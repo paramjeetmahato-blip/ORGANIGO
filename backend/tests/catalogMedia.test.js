@@ -84,7 +84,7 @@ test("restaurant report joins the exact outlet rate without purchase data",async
   const rows=["a","b"].map(id=>({organizationId:"o",branchId:{_id:id},productId:{_id:"p"}}));
   const query={sort(){return this},skip(){return this},limit(){return this},
     select(){return this},populate(){return this},lean:async()=>rows};
-  t.mock.method(require("../models/Inventory"),"find",filter=>{
+  t.mock.method(require("../modules/inventory/models/Inventory"),"find",filter=>{
     assert.deepEqual(filter.productId,{$in:["p"]});
     return query;
   });

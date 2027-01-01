@@ -247,7 +247,7 @@ const pages = {
       },
       {
         heading: "2. Where does ORGANIGO deliver?",
-        text: "Our initial delivery service is planned for Chaibasa, Jharkhand.",
+        text: "Select your delivery address in the shop to check current service availability.",
       },
       {
         heading: "3. How can I place an order?",
@@ -260,6 +260,10 @@ const pages = {
       {
         heading: "5. Can I cancel my order?",
         text: "Cancellation depends on the current order status. Please refer to our Refund & Cancellation Policy.",
+      },
+      {
+        heading: "6. What should I do if a product is missing or damaged?",
+        text: "Keep your order ID and product details ready. Open Help & Support and select the relevant order to report the issue.",
       },
     ],
   },

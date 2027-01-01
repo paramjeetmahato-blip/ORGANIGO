@@ -1,6 +1,7 @@
 const express = require("express");
 const mongoose = require("mongoose");
 const Journal = require("../models/FinanceJournal");
+const {beginPosting,lockCompanyFinance,periodState,cancellationId,totals}=require("../services/postingEngine");
 
 const {
   generateReference,
@@ -15,7 +16,7 @@ const chart = require("../config/chartOfAccounts");
 const { assertOwner, assertIndexes } = require("../services/financeJournal");
 const { recordSecurityEvent } = require("../../../utils/securityAuditService");
 const vault = require("../../../utils/companyVault");
-const { seal, open, reject } = vault("finance");
+const { open, reject } = vault("finance");
 const ownership = vault("ownership");
 const db = (name) => mongoose.connection.db.collection(name);
 const router = express.Router();
@@ -182,21 +183,6 @@ async function context(actor, session) {
     people,
   };
 }
-async function totals(session, match = {}, group = "$lines.accountId") {
-  const rows = await Journal.aggregate([
-    { $match: match },
-    { $unwind: "$lines" },
-    {
-      $group: {
-        _id: group,
-        net: {
-          $sum: { $subtract: [{ $toDecimal: "$lines.debitPaise" }, { $toDecimal: "$lines.creditPaise" }] },
-        },
-      },
-    },
-  ]).session(session);
-  return new Map(rows.map((r) => [String(r._id), BigInt(r.net.toString())]));
-}
 async function capital(session, id, accountId) {
   // Preserve historical single-contributor postings and separately distribute
   // the exact signed amount of multi-owner opening and reversal vouchers.
@@ -305,23 +291,109 @@ router.post("/opening-readiness/preview",wrap(async(req,res)=>{
  res.json(result);
 }));
 
-// A permanent cancellation fence is scoped to the registered company.
-// It shares the same transactional write lock as journal posting.
-const cancellationId = (companyId, key) => String(companyId) + ":" + key;
-
-async function lockCompanyFinance(companyId, session) {
-  await db("companyfinancelocks").updateOne(
-    { _id: companyId },
-    { $inc: { revision: 1 } },
-    { session, upsert: true },
-  );
-}
-
 const periodRules=require("../services/financePeriod");
-const periodState=async(companyId,session)=>{
- const row=await db("companyfinancelocks").findOne({_id:companyId},{session,projection:{periodControl:1}});
- return row?.periodControl;
-};
+const procurement=require("../services/procurement");
+const supplierPayment=require("../services/supplierPayment");
+const purchaseReturn=require("../services/purchaseReturn");
+router.get("/procurement/:kind",wrap(async(req,res)=>{
+ const result=await mongoose.connection.transaction(async session=>{
+  const ctx=await context(req.user.userId,session);
+  return {success:true,companyId:String(ctx.id),...await (req.params.kind==="return-items"?purchaseReturn.items(mongoose.connection.db,ctx.id,req.query,session):(["payables","payments","returns"].includes(req.params.kind)?supplierPayment:procurement).list(mongoose.connection.db,ctx.id,req.params.kind,req.query,session))};
+ },{readConcern:{level:"snapshot"}});
+ res.json(result);
+}));
+for(const kind of ["suppliers","drafts"]){
+ router.post("/procurement/"+kind,wrap(async(req,res)=>{
+  if(Object.keys(req.query).length)fail("Unexpected procurement filters.");
+  // Ensure models/collections are ready before entering a transaction.
+  if(kind==="suppliers")await require("../../../models/Supplier").init();
+  else await require("../../../models/Purchase").init();
+  const result=await mongoose.connection.transaction(async session=>{
+   const ctx=await context(req.user.userId,session);
+   if(!ctx.active)reject(409,"Company inactive.");
+   await lockCompanyFinance(ctx.id,session);
+   const recordAudit=async(target,event)=>audit(req,target,event,session);
+   const data=kind==="suppliers"?
+    await procurement.saveSupplier(ctx.id,req.user.userId,req.body,session,recordAudit):
+    await procurement.saveDraft(mongoose.connection.db,ctx.id,req.user.userId,req.body,session,recordAudit);
+   return {success:true,companyId:String(ctx.id),...data};
+  });
+  res.status(result.reused?200:201).json(result);
+ }));
+}
+const goodsReceipt=require("../services/goodsReceipt");
+router.post("/procurement/receipts",wrap(async(req,res)=>{
+ if(Object.keys(req.query).length)fail("Unexpected receipt filters.");
+ await Promise.all([require("../models/GoodsReceipt").init(),require("../../inventory/models/StockMovement").init()]);
+ const result=await mongoose.connection.transaction(async session=>{
+  const ctx=await context(req.user.userId,session);
+  if(!ctx.active)reject(409,"Company inactive.");
+  await lockCompanyFinance(ctx.id,session);
+  const data=await goodsReceipt.saveReceipt(mongoose.connection.db,ctx.id,req.user.userId,req.body,session,
+    (target,event)=>audit(req,target,event,session),
+    async now=>periodRules.assertOpen(await periodState(ctx.id,session),now));
+  return {success:true,companyId:String(ctx.id),...data};
+ });
+ res.status(result.reused?200:201).json(result);
+}));
+const purchaseInvoice=require("../services/purchaseInvoice");
+router.post("/procurement/invoices",express.raw({type:"application/octet-stream",limit:generalJournal.MAX_PDF+generalJournal.MAX_HEADER+1,inflate:false}),wrap(async(req,res)=>{
+ if(Object.keys(req.query).length)fail("Unexpected invoice filters.");
+ if(!purchaseInvoice.enabled())reject(409,"Purchase invoice posting is restricted to local testing.");
+ const now=new Date(),input=purchaseInvoice.parse(req.body,now);
+ await Promise.all([require("../models/PurchaseInvoice").init(),require("../models/InventoryCostPosition").init()]);
+ const result=await mongoose.connection.transaction(async session=>{
+  const ctx=await context(req.user.userId,session);
+  if(!ctx.active)reject(409,"Company inactive.");
+  const posting=await beginPosting({companyId:ctx.id,actorId:req.user.userId,session,auditRequest:req});
+  return {success:true,companyId:String(ctx.id),...await purchaseInvoice.save(mongoose.connection.db,ctx.id,req.user.userId,input,session,posting,now)};
+ });
+ res.status(result.reused?200:201).json(result);
+}));
+router.post("/procurement/payments",express.raw({type:"application/octet-stream",limit:generalJournal.MAX_PDF+generalJournal.MAX_HEADER+1,inflate:false}),wrap(async(req,res)=>{
+ if(Object.keys(req.query).length)fail("Unexpected payment filters.");
+ if(!supplierPayment.enabled())reject(409,"Supplier payment posting is restricted to local testing.");
+ const now=new Date(),input=supplierPayment.parse(req.body);
+ await require("../models/SupplierPayment").init();
+ const result=await mongoose.connection.transaction(async session=>{
+  const ctx=await context(req.user.userId,session);
+  if(!ctx.active)reject(409,"Company inactive.");
+  const posting=await beginPosting({companyId:ctx.id,actorId:req.user.userId,session,auditRequest:req});
+  return {success:true,companyId:String(ctx.id),...await supplierPayment.save(mongoose.connection.db,ctx.id,req.user.userId,input,session,posting,now)};
+ });
+ res.status(result.reused?200:201).json(result);
+}));
+router.post("/procurement/returns",express.raw({type:"application/octet-stream",limit:generalJournal.MAX_PDF+generalJournal.MAX_HEADER+1,inflate:false}),wrap(async(req,res)=>{
+ if(Object.keys(req.query).length)fail("Unexpected return filters.");
+ if(!purchaseReturn.enabled())reject(409,"Purchase return posting is restricted to local testing.");
+ const now=new Date(),input=purchaseReturn.parse(req.body);
+ await Promise.all([require("../models/PurchaseReturn").init(),require("../../inventory/models/StockMovement").init()]);
+ const result=await mongoose.connection.transaction(async session=>{
+  const ctx=await context(req.user.userId,session);
+  if(!ctx.active)reject(409,"Company inactive.");
+  const posting=await beginPosting({companyId:ctx.id,actorId:req.user.userId,session,auditRequest:req});
+  return {success:true,companyId:String(ctx.id),...await purchaseReturn.save(mongoose.connection.db,ctx.id,req.user.userId,input,session,posting,now)};
+ });
+ res.status(result.reused?200:201).json(result);
+}));
+const procurementReconciliation=require("../services/procurementReconciliation");
+router.get("/procurement-reconciliation",wrap(async(req,res)=>{
+ const page=procurementReconciliation.valuationPage(req.query);
+ const result=await mongoose.connection.transaction(async session=>{
+  const ctx=await context(req.user.userId,session);
+  return {success:true,companyId:String(ctx.id),...await procurementReconciliation.read(mongoose.connection.db,ctx.id,session,page)};
+ },{readConcern:{level:"snapshot"}});
+ res.json(result);
+}));
+const yearEndReview=require("../services/yearEndReview");
+router.get("/year-end-review",wrap(async(req,res)=>{
+ const window=yearEndReview.reportingWindow(req.query,new Date());
+ const result=await mongoose.connection.transaction(async session=>{
+  const ctx=await context(req.user.userId,session);
+  return {success:true,companyId:String(ctx.id),...await yearEndReview.read(ctx.id,window,await periodState(ctx.id,session),session)};
+ },{readConcern:{level:"snapshot"}});
+ res.json(result);
+}));
 router.get("/period-control",wrap(async(req,res)=>{
  if(Object.keys(req.query).length)fail("No period filters accepted.");
  const result=await mongoose.connection.transaction(async session=>{
@@ -498,58 +570,17 @@ router.post("/recovery/cancel", wrap(async (req, res) => {
 }));
 
 async function post(req, input, reverse, preview = false) {
-  await assertIndexes();
   return mongoose.connection.transaction(async (session) => {
     const ctx = await context(req.user.userId, session);
     if (!ctx.active || String(ctx.id) !== input.companyId) reject(409, "Check active company and reload.");
-    // A shared write serializes balance checks across concurrent cash movements.
-    if (!preview) await lockCompanyFinance(ctx.id, session);
-    if (!reverse && input.requestKey) {
-      if (await db("financecancelledrequests").findOne(
-        { _id: cancellationId(ctx.id, input.requestKey) },
-        { session, projection: { _id: 1 } }
-      )) {
-        reject(409, "This transaction request was cancelled and cannot be posted.");
-      }
-
-      const existing = await Journal.findOne({
-        companyId: ctx.id,
-        requestKey: input.requestKey
-      })
-        .select("+requestFingerprint")
-        .session(session)
-        .lean();
-
-      if (existing) {
-        if (
-          existing.requestFingerprint !==
-          input.requestFingerprint
-        ) {
-          reject(
-            409,
-            "Request key already used with different transaction details."
-          );
-        }
-
-        if (preview) {
-          reject(409, "This transaction is already posted.");
-        }
-
-        return {
-          success: true,
-          replayed: true,
-          id: existing._id,
-          reference: existing.reference,
-          voucherNumber: existing.voucherNumber,
-          voucherType: existing.voucherType,
-          financialYear: existing.financialYear
-        };
-      }
+    const posting=await beginPosting({companyId:ctx.id,actorId:req.user.userId,session,preview,auditRequest:req});
+    if(!reverse){
+      const replay=await posting.lookupRequest(input);
+      if(replay)return replay;
     }
-
-    const postingDate = new Date();
-    periodRules.assertOpen(await periodState(ctx.id,session),postingDate);
-    const accounts = await Account.find(ledgerRules.scope(ctx.id)).session(session).lean();
+    const postingDate=new Date();
+    await posting.checkPeriod(postingDate);
+    const accounts=await posting.readAccounts();
     function account(code, expectedType) {
       const a = accounts.find((x) => x.code === code);
       if (!ledgerRules.permittedAccount(a,ctx.id,chart,expectedType))
@@ -623,17 +654,7 @@ async function post(req, input, reverse, preview = false) {
         ],
       };
     }
-    if(data.lines.some(l=>!accounts.some(a=>String(a._id)===String(l.accountId)))) reject(409,"Company ledger account unavailable.");
-    // Preserve the cash floor for EVERY outgoing cash/bank line, including reversals.
-    const liquidIds=new Set(liquid.map(code=>String(account(code))));
-    const outgoing=new Map();
-    for(const l of data.lines)if(liquidIds.has(String(l.accountId))){
-      const key=String(l.accountId);outgoing.set(key,(outgoing.get(key)||0n)+BigInt(l.creditPaise)-BigInt(l.debitPaise));
-    }
-    if([...outgoing.values()].some(n=>n>0n)){
-      const net=await totals(session,{companyId:ctx.id});
-      for(const [key,n] of outgoing)if(n>0n&&(net.get(key)||0n)<n)reject(409,"Insufficient posted funds in this account.");
-    }
+    if(preview)await posting.checkLines(data);
     if(data.capitalAllocations?.length&&reverse){
       const capitalByPerson=await capital(session,ctx.id,account("3000"));
       for(const a of data.capitalAllocations)if(-(capitalByPerson.get(String(a.contributorId))||0n)<BigInt(a.paise))reject(409,"Amount exceeds a contributor's net posted capital.");
@@ -723,41 +744,7 @@ async function post(req, input, reverse, preview = false) {
       );
     }
 
-    const { allocateVoucher } =
-      require("../services/financeVoucher");
-
-    const voucher = await allocateVoucher({
-      companyId: ctx.id,
-      source: data.source,
-      postingDate,
-      session
-    });
-
-    const [row] = await Journal.create(
-      [{
-        ...data,
-        ...voucher,
-        companyId: ctx.id,
-        postedBy: req.user.userId,
-        postingDate
-      }],
-      { session },
-    );
-    if (input.pdf?.length) {
-      await db("financeproofs").insertOne(
-        { _id: row._id, companyId: ctx.id, pdf: seal(input.pdf, row._id, "pdf") },
-        { session },
-      );
-    }
-    await audit(req, row._id, reverse ? "COMPANY_ENTRY_REVERSED" : "COMPANY_ENTRY_POSTED", session);
-    return {
-      success: true,
-      reference: row.reference,
-      id: row._id,
-      voucherNumber: row.voucherNumber,
-      voucherType: row.voucherType,
-      financialYear: row.financialYear
-    };
+    return posting.commit(data,postingDate,{pdf:input.pdf});
   });
 }
 router.post(

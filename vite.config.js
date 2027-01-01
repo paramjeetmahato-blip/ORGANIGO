@@ -1,3 +1,4 @@
+import publishedMedia from "./tools/publishedMedia.mjs";
 import testingMediaCss from "./tools/testingMediaCss.mjs";
 import { demoImages } from "./demoImages.mjs";
 import react from "@vitejs/plugin-react";
@@ -25,6 +26,7 @@ export default defineConfig(({command,mode}) => {
     },
   },
   plugins: [
+    publishedMedia(),
     testingMediaCss(),
     {
       // Emit a module worker in the same graph so map and worker reuse shared code.

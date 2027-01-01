@@ -27,7 +27,7 @@ test("One COD checkout, store isolation, transaction rollback and independent ca
   const dbName="market_test_"+new mongoose.Types.ObjectId();
   delete process.env.COMMERCE_BRANCH_ID;
   const User=require("../models/User"),Order=require("../models/Order");
-  const Inventory=require("../models/Inventory"),Price=require("../models/StorePrice");
+  const Inventory=require("../modules/inventory/models/Inventory"),Price=require("../models/StorePrice");
   const Product=require("../models/Product"),Branch=require("../models/Branch");
   const router=require("../routes/Order");
   const Member=require("../models/OrganizationMember");
@@ -253,7 +253,7 @@ test("A published seller cannot resell a branch-owned product via a mismatched p
   const query=rows=>({select(){return this},session(){return this},lean:async()=>rows});
   const point={latitude:22,longitude:85};
   const row={organizationId:"org",branchId:"other",productId:"sku"};
-  const mock=(name,rows)=>t.mock.method(require("../models/"+name),"find",()=>query(rows));
+  const mock=(name,rows)=>t.mock.method(require(name === "Inventory" ? "../modules/inventory/models/Inventory" : "../models/"+name),"find",()=>query(rows));
   mock("Branch",[{_id:"other",organizationId:"org",location:point,deliveryRadiusKm:2}]);
   mock("Organization",[{_id:"org"}]);
   mock("Inventory",[{...row,quantityOnHand:10}]);
@@ -270,7 +270,7 @@ test("Preview cart uses the catalogue branch but never grants checkout without a
   const line={productId:id,quantity:1};
   const key={branchId,organizationId,productId:id};
   function rows(model,values){
-    t.mock.method(require("../models/"+model),"find",()=>({
+    t.mock.method(require(model === "Inventory" ? "../modules/inventory/models/Inventory" : "../models/"+model),"find",()=>({
       select(){return this;},session(){return this;},lean:async()=>values
     }));
   }

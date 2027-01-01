@@ -47,6 +47,10 @@ const purchaseItemSchema = new mongoose.Schema(
       required: true,
     },
 
+    // Exact accounting-only draft values; legacy fields remain unchanged.
+    inventoryId: { type: mongoose.Schema.Types.ObjectId, ref: "Inventory", immutable: true },
+    draftAmountPaise: { type: Number, min: 1, validate: Number.isSafeInteger, immutable: true },
+
     purchaseRate: {
       type: Number,
       required: true,
@@ -90,6 +94,10 @@ const purchaseSchema = new mongoose.Schema(
       ref: "Supplier",
       required: true,
     },
+
+    // Draft estimate only: no stock or journal effect.
+    draftFingerprint: { type: String, select: false, immutable: true, match: /^[a-f0-9]{64}$/ },
+    draftTotalPaise: { type: Number, min: 1, validate: Number.isSafeInteger, immutable: true },
 
     // Purchase Information
     purchaseNumber: {
@@ -220,6 +228,24 @@ const purchaseSchema = new mongoose.Schema(
     timestamps: true,
   }
 );
+
+// New controlled drafts are exact-paise estimates only. Legacy purchases are
+// not subject to this additional validation. Receipt/posting must extend this
+// guard through a dedicated workflow, never by changing status directly.
+purchaseSchema.pre("validate",function(){
+  if(this.draftFingerprint===undefined && this.draftTotalPaise===undefined)return;
+  const items=this.items||[];
+  const ids=items.map(item=>String(item.inventoryId||""));
+  const total=items.reduce((sum,item)=>sum+(Number.isSafeInteger(item.draftAmountPaise)?item.draftAmountPaise:0),0);
+  if(!this.draftFingerprint||!Number.isSafeInteger(this.draftTotalPaise)||this.draftTotalPaise<=0||
+    !items.length||items.length>50||ids.some(value=>!value)||new Set(ids).size!==ids.length||
+    items.some(item=>!Number.isSafeInteger(item.draftAmountPaise)||item.draftAmountPaise<=0||
+      !Number.isSafeInteger(item.baseQuantity)||item.baseQuantity<=0||item.quantity!==item.baseQuantity||item.unit!==item.baseUnit||item.totalAmount!==item.draftAmountPaise/100)||
+    total!==this.draftTotalPaise||this.subtotal!==total/100||this.totalAmount!==total/100||
+    this.status!=="DRAFT"||this.paidAmount!==0||this.dueAmount!==0||this.taxAmount!==0||
+    this.discount!==0||this.transportCharge!==0||this.otherCharges!==0)
+    this.invalidate("draftTotalPaise","Controlled purchase draft must be balanced and unposted.");
+});
 
 // =====================================
 // INDEXES

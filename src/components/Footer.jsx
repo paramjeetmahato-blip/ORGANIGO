@@ -11,16 +11,7 @@ import Grow from "./Grow";
 import ShopIcon from "./ShopIcon";
 import "../styles/customer/Footer.css";
 
-// Structural navigation; the existing CMS remains the source of page titles and published copy.
-const groups=[
-  ["Explore ORGANIGO",[
-    ["All departments","/shop"],["ORGANIGO Meals","/kitchen?view=own"],["DAILY+ plans","/shop#daily-plans"]
-  ]],
-  ["Company",[["About ORGANIGO","/about","overview"],["Careers","/about/careers","careers"],["Partner with ORGANIGO","/about/partner","partner"],["Business licences","/about/licenses","licenses"]]],
-  ["Help & support",[["Help Centre","/about/help","help"],["Contact us","/about/contact","contact"],["FAQs","/about/faqs","faqs"],["Order support","/about/order-support","order-support"]]],
-  ["Legal & policies",[["Delivery information","/about/delivery","delivery"],["Refund & cancellation","/about/refund","refund"],["Terms of service","/about/terms","terms"],["Privacy policy","/about/privacy","privacy"],["Open source licences","/about/open-source","open-source"]]]
-];
-const groupIcons=["explore","company","support","legal"];
+import {readFooterNavigation} from "./website/footerNavigation.mjs";
 
 // One panel for both breakpoints; collapsed links are inert during the animation.
 function DirectoryAccordion({title,icon,staticOpen=false,open,onToggle,children,className=""}){
@@ -40,9 +31,9 @@ function DirectoryAccordion({title,icon,staticOpen=false,open,onToggle,children,
   </section>;
 }
 
-function DirectoryGroup({desktop,title,icon,links,content,open,onToggle}){
+function DirectoryGroup({desktop,title,icon,links,open,onToggle}){
   return <DirectoryAccordion title={title} icon={icon} staticOpen={desktop} open={open} onToggle={onToggle} className="directory-group">
-    {links.map(([label,path,slug])=><Link key={path} to={path} onClick={path.includes("#")?undefined:topOfPage}>{slug?content?.titles?.[slug]||label:label}</Link>)}
+    {links.map(({label,path,id})=><Link key={id} to={path} onClick={path.includes("#")?undefined:topOfPage}>{label}</Link>)}
     {icon==="explore"&&<BrowseCategories desktop={desktop}/>}
   </DirectoryAccordion>;
 }
@@ -75,7 +66,7 @@ function BrowseCategories({desktop}){
       })}{!result.categories.length&&<p>No categories available right now.</p>}</div>}
   </DirectoryAccordion>;
 }
-export default function Footer({landing=false,showGrow=false}){
+export default function Footer({showGrow=false}){
   const [active,setActive]=useState(null);
   const brand=useBrand();
   const {content,loading,error,retry}=useWebsiteContent("footer");
@@ -86,43 +77,37 @@ export default function Footer({landing=false,showGrow=false}){
     media.addEventListener("change",change);
     return ()=>media.removeEventListener("change",change);
   },[]);
-  // Group authored service-area copy with live service cities instead of
-  // displaying a second service-area heading. Other published CMS content stays intact.
-  const isServiceSection=section=>/^(?:service areas?|delivery areas?|cities we serve)$/i.test(section.heading?.trim()||"");
-  const serviceSections=content?.sections?.filter(isServiceSection)||[];
-  const otherContent=content?{...content,sections:(content.sections||[]).filter(section=>!isServiceSection(section))}:null;
+  const groups=readFooterNavigation(content?.navigation);
   const cities=Array.isArray(content?.serviceCities)?[...new Set(content.serviceCities)]:null;
   const cityText=cities?.join(" · ");
-  const normalized=value=>String(value||"").trim().toLowerCase().replace(/\s+/g," ");
-  const serviceCopy=serviceSections.filter(section=>!(
-    cityText && !section.image && !section.video && normalized(section.text)===normalized(cityText)
-  ));
+  // Only explicitly published footer content is displayed; legacy template copy is not.
+  const publishedFooter=content?.publishedAt&&content.sections?.length?content:null;
   return <>
-    {showGrow&&<Grow landing={landing} cards={content?.growCards}/>}
+    {showGrow&&groups.length>0&&<Grow cards={content?.growCards} links={groups.find(group=>group.id==="company")?.links}/>}
     <footer className="store-directory">
       <div className="directory-inner">
         <nav className="directory-shortcuts" aria-label="Departments">
           {modes.map(({label,to},i)=><Link key={to} to={to} onClick={topOfPage}>
             <ShopIcon name={["sprout","chef","basket"][i]}/>
-            <span><strong>{label}</strong><small>{["Farm-fresh produce","Freshly cooked meals","Everyday essentials"][i]}</small></span>
+            <strong>{label}</strong>
             <ShopIcon name="northeast"/>
           </Link>)}
         </nav>
         <nav className="directory-grid" aria-label="Site directory">
-          {groups.map(([title,links],index)=><DirectoryGroup key={title} open={active===index} onToggle={()=>setActive(old=>old===index?null:index)} desktop={desktop} title={title} icon={groupIcons[index]} links={links} content={content}/>)}
+          {groups.map(({id,title,links})=><DirectoryGroup key={id} open={active===id} onToggle={()=>setActive(old=>old===id?null:id)} desktop={desktop} title={title} icon={id} links={links}/>)}
+          {groups.length===0&&<div className="directory-fallback"><Link to="/about">About</Link><Link to="/about/privacy">Privacy policy</Link><Link to="/about/terms">Terms</Link><Link to="/about/refund">Refunds</Link><Link to="/account/support">Help &amp; support</Link></div>}
         </nav>
         <div className="directory-service">
           <ShopIcon name="location"/>
           {loading?<span role="status">Checking availability…</span>:cities?cities.length?<span>Serving {cityText}</span>:<span>No active areas listed.</span>:<span>Service areas temporarily unavailable.</span>}
           <Link to="/shop" onClick={topOfPage}>Check address <ShopIcon name="forward"/></Link>
-          {serviceCopy.length>0&&<div className="directory-service-copy"><PublishedWebsiteContent content={{...content,sections:serviceCopy}} showTitle={false}/></div>}
         </div>
-        {!loading&&(error||!content)?<p role="status" className="directory-cms-error">Company information temporarily unavailable. <button type="button" onClick={retry}>Retry</button></p>:<PublishedWebsiteContent content={otherContent} showTitle={false}/>}
+        {!loading&&(error||groups.length===0)&&<p role="status" className="directory-cms-error">Directory temporarily unavailable. <button type="button" onClick={retry}>Retry</button></p>}
+        {publishedFooter&&<details className="directory-published"><summary>{publishedFooter.title}</summary><PublishedWebsiteContent content={publishedFooter} showTitle={false}/></details>}
       </div>
       <div className="directory-strip"><div className="directory-inner">
         <div className="directory-intro">
           <Link className="directory-logo" to="/shop" onClick={topOfPage}><img src={brand.logo} width={300} height={100} loading="lazy" decoding="async" alt={brand.name}/></Link>
-          {brand.tagline&&<strong>{brand.tagline}</strong>}
           <button type="button" onClick={topOfPage} aria-label="Back to top"><ShopIcon name="up"/> <span>Back to top</span></button>
         </div>
         <BrandContacts/>

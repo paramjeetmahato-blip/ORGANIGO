@@ -8,16 +8,13 @@ function GrowVisual({card,type}){
   const [failed,setFailed]=useState(false);
   return card?.image&&!failed?<img src={card.image} width={160} height={120} loading="lazy" decoding="async" alt={card.altText||""} onError={()=>setFailed(true)}/>:<GrowIcon type={type}/>;
 }
-export default function Grow({cards}){
-  const items=[
-    ["partner","Become a partner","Restaurants, farms & local shops","Partner with us"],
-    ["careers","Work with us","Delivery, kitchen & store teams","Explore careers"]
-  ];
-  return <section className="directory-grow" aria-label="Grow with ORGANIGO">
-    <h2>Grow with ORGANIGO</h2>
-    <div>{items.map(([key,title,description,action])=><Link key={key} to={"/about/"+key}>
-      <span><strong>{title}</strong><small>{description}</small><b>{action} →</b></span>
-      <GrowVisual key={cards?.[key]?.image||key} card={cards?.[key]} type={key}/>
+export default function Grow({cards,links}){
+  const items=(links||[]).filter(link=>["partner","careers"].includes(link.id));
+  if(!items.length)return null;
+  return <section className="directory-grow" aria-label="Company opportunities">
+    <div>{items.map(({id,label,path})=><Link key={id} to={path}>
+      <span><strong>{label}</strong><b>View details →</b></span>
+      <GrowVisual key={cards?.[id]?.image||id} card={cards?.[id]} type={id}/>
     </Link>)}</div>
   </section>;
 }

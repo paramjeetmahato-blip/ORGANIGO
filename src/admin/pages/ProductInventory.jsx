@@ -871,12 +871,12 @@ function BranchProducts({
         </button>)}
       </div>}
 
-      {master && !showForm && ["localhost","127.0.0.1","organigo-testing.vercel.app"].includes(location.hostname) &&
+      {master && !showForm && (import.meta.env.DEV || import.meta.env.MODE==="catalog-testing") && ["localhost","127.0.0.1","organigo-testing.vercel.app"].includes(location.hostname) &&
         <ProduceSetup products={products} token={token}/>}
       {master && !showForm && <details className="catalog-defaults"><summary>Set store pricing &amp; stock</summary>
         <MasterRates key={products.map(p=>p.updatedAt).join()}/></details>}
       {showForm && <div className="pi-card">
-        {demoStore && !master && !editingId && canManageProducts &&
+        {demoStore && !master && !editingId && canManageProducts && (import.meta.env.DEV || import.meta.env.MODE==="catalog-testing") &&
           ["localhost","127.0.0.1","organigo-testing.vercel.app"].includes(location.hostname) &&
           <DemoRequests refresh={fetchProducts} endpoint={endpoint} categories={mainCategories} branchId={branchId} token={token}/>}
         <form onSubmit={handleSubmit}>

@@ -917,7 +917,6 @@ router.post("/", protect, authorize("customer"), orderSubmitLimiter, async (req,
       for (const [index,group] of plan.groups.entries()) {
         const {rows:orderItems,charges,store,distance:deliveryDistance}=group;
         const calculatedTotal=charges.total/100;
-        await commerce.moveStock({store,items:orderItems},-1,session);
         const initialStatus = online ? payments.waiting : "Order Placed";
         const newOrder = new Order({
 
@@ -971,6 +970,7 @@ router.post("/", protect, authorize("customer"), orderSubmitLimiter, async (req,
           orderDate: new Date(),
         });
 
+        await commerce.moveStock(newOrder,-1,session);
         newOrder.invoiceId=businessId("invoice",newOrder._id);
         const createdOrders = await Order.create(
           [newOrder],
@@ -1971,6 +1971,12 @@ router.patch(
         ? await mongoose.connection.transaction(async session => {
             const updated = await saveStatus(session);
             if (updated.modifiedCount === 1) {
+              try{
+                await require("../modules/accounting/services/postingEngine").postDeliveryCost({orderId:order._id,actorId:req.user.userId,session,auditRequest:req});
+              }catch(error){
+                if(error.clientStatus===409)throw Object.assign(Error("Delivery accounting needs review. Contact store support."),{status:409});
+                throw error;
+              }
               await require("../services/riderFinance").creditDelivery(order, req.user.userId, actionTime, session);
             }
             return updated;

@@ -636,12 +636,15 @@ export function JournalTools({ entry: j, books, posted, request, money }) {
       </p>
       {j.capitalAllocations?.length>0&&<ul>{j.capitalAllocations.map(a=><li key={String(a.contributorId)}>{books.people.find(p=>p.id===String(a.contributorId))?.name||"Contributor "+String(a.contributorId).slice(-6)} · {money(a.paise)}{j.source==="REVERSAL"?" reversed":""}</li>)}</ul>}
       <div className="fb-actions">
+        {j.source==="PURCHASE"&&<p>Purchase correction requires the dedicated supplier return workflow. Generic reversal is disabled.</p>}
+        {j.source==="PURCHASE_RETURN"&&<p>Purchase return correction requires a dedicated stock and supplier correction workflow. Generic reversal is disabled.</p>}
+        {j.source==="SUPPLIER_PAYMENT"&&<p>Supplier payment reversal requires a dedicated allocation correction workflow. Generic reversal is disabled.</p>}
         {j.hasProof && (
           <button disabled={busy} onClick={() => run(false)}>
             Download proof
           </button>
         )}
-        {!j.reversalOf && !j.reversedBy && books.active && !editing && (j.source!=="OPENING_BALANCE" || books.openingBalance?.journalId===String(j._id)) && (
+        {!j.reversalOf && !j.reversedBy && books.active && !editing && !["PURCHASE","SUPPLIER_PAYMENT","PURCHASE_RETURN"].includes(j.source) && (j.source!=="OPENING_BALANCE" || books.openingBalance?.journalId===String(j._id)) && (
           <button disabled={busy} onClick={() => edit(true)}>
             Reverse entry
           </button>

@@ -4,7 +4,7 @@ const Branch = require("../models/Branch");
 const Product = require("../models/Product");
 const Category = require("../models/Category");
 const StorePrice = require("../models/StorePrice");
-const Inventory = require("../models/Inventory");
+const Inventory = require("../modules/inventory/models/Inventory");
 const validId = value => typeof value === "string" && /^[a-f0-9]{24}$/i.test(value);
 function check(condition,message,status=400) {
   if (!condition) throw Object.assign(new Error(message),{status});

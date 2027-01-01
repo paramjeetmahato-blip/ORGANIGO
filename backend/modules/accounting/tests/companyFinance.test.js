@@ -58,7 +58,7 @@ test("Company money movements", async (t) => {
       headers: {
         role,
         portal,
-        "Content-Type": path === "/reverse" || path.startsWith("/ledgers") || path.startsWith("/recovery/") || path.startsWith("/period-control") || path.startsWith("/opening-readiness/") ? "application/json" : "application/octet-stream",
+        "Content-Type": path === "/reverse" || path.startsWith("/ledgers") || path.startsWith("/recovery/") || path.startsWith("/period-control") || path.startsWith("/opening-readiness/") || (path.startsWith("/procurement/") && !["/procurement/invoices","/procurement/payments","/procurement/returns"].includes(path)) ? "application/json" : "application/octet-stream",
       },
     });
   const doc = {
@@ -75,6 +75,30 @@ test("Company money movements", async (t) => {
   const reverse = (id) =>
     call("/reverse", JSON.stringify({ id, companyId, reason: "Correct earlier entry" }));
   const report = async (path = "") => await (await call(path)).json();
+  await t.test("Posting kernel enforces owner and company, blocks preview writes, and rolls back journal and number on audit failure",async(sub)=>{
+    const {beginPosting}=require("../services/postingEngine");
+    const Account=require("../models/FinanceAccount");
+    const beforeJournals=await Journal.countDocuments();
+    const beforeCounters=await db.collection("financevouchercounters").countDocuments();
+    const [bank,capital]=await Promise.all([Account.findOne({code:"1010"}),Account.findOne({code:"3000"})]);
+    const data={reference:"BOOK-KERNEL-AUDIT-ROLLBACK",source:"CAPITAL_IN",description:"Kernel rollback test",
+      contributorId:person,hasProof:false,lines:[{accountId:bank._id,debitPaise:100,creditPaise:0},{accountId:capital._id,debitPaise:0,creditPaise:100}]};
+    await assert.rejects(mongoose.connection.transaction(session=>beginPosting({companyId:id(),actorId:actor,session})),{clientStatus:409});
+    await assert.rejects(mongoose.connection.transaction(session=>beginPosting({companyId:org,actorId:id(),session})),/access denied/i);
+    await assert.rejects(mongoose.connection.transaction(async session=>{
+      const ctx=await beginPosting({companyId:org,actorId:actor,session,preview:true});
+      return ctx.commit(data,new Date());
+    }),{clientStatus:409});
+    sub.mock.method(Audit,"create",async()=>{throw Error("kernel audit failed");});
+    try{
+      await assert.rejects(mongoose.connection.transaction(async session=>{
+        const ctx=await beginPosting({companyId:org,actorId:actor,session});
+        return ctx.commit(data,new Date());
+      }),/kernel audit failed/);
+    }finally{sub.mock.restoreAll();}
+    assert.equal(await Journal.countDocuments(),beforeJournals);
+    assert.equal(await db.collection("financevouchercounters").countDocuments(),beforeCounters);
+  });
   const expense = {
     source: "EXPENSE",
     person: "",
@@ -980,6 +1004,314 @@ test("Company money movements", async (t) => {
     }finally{await db.collection("companysettings").updateOne({_id:"platform-company"},{$set:{organizationId:org}});}
   });
 
+  let lockedPaymentPayload,lockedReturnPayload;
+  await t.test("Procurement supplier and exact purchase draft are company-scoped and never change stock or journals",async(sub)=>{
+    const route="/procurement";
+    const own=id(),foreign=id(),product=id(),stock=id(),foreignStock=id(),foreignSupplier=id();
+    await db.collection("branches").insertMany([{_id:own,organizationId:org,branchName:"Procurement own",branchType:"OWN",isActive:true},{_id:foreign,organizationId:id(),branchName:"Foreign",branchType:"OWN",isActive:true}]);
+    await db.collection("products").insertOne({_id:product,name:"Procurement test",sellerType:"ORGANIGO",isActive:true,catalogBranch:null});
+    await db.collection("inventories").insertMany([{_id:stock,organizationId:org,branchId:own,productId:product,variantId:null,stockUnit:"GRAM",quantityOnHand:0,isActive:true},{_id:foreignStock,organizationId:id(),branchId:foreign,productId:product,variantId:null,stockUnit:"GRAM",quantityOnHand:100,isActive:true}]);
+    await db.collection("suppliers").insertOne({_id:foreignSupplier,organizationId:id(),supplierName:"Foreign",isActive:true});
+    const before=await recoveryCounts();
+    assert.equal((await call(route+"/suppliers",null,"admin")).status,403);
+    assert.equal((await call(route+"/suppliers?companyId="+org)).status,400);
+    const input={companyId,requestKey:crypto.randomUUID(),name:"Procurement supplier",type:"FARMER",phone:""};
+    const post=(type,body)=>call(route+"/"+type,JSON.stringify(body));
+    assert.equal((await post("suppliers",{...input,openingBalance:5})).status,400);
+    const created=await post("suppliers",input);assert.equal(created.status,201);
+    const sup=(await created.json()).supplier;
+    assert.equal((await post("suppliers",input)).status,200);
+    assert.equal((await post("suppliers",{...input,name:"Changed"})).status,409);
+    const found=await report(route+"/suppliers");
+    assert.ok(found.rows.some(row=>row.id===sup.id));
+    assert.ok(!found.rows.some(row=>row.id===String(foreignSupplier)));
+    const items=await report(route+"/items?branchId="+own);
+    assert.ok(items.rows.some(row=>row.id===String(stock)));
+    assert.equal((await call(route+"/items?branchId="+foreign)).status,409);
+    const payload={companyId,requestKey:crypto.randomUUID(),supplierId:sup.id,branchId:String(own),notes:"Purchase estimate",lines:[{inventoryId:String(stock),quantity:"2000",amount:"450.25"}]};
+    assert.equal((await post("drafts",{...payload,supplierId:String(foreignSupplier)})).status,409);
+    assert.equal((await post("drafts",{...payload,lines:[{...payload.lines[0],inventoryId:String(foreignStock)}]})).status,409);
+    const draft=await post("drafts",payload);assert.equal(draft.status,201);
+    const saved=(await draft.json()).draft;
+    assert.equal(saved.totalPaise,45025);assert.equal(saved.status,"DRAFT");
+    assert.equal((await post("drafts",payload)).status,200);
+    assert.equal((await post("drafts",{...payload,notes:"Changed"})).status,409);
+    const row=await db.collection("purchases").findOne({_id:new mongoose.Types.ObjectId(saved.id)});
+    assert.equal(row.items[0].draftAmountPaise,45025);assert.equal(row.dueAmount,0);assert.equal(row.paidAmount,0);
+    assert.equal((await db.collection("inventories").findOne({_id:stock})).quantityOnHand,0);
+    const after=await recoveryCounts();
+    assert.equal(after.journals,before.journals);assert.equal(after.proofs,before.proofs);assert.equal(after.bank,before.bank);assert.equal(after.sequence,before.sequence);
+    assert.equal(await Audit.countDocuments({event:"COMPANY_SUPPLIER_CREATED",targetId:new mongoose.Types.ObjectId(sup.id)}),1);
+    assert.equal(await Audit.countDocuments({event:"COMPANY_PURCHASE_DRAFT_CREATED",targetId:new mongoose.Types.ObjectId(saved.id)}),1);
+    const receiptInput={companyId,draftId:saved.id,confirm:true};
+    const savedId=new mongoose.Types.ObjectId(saved.id);
+    const receipts=db.collection("goodsreceipts"),moves=db.collection("stockmovements");
+    assert.equal((await post("receipts",{...receiptInput,quantity:2000})).status,400);
+    assert.equal((await post("receipts",{...receiptInput,companyId:String(id())})).status,409);
+    assert.equal((await call(route+"/receipts",JSON.stringify(receiptInput),"admin")).status,403);
+    assert.equal((await call(route+"/receipts",JSON.stringify(receiptInput),"superadmin","operations")).status,403);
+    await db.collection("inventories").updateOne({_id:stock},{$set:{stockUnit:"PIECE"}});
+    assert.equal((await post("receipts",receiptInput)).status,409);
+    await db.collection("inventories").updateOne({_id:stock},{$set:{stockUnit:"GRAM"}});
+    sub.mock.method(Audit,"create",async()=>{throw Error("receipt audit failure");});
+    try{assert.equal((await post("receipts",receiptInput)).status,503);}
+    finally{sub.mock.restoreAll();}
+    assert.equal(await receipts.countDocuments({_id:savedId}),0);
+    assert.equal(await moves.countDocuments({referenceId:savedId}),0);
+    assert.equal((await db.collection("inventories").findOne({_id:stock})).quantityOnHand,0);
+    const attempts=await Promise.all([post("receipts",receiptInput),post("receipts",receiptInput)]);
+    assert.deepEqual(attempts.map(r=>r.status).sort(),[200,201]);
+    const results=await Promise.all(attempts.map(r=>r.json()));
+    assert.equal(results[0].receipt.number,results[1].receipt.number);
+    assert.equal(results[0].receipt.financialStatus,"INVOICE_NOT_POSTED");
+    assert.equal((await post("receipts",receiptInput)).status,200);
+    assert.equal(await receipts.countDocuments({_id:savedId}),1);
+    assert.equal((await db.collection("inventories").findOne({_id:stock})).quantityOnHand,2000);
+    assert.equal((await db.collection("inventories").findOne({_id:foreignStock})).quantityOnHand,100);
+    const movement=await moves.findOne({referenceId:savedId});
+    assert.equal(await moves.countDocuments({referenceId:savedId}),1);
+    assert.equal(movement.movementType,"PURCHASE");assert.equal(movement.previousStock,0);assert.equal(movement.newStock,2000);
+    assert.equal(await Audit.countDocuments({event:"COMPANY_GOODS_RECEIVED",targetId:savedId}),1);
+    const current=await report(route+"/drafts");
+    assert.equal(current.rows.find(r=>r.id===saved.id).status,"STOCK_RECEIVED");
+    assert.equal(current.rows.find(r=>r.id===saved.id).receipt.number,results[0].receipt.number);
+    assert.equal((await (await post("drafts",payload)).json()).draft.status,"STOCK_RECEIVED");
+    assert.equal((await report("/opening-readiness")).signals.unbilledGoodsReceipts,1);
+    const physical=await recoveryCounts();
+    assert.equal(physical.journals,before.journals);assert.equal(physical.proofs,before.proofs);assert.equal(physical.bank,before.bank);assert.equal(physical.sequence,before.sequence);
+    const draftAfter=await db.collection("purchases").findOne({_id:savedId});
+    assert.equal(draftAfter.dueAmount,0);assert.equal(draftAfter.paidAmount,0);assert.equal(draftAfter.status,"DRAFT");
+    assert.equal((await post("drafts",{...payload,requestKey:crypto.randomUUID(),notes:"Pending full receipt for period test"})).status,201);
+    const invoiceRoute=route+"/invoices";
+    const meta={companyId,receiptId:saved.id,invoiceNumber:"SUP-2027-001",invoiceDate:require("../services/financePeriod").istDay(new Date()),total:"455.20",confirmNoSeparateCharges:true,lines:[{inventoryId:String(stock),amount:"455.20"}]};
+    const proof="%PDF-1.4\nInvoice test\n%%EOF";
+    const submit=(data=meta,role="superadmin",portal="super-admin")=>call(invoiceRoute,JSON.stringify(data)+"\n"+proof,role,portal);
+    const oldMode=process.env.ACCOUNTING_PURCHASE_TEST_MODE;
+    delete process.env.ACCOUNTING_PURCHASE_TEST_MODE;
+    assert.equal((await submit()).status,409);
+    process.env.ACCOUNTING_PURCHASE_TEST_MODE="1";
+    try{
+      assert.equal((await submit(meta,"admin")).status,403);
+      assert.equal((await submit(meta,"superadmin","operations")).status,403);
+      assert.equal((await submit({...meta,companyId:String(id())})).status,409);
+      assert.equal((await submit({...meta,total:"1.00"})).status,400);
+      assert.equal((await submit({...meta,confirmNoSeparateCharges:false})).status,400);
+      assert.equal((await submit({...meta,lines:[{inventoryId:String(foreignStock),amount:"455.20"}]})).status,409);
+      await db.collection("inventories").updateOne({_id:stock},{$set:{quantityOnHand:1999}});
+      assert.equal((await submit()).status,409);
+      await db.collection("inventories").updateOne({_id:stock},{$set:{quantityOnHand:2000}});
+      let reachedInvoiceAudit=false;
+      sub.mock.method(Audit,"create",async()=>{reachedInvoiceAudit=true;throw Error("invoice audit failure");});
+      try{assert.equal((await submit()).status,503);}
+      finally{sub.mock.restoreAll();}
+      assert.equal(reachedInvoiceAudit,true,"Invoice must reach the injected audit failure");
+      assert.equal(await db.collection("purchaseinvoices").countDocuments({_id:savedId}),0);
+      assert.equal(await Journal.countDocuments({companyId:org,source:"PURCHASE"}),0);
+      assert.equal((await db.collection("inventories").findOne({_id:stock})).financeStockHold,undefined);
+      assert.equal(await db.collection("inventorycostpositions").countDocuments({_id:stock}),0);
+      const results=await Promise.all([submit(),submit()]);
+      assert.deepEqual(results.map(r=>r.status).sort(),[200,201]);
+      const posted=(await results[0].json()).invoice;
+      assert.equal(posted.totalPaise,45520);
+      assert.equal(posted.paymentStatus,"UNPAID");
+      assert.equal((await submit({...meta,invoiceNumber:"OTHER"})).status,409);
+      const journal=await Journal.findById(posted.journalId).lean();
+      const Account=require("../models/FinanceAccount");
+      const accountMap=new Map((await Account.find({code:{$in:["1100","2000"]}})).map(a=>[a.code,String(a._id)]));
+      assert.equal(journal.source,"PURCHASE");
+      assert.equal(String(journal.branchId),String(own));
+      assert.deepEqual(journal.lines.map(l=>[String(l.accountId),l.debitPaise,l.creditPaise]),[[accountMap.get("1100"),45520,0],[accountMap.get("2000"),0,45520]]);
+      assert.equal(await db.collection("financeproofs").countDocuments({_id:journal._id,companyId:org}),1);
+      assert.equal(await db.collection("purchaseinvoices").countDocuments({_id:savedId}),1);
+      const updated=await db.collection("inventories").findOne({_id:stock});
+      assert.equal(updated.quantityOnHand,2000);
+      assert.equal(updated.financeStockHold,true);
+      const position=await db.collection("inventorycostpositions").findOne({_id:stock,organizationId:org});
+      assert.equal(position.quantity,2000);assert.equal(position.totalPaise,45520);assert.equal(position.receiptCount,1);assert.equal(position.returnCount,0);
+      assert.equal(updated.financeCostRevision,1);
+      await assert.rejects(mongoose.connection.transaction(async session=>{
+       await db.collection("inventories").updateOne({_id:stock},{$inc:{quantityOnHand:-1}},{session});
+       await require("../../inventory/services/stockMovements").recordMovement(updated,2000,1999,{kind:"adjustment",actor},session);
+      }),/Costed stock is held/);
+      assert.equal((await db.collection("inventories").findOne({_id:stock})).quantityOnHand,2000);
+      assert.equal((await report("/opening-readiness")).signals.unbilledGoodsReceipts,0);
+      assert.equal((await report(route+"/drafts")).rows.find(r=>r.id===saved.id).receipt.financialStatus,"INVOICE_POSTED");
+      assert.equal((await reverse(posted.journalId)).status,404);
+      // A second controlled receipt/invoice for the same supplier; payment allocation must not change stock.
+      const secondDraftResponse=await post("drafts",{...payload,requestKey:crypto.randomUUID(),notes:"Second invoice for payment allocation"});
+      assert.equal(secondDraftResponse.status,201);
+      const secondDraft=(await secondDraftResponse.json()).draft;
+      assert.equal((await post("receipts",{companyId,draftId:secondDraft.id,confirm:true})).status,201);
+      const secondInvoice=await submit({...meta,receiptId:secondDraft.id,invoiceNumber:"SUP-2027-002"});
+      assert.equal(secondInvoice.status,201);
+      const bankBefore=BigInt((await report()).bank);
+      const paymentRoute=route+"/payments";
+      const pay={companyId,supplierId:sup.id,reference:"PAY-TEST-001",fund:"1010",total:"150.00",confirmPaid:true,
+       allocations:[{invoiceId:saved.id,amount:"100.00"},{invoiceId:secondDraft.id,amount:"50.00"}]};
+      const payBody=data=>JSON.stringify(data)+"\n"+proof;
+      const payCall=(data=pay,role="superadmin",portal="super-admin")=>call(paymentRoute,payBody(data),role,portal);
+      assert.equal((await payCall(pay,"admin")).status,403);
+      assert.equal((await payCall(pay,"superadmin","operations")).status,403);
+      assert.equal((await payCall({...pay,companyId:String(id())})).status,409);
+      assert.equal((await payCall({...pay,supplierId:String(foreignSupplier)})).status,409);
+      assert.equal((await payCall({...pay,total:"149.99"})).status,400);
+      assert.equal((await payCall({...pay,total:"456.00",allocations:[{invoiceId:saved.id,amount:"456.00"}]})).status,409);
+      assert.equal((await payCall({...pay,total:"150.00",allocations:[{invoiceId:String(id()),amount:"150.00"}]})).status,409);
+      if(BigInt((await report()).cash)<15000n)assert.equal((await payCall({...pay,fund:"1000"})).status,409);
+      sub.mock.method(Audit,"create",async()=>{throw Error("supplier payment audit failure");});
+      try{assert.equal((await payCall()).status,503);}finally{sub.mock.restoreAll();}
+      assert.equal(await db.collection("supplierpayments").countDocuments({organizationId:org}),0);
+      assert.equal(await Journal.countDocuments({companyId:org,source:"SUPPLIER_PAYMENT"}),0);
+      assert.equal(BigInt((await report()).bank),bankBefore);
+      const paymentResults=await Promise.all([payCall(),payCall()]);
+      assert.deepEqual(paymentResults.map(r=>r.status).sort(),[200,201]);
+      const paid=(await paymentResults[0].json()).payment;
+      assert.equal(paid.totalPaise,15000);
+      assert.equal((await payCall({...pay,reference:"pay-test-001"})).status,200);
+      assert.equal((await payCall({...pay,reference:"PAY-TEST-001",fund:"1000"})).status,409);
+      const paymentJournal=await Journal.findById(paid.journalId).lean();
+      const bankAccount=await Account.findOne({code:"1010"});
+      assert.equal(paymentJournal.source,"SUPPLIER_PAYMENT");assert.equal(paymentJournal.voucherType,"PAY");
+      assert.deepEqual(paymentJournal.lines.map(l=>[String(l.accountId),l.debitPaise,l.creditPaise]),[[accountMap.get("2000"),15000,0],[String(bankAccount._id),0,15000]]);
+      assert.equal(await db.collection("financeproofs").countDocuments({_id:paymentJournal._id,companyId:org}),1);
+      assert.equal((await reverse(paid.journalId)).status,404);
+      const statementRoute=route+"/payables?supplierId="+sup.id;
+      let statement=await report(statementRoute);
+      assert.deepEqual(statement.summary,{billedPaise:"91040",paidPaise:"15000",returnedPaise:"0",duePaise:"76040"});
+      assert.equal(statement.rows.find(r=>r.id===saved.id).duePaise,35520);
+      assert.equal(statement.rows.find(r=>r.id===secondDraft.id).duePaise,40520);
+      assert.equal((await call(route+"/payables?supplierId="+foreignSupplier)).status,409);
+      assert.equal((await call(statementRoute,null,"admin")).status,403);
+      const settle={...pay,reference:"PAY-TEST-002",total:"355.20",allocations:[{invoiceId:saved.id,amount:"355.20"}]};
+      const attemptsPay=await Promise.all([payCall(settle),payCall({...settle,reference:"PAY-TEST-003"})]);
+      assert.deepEqual(attemptsPay.map(r=>r.status).sort(),[201,409]);
+      statement=await report(statementRoute);
+      assert.deepEqual(statement.summary,{billedPaise:"91040",paidPaise:"50520",returnedPaise:"0",duePaise:"40520"});
+      assert.equal(statement.rows.find(r=>r.id===saved.id).paymentStatus,"PAID");
+      assert.equal(statement.rows.find(r=>r.id===secondDraft.id).paymentStatus,"PARTIAL");
+      assert.equal((await report(route+"/drafts")).rows.find(r=>r.id===saved.id).receipt.invoice.paymentStatus,"PAID");
+      assert.equal((await report(route+"/payments?supplierId="+sup.id)).rows.length,2);
+      assert.equal(BigInt((await report()).bank),bankBefore-50520n);
+      assert.equal((await db.collection("inventories").findOne({_id:stock})).quantityOnHand,4000);
+      assert.equal((await db.collection("inventorycostpositions").findOne({_id:stock})).totalPaise,91040);
+      lockedPaymentPayload=payBody({...pay,reference:"PAY-LOCKED",total:"1.00",allocations:[{invoiceId:secondDraft.id,amount:"1.00"}]});
+      const returnRoute=route+"/returns";
+      const ret={companyId,invoiceId:secondDraft.id,noteNumber:"DN-TEST-001",total:"227.60",confirmReturned:true,lines:[{inventoryId:String(stock),quantity:"1000"}]};
+      const returnCall=(data=ret,role="superadmin",portal="super-admin")=>call(returnRoute,payBody(data),role,portal);
+      assert.equal((await returnCall(ret,"admin")).status,403);
+      assert.equal((await returnCall(ret,"superadmin","operations")).status,403);
+      assert.equal((await returnCall({...ret,companyId:String(id())})).status,409);
+      assert.equal((await returnCall({...ret,invoiceId:String(id())})).status,409);
+      assert.equal((await returnCall({...ret,invoiceId:saved.id})).status,409);
+      assert.equal((await returnCall({...ret,total:"227.59"})).status,409);
+      assert.equal((await returnCall({...ret,confirmReturned:false})).status,400);
+      assert.equal((await returnCall({...ret,lines:[{inventoryId:String(foreignStock),quantity:"1000"}]})).status,409);
+      await db.collection("inventories").updateOne({_id:stock},{$set:{quantityOnHand:3999}});
+      assert.equal((await returnCall()).status,409);
+      await db.collection("inventories").updateOne({_id:stock},{$set:{quantityOnHand:4000}});
+      sub.mock.method(Audit,"create",async()=>{throw Error("return audit failure");});
+      try{assert.equal((await returnCall()).status,503);}finally{sub.mock.restoreAll();}
+      assert.equal(await db.collection("purchasereturns").countDocuments({organizationId:org}),0);
+      assert.equal(await Journal.countDocuments({companyId:org,source:"PURCHASE_RETURN"}),0);
+      assert.equal((await db.collection("inventories").findOne({_id:stock})).quantityOnHand,4000);
+      assert.equal((await db.collection("inventorycostpositions").findOne({_id:stock})).totalPaise,91040);
+      const retResults=await Promise.all([returnCall(),returnCall()]);
+      assert.deepEqual(retResults.map(r=>r.status).sort(),[200,201]);
+      const returned=(await retResults[0].json()).purchaseReturn;
+      assert.equal(returned.totalPaise,22760);
+      assert.equal((await returnCall({...ret,noteNumber:"dn-test-001"})).status,200);
+      assert.equal((await returnCall({...ret,total:"227.61"})).status,409);
+      const retJournal=await Journal.findById(returned.journalId).lean();
+      assert.equal(retJournal.source,"PURCHASE_RETURN");assert.equal(retJournal.voucherType,"JRN");
+      assert.deepEqual(retJournal.lines.map(l=>[String(l.accountId),l.debitPaise,l.creditPaise]),[[accountMap.get("2000"),22760,0],[accountMap.get("1100"),0,22760]]);
+      assert.equal(await db.collection("financeproofs").countDocuments({_id:retJournal._id,companyId:org}),1);
+      assert.equal((await reverse(returned.journalId)).status,404);
+      assert.equal((await db.collection("inventories").findOne({_id:stock})).quantityOnHand,3000);
+      const afterReturn=await db.collection("inventorycostpositions").findOne({_id:stock});
+      assert.equal(afterReturn.totalPaise,68280);assert.equal(afterReturn.returnCount,1);
+      assert.equal(await db.collection("stockmovements").countDocuments({referenceId:new mongoose.Types.ObjectId(returned.id),movementType:"PURCHASE_RETURN",quantity:1000}),1);
+      statement=await report(statementRoute);
+      assert.deepEqual(statement.summary,{billedPaise:"91040",paidPaise:"50520",returnedPaise:"22760",duePaise:"17760"});
+      assert.equal(statement.rows.find(r=>r.id===secondDraft.id).duePaise,17760);
+      assert.equal((await report(route+"/return-items?invoiceId="+secondDraft.id)).rows[0].returnedQuantity,1000);
+      assert.equal((await call(route+"/return-items?invoiceId="+String(id()))).status,409);
+      assert.equal((await report(route+"/returns?supplierId="+sup.id)).rows.length,1);
+      assert.equal((await payCall({...pay,reference:"PAY-OVER-RETURN",total:"200.00",allocations:[{invoiceId:secondDraft.id,amount:"200.00"}]})).status,409);
+      assert.equal((await returnCall({...ret,noteNumber:"DN-OVER-BALANCE"})).status,409);
+      assert.equal(BigInt((await report()).bank),bankBefore-50520n);
+      // A later receipt is costed after a prior return, then returned in full.
+      const thirdDraftResponse=await post("drafts",{...payload,requestKey:crypto.randomUUID(),notes:"Invoice after return"});
+      assert.equal(thirdDraftResponse.status,201);
+      const thirdDraft=(await thirdDraftResponse.json()).draft;
+      assert.equal((await post("receipts",{companyId,draftId:thirdDraft.id,confirm:true})).status,201);
+      assert.equal((await submit({...meta,receiptId:thirdDraft.id,invoiceNumber:"SUP-2027-003"})).status,201);
+      const full={...ret,invoiceId:thirdDraft.id,total:"455.20",lines:[{inventoryId:String(stock),quantity:"2000"}]};
+      const fullResults=await Promise.all([returnCall({...full,noteNumber:"DN-FULL-001"}),returnCall({...full,noteNumber:"DN-FULL-002"})]);
+      assert.deepEqual(fullResults.map(r=>r.status).sort(),[201,409]);
+      statement=await report(statementRoute);
+      assert.deepEqual(statement.summary,{billedPaise:"136560",paidPaise:"50520",returnedPaise:"68280",duePaise:"17760"});
+      assert.equal(statement.rows.find(r=>r.id===thirdDraft.id).paymentStatus,"RETURNED");
+      assert.equal((await db.collection("inventories").findOne({_id:stock})).quantityOnHand,3000);
+      const finalCost=await db.collection("inventorycostpositions").findOne({_id:stock});
+      assert.equal(finalCost.totalPaise,68280);assert.equal(finalCost.receiptCount,3);assert.equal(finalCost.returnCount,2);
+      assert.equal((await db.collection("inventories").findOne({_id:stock})).financeCostRevision,5);
+      const reviewRoute="/procurement-reconciliation";
+      assert.equal((await call(reviewRoute,null,"admin")).status,403);
+      assert.equal((await call(reviewRoute,null,"superadmin","operations")).status,403);
+      assert.equal((await call(reviewRoute+"?companyId="+foreign)).status,400);
+      const reviewBefore=await recoveryCounts();
+      const review=await report(reviewRoute);
+      assert.equal(review.companyId,String(org));assert.equal(review.readOnly,true);
+      assert.equal(review.amounts.purchased,"136560");assert.equal(review.amounts.returned,"68280");
+      assert.equal(review.amounts.paid,"50520");assert.equal(review.amounts.due,"17760");
+      assert.equal(review.amounts.costed,"68280");
+      assert.equal((await call(reviewRoute+"?valuationPage=0")).status,400);
+      assert.equal((await call(reviewRoute+"?valuationPage=1&valuationPage=2")).status,400);
+      const val=review.valuation.rows.find(r=>r.id===String(stock));
+      assert.equal(val.carryingPaise,"68280");assert.equal(val.costedQuantity,3000);assert.equal(val.physicalQuantity,3000);
+      assert.deepEqual(val.rate,{unit:"kg",paise:"22760"});
+      assert.equal(val.branchName,"Procurement own");assert.equal(val.recordStatus,"MATCHED_RECORD");
+      const nextVal=await report(reviewRoute+"?valuationPage=2");
+      assert.equal(nextVal.valuation.page,2);
+      assert.equal(nextVal.amounts.costed,review.amounts.costed);
+      assert.ok(!nextVal.valuation.rows.length);
+      assert.equal(review.exceptions.some(e=>["JOURNAL_OR_PROOF_MISMATCH","SOURCE_MOVEMENT_MISMATCH","COST_POSITION_MISMATCH","PHYSICAL_STOCK_MISMATCH","MOVEMENT_HISTORY_MISMATCH"].includes(e.code)),false);
+      assert.deepEqual(await recoveryCounts(),reviewBefore);
+      await db.collection("inventories").updateOne({_id:stock},{$set:{quantityOnHand:2999}});
+      try{
+       const mismatch=await report(reviewRoute);
+       assert.equal(mismatch.status,"REVIEW_REQUIRED");
+       assert.ok(mismatch.exceptions.some(e=>e.code==="PHYSICAL_STOCK_MISMATCH"));
+       assert.equal(mismatch.valuation.rows.find(r=>r.id===String(stock)).recordStatus,"REVIEW_REQUIRED");
+      }finally{await db.collection("inventories").updateOne({_id:stock},{$set:{quantityOnHand:3000}});}
+      lockedReturnPayload=payBody({...ret,noteNumber:"DN-LOCKED",total:"0.22",lines:[{inventoryId:String(stock),quantity:"1"}]});
+
+
+    }finally{if(oldMode===undefined)delete process.env.ACCOUNTING_PURCHASE_TEST_MODE;else process.env.ACCOUNTING_PURCHASE_TEST_MODE=oldMode;}
+
+  });
+
+  await t.test("Year-end review uses company scope, reconciles and does not post or lock", async()=>{
+    const route="/year-end-review";
+    const before=await recoveryCounts();
+    const lockBefore=await db.collection("companyfinancelocks").findOne({_id:org});
+    assert.equal((await call(route,null,"admin")).status,403);
+    assert.equal((await call(route,null,"superadmin","operations")).status,403);
+    assert.equal((await call(route+"?companyId="+String(id()))).status,400);
+    assert.equal((await call(route+"?year=9998")).status,400);
+    const response=await call(route);
+    assert.equal(response.status,200);
+    const data=await response.json();
+    assert.equal(data.companyId,String(org));
+    assert.equal(data.postingAllowed,false);
+    assert.equal(data.reviewOnly,true);
+    assert.equal(data.coverage,"POSTED_JOURNALS_ONLY");
+    assert.equal(data.balanceSheet.assetsPaise,data.balanceSheet.liabilitiesAndEquityPaise);
+    assert.equal(BigInt(data.cashFlow.openingPaise)+BigInt(data.cashFlow.netMovementPaise),BigInt(data.cashFlow.closingPaise));
+    assert.deepEqual(await recoveryCounts(),before);
+    assert.deepEqual(await db.collection("companyfinancelocks").findOne({_id:org}),lockBefore);
+  });
+
   await t.test("Period lock is scoped, audited and blocks new vouchers without blocking recovery", async()=>{
     const read=()=>report("/period-control");
     const postPeriod=body=>call("/period-control",JSON.stringify(body));
@@ -996,6 +1328,21 @@ test("Company money movements", async (t) => {
     const closed=await postPeriod(change);assert.equal(closed.status,200);
     const locked=await read();
     assert.equal(locked.period.lockedThrough,initial.todayIST);
+    if(lockedPaymentPayload){
+     const oldMode=process.env.ACCOUNTING_PURCHASE_TEST_MODE;
+     process.env.ACCOUNTING_PURCHASE_TEST_MODE="1";
+     try{assert.equal((await call("/procurement/payments",lockedPaymentPayload)).status,409);assert.equal((await call("/procurement/returns",lockedReturnPayload)).status,409);}
+     finally{if(oldMode===undefined)delete process.env.ACCOUNTING_PURCHASE_TEST_MODE;else process.env.ACCOUNTING_PURCHASE_TEST_MODE=oldMode;}
+    }
+
+    const receiptDrafts=(await report("/procurement/drafts")).rows;
+    const pending=receiptDrafts.find(d=>d.status==="DRAFT");
+    const received=receiptDrafts.find(d=>d.status==="STOCK_RECEIVED");
+    assert.ok(pending&&received);
+    const receive=d=>call("/procurement/receipts",JSON.stringify({companyId,draftId:d.id,confirm:true}));
+    assert.equal((await receive(pending)).status,409);
+    assert.equal((await receive(received)).status,200); // Recovery, not a second stock receipt.
+
     assert.equal(locked.events[0].event,"PERIOD_LOCKED");
     assert.equal((await postPeriod(change)).status,409);
     const before=await recoveryCounts();

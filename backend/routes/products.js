@@ -659,7 +659,8 @@ sendError(res, error, "Unable to fetch products.");
 // =====================================================
 
 const {assertStoreAccess}=require("../middleware/storeAccess");
-const Inventory=require("../models/Inventory");
+const Inventory=require("../modules/inventory/models/Inventory");
+const {recordMovement}=require("../modules/inventory/services/stockMovements");
 const Price=require("../models/StorePrice");
 
 async function catalogAccess(req,res,next) {
@@ -786,8 +787,10 @@ async function saveListing(req,data,id) {
     if (!inventory || (id && (String(inventory.updatedAt.getTime())!==req.get("X-Stock-Version") ||
         String(inventory.quantityOnHand)!==req.get("X-Previous-Stock"))))
       throwValidationError("Stock changed. Refresh the page before editing.");
+    const previousStock=inventory.quantityOnHand;
     inventory.set({quantityOnHand:data.stock,isActive:true,updatedBy:req.user.userId,updatedAt:new Date()});
     await inventory.save({session});
+    await recordMovement(inventory,previousStock,inventory.quantityOnHand,{kind:"adjustment",actor:req.user.userId},session);
     const rate=(await Price.findOne(filter).session(session)) || new Price(filter);
     rate.set({purchasePaise:Math.round((data.purchasePrice||0)*100),
       sellingPaise:Math.round(data.price*100),mrpPaise:Math.round((data.originalPrice||data.price)*100),

@@ -25,3 +25,9 @@ test("Unbalanced totals and missing ledger fail closed",()=>{
  assert.throws(()=>mapTotals(accounts,[{_id:"bank",debit:"100",credit:"0"}]),/imbalance/);
  assert.throws(()=>mapTotals(accounts,[{_id:"missing",debit:"0",credit:"0"}]),/Orphan/);
 });
+test("Supplier payment is operating cash outflow, purchase invoice is noncash",()=>{
+ const a=[...accounts,{_id:"inventory",code:"1100",type:"ASSET"},{_id:"payable",code:"2000",type:"LIABILITY"}];
+ const rows=[j("PURCHASE",{inventory:1500,payable:-1500}),j("SUPPLIER_PAYMENT",{payable:500,bank:-500})];
+ const r=cashFlows(a,rows,new Map(),2000n,1500n);
+ assert.equal(r.operatingPaise,"-500");assert.equal(r.unclassifiedCount,0);
+});

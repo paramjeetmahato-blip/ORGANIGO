@@ -17,7 +17,8 @@ const {Cart,History,Fees,policy,store,check}=require("../config/commerce");
 const Branch=require("../models/Branch");
 const Product=require("../models/Product");
 const Price=require("../models/StorePrice");
-const Inventory=require("../models/Inventory");
+const Inventory=require("../modules/inventory/models/Inventory");
+const {recordMovement}=require("../modules/inventory/services/stockMovements");
 const {businessId}=require("../utils/businessId");
 
 const run=fn=>async(req,res)=>{
@@ -234,6 +235,7 @@ router.put("/:id/rates/:product",run(async req=>{
     const inventory=stock||new Inventory({...filter,stockUnit:"PIECE"});
     inventory.set({stockUnit:weighed?"GRAM":"PIECE",quantityOnHand:quantity,isActive:enabled,updatedBy:actor});
     await inventory.save({session});
+    await recordMovement(inventory,before.quantity,inventory.quantityOnHand,{kind:"adjustment",actor},session);
     const after=snapshot(rate,inventory);
     await History.create([{scope:shop.scope,productId:filter.productId,actor,before,after}],{session});
     return after;

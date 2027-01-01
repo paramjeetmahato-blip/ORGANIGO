@@ -4,7 +4,7 @@ const assert=require("node:assert/strict");
 const mongoose=require("mongoose");
 const {Cart,lines,moveStock}=require("../config/commerce");
 const Price=require("../models/StorePrice");
-const Inventory=require("../models/Inventory");
+const Inventory=require("../modules/inventory/models/Inventory");
 const Product=require("../models/Product");
 const uri=process.env.COMMERCE_TEST_URI;
 test("Mongo replica set: cart races, scoped pricing, atomic order rollback",{skip:!uri},async t=>{
@@ -33,13 +33,26 @@ test("Mongo replica set: cart races, scoped pricing, atomic order rollback",{ski
   await assert.rejects(stale.save(),{name:"VersionError"});
   const items=await lines(cart.items,shop);
   assert.equal(items[0].price,27);
-  const order={items,store:shop.filter};
+  const StockMovement=require("../modules/inventory/models/StockMovement");
+  await StockMovement.init();
+  const order={_id:id(),items,store:shop.filter};
   await assert.rejects(mongoose.connection.transaction(async session=>{
     await moveStock(order,-1,session);
     throw new Error("Rollback");
   }),/Rollback/);
   assert.equal((await Inventory.findOne(key)).quantityOnHand,4);
+  assert.equal(await StockMovement.countDocuments({referenceId:order._id}),0);
   await mongoose.connection.transaction(s=>moveStock(order,-1,s));
   assert.equal((await Inventory.findOne(key)).quantityOnHand,2);
   assert.equal((await Product.findById(product._id)).stock,10);
+  const reserved=await StockMovement.findOne({referenceId:order._id,movementType:"ORDER"});
+  assert.equal(String(reserved.organizationId),String(organizationId));
+  assert.equal(reserved.previousStock,4);
+  assert.equal(reserved.newStock,2);
+  await mongoose.connection.transaction(s=>moveStock(order,1,s));
+  const released=await StockMovement.findOne({referenceId:order._id,movementType:"ORDER_CANCELLATION"});
+  assert.equal(released.previousStock,2);
+  assert.equal(released.newStock,4);
+  assert.equal(await StockMovement.countDocuments({referenceId:order._id}),2);
+  assert.equal((await Inventory.findOne(key)).quantityOnHand,4);
 });

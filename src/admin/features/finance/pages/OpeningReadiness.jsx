@@ -36,6 +36,7 @@ export default function OpeningReadiness({books,request,money}){
     <div>Non-own or unresolved branch stock <strong>{signals.otherBranchStockRecords}</strong></div>
     <div>Supplier opening records <strong>{signals.supplierOpeningRecords}</strong></div>
     <div>Received purchase dues <strong>{signals.receivedPurchaseDues}</strong></div>
+    <div>Goods receipts awaiting invoice posting <strong>{signals.unbilledGoodsReceipts}</strong></div>
     <div>Delivered payment exceptions <strong>{signals.deliveredPaymentExceptions}</strong></div>
    </div>
    <p>Supplier opening records may overlap invoice dues. Delivered payment exceptions are not automatically receivables. GST requires registration-wise tax evidence. None of these counts is a posted opening balance.</p>

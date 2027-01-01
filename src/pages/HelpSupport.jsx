@@ -2,6 +2,8 @@ import {CustomerCare} from "../components/SupportConversation";
 import {getUser,getToken} from "../utils/auth";
 import {useBrand} from "../branding/brand";
 import BrandContacts from "../branding/BrandContacts";
+import useWebsiteContent from "../hooks/useWebsiteContent";
+import {faqEntries} from "../components/website/footerNavigation.mjs";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import "../styles/customer/HelpSupport.css";
@@ -90,42 +92,9 @@ const helpCategories = [
   },
   {
     title: "Account & Profile",
-    description: "Manage your ORGANIGO account",
+    description: "Manage your account",
     icon: "user",
     link: "/account",
-  },
-];
-
-const faqs = [
-  {
-    question: "What is ORGANIGO?",
-    answer:
-      "ORGANIGO is an online grocery shopping platform focused on fresh fruits, vegetables and daily essentials.",
-  },
-  {
-    question: "Where does ORGANIGO deliver?",
-    answer:
-      "Our initial delivery service is planned for Chaibasa, Jharkhand. Delivery availability depends on your selected location.",
-  },
-  {
-    question: "How can I place an order?",
-    answer:
-      "Browse available products, add your favourite items to the cart and proceed to checkout to place your order.",
-  },
-  {
-    question: "How can I track my order?",
-    answer:
-      "Open the My Orders section to view your orders and check their current status.",
-  },
-  {
-    question: "Can I cancel my order?",
-    answer:
-      "Cancellation depends on the current order status. Please read our Refund & Cancellation Policy for more information.",
-  },
-  {
-    question: "What should I do if a product is missing or damaged?",
-    answer:
-      "Keep your Order ID and product details ready. You can report the issue through the official ORGANIGO customer support channel once available.",
   },
 ];
 
@@ -198,7 +167,8 @@ function HelpSupport() {
   const [search, setSearch] = useState("");
   const [openFaq, setOpenFaq] = useState(null);
 
-  const filteredFaqs = faqs.filter((faq) =>
+  const {content:faqContent,loading:faqLoading,error:faqError,retry:retryFaq}=useWebsiteContent("faqs");
+  const filteredFaqs = faqEntries(faqContent).filter((faq) =>
     `${faq.question} ${faq.answer}`
       .toLowerCase()
       .includes(search.trim().toLowerCase())
@@ -295,35 +265,37 @@ function HelpSupport() {
 
 
           <div className="help-faq-list">
-            {filteredFaqs.length > 0 ? (
-              filteredFaqs.map((faq, index) => (
+            {faqLoading ? <p role="status">Loading questions…</p> : faqError || !faqContent ?
+              <p role="alert">Questions temporarily unavailable. <button type="button" onClick={retryFaq}>Retry</button></p> :
+              filteredFaqs.length > 0 ? (
+              filteredFaqs.map((faq) => (
                 <div
                   className={`help-faq-item ${
-                    openFaq === index ? "is-open" : ""
+                    openFaq === faq.id ? "is-open" : ""
                   }`}
-                  key={faq.question}
+                  key={faq.id}
                 >
                   <button
                     type="button"
                     className="help-faq-question"
-                    aria-expanded={openFaq === index}
+                    aria-expanded={openFaq === faq.id}
                     onClick={() =>
-                      setOpenFaq(openFaq === index ? null : index)
+                      setOpenFaq(openFaq === faq.id ? null : faq.id)
                     }
                   >
-                    <span>{faq.question.replaceAll("ORGANIGO",()=>brand.name)}</span>
+                    <span>{faq.question}</span>
 
                     <span className="help-faq-arrow">
                       <HelpIcon
-                        name={openFaq === index ? "minus" : "plus"}
+                        name={openFaq === faq.id ? "minus" : "plus"}
                         size={19}
                       />
                     </span>
                   </button>
 
-                  {openFaq === index && (
+                  {openFaq === faq.id && (
                     <div className="help-faq-answer">
-                      {faq.answer.replaceAll("ORGANIGO",()=>brand.name)}
+                      {faq.answer}
                     </div>
                   )}
                 </div>
@@ -359,30 +331,8 @@ function HelpSupport() {
           </Link>
         </section>
 
-        <section className="help-contact-card">
-          <div className="help-contact-icon">
-            <HelpIcon name="message" size={27} />
-          </div>
-
-          <div className="help-contact-content">
-            <span className="help-section-label">WE ARE HERE TO HELP</span>
-            <h2>Still need help?</h2>
-
-            <p>
-              Our official customer support contact details will be published
-              here soon. For order-related assistance, keep your Order ID ready.
-            </p>
-
-            <span className="help-contact-status">
-              <span className="help-status-dot" />
-              Official support channel coming soon
-            </span>
-          </div>
-        </section>
-
         <footer className="help-footer">
           <strong>{brand.name}</strong>
-          <p>Freshness <span>•</span> Trust <span>•</span> Convenience</p>
           <small>
             © {new Date().getFullYear()} {brand.name}. All Rights Reserved.
           </small>

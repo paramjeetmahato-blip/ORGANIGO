@@ -1,4 +1,5 @@
 import TestingMediaImage from "../TestingMediaImage";
+import {mediaFallbackSvg,mediaDisplayLabel} from "../../utils/mediaLabels.mjs";
 import {useEffect,useRef,useState} from "react";
 
 export function mediaUrl(value,type){
@@ -21,7 +22,7 @@ export function LandingPhoto({section, fallback, secondaryFallback, alt="",prior
   const [failed,setFailed]=useState([]);
   const [original,setOriginal]=useState(false);
   const src=[supplied,secondaryFallback,fallback].find(url=>url&&!failed.includes(url));
-  if(!src)return children||null;
+  if(!src)return children||<img className="lp-picture" src={mediaFallbackSvg(fallback,alt)} alt={mediaDisplayLabel(fallback,alt)}/>;
   return <picture className="lp-picture">
     {small&&!failed.includes(small)&&<source media="(max-width: 600px)" srcSet={original?small:sources(small)} sizes="100vw"/>}
     <TestingMediaImage src={src} srcSet={mediaUrl(src,"image")&&!original?sources(src):undefined}

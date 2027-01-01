@@ -7,6 +7,9 @@ import LedgerDirectory from "../components/LedgerDirectory";
 import BalanceSheet from "./BalanceSheet";
 import GeneralJournal from "./GeneralJournal";
 import PeriodControl from "./PeriodControl";
+import YearEndReview from "./YearEndReview";
+import Procurement from "./Procurement";
+import ProcurementReconciliation from "./ProcurementReconciliation";
 import OpeningReadiness from "./OpeningReadiness";
 import {useEffect,useState} from "react";
 import API from "../../../../services/api";
@@ -218,6 +221,9 @@ export default function FinanceCentre(){
         ["general-journal","Journal Voucher"],
         ["opening-balance","Opening Balance"],
         ["period-control","Period Control"],
+        ["year-end-review","Year-end Review"],
+        ["procurement","Procurement"],
+        ["procurement-reconciliation","Stock & Payables Review"],
         ["opening-readiness","Opening Review"],
         ["capital","Capital"],
         ["profit","Profit & loss"],
@@ -240,6 +246,12 @@ export default function FinanceCentre(){
     {!loading && !error && books && ["overview","entries","capital","profit"].includes(tab) &&
       <CompanyBooks key={tab} tab={tab} books={books} accounts={accounts.accounts}
         request={request} money={money} posted={posted} switchTab={setTab} history={id=>{setPage(1);setContributor(id);setTab("journals");}}/>}
+    {!loading && !error && tab==="procurement" && books &&
+      <Procurement key={books.id} books={books} request={request} money={money} posted={posted}/>}
+    {!loading && !error && tab==="procurement-reconciliation" && books && accounts?.configured &&
+      <ProcurementReconciliation key={books.id} books={books} request={request} money={money}/>}
+    {!loading && !error && tab==="year-end-review" && books && accounts?.configured &&
+      <YearEndReview key={books.id} books={books} request={request} money={money}/>}
     {!loading && !error && tab==="period-control" && books && accounts?.configured &&
       <PeriodControl key={books.id} books={books} request={request} pending={pendingRequest}/>}
     {!loading && !error && ["general-journal","opening-balance"].includes(tab) && books && accounts?.configured &&

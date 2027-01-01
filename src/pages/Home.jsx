@@ -1,4 +1,5 @@
 import TestingMediaImage from "../components/TestingMediaImage";
+import {mediaDisplayLabel} from "../utils/mediaLabels.mjs";
 import ShopDiscovery from "../components/ShopDiscovery";
 import ShopFilters from "../components/ShopFilters";
 import {keys, matchesShop} from "../utils/shopFilters.mjs";
@@ -361,9 +362,9 @@ function ImageWithFallback({
       <div
         className={`product-placeholder ${className || ""}`}
         role="img"
-        aria-label={alt || "Photo unavailable"}
+        aria-label={mediaDisplayLabel(src,alt)}
       >
-        <Icon name="image" size={38} />
+        <span style={{textAlign:"center",overflowWrap:"anywhere",padding:"8px"}}>{mediaDisplayLabel(src,alt)}</span>
       </div>
     );
   }

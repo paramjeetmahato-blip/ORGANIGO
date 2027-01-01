@@ -1,33 +1,496 @@
 {
-  "headers": [{"source":"/organigo-push.js","headers":[{"key":"Cache-Control","value":"no-cache"}]}, {
-    "source": "/assets/:path*",
-    "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
-  }],
+  "headers": [
+    {
+      "source": "/organigo-push.js",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache"
+        }
+      ]
+    },
+    {
+      "source": "/assets/:path*",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    }
+  ],
   "redirects": [
-    { "source": "/home", "destination": "/", "permanent": false }
+    {
+      "source": "/home",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/categories/baby-care.webp",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814831/organigo/production/categories/mart/fd9e26c8ebf3238a9446aa760f643aac431830bbbc2e8c9b38966d17900b2932.webp",
+      "permanent": false
+    },
+    {
+      "source": "/categories/bakery.webp",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814833/organigo/production/categories/mart/f410445167922c8dbbe0e8da53e37c4666fd7c0b41bc6076731e96a87fad9469.webp",
+      "permanent": false
+    },
+    {
+      "source": "/categories/beverages.webp",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814835/organigo/production/categories/mart/3d7372c96b08ac05b3477453e391109172e12beaf83eeee222fb960be5c16c42.webp",
+      "permanent": false
+    },
+    {
+      "source": "/categories/card-care.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814837/organigo/production/categories/mart/55337445d2c60d4bd56c60ba094de21d7adf1eff02d5da4519a7ecf514270a5a.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/categories/card-fastfood.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814839/organigo/production/categories/feast/d06b621a4a42c501024c436d1684265c22fc5a6b6aa2a06bf64a45db7baf7664.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/categories/card-feast.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814841/organigo/production/categories/feast/7f4bccc7261be7911ed943ec4132275288e4fe04b8fd0ccab8bc08beea74adbc.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/categories/card-mango.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814843/organigo/production/categories/harvest/e51a4278f59710c444abccc044f75093c52dce21aefcb501e67894568f9eeec0.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/categories/card-pantry.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814844/organigo/production/categories/mart/2e55a92065ac3669f5a5eb524ef7eee1bfac7bfed87848d727700c6efa255d31.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/categories/card-tiffin-preview.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814846/organigo/production/canteen/1cddf49faca36170557fd8dc82cf991f467029c3d429c10e1a8d17395dbfbc51.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/categories/card-tiffin.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814848/organigo/production/canteen/b17a84854cbc0176cc1b73a63475900b0f7c3a4ee820a37c445cbb2722056e75.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/categories/daily-market.webp",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814850/organigo/production/categories/mart/582676253c088f9ea2362cb051aaa6291b4fef3d6c77c5628da5754fd67bbdd4.webp",
+      "permanent": false
+    },
+    {
+      "source": "/categories/dairy.webp",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814852/organigo/production/categories/mart/2017d17ed472d1e8e82070b45ffab28207a01b5853b6bb175d22c535c8f6f0db.webp",
+      "permanent": false
+    },
+    {
+      "source": "/categories/drinks.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814854/organigo/production/categories/feast/cea12a939a9c9257680acd510dde0a23f5861195dd390577b01c9b7f07662531.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/categories/feast-market.webp",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814856/organigo/production/categories/feast/bd969e5c36b48cfe07244a67676d25f2b302a3c91abc7fc37e9a07afafef7580.webp",
+      "permanent": false
+    },
+    {
+      "source": "/categories/fresh-cut.webp",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814859/organigo/production/preparation/cut-fruits/fae40a0d18cae459f36bb840e88baea75169b64192c09d5fbac41ad6040ef068.webp",
+      "permanent": false
+    },
+    {
+      "source": "/categories/fruits.webp",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814861/organigo/production/categories/harvest/9bde961043ee42fcad42591b16ef455a361b03991a9afb20ce7ab2c93239dd55.webp",
+      "permanent": false
+    },
+    {
+      "source": "/categories/harvest-banner.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814864/organigo/production/categories/harvest/1df7476b7a5c9b5ee9a9c3574968fd42b3bab05fec88f97e1e85d8a318259291.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/categories/harvest-box.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814866/organigo/production/categories/harvest/39ad623c2ae8b9cdc85cb24737383a7491d50b271e761a57f5d33054c57ea39f.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/categories/harvest-combo.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814868/organigo/production/categories/harvest/bf8b237762e44a704b15f21f078f9134d68c4ae66b285298fcd15eff2bdeec67.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/categories/harvest-cups.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814870/organigo/production/categories/harvest/6a51583f37306a385c5dc984a739cf9e3658450777f3e72f4cba5f1c665a5117.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/categories/harvest-market.webp",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814923/organigo/production/categories/harvest/accc885cdcf3e8f411ce92d423f2993c188294c3cc3ca680ad18e3cfe9997bed.webp",
+      "permanent": false
+    },
+    {
+      "source": "/categories/household.webp",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814925/organigo/production/categories/mart/847a21bd16832bf3aa259e6f00ebad89280b6aac6a84f5110b5740131e25d4f4.webp",
+      "permanent": false
+    },
+    {
+      "source": "/categories/market-preview.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814927/organigo/production/categories/mart/fb11a3d10eaff44830609382891f6daf1800676b639e5ce87ad6504df6c03fcc.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/categories/market.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814930/organigo/production/categories/mart/cb399a285b295f65730d5827a269cd2f79478809fda5ef842ed4c524dae9ef1d.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/categories/mart-market.webp",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814932/organigo/production/website-content/4b1cc70dcd16dde876e8ce61578eabf0baf768d0ab12f291cda4f47b6ce0590c.webp",
+      "permanent": false
+    },
+    {
+      "source": "/categories/meals-preview.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814934/organigo/production/canteen/8355a41fa8eef275d46ba6dc159521e010be7dbcdd453b10332732a11f0dfbab.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/categories/meals.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814936/organigo/production/canteen/41b8c74ade709158773a4ebb680e884915adf200937f6354163f8caabf1959c9.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/categories/pooja.webp",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814939/organigo/production/categories/mart/2fa86d09ac7521e610842e4ba61b9344d9bd4b098a138835780f12b8d7cc1d1c.webp",
+      "permanent": false
+    },
+    {
+      "source": "/categories/produce-preview.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814941/organigo/production/categories/harvest/cc90da2d78b39b0bd7e46fb7ca75cc2df9a9d7f2cafd8897fc6fd6599cfcb789.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/categories/produce.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814944/organigo/production/categories/harvest/f0490a3ce0302c20c14bad100670c0470bcc4f43df43fb9ac1e8578cb1b6abfc.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/categories/salads-juices.webp",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814946/organigo/production/categories/feast/1f5b36410857678a13cd8f5248ff9cbad5311738f4b4329f684f7cc9cdd0434c.webp",
+      "permanent": false
+    },
+    {
+      "source": "/categories/school-tiffin.webp",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814948/organigo/production/canteen/2b9e6b78c3b440d2d81ca51c4b656d6bc58beadc346cb5f9006103caf2545dd5.webp",
+      "permanent": false
+    },
+    {
+      "source": "/categories/snacks.webp",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814951/organigo/production/categories/mart/ab8414e38dca5be90447da7caf1475725d8bc19a45920bd6234940abefe55b64.webp",
+      "permanent": false
+    },
+    {
+      "source": "/categories/spices.webp",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814953/organigo/production/categories/mart/b2c180bf3d89e9d129a1fd0a3370dc7ba74fa78d4311964b0715f89e4c80c2fd.webp",
+      "permanent": false
+    },
+    {
+      "source": "/categories/staples.webp",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814955/organigo/production/categories/mart/e143eb6b78de2fbe1776bd7570a5097a2fce62e1a8a0b7967a7a37ff254f85be.webp",
+      "permanent": false
+    },
+    {
+      "source": "/categories/stationery.webp",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814958/organigo/production/categories/mart/1ee8319c7c1d4f12902d1fc3484ebcdf0d7a7edc8929100f2bc8345e1ba3e7f1.webp",
+      "permanent": false
+    },
+    {
+      "source": "/categories/vegetables.webp",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814960/organigo/production/categories/harvest/dad6cdbf69c93f647958de0dd780a72996cc834eb94df62632cb49cb7dbf49e7.webp",
+      "permanent": false
+    },
+    {
+      "source": "/categories/window-fresh.webp",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814962/organigo/production/categories/harvest/db8cb254ce5135bdd867df94550ae7620dd199dade70263b999d8df69b4a1e8f.webp",
+      "permanent": false
+    },
+    {
+      "source": "/categories/window-kitchen.webp",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814965/organigo/production/categories/feast/7a80f00d466a3af5e3af08afec36b2edbea0b4d9e17fef5bd9741691d357e151.webp",
+      "permanent": false
+    },
+    {
+      "source": "/categories/window-mart.webp",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814967/organigo/production/categories/mart/d0fdc138a25234363b2136f7740f23940274793abedb6f98393985c07f627389.webp",
+      "permanent": false
+    },
+    {
+      "source": "/prep/0.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814980/organigo/production/preparation/peeled-products/222fd58e91611b67e788da247027d18fc93353d7ecf824b147eeeea60ac1ed3f.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/1.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814982/organigo/production/preparation/cut-fruits/78df17ba3be22b03c0492cb38ea3d61488ecc19436512c312800eb79dca92cfc.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/10.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814985/organigo/production/preparation/peeled-products/d75c9ee0de51be98cefe24929741fa6bb8457f249ee7b6617e867b9ea779df1a.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/11.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814987/organigo/production/preparation/cut-vegetables/b2956fe9dda84b92e1482106f0deb8fface7bcb41901a7af11fa9d413df965a4.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/12.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814989/organigo/production/preparation/cut-vegetables/cb4ae06078627775c07ea5f041ebab7870a36aab62569fae3d1fa4dda3fd2f22.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/13.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814991/organigo/production/preparation/cut-vegetables/c2702dafff5ee2f3e4acba790444b1029579c1a35f88c35fa1c57789de560cfc.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/14.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814993/organigo/production/preparation/peeled-products/9404b78d9d65434c6c63bf6aa71d4593103ebcc4e1959294be3394c0628646cd.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/15.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814995/organigo/production/preparation/cut-vegetables/62d3cab0ab7ea992c7cc7a911d2a98c12f270ec049de99b73d9f1c4dd580e41a.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/16.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814997/organigo/production/preparation/cut-vegetables/b33b2902b3808ebafb797acfb4301a713cad29ac69a13976c56a6beaeb84313c.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/17.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798814999/organigo/production/preparation/cut-vegetables/9a1ca1a914113e5eaa387f9648e8b00eaca3a4c1821e8b4b93908f5c31a533fd.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/18.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798815001/organigo/production/preparation/peeled-products/d126aeabf2bad98d5693ea82284080359c35d59bfe9c1fc11974f812d01181b1.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/19.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798815004/organigo/production/preparation/cut-vegetables/66054de1be34eb0124cfd8019f75d8cf5f36f83a5e7974a8012bb3b985fe7d81.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/2.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798815006/organigo/production/preparation/cut-fruits/f245eb8673dd0385e9e414a1ee22b00bdb47f9b775d6f3c463030412a3a8ad2b.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/20.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798815009/organigo/production/preparation/cut-vegetables/13ba37928f414593840b866a0eb41227e42c99801610e46e0c21416d0d5269d2.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/21.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798815012/organigo/production/preparation/cut-vegetables/5c447ab19b4babcc9bce7a0518ff6edfc31be1e7c4ac8e5049a1b5193eb85282.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/22.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798815015/organigo/production/preparation/cut-vegetables/b55d77df4ab5f246a53dac5169b09028253e721ce9f6ea7a9e0c55df4828ddb3.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/23.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798815018/organigo/production/preparation/cut-vegetables/c2e62fa36f2c00f13b302cc96d16a7bc0ebdfdce594e2055a81b269789412f70.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/24.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798815021/organigo/production/preparation/cut-vegetables/e87154e335a2f78e31a97f3576ba23b695f5cc63c9171be6ff28ceb37c5f1c77.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/25.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798815023/organigo/production/preparation/peeled-products/6ecf2911fcb9141924b7f1421ef78817e21a7801f8b10a6ece97542b1e92921f.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/26.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798815025/organigo/production/preparation/cut-fruits/bfe05fd5f442330fde57d37cd00b37544c1eb27c907005bc511fee455e578ecb.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/27.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798815038/organigo/production/preparation/cut-fruits/0b9f12f724c77d504def90ec20ffaa90cc6726a6bf27e8baa4b7c65b177f22a1.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/3.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798815040/organigo/production/preparation/peeled-products/2bde0e5fe386aed0d26bf873ff1516953324082c8c03cd7433eebcdf609df3a5.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/4.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798815042/organigo/production/preparation/cut-fruits/d1453fc61e715c849246df2c84dc3fa6e5e251e5ffcdc9141bc970c43c72bcba.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/5.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798815043/organigo/production/preparation/cut-fruits/249678cceecca76b275eb6ede2580b5bb9ffdb085b948b75beb9a35f538cc049.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/6.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798815045/organigo/production/preparation/peeled-products/c0893d375bd8a739387c243ef2f716e2d611b46caf5e5f2d0bc06c8e26476601.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/7.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798815046/organigo/production/preparation/cut-vegetables/6a82f7c3280c6c324d063af3052c5b26c4d0580fd952f94bc532d81610510fca.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/8.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798815048/organigo/production/preparation/cut-vegetables/0c40b896f30f15ec401ea9bf3fa9d0bd5b5fa27735428bc7fda86ac377ca379d.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/prep/9.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798815049/organigo/production/preparation/cut-vegetables/6370fd65ee3491e2a75f3c3bae4be68d326fe912f42ae8f7f8779cf71ee7260e.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/services/departments.webp",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798815051/organigo/production/website-content/22e7c2a6dfe881f3daa8b5cce06197508c43d8aeba7ac66a158b8de8912feaa0.webp",
+      "permanent": false
+    },
+    {
+      "source": "/services/fresh-cut.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798815052/organigo/production/preparation/cut-fruits/a75128b2afee98024cf171a57dfe9e1f2c3c85753ac04d1d586366dd0c251537.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/services/grocery.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798815054/organigo/production/categories/mart/35ab3e894e32be58843853e241acb39a70c32552704cd2ffcc20aa1a3bc6c60d.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/services/salads-juices.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798815055/organigo/production/categories/feast/a6f9d2fb3727a07c702f75c558c84030682482deb43923047a41d674cd11e68a.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/services/school-tiffin.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798815057/organigo/production/canteen/2b2f49bff1587dd865325521cfde7c0cb8063c3f879972aac9fd4e90118df8f2.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/services/table-preview.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798815059/organigo/production/website-content/308a06c66acdd57f70f32cf24e06614036781b67f9d36c639ea8e14f9346bfa4.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/services/table.jpg",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798815061/organigo/production/website-content/cdb9540df1b27d4b5f3b1c90db88cfca417b769d7e11648d38da8777cf95044d.jpg",
+      "permanent": false
+    },
+    {
+      "source": "/categories/personal-care.webp",
+      "destination": "https://res.cloudinary.com/oz9kr1te/image/upload/f_auto,q_auto/v1798816095/organigo/production/categories/mart/0a1a86b8920bd2cd18a2adcf73b0147d2c700c69912444334aa317de93e1cd6f.webp",
+      "permanent": false
+    }
   ],
   "rewrites": [
-    {"source":"/api/auth/customer-session/:action","destination":"https://organigo-backend-testing.onrender.com/api/auth/customer-session/:action"},
-    {"source":"/share-address","destination":"/index.html"},
-    {"source":"/map","destination":"/index.html"},
-    {"source":"/shop","destination":"/index.html"},
-    {"source":"/fresh","destination":"/index.html"},
-    {"source":"/kitchen","destination":"/index.html"},
-    {"source":"/mart","destination":"/index.html"},
-    {"source":"/welcome","destination":"/index.html"},
-    {"source":"/rider-login","destination":"/index.html"},
-    {"source":"/food","destination":"/index.html"},
-    {"source":"/market","destination":"/index.html"},
-    {"source":"/admin/:path*","destination":"/index.html"},
-    {"source":"/super-admin/:path*","destination":"/index.html"},
-    {"source":"/store-admin/:path*","destination":"/index.html"},
-    {"source":"/franchise","destination":"/index.html"},
-    {"source":"/franchise/:path*","destination":"/index.html"},
-    {"source":"/partner/:path*","destination":"/index.html"},
-    {"source":"/rider/:path*","destination":"/index.html"},
-    {"source":"/super-admin","destination":"/index.html"},
-    {"source":"/store-admin","destination":"/index.html"},
-    {"source":"/partner","destination":"/index.html"},
+    {
+      "source": "/api/auth/customer-session/:action",
+      "destination": "https://organigo-backend-testing.onrender.com/api/auth/customer-session/:action"
+    },
+    {
+      "source": "/share-address",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/map",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/shop",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/fresh",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/kitchen",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/mart",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/welcome",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/rider-login",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/food",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/market",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/super-admin/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/store-admin/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/franchise",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/franchise/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/partner/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/rider/:path*",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/super-admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/store-admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/partner",
+      "destination": "/index.html"
+    },
     {
       "source": "/admin-login",
       "destination": "/index.html"

@@ -58,7 +58,15 @@ test("Store approval, location filtering and scoped pricing",{skip:!uri},async t
   assert.equal((await call("/categories",null)).categories[0].name,"Lunch");
   await call("/products/master","superadmin","POST",{...item,imageLibraryId:"bad"},400);
   await call("/products/master","superadmin","POST",{...item,packTemplates:[{style:"Whole",grams:0}]},400);
+  const StockMovement=require("../modules/inventory/models/StockMovement");
+  await StockMovement.init();
   const {product}=await call("/products","admin","POST",item,201);
+  const historyFilter={organizationId:organization._id,branchId:branch._id,productId:product._id};
+  const firstMovement=await StockMovement.findOne(historyFilter);
+  assert.equal(firstMovement.movementType,"ADJUSTMENT_IN");
+  assert.equal(firstMovement.previousStock,0);
+  assert.equal(firstMovement.newStock,3);
+  assert.equal(String(firstMovement.performedBy),String(admin));
   assert.match(product.sku,/^ORG-[0-9A-F]{24}$/);
   const visible=async(extra)=> (await call("/products",null,"GET",undefined,200,extra)).products.find(p=>p.name===item.name&&p.stock>0);
   assert.ok(!await visible());
@@ -81,6 +89,7 @@ test("Store approval, location filtering and scoped pricing",{skip:!uri},async t
   const {revision}=await call(rate,"superadmin");
   await call(rate,"admin","PUT",{revision,enabled:false,quantity:3,purchasePaise:4000,sellingPaise:6000,mrpPaise:7000});
   assert.ok(!await visible());
+  assert.equal(await StockMovement.countDocuments(historyFilter),1); // Availability only, same quantity.
   const saved=await call("/products/master","superadmin","POST",{...item,name:"Banana",brand:"Orchard",gstRate:0});
   assert.equal(saved.product.stock,0);
   assert.equal(saved.product.brand,"Orchard");
@@ -93,6 +102,11 @@ test("Store approval, location filtering and scoped pricing",{skip:!uri},async t
     sellingPaise:3000,mrpPaise:3000,enabled:true,packs};
   await call(path,"admin","PUT",{...config,packs:[packs[0],packs[0]]},400);
   const snapshot=await call(path,"admin","PUT",config);
+  const bananaHistory={organizationId:organization._id,branchId:branch._id,productId:saved.product._id};
+  const adjusted=await StockMovement.findOne(bananaHistory);
+  assert.equal(adjusted.stockUnit,"GRAM");
+  assert.equal(adjusted.previousStock,0);
+  assert.equal(adjusted.newStock,1000);
   const banana=(await call("/products")).products.find(p=>p.name==="Banana");
   assert.deepEqual(banana.packs.map(p=>[p.stock,p.price]),[[2,30],[2,35]]);
   assert.equal(banana.packs[1].rawGrams,undefined);
@@ -114,6 +128,10 @@ test("Store approval, location filtering and scoped pricing",{skip:!uri},async t
   assert.equal(await left(),142);
   await mongoose.connection.transaction(s=>commerce.moveStock(order,1,s));
   assert.equal(await left(),1000);
+  const reserved=await StockMovement.find({...bananaHistory,referenceId:order._id,movementType:"ORDER"});
+  const released=await StockMovement.find({...bananaHistory,referenceId:order._id,movementType:"ORDER_CANCELLATION"});
+  assert.equal(reserved.reduce((sum,row)=>sum+row.quantity,0),858);
+  assert.equal(released.reduce((sum,row)=>sum+row.quantity,0),858);
   await call(path,"admin","PUT",{...config,revision:snapshot.revision,packs:[]},400);
   const customer=await require("../models/User").create({name:"Test Customer",phone:"9000000044",role:"customer",password:"local-fixture-only"});
   tokens.customer=require("jsonwebtoken").sign({userId:customer.id,role:"customer"},process.env.JWT_SECRET,{expiresIn:"5m"});

@@ -1,6 +1,5 @@
 import useWebsiteContent from "../hooks/useWebsiteContent";
 import PublishedWebsiteContent from "../components/website/PublishedWebsiteContent";
-import AboutBrand from "../components/AboutBrand";
 import {useBrand} from "../branding/brand";
 import Licenses from "../components/Licenses";
 import AboutNav from "./AboutNav";
@@ -62,8 +61,6 @@ function AboutDetails() {
       <AboutNav />
       <div className="about-detail-content" data-info-page={section}>
 
-        {/* ORGANIGO BRAND CARD */}
-        <AboutBrand title={corporate ? title : undefined} />
 
         {section === "licenses" && published?.sections.length === 0 && <Licenses />}
 

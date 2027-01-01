@@ -13,6 +13,9 @@ const supplierSchema = new mongoose.Schema(
       required: true,
     },
 
+    // Exact request identity for controlled procurement registration. Legacy suppliers remain valid.
+    procurementFingerprint: { type: String, select: false, immutable: true, match: /^[a-f0-9]{64}$/ },
+
     // Supplier Information
     supplierCode: {
       type: String,

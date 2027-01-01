@@ -81,7 +81,7 @@ function cashFlows(accounts,journals,originalSources,opening,closing) {
     const source=j.source==="REVERSAL"?originalSources.get(String(j.reversalOf)):j.source;
     let group="unclassified";
     if(["CAPITAL_IN","CAPITAL_OUT"].includes(source)) group="financing";
-    else if(["MANUAL_INCOME","EXPENSE"].includes(source)) group="operating";
+    else if(["MANUAL_INCOME","EXPENSE","SUPPLIER_PAYMENT"].includes(source)) group="operating";
     else if(source==="OPENING_BALANCE") group="openingAdjustments";
     // Do not guess classifications for future automated or mixed entries.
     sums[group]+=cash;

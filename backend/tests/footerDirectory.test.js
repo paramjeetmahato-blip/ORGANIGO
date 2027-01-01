@@ -14,3 +14,16 @@ test("grow images must come from enabled published CMS sections on approved medi
   assert.deepEqual(growCards([record,{...record,slug:"careers",publishedAt:null}]),{partner:{image:"https://res.cloudinary.com/demo/image/upload/approved",altText:"Shop owner"}});
   assert.deepEqual(growCards([{...record,published:{sections:[{image:"https://example.com/fake"}]}}]),{});
 });
+
+test("footer navigation is complete, uses only known routes, handles CMS titles and ignores foreign entries",()=>{
+ const {footerNavigation}=require("../utils/footerDirectory");
+ const groups=footerNavigation({privacy:"Privacy notice",careers:"Jobs",foreign:"secret"});
+ const links=groups.flatMap(g=>g.links);
+ assert.equal(links.length,16);
+ assert.equal(new Set(links.map(x=>x.id)).size,16);
+ assert.equal(links.find(x=>x.id==="privacy").label,"Privacy notice");
+ assert.equal(links.find(x=>x.id==="privacy").path,"/about/privacy");
+ assert.equal(links.find(x=>x.id==="careers").label,"Jobs");
+ assert.equal(links.find(x=>x.id==="terms").label,"Terms of Service");
+ assert.ok(!JSON.stringify(groups).includes("secret"));
+});

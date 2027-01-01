@@ -59,7 +59,12 @@ async function read(connection,companyId,session){
  const otherBranchStockRecords=await db.collection("inventories").countDocuments({organizationId:companyId,branchId:{$nin:branchIds},quantityOnHand:{$ne:0}},opt);
  const supplierOpeningRecords=await db.collection("suppliers").countDocuments({organizationId:companyId,openingBalance:{$ne:0,$exists:true}},opt);
  const receivedPurchaseDues=await db.collection("purchases").countDocuments({organizationId:companyId,branchId:{$in:branchIds},status:"RECEIVED",dueAmount:{$gt:0}},opt);
+ const unbilledRows=await db.collection("goodsreceipts").aggregate([
+  {$match:{organizationId:companyId}},{$lookup:{from:"purchaseinvoices",localField:"_id",foreignField:"_id",as:"invoices"}},
+  {$match:{invoices:{$not:{$elemMatch:{organizationId:companyId}}}}},{$count:"count"}
+ ],opt).toArray();
+ const unbilledGoodsReceipts=unbilledRows[0]?.count??0;
  const deliveredPaymentExceptions=await db.collection("orders").countDocuments({"store.organizationId":companyId,"store.branchId":{$in:branchIds},status:"Delivered",$or:[{paymentStatus:{$ne:"Paid"}},{paidAt:null}]},opt);
- return {snapshot,signals:{otherBranchStockRecords,supplierOpeningRecords,receivedPurchaseDues,deliveredPaymentExceptions,gstStatus:"REGISTRATION_WISE_EVIDENCE_REQUIRED"}};
+ return {snapshot,signals:{otherBranchStockRecords,supplierOpeningRecords,receivedPurchaseDues,unbilledGoodsReceipts,deliveredPaymentExceptions,gstStatus:"REGISTRATION_WISE_EVIDENCE_REQUIRED"}};
 }
 module.exports={MAX_ROWS,stockSnapshot,review,read};

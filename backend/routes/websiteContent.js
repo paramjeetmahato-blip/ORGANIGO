@@ -664,7 +664,8 @@ router.get("/:slug",checkSlug,async(req,res)=>{
         .select("slug published.title -_id").lean();
       content.titles = Object.fromEntries(titles.filter(p => p.published?.title)
         .map(p => [p.slug, p.published.title]));
-      const {growCards}=require("../utils/footerDirectory");
+      const {growCards,footerNavigation}=require("../utils/footerDirectory");
+      content.navigation=footerNavigation(content.titles);
       const cards=await WebsiteContent.find({slug:{$in:["partner","careers"]},publishedAt:{$ne:null}})
         .select("slug publishedAt published.sections -_id").lean();
       content.growCards=growCards(cards);

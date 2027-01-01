@@ -4,6 +4,7 @@ const mongoose = require("mongoose");
 const ALLOWED_ROLES = new Set([
   "superadmin",
   "admin",
+  "rider",
   "system",
   "unknown"
 ]);

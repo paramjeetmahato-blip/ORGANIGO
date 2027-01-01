@@ -1,0 +1,58 @@
+"use strict";
+const test=require("node:test"),assert=require("node:assert/strict");
+const mongoose=require("mongoose");
+const service=require("../services/orderCostReservations");
+const StockMovement=require("../../inventory/models/StockMovement");
+const uri=process.env.COMMERCE_TEST_URI;
+test("costed order service is closed without isolated test database",async()=>{
+ assert.equal(service.enabled(),false);
+ await assert.rejects(service.reserve({},null),/not activated/);
+});
+test("isolated replica set: exact costing, rollback, scope, release and concurrent reservation",{skip:!uri},async t=>{
+ assert.match(uri,/^mongodb:\/\/127\.0\.0\.1:\d+\/\?replicaSet=[a-zA-Z0-9_-]+$/);
+ const id=()=>new mongoose.Types.ObjectId();
+ const name="order_cost_test_"+id();
+ await mongoose.connect(uri,{dbName:name,serverSelectionTimeoutMS:4000});
+ t.after(async()=>{try{if(mongoose.connection.name===name)await mongoose.connection.dropDatabase();}finally{await mongoose.disconnect();}});
+ assert.equal(service.enabled(),true);
+ const db=n=>mongoose.connection.db.collection(n),tx=fn=>mongoose.connection.transaction(fn);
+ // Only synthetic fixtures in a newly named throwaway database.
+ const organizationId=id(),branchId=id(),productId=id(),inventoryId=id(),otherBranch=id();
+ await db("companysettings").insertOne({_id:"platform-company",organizationId});
+ await db("branches").insertMany([{_id:branchId,organizationId,branchType:"OWN",isActive:true},{_id:otherBranch,organizationId,branchType:"PARTNER",isActive:true}]);
+ await db("inventories").insertOne({_id:inventoryId,organizationId,branchId,productId,variantId:null,stockUnit:"PIECE",
+  quantityOnHand:7,isActive:true,financeStockHold:true,financeCostRevision:1});
+ await db("inventorycostpositions").insertOne({_id:inventoryId,organizationId,branchId,productId,unit:"PIECE",quantity:7,totalPaise:1001,receiptCount:1,returnCount:0});
+ await db("ordercostreservations").createIndex({organizationId:1,branchId:1,state:1});
+ await db("companyfinancelocks").insertOne({_id:organizationId,revision:0});
+ await StockMovement.init();
+ await StockMovement.create({organizationId,branchId,productId,variantId:null,movementType:"PURCHASE",quantity:7,previousStock:0,newStock:7,stockUnit:"PIECE",referenceType:"PURCHASE",referenceId:id(),performedBy:id(),reason:"Synthetic receipt"});
+ const order=(qty,store={organizationId,branchId})=>({_id:id(),paymentMethod:"COD",store,items:[{productId,quantity:qty}]});
+ const current=async()=>{const p=await db("inventorycostpositions").findOne({_id:inventoryId}),s=await db("inventories").findOne({_id:inventoryId});assert.equal(s.quantityOnHand,p.quantity);return [p.quantity,p.totalPaise];};
+ const first=order(3);
+ await assert.rejects(tx(async s=>{await service.reserve(first,s);throw Error("forced rollback");}),/forced rollback/);
+ assert.deepEqual(await current(),[7,1001]);
+ assert.equal(await db("ordercostreservations").countDocuments(),0);
+ assert.equal(await StockMovement.countDocuments({movementType:"ORDER"}),0);
+ const a=await tx(s=>service.reserve(first,s));assert.equal(a.totalPaise,429);
+ assert.deepEqual(await current(),[4,572]);
+ await assert.rejects(tx(s=>service.reserve(first,s)),/already exists/);
+ await assert.rejects(tx(s=>service.release({...first,items:[{productId,quantity:2}]},s)),/does not match/);
+ await assert.rejects(tx(s=>service.reserve(order(1,{organizationId,branchId:otherBranch}),s)),/own branch/);
+ await assert.rejects(tx(s=>service.reserve(order(1,{organizationId:id(),branchId}),s)),/own branch/);
+ await assert.rejects(tx(s=>service.reserve({...order(1),paymentMethod:"Online"},s)),/COD/);
+ const second=order(2);const b=await tx(s=>service.reserve(second,s));assert.equal(b.totalPaise,286);
+ assert.deepEqual(await current(),[2,286]);
+ await tx(s=>service.release(first,s)); assert.deepEqual(await current(),[5,715]);
+ await assert.rejects(tx(s=>service.release(first,s)),/No matching/);
+ await tx(s=>service.release(second,s));assert.deepEqual(await current(),[7,1001]);
+ const competitors=[order(5),order(5)];
+ const results=await Promise.allSettled(competitors.map(o=>tx(s=>service.reserve(o,s))));
+ assert.equal(results.filter(r=>r.status==="fulfilled").length,1);
+ assert.deepEqual(await current(),[2,286]);
+ await tx(s=>service.release(competitors[results.findIndex(r=>r.status==="fulfilled")],s));
+ assert.deepEqual(await current(),[7,1001]);
+ assert.equal(await db("ordercostreservations").countDocuments({state:"RESERVED"}),0);
+ assert.equal(await StockMovement.countDocuments({movementType:"ORDER"}),3);
+ assert.equal(await StockMovement.countDocuments({movementType:"ORDER_CANCELLATION"}),3);
+});

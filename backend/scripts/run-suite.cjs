@@ -46,8 +46,8 @@ async function main() {
     "--test",
     "--test-concurrency=2",
     ...(process.argv.length > 2
-      ? process.argv.slice(2).map(arg => ({"tests/companyFinance.test.js":"modules/accounting/tests/companyFinance.test.js","tests/financeJournal.test.js":"modules/accounting/tests/financeJournal.test.js","tests/financeIsolationApi.test.js":"modules/accounting/tests/financeIsolationApi.test.js","tests/financeVoucher.test.js":"modules/accounting/tests/financeVoucher.test.js","tests/financeLedgersUnit.test.js":"modules/accounting/tests/financeLedgersUnit.test.js","tests/financeStatementsUnit.test.js":"modules/accounting/tests/financeStatementsUnit.test.js"})[arg.replaceAll("\\", "/")] || arg)
-      : ["tests/**/*.test.js", "test/**/*.test.js", "modules/accounting/tests/**/*.test.js"])
+      ? process.argv.slice(2).map(arg => ({"tests/companyFinance.test.js":"modules/accounting/tests/companyFinance.test.js","tests/financeJournal.test.js":"modules/accounting/tests/financeJournal.test.js","tests/financeIsolationApi.test.js":"modules/accounting/tests/financeIsolationApi.test.js","tests/financeVoucher.test.js":"modules/accounting/tests/financeVoucher.test.js","tests/financeLedgersUnit.test.js":"modules/accounting/tests/financeLedgersUnit.test.js","tests/financeStatementsUnit.test.js":"modules/accounting/tests/financeStatementsUnit.test.js","tests/advancedInventory.test.js":"modules/inventory/tests/advancedInventory.test.js","tests/stockMovementUnit.test.js":"modules/inventory/tests/stockMovementUnit.test.js"})[arg.replaceAll("\\", "/")] || arg)
+      : ["tests/**/*.test.js", "test/**/*.test.js", "modules/accounting/tests/**/*.test.js", "modules/inventory/tests/**/*.test.js"])
   ],
         {
           cwd: path.resolve(__dirname, ".."),

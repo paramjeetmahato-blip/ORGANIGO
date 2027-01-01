@@ -30,4 +30,21 @@ function growCards(records){
   }
   return cards;
 }
-module.exports={serviceCities,growCards};
+// Route identities are server-owned; CMS titles are plain text, never a URL.
+const { pages } = require("../config/websiteDefaults");
+function footerNavigation(titles){
+  const title=(slug)=>typeof titles?.[slug]==="string"&&titles[slug].trim()
+    ? titles[slug].trim() : pages[slug].title;
+  const info=slug=>({id:slug,label:title(slug),path:slug==="overview"?"/about":"/about/"+slug});
+  return [
+    {id:"explore",title:"Explore",links:[
+      {id:"shop",label:"All departments",path:"/shop"},
+      {id:"meals",label:"Meals",path:"/kitchen?view=own"},
+      {id:"daily",label:"DAILY+ plans",path:"/shop#daily-plans"}
+    ]},
+    {id:"company",title:"Company",links:["overview","careers","partner","licenses"].map(info)},
+    {id:"support",title:"Help & support",links:["help","contact","faqs","order-support"].map(info)},
+    {id:"legal",title:"Legal & policies",links:["delivery","refund","terms","privacy","open-source"].map(info)}
+  ];
+}
+module.exports={serviceCities,growCards,footerNavigation};

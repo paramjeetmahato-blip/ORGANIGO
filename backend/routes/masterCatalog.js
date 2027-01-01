@@ -42,7 +42,7 @@ function register(router,{Product,protect,authorize,buildProductData,upload,send
        typeof q!=="string" || q.length>80 || typeof page!=="string" || !/^[1-9]\d{0,4}$/.test(page))
       return res.status(400).json({message:"Check report and search filters."});
     const stock=view==="stockReport" || view==="menus";
-    const Model=stock?require("../models/Inventory"):Product;
+    const Model=stock?require("../modules/inventory/models/Inventory"):Product;
     const filter={};
     if(view==="migration") Object.assign(filter,{catalogBranch:null,reviewState:null});
     if(view==="variants") filter.$or=["variants","packTemplates","advanced.preparationOptions"]

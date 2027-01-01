@@ -3,7 +3,29 @@ const assert=require("node:assert/strict");
 const {normalize,bill,Cart,moveStock,catalog}=require("../config/commerce");
 const {verifiedRefund}=require("../config/refunds");
 const Price=require("../models/StorePrice");
-const Inventory=require("../models/Inventory");
+const Inventory=require("../modules/inventory/models/Inventory");
+function mockInventoryHold(t,session,expectedId,expectedOrganization){
+ const mongoose=require("mongoose");
+ const connection=mongoose.connection;
+ const old=Object.getOwnPropertyDescriptor(connection,"db");
+ const state={hold:false,reads:0,error:null};
+ Object.defineProperty(connection,"db",{configurable:true,writable:true,value:{
+  collection(name){
+   assert.equal(name,"inventories");
+   return {async findOne(query,options){
+    state.reads++;
+    assert.equal(String(query._id),String(expectedId));
+    assert.equal(String(query.organizationId),String(expectedOrganization));
+    assert.equal(options.session,session);
+    assert.deepEqual(options.projection,{financeStockHold:1});
+    if(state.error)throw state.error;
+    return {financeStockHold:state.hold};
+   }};
+  }
+ }});
+ t.after(()=>{if(old)Object.defineProperty(connection,"db",old);else delete connection.db;});
+ return state;
+}
 const id="abcdef0123456789abcdef01";
 const product={productId:id,quantity:2,price:49.99};
 
@@ -55,17 +77,30 @@ test("same product in two branches uses only that store's stock and prices",asyn
 });
 test("branch stock decrement is conditional and release uses saved scope",async t=>{
   let qty=2;
-  t.mock.method(Inventory,"updateOne",async(q,c)=>{
+  const session={inTransaction:()=>true}, movements=[];
+  const held=mockInventoryHold(t,session,id,id);
+  t.mock.method(Inventory,"findOneAndUpdate",async(q,c,options)=>{
     assert.equal(q.branchId,id);
-    if(q.quantityOnHand?.$gte>qty)return {matchedCount:0};
+    assert.equal(q.organizationId,id);
+    assert.equal(options.session,session);
+    assert.equal(options.returnDocument,"before");
+    if(q.quantityOnHand?.$gte>qty)return null;
+    const before=qty;
     qty+=c.$inc.quantityOnHand;
-    return {matchedCount:1};
+    return {_id:id,organizationId:id,branchId:id,productId:id,stockUnit:"PIECE",quantityOnHand:before};
   });
-  const order={store:{branchId:id,organizationId:id},items:[product]};
-  await moveStock(order,-1,{});
-  await assert.rejects(moveStock(order,-1,{}));
-  await moveStock(order,1,{});
+  t.mock.method(require("../modules/inventory/models/StockMovement"),"create",async(rows,options)=>{
+    assert.equal(options.session,session); movements.push(...rows); return rows;
+  });
+  const order={_id:id,store:{branchId:id,organizationId:id},items:[product]};
+  await moveStock(order,-1,session);
+  await assert.rejects(moveStock(order,-1,session));
+  await moveStock(order,1,session);
   assert.equal(qty,2);
+  assert.equal(held.reads,2);
+  assert.deepEqual(movements.map(m=>[m.movementType,m.previousStock,m.newStock,m.referenceId]),[
+    ["ORDER",2,0,id],["ORDER_CANCELLATION",0,2,id]]);
+  await assert.rejects(moveStock(order,-1,{}),/transaction/);
 });
 test("refund confirmation must match order, amount, reference and currency",()=>{
   const order={orderId:"ABC",refundId:"REF",total:49.99};

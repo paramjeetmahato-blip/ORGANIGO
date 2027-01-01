@@ -1,4 +1,5 @@
 import {testingMediaUrl} from "./frontendTestingMedia.mjs";
+import {mediaFallbackSvg,mediaDisplayLabel} from "./mediaLabels.mjs";
 
 export const IMAGE_SIZES = Object.freeze({
   thumbnail: 160,
@@ -74,14 +75,16 @@ export function imageCandidates(source, extras=[], preset="card") {
 
 export function retryOriginal(event,src,onFailure) {
   const img=event.currentTarget;
+  if((img.getAttribute("src")||"").startsWith("data:image/svg+xml,"))return;
   if(src && img.getAttribute("src")!==src) {
+    img.removeAttribute("srcset");
     img.src=src;
     return;
   }
   if(onFailure) onFailure();
   else {
-    img.onerror=null;
-    img.hidden=true;
-    img.style.display="none";
+    img.removeAttribute("srcset");
+    img.alt=mediaDisplayLabel(src,img.alt);
+    img.src=mediaFallbackSvg(src,img.alt);
   }
 }
